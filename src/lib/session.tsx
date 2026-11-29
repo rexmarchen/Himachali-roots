@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CartView, SessionUser } from '@shared/types';
 import { api } from './api';
+import { initAnalytics } from './analytics';
 
 export interface SiteConfig {
   brand?: { name: string; domain: string };
@@ -20,6 +21,9 @@ export interface SiteConfig {
     strictOverMin: boolean;
     feePaise: number;
     shiprocketOnly: boolean;
+  };
+  analytics?: {
+    gaMeasurementId: string | null;
   };
   supportEmail: string;
   supportEmailIsPlaceholder: boolean;
@@ -54,6 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: () => api<SiteConfig>('/config'),
     staleTime: Infinity,
   });
+
+  useEffect(() => {
+    initAnalytics(config.data?.analytics?.gaMeasurementId);
+  }, [config.data?.analytics?.gaMeasurementId]);
 
   const value = useMemo<AuthState>(
     () => ({

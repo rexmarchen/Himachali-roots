@@ -1034,12 +1034,13 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
           <div>
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand/80">Explore the shelves</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
-              <li><Link to="/himalayan-handmade-products" className="hover:text-sand transition-colors">Himalayan Handmade Pillar</Link></li>
               <li><Link to="/shop" className="hover:text-sand transition-colors">All products</Link></li>
-              <li><Link to="/gi-tagged" className="hover:text-sand transition-colors">Verified GI Tagged</Link></li>
-              <li><Link to="/categories/shawls-and-weaves" className="hover:text-sand transition-colors">Shawls &amp; Handlooms</Link></li>
-              <li><Link to="/categories/pantry-and-preserves" className="hover:text-sand transition-colors">Mountain Pantry &amp; Honey</Link></li>
-              <li><Link to="/makers" className="hover:text-sand transition-colors">Meet the makers</Link></li>
+              <li><Link to="/categories/shawls-and-weaves" className="hover:text-sand transition-colors">Winter Shawls &amp; Stoles</Link></li>
+              <li><Link to="/categories/winter-accessories" className="hover:text-sand transition-colors">Wool Mufflers &amp; Warmers</Link></li>
+              <li><Link to="/categories/caps-and-headwear" className="hover:text-sand transition-colors">Himachali Topis &amp; Caps</Link></li>
+              <li><Link to="/categories/fruits-and-fresh-produce" className="hover:text-sand transition-colors">Kinnaur Apples &amp; Oranges</Link></li>
+              <li><Link to="/categories/dry-fruit-and-nuts" className="hover:text-sand transition-colors">Chamba Kagzi Walnuts</Link></li>
+              <li><Link to="/makers" className="hover:text-sand transition-colors">Meet the sellers</Link></li>
               <li><Link to="/sourcing" className="hover:text-sand transition-colors">The Sourcing Standard</Link></li>
             </ul>
           </div>

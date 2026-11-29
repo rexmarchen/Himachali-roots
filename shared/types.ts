@@ -315,6 +315,40 @@ export interface Category {
   parentId: string | null;
   imageUrl: string | null;
   productCount?: number;
+  seoTitle?: string | null;
+  seoMetaDescription?: string | null;
+  primaryKeyword?: string | null;
+  seoIntroCopy?: string | null;
+}
+
+export interface ManagedBlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  primaryKeyword: string | null;
+  category: string;
+  author: {
+    name: string;
+    role: string;
+    avatar: string;
+  };
+  publishedAt: string;
+  readTime: string;
+  coverImage: string;
+  coverAlt: string;
+  summary: string;
+  content: string;
+  relatedProductSlugs: string[];
+  relatedCategorySlugs: string[];
+  tags: string[];
+  faqs: { question: string; answer: string }[];
+  status: 'draft' | 'published' | 'archived';
+  isFeatured: boolean;
+  seoNoindex: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type ProductTechnique =
@@ -463,6 +497,11 @@ export interface ProductDetail extends ProductSummary {
     serviceablePincodes?: string[];
     deliveryChargePaise?: number | null;
   };
+  seoTitle?: string | null;
+  seoMetaDescription?: string | null;
+  primaryKeyword?: string | null;
+  seoCanonicalUrl?: string | null;
+  seoNoindex?: boolean;
 }
 
 export interface Review {

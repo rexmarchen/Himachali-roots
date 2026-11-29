@@ -175,6 +175,7 @@ export const env = {
   seo: {
     googleSiteVerification: (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim(),
     sameAs: list(process.env.ORGANIZATION_SAME_AS),
+    gaMeasurementId: (process.env.GA_MEASUREMENT_ID ?? process.env.VITE_GA_MEASUREMENT_ID ?? '').trim(),
   },
   logLevel: process.env.LOG_LEVEL ?? 'info',
 } as const;

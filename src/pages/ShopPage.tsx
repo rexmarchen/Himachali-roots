@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Category, Paged, ProductSummary } from '@shared/types';
@@ -13,6 +13,7 @@ import {
   SHOP_SEO_TITLE,
 } from '@shared/seo';
 import { ApiError, api } from '@/lib/api';
+import { trackViewItemList } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { ProductGrid } from '@/components/ProductCard';
@@ -147,11 +148,18 @@ export function ShopPage() {
   const shopPageDescription = isUnknownCategory
     ? SHOP_SEO_DESCRIPTION
     : activeCategory
-      ? cleanSeoText(activeCategory.description) ||
+      ? cleanSeoText(activeCategory.seoMetaDescription, 160) ||
+        cleanSeoText(activeCategory.description, 160) ||
         buildCategoryFallbackDescription({ name: activeCategory.name, slug: activeCategory.slug })
       : SHOP_SEO_DESCRIPTION;
 
   const isShopNotFound = products.error instanceof ApiError && products.error.status === 404;
+
+  useEffect(() => {
+    if (products.data?.items?.length) {
+      trackViewItemList(activeCategory ? activeCategory.name : q ? `Search: ${q}` : 'All Products', products.data.items);
+    }
+  }, [activeCategory, products.data?.items, q]);
 
   usePageMeta({
     enabled: !products.isLoading && (!products.isError || isShopNotFound),
@@ -160,7 +168,11 @@ export function ShopPage() {
       : q
         ? `Search results for “${q}” | Dear Hills`
         : activeCategory
-          ? buildCategorySeoTitle({ name: activeCategory.name, slug: activeCategory.slug })
+          ? buildCategorySeoTitle({
+              name: activeCategory.name,
+              slug: activeCategory.slug,
+              seoTitle: activeCategory.seoTitle,
+            })
           : SHOP_SEO_TITLE,
     description: shopPageDescription,
     canonicalPath: isUnknownCategory
@@ -177,14 +189,25 @@ export function ShopPage() {
           '@graph': [
             {
               '@type': 'CollectionPage',
-              name: activeCategory
-                ? `${activeCategory.name} — Authentic Himachal Collection`
-                : SHOP_SEO_COLLECTION_NAME,
+              name: activeCategory ? `${activeCategory.name} | Dear Hills` : SHOP_SEO_COLLECTION_NAME,
               url: canonicalCategorySlug
                 ? `https://www.dearhills.in/categories/${encodeURIComponent(canonicalCategorySlug)}`
                 : 'https://www.dearhills.in/shop',
               description: shopPageDescription,
             },
+            ...(products.data?.items?.length
+              ? [
+                  {
+                    '@type': 'ItemList',
+                    itemListElement: products.data.items.slice(0, 24).map((item, idx) => ({
+                      '@type': 'ListItem',
+                      position: idx + 1,
+                      name: item.name,
+                      url: `https://www.dearhills.in/shop/${item.slug}`,
+                    })),
+                  },
+                ]
+              : []),
             {
               '@type': 'BreadcrumbList',
               itemListElement: [
@@ -202,12 +225,18 @@ export function ShopPage() {
   return (
     <div className="mx-auto max-w-[88rem] px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 lg:py-12">
       <div className="hidden sm:block">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shop' }]} />
+        <Breadcrumbs
+          items={
+            activeCategory
+              ? [{ label: 'Home', to: '/' }, { label: 'Shop', to: '/shop' }, { label: activeCategory.name }]
+              : [{ label: 'Home', to: '/' }, { label: 'Shop' }]
+          }
+        />
       </div>
       <div className="md:hidden mb-3 rounded-2xl bg-gradient-to-r from-[#0F4C3A] via-[#14634E] to-[#1D7A60] p-4 text-white shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200">
-            {q ? `Search: “${q}”` : activeCategory ? 'Category Shelf' : 'Himalayan Catalogue'}
+            {q ? `Search: “${q}”` : activeCategory ? 'Category Shelf' : 'Dear Hills Catalogue'}
           </p>
           {products.data ? (
             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-white tabular-nums">
@@ -215,11 +244,11 @@ export function ShopPage() {
             </span>
           ) : null}
         </div>
-        <h1 className="mt-1 font-serif text-2xl font-medium leading-tight text-white">
-          {q ? 'Search results' : activeCategory ? activeCategory.name : 'All Authentic Goods'}
-        </h1>
+        <p className="mt-1 font-serif text-2xl font-medium leading-tight text-white" aria-hidden="true">
+          {q ? 'Search results' : activeCategory ? activeCategory.name : 'All Products'}
+        </p>
         <p className="mt-1 text-xs leading-relaxed text-emerald-50/90 line-clamp-2">
-          {activeCategory?.description || 'Direct dispatch from verified makers across Himachal, Ladakh, Uttarakhand, Kashmir & Sikkim.'}
+          {activeCategory?.description || 'Reviewed sellers and curated seasonal goods across Himachal Pradesh & India.'}
         </p>
       </div>
       <PageHeader
@@ -227,9 +256,9 @@ export function ShopPage() {
         eyebrow={q ? `Search results for “${q}”` : activeCategory ? 'Category Collection' : 'The Catalogue'}
         title={q ? 'Search the shelves' : activeCategory ? activeCategory.name : 'All Products'}
         lede={
-          activeCategory?.description
-            ? activeCategory.description
-            : 'Small-batch goods from reviewed Himalayan sellers. Prices include applicable taxes; shipping is calculated before checkout.'
+          activeCategory?.seoIntroCopy ||
+          activeCategory?.description ||
+          'Reviewed listings with transparent materials, regional origin disclosures, and calculated delivery rates before checkout.'
         }
       />
 
@@ -462,6 +491,8 @@ export function ShopPage() {
                     <img
                       src={activeCategory.imageUrl}
                       alt={activeCategory.name}
+                      width={112}
+                      height={112}
                       className="h-24 w-24 sm:h-28 sm:w-28 rounded-lg object-cover border border-line shadow-sm"
                     />
                   </div>
@@ -594,15 +625,19 @@ export function ShopPage() {
             />
           )}
 
-          <div className="mt-10 border-t border-line pt-5 text-[11px] leading-relaxed text-muted">
+          <div className="mt-10 border-t border-line pt-5 text-[11px] leading-relaxed text-muted space-y-2">
+            {activeCategory?.seoIntroCopy ? (
+              <p className="text-xs leading-relaxed text-ink/75">{activeCategory.seoIntroCopy}</p>
+            ) : null}
             {config?.devMode ? (
               <p className="mb-1">
                 Listings marked <Badge tone="terra">Demo data</Badge> are seeded development records, not live commerce.
               </p>
             ) : null}
             <p>
-              All products are reviewed before publication. Image attributions are listed on the{' '}
-              <Link to="/credits" className="underline underline-offset-2 hover:text-forest">credits page</Link>.
+              All products are reviewed before publication. Explore{' '}
+              <Link to="/blog" className="underline underline-offset-2 hover:text-forest">buying &amp; care guides</Link> or view{' '}
+              <Link to="/credits" className="underline underline-offset-2 hover:text-forest">image credits</Link>.
             </p>
           </div>
         </div>

@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicLayout } from '@/components/PublicLayout';
 import { RequireAdmin, RequireAuth, RequireSellerAccount } from '@/components/guards';
+import { trackPageView } from '@/lib/analytics';
 
 const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })));
 const ShopPage = lazy(() => import('@/pages/ShopPage').then((module) => ({ default: module.ShopPage })));
@@ -191,6 +192,9 @@ const AdminReviewsPage = lazy(() =>
 const AdminContentPage = lazy(() =>
   import('@/pages/AdminPages').then((module) => ({ default: module.AdminContentPage })),
 );
+const AdminBlogSeoPage = lazy(() =>
+  import('@/pages/AdminBlogSeoPage').then((module) => ({ default: module.AdminBlogSeoPage })),
+);
 const AdminCouponsPage = lazy(() =>
   import('@/pages/AdminPages').then((module) => ({ default: module.AdminCouponsPage })),
 );
@@ -218,9 +222,18 @@ function RouteFallback() {
   );
 }
 
+function AnalyticsTracker() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    trackPageView(`${pathname}${search}`);
+  }, [pathname, search]);
+  return null;
+}
+
 export function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
+      <AnalyticsTracker />
       <Routes>
         <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
@@ -245,6 +258,8 @@ export function App() {
         <Route path="regions/:region/:subject" element={<RegionCraftComboPage />} />
         <Route path="crafts/:craft" element={<CraftHubPage />} />
         <Route path="journal" element={<Navigate to="/blog" replace />} />
+        <Route path="blogs" element={<Navigate to="/blog" replace />} />
+        <Route path="blogs/:slug" element={<Navigate to="/blog" replace />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="sourcing" element={<SourcingPage />} />
         <Route path="faq" element={<FaqPage />} />
@@ -323,6 +338,7 @@ export function App() {
             <Route path="customers" element={<AdminCustomersPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="content" element={<AdminContentPage />} />
+            <Route path="blog" element={<AdminBlogSeoPage />} />
             <Route path="coupons" element={<AdminCouponsPage />} />
             <Route path="campaigns" element={<AdminCampaignsPage />} />
             <Route path="support" element={<AdminSupportPage />} />

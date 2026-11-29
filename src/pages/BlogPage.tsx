@@ -1,8 +1,9 @@
 import { useState, useMemo, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import type { Paged, ProductSummary } from '@shared/types';
-import { ALL_JOURNAL_POSTS, HIMALAYAN_GUIDES, findJournalPostBySlug, isGuidePost } from '@shared/guides';
+import type { ManagedBlogPost, Paged, ProductSummary } from '@shared/types';
+import { BLOG_POSTS } from '@shared/blog';
+import { HIMALAYAN_GUIDES, findJournalPostBySlug, isGuidePost } from '@shared/guides';
 import { BRAND_NAME, fitSeoDescription, fitSeoTitle } from '@shared/seo';
 import { api } from '@/lib/api';
 import { parseMarkdownBlocks } from '@/lib/blogMarkdown';
@@ -36,11 +37,20 @@ const CATEGORY_LABELS: Record<string, string> = {
   'cold-pressed-oils': 'Cold-Pressed Oils',
   'pulses-and-staples': 'Mountain Pulses & Staples',
   knitwear: 'Warm Knitwear',
+  'winter-accessories': 'Winter Accessories',
   'caps-and-headwear': 'Himachali Caps',
   'crafts-and-handicrafts': 'Handmade Crafts & Handicrafts',
   'traditional-goods-and-essentials': 'Traditional Himachali Products',
   gifting: 'Curated Gifting',
 };
+
+function headingAnchorId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
 
 function renderInlineMarkdown(text: string): ReactNode[] {
   const tokens: ReactNode[] = [];
@@ -102,30 +112,39 @@ export function BlogIndexPage() {
   const isGuidesIndex = location.pathname.startsWith('/guides');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const dataset = isGuidesIndex ? HIMALAYAN_GUIDES : ALL_JOURNAL_POSTS;
+  const dbBlogQuery = useQuery({
+    queryKey: ['public-blog-posts'],
+    queryFn: () => api<{ posts: ManagedBlogPost[] }>('/blog'),
+    enabled: !isGuidesIndex,
+    staleTime: 60_000,
+  });
+
+  const dataset = useMemo(() => {
+    if (isGuidesIndex) return HIMALAYAN_GUIDES;
+    const dbPosts = dbBlogQuery.data?.posts;
+    const journalPosts = dbPosts && dbPosts.length > 0 ? dbPosts : BLOG_POSTS;
+    return [...journalPosts, ...HIMALAYAN_GUIDES];
+  }, [dbBlogQuery.data?.posts, isGuidesIndex]);
+
+  const indexTitle = isGuidesIndex
+    ? `Himalayan Craft & Heritage Guides | ${BRAND_NAME}`
+    : `Mountain Journal & Buying Guides | ${BRAND_NAME}`;
+  const indexDesc = isGuidesIndex
+    ? 'Comprehensive craft, origin and GI verification guides across Kullu, Kinnaur, Kangra, Chamba, Ladakh, Uttarakhand, Sikkim and Darjeeling.'
+    : 'Practical shawl styling guides, winter fabric care, Kinnaur apple & Chamba walnut harvest stories, and buying tips from Dear Hills.';
 
   usePageMeta({
-    title: fitSeoTitle(
-      isGuidesIndex
-        ? `Himalayan Craft & Buying Guides | ${BRAND_NAME}`
-        : `Himalayan Journal & Guides | ${BRAND_NAME}`,
-      60,
-      BRAND_NAME,
-    ),
-    description: fitSeoDescription(
-      'Original guides across Pashmina, Kullu & Kinnauri shawls, GI tags, Himalayan honey, Kangra & Darjeeling tea, Aipan, Chamba rumal & wool care.',
-      158,
-    ),
+    title: fitSeoTitle(indexTitle, 60, BRAND_NAME),
+    description: fitSeoDescription(indexDesc, 158),
     canonicalPath: isGuidesIndex ? '/guides' : '/blog',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'Blog',
-          name: `${BRAND_NAME} Mountain Journal & Guides`,
+          name: isGuidesIndex ? `${BRAND_NAME} Himalayan Guides` : `${BRAND_NAME} Mountain Journal`,
           url: `https://www.dearhills.in${isGuidesIndex ? '/guides' : '/blog'}`,
-          description:
-            'Deep guides, craft heritage notes, and sourcing checks across all Indian Himalayan regions.',
+          description: fitSeoDescription(indexDesc, 158),
           publisher: {
             '@type': 'Organization',
             name: BRAND_NAME,
@@ -231,8 +250,11 @@ export function BlogIndexPage() {
               <img
                 src={post.coverImage}
                 alt={post.coverAlt}
+                width={640}
+                height={400}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
+                decoding="async"
               />
               <span className="absolute top-3 left-3 rounded-md bg-forest/90 backdrop-blur-xs px-2.5 py-1 text-[10.5px] font-medium text-paper">
                 {post.category}
@@ -261,6 +283,10 @@ export function BlogIndexPage() {
                   <img
                     src={post.author.avatar}
                     alt={post.author.name}
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="h-7 w-7 rounded-full object-cover border border-line"
                   />
                   <div className="text-[11px] font-sans">
@@ -292,9 +318,22 @@ export function BlogPostDetailPage() {
   const isGuideRoute = location.pathname.startsWith('/guides/');
   const [copied, setCopied] = useState(false);
 
-  const post = useMemo(() => {
+  const staticPost = useMemo(() => {
     return slug ? findJournalPostBySlug(slug) : undefined;
   }, [slug]);
+
+  const dbPostQuery = useQuery({
+    queryKey: ['public-blog-post', slug],
+    queryFn: () => api<{ post: ManagedBlogPost }>(`/blog/${encodeURIComponent(slug ?? '')}`),
+    enabled: Boolean(slug) && !isGuideRoute && (!staticPost || !isGuidePost(staticPost)),
+    retry: false,
+    staleTime: 60_000,
+  });
+
+  const post = useMemo(() => {
+    if (!isGuideRoute && dbPostQuery.data?.post) return dbPostQuery.data.post;
+    return staticPost;
+  }, [dbPostQuery.data?.post, isGuideRoute, staticPost]);
 
   const productsQuery = useQuery({
     queryKey: ['blog-related-products', slug],
@@ -325,6 +364,13 @@ export function BlogPostDetailPage() {
   }, [post, productsQuery.data]);
 
   const markdownBlocks = useMemo(() => (post ? parseMarkdownBlocks(post.content) : []), [post]);
+  const tocHeadings = useMemo(
+    () =>
+      markdownBlocks
+        .filter((b): b is Extract<typeof b, { type: 'heading' }> => b.type === 'heading' && b.level === 2)
+        .map((b) => ({ text: b.text, id: headingAnchorId(b.text) })),
+    [markdownBlocks],
+  );
 
   const routePrefix = isGuideRoute ? '/guides' : '/blog';
   const currentUrl = `https://www.dearhills.in${routePrefix}/${slug ?? ''}`;
@@ -407,8 +453,18 @@ export function BlogPostDetailPage() {
     image: post?.coverImage,
     ogType: 'article',
     jsonLd,
-    noindex: !post,
+    noindex: !post || ('seoNoindex' in post ? Boolean(post.seoNoindex) : false),
+    enabled: isGuideRoute || Boolean(staticPost) || !dbPostQuery.isLoading,
   });
+
+  if (!post && !isGuideRoute && dbPostQuery.isLoading) {
+    return (
+      <div className="mx-auto max-w-[56rem] px-4 py-12 sm:px-6">
+        <div className="h-8 w-2/3 mx-auto animate-pulse rounded bg-sand/40" />
+        <div className="mt-8 aspect-[16/9] w-full animate-pulse rounded-2xl bg-sand/30" />
+      </div>
+    );
+  }
 
   if (!post) {
     return <Navigate to={routePrefix} replace />;
@@ -454,6 +510,8 @@ export function BlogPostDetailPage() {
             <img
               src={post.author.avatar}
               alt={post.author.name}
+              width={32}
+              height={32}
               className="h-8 w-8 rounded-full object-cover border border-line"
             />
             <span className="font-medium text-forest">{post.author.name}</span>
@@ -470,9 +528,31 @@ export function BlogPostDetailPage() {
         <img
           src={post.coverImage}
           alt={post.coverAlt}
+          width={1200}
+          height={675}
+          fetchPriority="high"
+          decoding="sync"
           className="h-full w-full object-cover"
         />
       </div>
+
+      {tocHeadings.length >= 2 ? (
+        <nav
+          aria-label="Article table of contents"
+          className="mt-6 max-w-3xl mx-auto rounded-xl border border-line bg-surface p-4 sm:p-5"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-terra">In this guide</p>
+          <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2 text-xs sm:text-[13px] text-forest">
+            {tocHeadings.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} className="hover:text-terra hover:underline underline-offset-2">
+                  → {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       {isGuidePost(post) && post.factCheckRequired ? (
         <div className="mt-6 max-w-3xl mx-auto rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-3 text-xs leading-relaxed text-amber-950">
@@ -489,7 +569,8 @@ export function BlogPostDetailPage() {
               return (
                 <h2
                   key={i}
-                  className="mt-10 mb-4 font-serif text-2xl sm:text-3xl font-medium text-forest border-b border-line pb-2"
+                  id={headingAnchorId(block.text)}
+                  className="scroll-mt-24 mt-10 mb-4 font-serif text-2xl sm:text-3xl font-medium text-forest border-b border-line pb-2"
                 >
                   {renderInlineMarkdown(block.text)}
                 </h2>

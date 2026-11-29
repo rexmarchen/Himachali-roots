@@ -160,11 +160,14 @@ function CinematicHero() {
     return () => media.removeEventListener('change', onChange);
   }, []);
 
-  /* Preload next slide */
+  /* Preload next slide after initial paint/LCP window so bandwidth stays free */
   useEffect(() => {
-    const next = HERO_SLIDES[(current + 1) % HERO_SLIDES.length];
-    const preload = new Image();
-    preload.src = next.src;
+    const timer = window.setTimeout(() => {
+      const next = HERO_SLIDES[(current + 1) % HERO_SLIDES.length];
+      const preload = new Image();
+      preload.src = next.id === 'himachali-cottage-sunrise' ? '/images/home/himalayan-cottage-sunrise-closing-1024.webp' : next.src;
+    }, 3500);
+    return () => window.clearTimeout(timer);
   }, [current]);
 
   const goTo = (index: number) => setCurrent((index + HERO_SLIDES.length) % HERO_SLIDES.length);
@@ -204,20 +207,38 @@ function CinematicHero() {
                 active ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
               }`}
             >
-              <img
-                src={item.src}
-                srcSet={item.srcSet}
-                sizes="100vw"
-                alt={item.alt}
-                width={1920}
-                height={1080}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : 'low'}
-                decoding={index === 0 ? 'sync' : 'async'}
-                className={`h-full w-full object-cover object-center ${
-                  active && !reducedMotion ? 'kenburns-active' : ''
-                }`}
-              />
+              {item.srcSet?.includes('.webp') ? (
+                <picture>
+                  <source type="image/webp" srcSet={item.srcSet} sizes="100vw" />
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    width={1920}
+                    height={1080}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    decoding={index === 0 ? 'sync' : 'async'}
+                    className={`h-full w-full object-cover object-center ${
+                      active && !reducedMotion ? 'kenburns-active' : ''
+                    }`}
+                  />
+                </picture>
+              ) : (
+                <img
+                  src={item.src}
+                  srcSet={item.srcSet}
+                  sizes="100vw"
+                  alt={item.alt}
+                  width={1920}
+                  height={1080}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  decoding={index === 0 ? 'sync' : 'async'}
+                  className={`h-full w-full object-cover object-center ${
+                    active && !reducedMotion ? 'kenburns-active' : ''
+                  }`}
+                />
+              )}
             </div>
           );
         })}
@@ -248,7 +269,7 @@ function CinematicHero() {
           </h1>
 
           <p className="mt-2.5 max-w-xl text-[14px] min-[375px]:text-[15px] font-light leading-relaxed text-white/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.6)] sm:mt-4 sm:text-lg lg:text-xl lg:max-w-2xl">
-            Handwoven wool, GI-verified crafts, wild mountain honey, and organic teas from artisans across Himachal Pradesh, Uttarakhand, Kashmir, Ladakh, Sikkim, Arunachal, and Darjeeling.
+            Curated winter wool shawls, stoles, mufflers, traditional Himachali topis, crisp Kinnaur apples, Kangra Santra oranges, and Chamba Kagzi walnuts — direct seller specifications across India.
           </p>
 
           <div className="mt-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
@@ -496,7 +517,7 @@ function MobileQuickCategoryStrip() {
         {tiles.map((tile) => (
           <Link key={tile.to} to={tile.to} className="group flex w-[62px] shrink-0 flex-col items-center gap-1.5 text-center">
             <div className={`relative h-14 w-14 overflow-hidden rounded-2xl border-2 p-0.5 shadow-2xs transition-transform active:scale-95 ${tile.ring}`}>
-              <img src={tile.image} alt="" className="h-full w-full rounded-[11px] object-cover" loading="eager" />
+              <img src={tile.image} alt="" width={56} height={56} className="h-full w-full rounded-[11px] object-cover" loading="eager" />
               {tile.badge ? (
                 <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-600 px-1.5 py-0.2 text-[8px] font-extrabold text-white shadow">
                   {tile.badge}
@@ -516,13 +537,14 @@ const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
   'fruits-and-fresh-produce': { image: '/images/home/apple-orchard-1100.jpg', tag: 'Orchard Fresh' },
   'crafts-and-handicrafts': { image: '/images/home/himalayan-artisan-workshop.jpg', tag: 'Handcrafted' },
   'traditional-goods-and-essentials': { image: '/images/editorial-terrace.jpg', tag: 'Himalayan' },
-  'shawls-and-weaves': { image: '/images/home/himalayan-textile-craftsmanship.webp', tag: 'Handloom' },
-  knitwear: { image: '/images/product-socks.jpg', tag: 'Pure Wool' },
+  'shawls-and-weaves': { image: '/images/own/dh-own-ows-01-1.jpg', tag: 'Winter Wraps' },
+  'winter-accessories': { image: '/images/own/dh-own-cmm-04-1.jpg', tag: 'Mufflers & Warmers' },
+  knitwear: { image: '/images/product-socks.jpg', tag: 'Woollen Layers' },
   'tea-and-infusions': { image: '/images/product-tea.jpg', tag: 'High Altitude' },
   'pantry-and-preserves': { image: '/images/product-honey.jpg', tag: 'Raw & Natural' },
-  'dry-fruit-and-nuts': { image: '/images/home/himalayan-harvest-lifestyle.webp', tag: 'Mountain Harvest' },
+  'dry-fruit-and-nuts': { image: '/images/produce/akhroat.jpg', tag: 'Mountain Harvest' },
   'pulses-and-staples': { image: '/images/product-rajma.jpg', tag: 'Natural Farming' },
-  'caps-and-headwear': { image: '/images/product-cap.jpg', tag: 'Traditional' },
+  'caps-and-headwear': { image: '/images/select/dh-sel-gmk-05-1.jpg', tag: 'Himachali Topis' },
   'cold-pressed-oils': { image: '/images/product-oil.jpg', tag: 'Wood-Pressed' },
   gifting: { image: '/images/maker-food.jpg', tag: 'Curated' },
 };
@@ -543,7 +565,7 @@ function CategoryCollectionSection({ categories }: { categories: Category[] }) {
             </p>
             <h2 className="mt-1.5 sm:mt-3 font-serif text-xl font-semibold md:font-normal text-forest sm:text-4xl">Shop by category</h2>
             <p className="mt-1 hidden sm:block text-sm text-muted">
-              Organised by craft discipline — handloom woolens, teas, honey, and mountain pantry staples.
+              Winter shawls, stoles, mufflers, traditional Himachali caps, fresh mountain fruit &amp; Chamba walnuts.
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 sm:block">
@@ -575,7 +597,10 @@ function CategoryCollectionSection({ categories }: { categories: Category[] }) {
                 >
                   <img
                     src={visual.image}
-                    alt={category.name}
+                    alt={`${category.name} collection on Dear Hills`}
+                    width={480}
+                    height={360}
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     loading="lazy"
                   />
@@ -640,8 +665,11 @@ function MakersCelebrationSection({ makers, totalCount }: { makers: MakerSummary
                   {maker.imageUrl ? (
                     <img
                       src={maker.imageUrl}
-                      alt={`Artisan work by ${maker.name}`}
+                      alt={`Storefront highlights for ${maker.name}`}
+                      width={480}
+                      height={360}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   ) : (
@@ -856,7 +884,9 @@ function SourcingStandardSection() {
                   />
                   <img
                     src="/images/home/himalayan-textile-craftsmanship.jpg"
-                    alt="Close-up macro of traditional handwoven Himalayan wool textile patterns and natural yarns"
+                    alt="Close-up texture of patterned winter wool weaves and traditional borders"
+                    width={360}
+                    height={240}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover editorial-card-zoom"
@@ -864,9 +894,9 @@ function SourcingStandardSection() {
                 </picture>
               </div>
               <div className="min-w-0">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-terra">Material Authenticity</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-terra">Material Clarity</p>
                 <p className="text-xs text-ink/80 mt-1 leading-relaxed">
-                  Pure Himalayan sheep wool, natural botanical dyes, and handloom weaves — certified with documented workshop origins.
+                  Every listing discloses yarn, grade, net weight, and origin details plainly — no exaggerated certifications without evidence on file.
                 </p>
               </div>
             </div>
@@ -1880,7 +1910,12 @@ export function HomePage() {
             <span className="hidden md:inline">·</span>
             <Link to="/crafts/aipan-art" className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 md:border-0 md:bg-transparent md:p-0 hover:text-forest md:underline">Aipan Art</Link>
             <span className="hidden md:inline">·</span>
-            <Link to="/guides" className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 md:border-0 md:bg-transparent md:p-0 hover:text-forest md:underline font-semibold text-amber-900 md:text-forest">Buying &amp; Craft Guides</Link>
+              <Link to="/blog" className="link-underline text-xs font-bold uppercase tracking-wider text-forest">
+                Mountain Journal &amp; Style Guides →
+              </Link>
+              <Link to="/guides" className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 md:border-0 md:bg-transparent md:p-0 hover:text-forest md:underline font-semibold text-amber-900 md:text-forest">
+                Buying &amp; Craft Guides
+              </Link>
           </div>
         </div>
       </section>

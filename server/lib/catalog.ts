@@ -418,6 +418,11 @@ export function getProduct(db: Db, slug: string): ProductDetail {
     returnPolicy: formatPublicReturnPolicy(
       row as { return_policy_override?: string | null; return_window_days?: number | null; return_shipping_bearer?: string | null },
     ),
+    seoTitle: (row as { seo_title?: string | null }).seo_title ?? null,
+    seoMetaDescription: (row as { seo_meta_description?: string | null }).seo_meta_description ?? null,
+    primaryKeyword: (row as { primary_keyword?: string | null }).primary_keyword ?? null,
+    seoCanonicalUrl: (row as { seo_canonical_url?: string | null }).seo_canonical_url ?? null,
+    seoNoindex: (row as { seo_noindex?: number }).seo_noindex === 1,
     shippingEstimate: (() => {
       const s = buildPublicProductShippingSummary(
         row as { fulfilment_method?: string | null; handling_days?: number | null; shipping_config_json?: string | null },
@@ -444,10 +449,15 @@ export function listCategories(db: Db): Category[] {
     description: string | null;
     parent_id: string | null;
     image_url: string | null;
+    seo_title: string | null;
+    seo_meta_description: string | null;
+    primary_keyword: string | null;
+    seo_intro_copy: string | null;
     product_count: number;
   }>(
     db,
     `SELECT c.id, c.name, c.slug, c.description, c.parent_id, c.image_url,
+            c.seo_title, c.seo_meta_description, c.primary_keyword, c.seo_intro_copy,
             (SELECT COUNT(*) FROM products p
               JOIN seller_profiles s ON s.id = p.seller_id
              WHERE p.category_id = c.id AND p.status = 'approved' AND s.status = 'approved'
@@ -461,6 +471,10 @@ export function listCategories(db: Db): Category[] {
     parentId: row.parent_id,
     imageUrl: row.image_url,
     productCount: row.product_count,
+    seoTitle: row.seo_title,
+    seoMetaDescription: row.seo_meta_description,
+    primaryKeyword: row.primary_keyword,
+    seoIntroCopy: row.seo_intro_copy,
   }));
 }
 

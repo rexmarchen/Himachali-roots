@@ -85,6 +85,7 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
                 'https://accounts.google.com',
                 'https://checkout.razorpay.com',
                 'https://cdn.razorpay.com',
+                ...(env.seo.gaMeasurementId ? ['https://www.googletagmanager.com'] : []),
               ],
               'style-src': ["'self'", "'unsafe-inline'"],
               'img-src': ["'self'", 'data:', 'https:'],
@@ -96,6 +97,9 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
                 'https://lumberjack.razorpay.com',
                 'https://checkout.razorpay.com',
                 'https://cdn.razorpay.com',
+                ...(env.seo.gaMeasurementId
+                  ? ['https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com']
+                  : []),
               ],
               'frame-src': [
                 'https://accounts.google.com',
@@ -270,6 +274,35 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
       const redirectTarget = resolveSlugRedirect(db, req.path);
       if (redirectTarget) {
         res.redirect(301, redirectTarget);
+        return;
+      }
+      // Clean canonical 301 redirects for legacy plural/singular URL variants
+      const legacyPath = req.path.replace(/\/+$/, '') || '/';
+      if (legacyPath === '/blogs' || legacyPath === '/journal') {
+        res.redirect(301, '/blog');
+        return;
+      }
+      if (legacyPath.startsWith('/blogs/')) {
+        res.redirect(301, `/blog/${legacyPath.slice('/blogs/'.length)}`);
+        return;
+      }
+      if (legacyPath.startsWith('/products/')) {
+        res.redirect(301, `/shop/${legacyPath.slice('/products/'.length)}`);
+        return;
+      }
+      if (legacyPath.startsWith('/category/')) {
+        res.redirect(301, `/categories/${legacyPath.slice('/category/'.length)}`);
+        return;
+      }
+      const legacyBlogRedirects: Record<string, string> = {
+        '/blog/best-himachali-products-to-buy-online': '/blog/how-to-choose-winter-shawl-or-stole-india-guide',
+        '/blog/kullu-vs-kinnauri-shawl-difference': '/blog/how-to-choose-winter-shawl-or-stole-india-guide',
+        '/blog/famous-authentic-gifts-from-himachal-pradesh': '/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
+        '/blog/how-to-identify-authentic-pahadi-honey': '/blog/kinnaur-apples-kangra-oranges-chamba-walnuts-harvest-guide',
+        '/blog/kangra-orthodox-tea-first-flush-guide': '/blog/winter-mufflers-stoles-care-and-styling-guide',
+      };
+      if (legacyBlogRedirects[legacyPath]) {
+        res.redirect(301, legacyBlogRedirects[legacyPath]);
         return;
       }
       const indexPath = path.join(dist, 'index.html');

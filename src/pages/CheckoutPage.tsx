@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Address, OrderView } from '@shared/types';
 import { FLAT_SHIPPING_PAISE, formatINR } from '@shared/types';
 import { api, ApiError, errorFields, errorMessage } from '@/lib/api';
+import { trackBeginCheckout, trackPurchase } from '@/lib/analytics';
 import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -196,6 +197,19 @@ export function CheckoutPage() {
   };
 
   const handleConfirmed = (order: OrderView) => {
+    trackPurchase(
+      order.orderNumber,
+      order.totalPaise,
+      order.shippingPaise,
+      order.sellerOrders.flatMap((so) =>
+        so.items.map((item) => ({
+          productId: item.sku || item.id,
+          name: item.name,
+          pricePaise: item.unitPricePaise,
+          quantity: item.quantity,
+        })),
+      ),
+    );
     setCreated(null);
     setOrderError(null);
     setConfirmedOrder(order);
@@ -329,6 +343,17 @@ export function CheckoutPage() {
       } finally {
         setCouponChecking(false);
       }
+    }
+    if (cart?.lines.length) {
+      trackBeginCheckout(
+        cart.lines.map((line) => ({
+          productId: line.productId,
+          name: line.name,
+          pricePaise: line.unitPricePaise,
+          quantity: line.quantity,
+        })),
+        cart.subtotalPaise + cart.shippingEstimatePaise,
+      );
     }
     goToStage(3);
   };

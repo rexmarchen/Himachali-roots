@@ -334,18 +334,20 @@ export function PageHeader({
   lede,
   actions,
   className = '',
+  as: Heading = 'h1',
 }: {
   eyebrow?: string;
   title: string;
   lede?: string;
   actions?: ReactNode;
   className?: string;
+  as?: 'h1' | 'h2' | 'p';
 }) {
   return (
     <div className={`flex flex-col gap-5 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between ${className}`}>
       <div className="max-w-2xl">
         {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
-        <h1 className="text-3xl leading-[1.08] sm:text-4xl">{title}</h1>
+        <Heading className="text-3xl leading-[1.08] sm:text-4xl font-serif font-normal text-forest">{title}</Heading>
         {lede ? <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">{lede}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div> : null}

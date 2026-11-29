@@ -35,7 +35,7 @@ import {
   DEMO_SELLER_SQL,
 } from '../lib/seo.js';
 import { buildProductFallbackDescription } from '../../shared/seo.js';
-import { BLOG_POSTS } from '../../shared/blog.js';
+import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
 
 function optInt(value: unknown): number | undefined {
@@ -468,6 +468,19 @@ export function publicRouter(db: Db): Router {
     res.json({ policy: getPolicy(db, req.params.key) });
   });
 
+  router.get('/blog', (req, res) => {
+    const category = str(req.query.category);
+    const search = str(req.query.q);
+    const posts = listBlogPosts(db, { category, search });
+    res.json({ posts });
+  });
+
+  router.get('/blog/:slug', (req, res) => {
+    const post = getBlogPostBySlug(db, String(req.params.slug));
+    if (!post) throw notFound('Blog article not found.');
+    res.json({ post });
+  });
+
   router.get('/config', (_req, res) => {
     const payments = paymentProviderStatus();
     res.json({
@@ -479,6 +492,9 @@ export function publicRouter(db: Db): Router {
         flatRatePaise: env.flatShippingPaise,
       },
       cod: env.cod,
+      analytics: {
+        gaMeasurementId: env.seo.gaMeasurementId || null,
+      },
       supportEmail: env.smtp.supportEmail,
       supportEmailIsPlaceholder: env.smtp.supportEmail.endsWith('.example'),
       devMode: !env.isProduction,
@@ -769,6 +785,7 @@ export function sitemapRouter(db: Db): Router {
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
         WHERE p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
@@ -868,10 +885,13 @@ export function sitemapRouter(db: Db): Router {
           .join('');
         return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgTags}</url>`;
       }),
-      ...BLOG_POSTS.map((post) => {
-        const fullImg = toAbsolute(base, post.coverImage);
-        return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(post.publishedAt)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(post.title)}</image:title></image:image></url>`;
-      }),
+      ...listBlogPosts(db)
+        .filter((post) => !post.seoNoindex)
+        .map((post) => {
+          const fullImg = toAbsolute(base, post.coverImage);
+          const lastmod = (post.updatedAt || post.publishedAt).slice(0, 10);
+          return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(lastmod)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(post.title)}</image:title></image:image></url>`;
+        }),
       ...HIMALAYAN_GUIDES.map((guide) => {
         const fullImg = toAbsolute(base, guide.coverImage);
         return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(guide.title)}</image:title></image:image></url>`;
@@ -927,6 +947,7 @@ export function sitemapRouter(db: Db): Router {
          JOIN inventory i ON i.product_id = p.id
          LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND p.price_paise > 0

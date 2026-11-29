@@ -1,6 +1,7 @@
 import { queryAll, queryOne, type Db } from '../db.js';
 import { env } from '../env.js';
-import { findJournalPostBySlug } from '../../shared/guides.js';
+import { findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
+import { getBlogPostBySlug } from './blogStore.js';
 import { POLICY_KEYS } from '../../shared/content.js';
 import {
   BECOME_MAKER_SEO_DESCRIPTION,
@@ -143,8 +144,23 @@ function safeDecodeURIComponent(value: string): string {
   }
 }
 
-function shippingDetailsJsonLd(pricePaise: number) {
-  const rate = (shippingFor(pricePaise) / 100).toFixed(2);
+function shippingDetailsJsonLd(
+  pricePaise: number,
+  fulfilmentMethod?: string | null,
+  shippingConfigJson?: string | null,
+) {
+  let shippingPaise = shippingFor(pricePaise);
+  if (fulfilmentMethod === 'OWN_DELIVERY' && shippingConfigJson) {
+    try {
+      const cfg = JSON.parse(shippingConfigJson) as { deliveryChargePaise?: unknown };
+      if (typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise >= 0) {
+        shippingPaise = Math.round(cfg.deliveryChargePaise);
+      }
+    } catch {
+      // Fallback to default shipping rate
+    }
+  }
+  const rate = (shippingPaise / 100).toFixed(2);
   return {
     '@type': 'OfferShippingDetails',
     shippingRate: {
@@ -260,6 +276,13 @@ export function getSeoMetadata(
       gi_tagged: number;
       gi_name: string | null;
       gi_registration_ref: string | null;
+      fulfilment_method: string | null;
+      shipping_config_json: string | null;
+      seo_title: string | null;
+      seo_meta_description: string | null;
+      primary_keyword: string | null;
+      seo_canonical_url: string | null;
+      seo_noindex: number;
       category_name: string;
       category_slug: string;
       rating_average: number | null;
@@ -269,6 +292,8 @@ export function getSeoMetadata(
       `SELECT p.id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku,
               p.origin_place, p.materials, p.is_demo, p.region_slug, p.district_village,
               p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref,
+              p.fulfilment_method, p.shipping_config_json,
+              p.seo_title, p.seo_meta_description, p.primary_keyword, p.seo_canonical_url, COALESCE(p.seo_noindex, 0) AS seo_noindex,
               i.quantity - i.reserved_quantity AS stock,
               acp.promo_price_paise,
               s.business_name, s.slug AS seller_slug, COALESCE(NULLIF(p.region, ''), s.region) AS region, u.email AS seller_email,
@@ -342,8 +367,10 @@ export function getSeoMetadata(
       region: product.region,
       craftType: product.craft_type,
       materials: product.materials,
+      seoTitle: product.seo_title,
     });
     const description =
+      cleanSeoText(product.seo_meta_description, 160) ||
       cleanSeoText(product.short_description) ||
       cleanSeoText(product.description) ||
       buildProductFallbackDescription({
@@ -353,7 +380,13 @@ export function getSeoMetadata(
         originPlace: product.origin_place,
         region: product.region,
       });
-    const canonicalUrl = `${origin}/shop/${product.slug}`;
+    const rawCanonical = (product.seo_canonical_url ?? '').trim();
+    const canonicalUrl =
+      rawCanonical && rawCanonical.startsWith('/')
+        ? `${origin}${rawCanonical}`
+        : rawCanonical && /^https:\/\//i.test(rawCanonical)
+          ? rawCanonical
+          : `${origin}/shop/${product.slug}`;
 
     const isDemo = isDemoProductInput({
       isDemo: product.is_demo === 1,
@@ -450,7 +483,11 @@ export function getSeoMetadata(
           name: product.business_name,
           url: `${origin}/makers/${product.seller_slug}`,
         },
-        shippingDetails: shippingDetailsJsonLd(effectivePricePaise),
+        shippingDetails: shippingDetailsJsonLd(
+          effectivePricePaise,
+          product.fulfilment_method,
+          product.shipping_config_json,
+        ),
         hasMerchantReturnPolicy: merchantReturnPolicyJsonLd(),
       },
     };
@@ -496,7 +533,7 @@ export function getSeoMetadata(
       canonicalUrl,
       imageUrl: imageUrls[0],
       ogType: 'product',
-      noindex: isDemo,
+      noindex: isDemo || product.seo_noindex === 1,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -900,9 +937,13 @@ export function getSeoMetadata(
       slug: string;
       description: string | null;
       image_url: string | null;
+      seo_title: string | null;
+      seo_meta_description: string | null;
+      primary_keyword: string | null;
+      seo_intro_copy: string | null;
     }>(
       db,
-      'SELECT id, name, slug, description, image_url FROM categories WHERE slug = ? AND is_active = 1',
+      'SELECT id, name, slug, description, image_url, seo_title, seo_meta_description, primary_keyword, seo_intro_copy FROM categories WHERE slug = ? AND is_active = 1',
       categorySlug,
     );
 
@@ -954,12 +995,33 @@ export function getSeoMetadata(
     );
 
     const realProductCount = counts?.real_count ?? 0;
-    const title = buildCategorySeoTitle({ name: category.name, slug: category.slug });
+    const title = buildCategorySeoTitle({
+      name: category.name,
+      slug: category.slug,
+      seoTitle: category.seo_title,
+    });
     const description =
-      cleanSeoText(category.description) ||
+      cleanSeoText(category.seo_meta_description, 160) ||
+      cleanSeoText(category.description, 160) ||
       buildCategoryFallbackDescription({ name: category.name, slug: category.slug });
     const canonicalUrl = `${origin}/categories/${category.slug}`;
     const imageUrl = toAbsoluteUrl(origin, category.image_url, `${origin}/images/product-shawl.jpg`);
+    const categoryItems = queryAll<{ name: string; slug: string }>(
+      db,
+      `SELECT p.name, p.slug
+         FROM products p
+         JOIN seller_profiles s ON s.id = p.seller_id
+         LEFT JOIN users u ON u.id = s.user_id
+        WHERE p.category_id IN (${placeholders})
+          AND p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
+          AND s.status = 'approved'
+          AND s.store_status = 'active'
+          AND NOT ${DEMO_PRODUCT_SQL}
+        ORDER BY p.is_featured DESC, p.updated_at DESC
+        LIMIT 24`,
+      ...categoryIds,
+    );
 
     return {
       title,
@@ -973,10 +1035,23 @@ export function getSeoMetadata(
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: `${category.name} — Authentic Himachal Collection`,
+            name: `${category.name} | Dear Hills`,
             url: canonicalUrl,
             description,
           },
+          ...(categoryItems.length > 0
+            ? [
+                {
+                  '@type': 'ItemList',
+                  itemListElement: categoryItems.map((item, idx) => ({
+                    '@type': 'ListItem',
+                    position: idx + 1,
+                    name: item.name,
+                    url: `${origin}/shop/${item.slug}`,
+                  })),
+                },
+              ]
+            : []),
           breadcrumbList(origin, [
             { name: 'Home', path: '' },
             { name: 'Shop', path: '/shop' },
@@ -1161,7 +1236,9 @@ export function getSeoMetadata(
   if (blogMatch) {
     const isGuideRoute = normalizedPath.startsWith('/guides/');
     const slug = safeDecodeURIComponent(blogMatch[1]);
-    const post = findJournalPostBySlug(slug);
+    const post = isGuideRoute
+      ? findJournalPostBySlug(slug)
+      : (getBlogPostBySlug(db, slug) ?? findJournalPostBySlug(slug));
     if (!post) {
       return {
         title: `Story not found · ${BRAND_NAME}`,
@@ -1173,17 +1250,21 @@ export function getSeoMetadata(
       };
     }
 
-    const canonicalUrl = `${origin}/${isGuideRoute ? 'guides' : 'blog'}/${post.slug}`;
+    const useGuideCanonical = isGuideRoute && isGuidePost(post);
+    const canonicalPrefix = useGuideCanonical ? 'guides' : 'blog';
+    const canonicalUrl = `${origin}/${canonicalPrefix}/${post.slug}`;
     const imageUrl = toAbsoluteUrl(origin, post.coverImage, fallbackImage);
+    const modifiedAt = ('updatedAt' in post && post.updatedAt ? post.updatedAt : post.publishedAt);
+    const postNoindex = 'seoNoindex' in post ? Boolean(post.seoNoindex) : false;
 
     const graph: Array<Record<string, unknown>> = [
       {
         '@type': 'BlogPosting',
         headline: post.title,
-        description: post.metaDescription,
+        description: fitSeoDescription(post.metaDescription, 158),
         image: [imageUrl],
         datePublished: post.publishedAt,
-        dateModified: post.publishedAt,
+        dateModified: modifiedAt,
         keywords: post.tags.join(', '),
         author: {
           '@type': 'Person',
@@ -1207,8 +1288,8 @@ export function getSeoMetadata(
       },
       breadcrumbList(origin, [
         { name: 'Home', path: '' },
-        { name: isGuideRoute ? 'Himalayan Guides' : 'Mountain Journal', path: isGuideRoute ? '/guides' : '/blog' },
-        { name: post.title, path: `/${isGuideRoute ? 'guides' : 'blog'}/${post.slug}` },
+        { name: useGuideCanonical ? 'Himalayan Guides' : 'Mountain Journal', path: `/${canonicalPrefix}` },
+        { name: post.title, path: `/${canonicalPrefix}/${post.slug}` },
       ]),
     ];
 
@@ -1232,6 +1313,7 @@ export function getSeoMetadata(
       canonicalUrl,
       imageUrl,
       ogType: 'article',
+      noindex: postNoindex,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': graph,
@@ -1241,13 +1323,17 @@ export function getSeoMetadata(
 
   // 7. Blog / Guides Index: /blog, /journal, or /guides
   if (normalizedPath === '/blog' || normalizedPath === '/journal' || normalizedPath === '/guides') {
-    const canonicalUrl = normalizedPath === '/guides' ? `${origin}/guides` : `${origin}/blog`;
+    const isGuides = normalizedPath === '/guides';
+    const canonicalUrl = isGuides ? `${origin}/guides` : `${origin}/blog`;
+    const indexTitle = isGuides
+      ? `Himalayan Craft & Heritage Guides | ${BRAND_NAME}`
+      : `Mountain Journal & Buying Guides | ${BRAND_NAME}`;
+    const indexDesc = isGuides
+      ? 'Comprehensive craft, origin and GI verification guides across Kullu, Kinnaur, Kangra, Chamba, Ladakh, Uttarakhand, Sikkim and Darjeeling.'
+      : 'Practical shawl styling guides, winter fabric care, Kinnaur apple & Chamba walnut harvest stories, and buying tips from Dear Hills.';
     return {
-      title: fitSeoTitle(`Himalayan Guides & Craft Stories | ${BRAND_NAME}`, 60, BRAND_NAME),
-      description: fitSeoDescription(
-        'Original guides across Pashmina, Kullu & Kinnauri shawls, GI tags, Himalayan honey, Kangra & Darjeeling tea, Aipan, Chamba rumal & wool care.',
-        158,
-      ),
+      title: fitSeoTitle(indexTitle, 60, BRAND_NAME),
+      description: fitSeoDescription(indexDesc, 158),
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
@@ -1256,10 +1342,9 @@ export function getSeoMetadata(
         '@graph': [
           {
             '@type': 'Blog',
-            name: 'Dear Hills Mountain Journal',
+            name: isGuides ? 'Dear Hills Himalayan Guides' : 'Dear Hills Mountain Journal',
             url: canonicalUrl,
-            description:
-              'Stories, cultural guides, and sourcing notes from the high-altitude valleys of Himachal Pradesh.',
+            description: fitSeoDescription(indexDesc, 158),
             publisher: {
               '@type': 'Organization',
               name: BRAND_NAME,
@@ -1273,7 +1358,7 @@ export function getSeoMetadata(
           },
           breadcrumbList(origin, [
             { name: 'Home', path: '' },
-            { name: 'Mountain Journal', path: '/blog' },
+            { name: isGuides ? 'Himalayan Guides' : 'Mountain Journal', path: isGuides ? '/guides' : '/blog' },
           ]),
         ],
       },
@@ -1754,7 +1839,7 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
     try {
       if (new URL(seo.canonicalUrl).pathname === '/') {
         extraHeadTags.push(
-          '<link rel="preload" as="image" href="/images/home/himalayan-cottage-sunrise-closing.jpg" imagesrcset="/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w, /images/home/himalayan-cottage-sunrise-closing.webp 2048w" imagesizes="100vw" fetchpriority="high" />',
+          '<link rel="preload" as="image" href="/images/home/himalayan-cottage-sunrise-closing-1024.webp" imagesrcset="/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w, /images/home/himalayan-cottage-sunrise-closing.webp 2048w" imagesizes="100vw" type="image/webp" fetchpriority="high" />',
         );
       }
     } catch {
@@ -1779,7 +1864,7 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
   result = result.replace('</head>', () => `${tagsBlock}</head>`);
 
   if (!seo.noindex && result.includes('<div id="root"></div>')) {
-    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321"><h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/shawls-and-weaves">Handloom Shawls</a><a href="/categories/tea-and-infusions">Kangra Tea</a><a href="/categories/pantry-and-preserves">Pahadi Honey &amp; Pantry</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
+    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321"><h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
     result = result.replace('<div id="root"></div>', () => ssrFallback);
   }
 

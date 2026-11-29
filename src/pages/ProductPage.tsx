@@ -11,7 +11,9 @@ import {
   cleanSeoText,
   isDemoProductInput,
 } from '@shared/seo';
+import { BLOG_POSTS } from '@shared/blog';
 import { ApiError, api, errorMessage } from '@/lib/api';
+import { trackAddToCart, trackViewItem } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -158,12 +160,14 @@ export function ProductPage() {
   }, [slug]);
 
   useEffect(() => {
-    const productId = productQuery.data?.product.id;
-    if (!user?.id || !productId) return;
-    void api(`/account/recently-viewed/${encodeURIComponent(productId)}`, { method: 'POST' })
+    const product = productQuery.data?.product;
+    if (!product) return;
+    trackViewItem(product);
+    if (!user?.id) return;
+    void api(`/account/recently-viewed/${encodeURIComponent(product.id)}`, { method: 'POST' })
       .then(() => queryClient.invalidateQueries({ queryKey: ['account-recently-viewed'] }))
       .catch(() => {});
-  }, [user?.id, productQuery.data?.product.id, queryClient]);
+  }, [user?.id, productQuery.data?.product, queryClient]);
 
   // Track scroll position to show/hide the sticky buy bar
   useEffect(() => {
@@ -192,6 +196,9 @@ export function ProductPage() {
       });
     },
     onSuccess: async () => {
+      if (productQuery.data?.product) {
+        trackAddToCart(productQuery.data.product, quantity);
+      }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       toast.push(`${quantity} × ${productQuery.data?.product.name ?? 'item'} added to your bag.`);
     },
@@ -213,6 +220,9 @@ export function ProductPage() {
       });
     },
     onSuccess: async () => {
+      if (productQuery.data?.product) {
+        trackAddToCart(productQuery.data.product, quantity);
+      }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       navigate(user ? '/checkout' : `/login?next=${encodeURIComponent('/checkout')}`);
     },
@@ -254,7 +264,8 @@ export function ProductPage() {
       )
     : [fallbackProductImage];
   const metaDescription = metaProduct
-    ? cleanSeoText(metaProduct.shortDescription) ||
+    ? cleanSeoText(metaProduct.seoMetaDescription, 160) ||
+      cleanSeoText(metaProduct.shortDescription) ||
       cleanSeoText(metaProduct.description) ||
       buildProductFallbackDescription({
         name: metaProduct.name,
@@ -265,7 +276,7 @@ export function ProductPage() {
       })
     : isProductNotFound
       ? 'This listing may be paused, awaiting review, or removed.'
-      : 'Authentic Himachali goods from reviewed local makers and growers with verified provenance.';
+      : 'Reviewed winter shawls, traditional caps, and mountain produce on Dear Hills.';
   const metaTitle = metaProduct
     ? buildProductSeoTitle({
         name: metaProduct.name,
@@ -274,10 +285,11 @@ export function ProductPage() {
         region: metaProduct.region || metaProduct.seller?.region,
         craftType: metaProduct.craftType,
         materials: metaProduct.materials,
+        seoTitle: metaProduct.seoTitle,
       })
     : isProductNotFound
       ? `Listing not available · ${BRAND_NAME}`
-      : `Authentic Himalayan Product · ${BRAND_NAME}`;
+      : `Shop Product Details · ${BRAND_NAME}`;
 
   const productJsonLd = metaProduct
     ? {
@@ -461,18 +473,38 @@ export function ProductPage() {
   usePageMeta({
     title: metaTitle,
     description: metaDescription,
-    canonicalPath: metaProduct ? `/shop/${metaProduct.slug}` : slug ? `/shop/${encodeURIComponent(slug)}` : '/shop',
+    canonicalPath: metaProduct
+      ? metaProduct.seoCanonicalUrl || `/shop/${metaProduct.slug}`
+      : slug
+        ? `/shop/${encodeURIComponent(slug)}`
+        : '/shop',
     image: metaProduct?.images[0]?.url ?? null,
     ogType: 'product',
     jsonLd: productJsonLd,
-    noindex: isDemoListing || isProductNotFound,
+    noindex: isDemoListing || Boolean(metaProduct?.seoNoindex) || isProductNotFound,
     enabled: !productQuery.isLoading && (!productQuery.isError || isProductNotFound),
   });
 
   if (productQuery.isLoading) {
     return (
-      <div className="mx-auto flex min-h-[55vh] max-w-7xl items-center justify-center">
-        <Spinner className="h-7 w-7 text-forest" />
+      <div className="mx-auto max-w-7xl px-3.5 py-4 sm:py-8 sm:px-6 lg:px-8 lg:py-12 pb-28">
+        <div className="mb-4 h-4 w-48 animate-pulse rounded bg-sand/40" />
+        <div className="grid gap-6 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div>
+            <div className="aspect-square lg:aspect-[4/5] lg:max-h-[540px] w-full animate-pulse rounded-2xl sm:rounded-sm border border-line bg-sand/30" />
+            <div className="mt-3 flex gap-2">
+              <div className="h-16 w-16 animate-pulse rounded-sm bg-sand/30" />
+              <div className="h-16 w-16 animate-pulse rounded-sm bg-sand/30" />
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="h-4 w-40 animate-pulse rounded bg-sand/40" />
+            <div className="h-10 w-3/4 animate-pulse rounded bg-sand/40" />
+            <div className="h-4 w-full animate-pulse rounded bg-sand/30" />
+            <div className="h-12 w-36 animate-pulse rounded bg-sand/40" />
+            <div className="h-32 w-full animate-pulse rounded bg-sand/25" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -592,9 +624,20 @@ export function ProductPage() {
               >
                 <img
                   src={image.url}
-                  alt={buildProductImageAlt(product.name, product.region || product.seller.region, product.sellerName)}
+                  alt={
+                    image.alt && image.alt.trim().length > 10 && !/photograph$/i.test(image.alt.trim())
+                      ? image.alt
+                      : buildProductImageAlt(product.name, product.region || product.seller.region, product.sellerName, {
+                          categorySlug: product.categorySlug,
+                          originVerified: product.originVerified,
+                          materials: product.materials,
+                        })
+                  }
+                  width={800}
+                  height={1000}
                   loading="eager"
                   fetchPriority="high"
+                  decoding="sync"
                   className="h-full w-full object-cover transition-transform duration-500 sm:group-hover:scale-[1.02]"
                 />
               </button>
@@ -693,7 +736,15 @@ export function ProductPage() {
                     index === selectedImage ? 'border-forest ring-2 ring-forest/70' : 'border-line opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img
+                    src={item.url}
+                    alt={item.alt?.trim() || `${product.name} — view ${index + 1}`}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -1146,7 +1197,13 @@ export function ProductPage() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 {product.seller.logoUrl ? (
-                  <img src={product.seller.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-sm object-cover" />
+                  <img
+                    src={product.seller.logoUrl}
+                    alt={`${product.seller.name} storefront badge`}
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 shrink-0 rounded-sm object-cover"
+                  />
                 ) : null}
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Sold & dispatched by</p>
@@ -1469,13 +1526,51 @@ export function ProductPage() {
         ) : null}
       </section>
 
+      {/* Helpful Buying, Styling & Care Guides */}
+      {(() => {
+        const matchingGuides = BLOG_POSTS.filter(
+          (post) =>
+            post.relatedProductSlugs.includes(product.slug) ||
+            post.relatedCategorySlugs.includes(product.categorySlug),
+        ).slice(0, 3);
+        if (!matchingGuides.length) return null;
+        return (
+          <section className="mt-14 border-t border-line pt-10">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <p className="eyebrow-terra">Mountain Journal</p>
+                <h2 className="mt-1 font-serif text-2xl text-forest">Buying, Styling &amp; Care Guides</h2>
+              </div>
+              <Link to={`/categories/${product.categorySlug}`} className="text-xs font-semibold text-terra hover:underline">
+                Browse {product.categoryName} →
+              </Link>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {matchingGuides.map((post) => (
+                <Link
+                  key={post.id}
+                  to={`/blog/${post.slug}`}
+                  className="group rounded-sm border border-line bg-surface p-4 transition-colors hover:border-forest/40"
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-terra">{post.category}</p>
+                  <h3 className="mt-1.5 font-serif text-lg leading-snug text-forest group-hover:text-terra">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">{post.summary}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Related items */}
       {product.related.length ? (
         <section className="mt-16 border-t border-line pt-12">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-serif text-2xl text-forest">From the same mountain shelves</h2>
-            <Link to="/shop" className="text-xs font-semibold text-terra hover:underline">
-              View all catalogue →
+            <Link to={`/categories/${product.categorySlug}`} className="text-xs font-semibold text-terra hover:underline">
+              Explore {product.categoryName} →
             </Link>
           </div>
           <ProductGrid products={product.related} />
@@ -1492,7 +1587,13 @@ export function ProductPage() {
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 sm:gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               {image && (
-                <img src={image.url} alt="" className="hidden min-[380px]:block h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0" />
+                <img
+                  src={image.url}
+                  alt={image.alt?.trim() || `${product.name} thumbnail`}
+                  width={40}
+                  height={40}
+                  className="hidden min-[380px]:block h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0"
+                />
               )}
               <div className="min-w-0">
                 <p className="line-clamp-1 text-xs font-semibold text-slate-900 sm:text-forest">{product.name}</p>
@@ -1608,7 +1709,13 @@ export function ProductPage() {
                       index === selectedImage ? 'border-forest ring-2 ring-forest/70' : 'border-line opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={item.url} alt="" className="h-full w-full object-cover" />
+                    <img
+                      src={item.url}
+                      alt={item.alt?.trim() || `${product.name} — fullscreen thumbnail ${index + 1}`}
+                      width={56}
+                      height={56}
+                      className="h-full w-full object-cover"
+                    />
                   </button>
                 ))}
               </div>

@@ -150,6 +150,11 @@ function reconcileLegacySchema(db: Db): void {
     addColumn(db, 'products', 'return_policy_override', 'TEXT');
     addColumn(db, 'products', 'return_window_days', 'INTEGER');
     addColumn(db, 'products', 'return_shipping_bearer', 'TEXT');
+    addColumn(db, 'products', 'seo_title', 'TEXT');
+    addColumn(db, 'products', 'seo_meta_description', 'TEXT');
+    addColumn(db, 'products', 'primary_keyword', 'TEXT');
+    addColumn(db, 'products', 'seo_canonical_url', 'TEXT');
+    addColumn(db, 'products', 'seo_noindex', 'INTEGER NOT NULL DEFAULT 0');
   }
   if (tableExists(db, 'order_items')) {
     addColumn(db, 'order_items', 'fulfilment_method', "TEXT NOT NULL DEFAULT 'SHIPROCKET'");
@@ -187,6 +192,10 @@ function reconcileLegacySchema(db: Db): void {
     addColumn(db, 'return_requests', 'requested_amount_paise', 'INTEGER NOT NULL DEFAULT 0');
   }
   if (tableExists(db, 'categories')) {
+    addColumn(db, 'categories', 'seo_title', 'TEXT');
+    addColumn(db, 'categories', 'seo_meta_description', 'TEXT');
+    addColumn(db, 'categories', 'primary_keyword', 'TEXT');
+    addColumn(db, 'categories', 'seo_intro_copy', 'TEXT');
     const coreCats = [
       {
         id: 'cat_fruits_produce',
@@ -448,7 +457,61 @@ export function openDatabase(filename: string): Db {
 
   migrateDispatchGateSupport(db);
   markMigration(db, 21);
+
+  migrateSeoSystem(db);
+  markMigration(db, 22);
   return db;
+}
+
+/**
+ * Migration 22: Complete SEO & Content Management System schema (additive only).
+ * Adds custom per-product & per-category SEO fields (`seo_title`, `seo_meta_description`,
+ * `primary_keyword`, `seo_canonical_url`, `seo_noindex`, `seo_intro_copy`) and creates
+ * the `blog_posts` CMS table for SEO-driven Mountain Journal articles.
+ */
+function migrateSeoSystem(db: Db): void {
+  addColumn(db, 'products', 'seo_title', 'TEXT');
+  addColumn(db, 'products', 'seo_meta_description', 'TEXT');
+  addColumn(db, 'products', 'primary_keyword', 'TEXT');
+  addColumn(db, 'products', 'seo_canonical_url', 'TEXT');
+  addColumn(db, 'products', 'seo_noindex', 'INTEGER NOT NULL DEFAULT 0');
+
+  addColumn(db, 'categories', 'seo_title', 'TEXT');
+  addColumn(db, 'categories', 'seo_meta_description', 'TEXT');
+  addColumn(db, 'categories', 'primary_keyword', 'TEXT');
+  addColumn(db, 'categories', 'seo_intro_copy', 'TEXT');
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS blog_posts (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      meta_title TEXT NOT NULL,
+      meta_description TEXT NOT NULL,
+      primary_keyword TEXT,
+      category TEXT NOT NULL,
+      author_name TEXT NOT NULL DEFAULT 'Dear Hills Editorial Desk',
+      author_role TEXT NOT NULL DEFAULT 'Himachal Market & Craft Research',
+      author_avatar TEXT NOT NULL DEFAULT '/favicon-192x192.png',
+      published_at TEXT NOT NULL,
+      read_time TEXT NOT NULL DEFAULT '6 min read',
+      cover_image TEXT NOT NULL,
+      cover_alt TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      content TEXT NOT NULL,
+      related_product_slugs_json TEXT NOT NULL DEFAULT '[]',
+      related_category_slugs_json TEXT NOT NULL DEFAULT '[]',
+      tags_json TEXT NOT NULL DEFAULT '[]',
+      faqs_json TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')),
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      seo_noindex INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_blog_posts_status_pub ON blog_posts(status, published_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_blog_posts_cat ON blog_posts(category, status);
+  `);
 }
 
 /**

@@ -347,6 +347,10 @@ CREATE TABLE IF NOT EXISTS categories (
   parent_id TEXT REFERENCES categories(id),
   description TEXT,
   image_url TEXT,
+  seo_title TEXT,
+  seo_meta_description TEXT,
+  primary_keyword TEXT,
+  seo_intro_copy TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0,
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -410,6 +414,11 @@ CREATE TABLE IF NOT EXISTS products (
   attributes TEXT,
   tax_rate_bp INTEGER NOT NULL DEFAULT 0,
   hsn_code TEXT,
+  seo_title TEXT,
+  seo_meta_description TEXT,
+  primary_keyword TEXT,
+  seo_canonical_url TEXT,
+  seo_noindex INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'draft'
     CHECK (status IN ('draft','pending','approved','rejected','paused','archived')),
   moderation_note TEXT,
@@ -1142,4 +1151,34 @@ CREATE TABLE IF NOT EXISTS recently_viewed_products (
   PRIMARY KEY (user_id, product_id)
 );
 CREATE INDEX IF NOT EXISTS idx_recently_viewed_user_time ON recently_viewed_products(user_id, viewed_at DESC);
+
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  meta_title TEXT NOT NULL,
+  meta_description TEXT NOT NULL,
+  primary_keyword TEXT,
+  category TEXT NOT NULL,
+  author_name TEXT NOT NULL DEFAULT 'Dear Hills Editorial Desk',
+  author_role TEXT NOT NULL DEFAULT 'Himachal Market & Craft Research',
+  author_avatar TEXT NOT NULL DEFAULT '/favicon-192x192.png',
+  published_at TEXT NOT NULL,
+  read_time TEXT NOT NULL DEFAULT '6 min read',
+  cover_image TEXT NOT NULL,
+  cover_alt TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  content TEXT NOT NULL,
+  related_product_slugs_json TEXT NOT NULL DEFAULT '[]',
+  related_category_slugs_json TEXT NOT NULL DEFAULT '[]',
+  tags_json TEXT NOT NULL DEFAULT '[]',
+  faqs_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')),
+  is_featured INTEGER NOT NULL DEFAULT 0,
+  seo_noindex INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_blog_posts_status_pub ON blog_posts(status, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_blog_posts_cat ON blog_posts(category, status);
 

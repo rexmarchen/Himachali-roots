@@ -16,33 +16,43 @@ export const BRAND_NAME = readEnvBrand();
 export const BRAND_DOMAIN = 'dearhills.in';
 export const BRAND_ALTERNATE_NAMES = ['DEAR HILLS', 'DearHills', 'dearhills', 'dearhills.in'] as const;
 export const BRAND_LOGO_URL = `${MARKETPLACE_DEFAULT_ORIGIN}/favicon-192x192.png`;
-export const MARKETPLACE_HOME_TITLE = `${BRAND_NAME} — Authentic Himalayan Goods | DearHills.in`;
+export const MARKETPLACE_HOME_TITLE = 'Dear Hills — Winter Shawls, Caps & Produce | DearHills.in';
 export const MARKETPLACE_HOME_DESCRIPTION =
-  `Official DearHills (${BRAND_DOMAIN}) marketplace for authentic Indian Himalayan handloom shawls, regional teas, raw honey & mountain crafts.`;
-export const SHOP_SEO_TITLE = `Shop Himalayan Handloom, Crafts & Food | ${BRAND_NAME}`;
-export const SHOP_SEO_COLLECTION_NAME = 'Shop Authentic Himalayan Handloom, Crafts & Mountain Harvest';
+  `Shop winter wool shawls, stoles, mufflers, Himachali caps, Kinnaur apples & Chamba walnuts online in India at DearHills (${BRAND_DOMAIN}). Verified sellers & COD.`;
+export const SHOP_SEO_TITLE = `Shop Winter Shawls, Caps & Mountain Produce | ${BRAND_NAME}`;
+export const SHOP_SEO_COLLECTION_NAME = 'Dear Hills Catalogue — Winter Shawls, Caps & Himalayan Produce';
 export const SHOP_SEO_DESCRIPTION =
-  'Browse handmade Pashmina, Kullu & Kinnauri shawls, Aipan art, Kangra & Darjeeling tea, and pure mountain honey direct from verified Himalayan artisans.';
-export const MAKERS_SEO_TITLE = `Himalayan Makers & Artisan Workshops | ${BRAND_NAME}`;
+  'Browse winter wool shawls, stoles, mufflers, Himachali caps, Kinnaur apples, Kangra oranges & Chamba walnuts on Dear Hills with nationwide delivery.';
+export const MAKERS_SEO_TITLE = `Himalayan Makers & Workshops | ${BRAND_NAME}`;
 export const MAKERS_SEO_DESCRIPTION =
-  'Discover generational weavers, orchardists, tea planters, beekeepers, and woodworkers across Himachal, Uttarakhand, Kashmir, Ladakh, Sikkim & the Eastern Hills.';
-export const BECOME_MAKER_SEO_TITLE = `Sell with ${BRAND_NAME} — Himalayan Artisan Onboarding`;
+  'Explore reviewed sellers, orchardists, wool weavers, and growers partnered with Dear Hills across Himachal Pradesh and the Indian Himalayas.';
+export const BECOME_MAKER_SEO_TITLE = `Sell with ${BRAND_NAME} — Seller Onboarding`;
 export const BECOME_MAKER_SEO_DESCRIPTION =
-  `Join ${BRAND_NAME} to share authentic Himalayan handloom, tea, honey, orchard harvest and village craft with customers across India.`;
+  `Join ${BRAND_NAME} to list winter textiles, fresh orchard harvest, dry fruits, and regional specialties for customers across India.`;
+
+function trimAtWordBoundary(value: string, maxChars: number): string {
+  const clean = value.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxChars) return clean;
+  const slice = clean.slice(0, maxChars).trimEnd();
+  const lastSpace = slice.lastIndexOf(' ');
+  const candidate = lastSpace >= Math.floor(maxChars * 0.45) ? slice.slice(0, lastSpace) : slice;
+  return candidate.replace(/[\s\-—:|,;.&]+$/u, '').trim() || clean.slice(0, maxChars).trim();
+}
 
 export function fitSeoTitle(rawTitle: string, maxLength = 60, brand = BRAND_NAME): string {
   const clean = rawTitle.replace(/\s+/g, ' ').trim();
+  if (!clean) return `Shop Mountain Goods | ${brand}`;
   if (clean.length <= maxLength) return clean;
   const suffix = ` | ${brand}`;
   if (clean.endsWith(suffix)) {
     const budget = maxLength - suffix.length;
     if (budget > 12) {
       const head = clean.slice(0, clean.length - suffix.length).trim();
-      const shortened = head.length <= budget ? head : `${head.slice(0, budget - 1).trim()}…`;
+      const shortened = head.length <= budget ? head : trimAtWordBoundary(head, budget);
       return `${shortened}${suffix}`;
     }
   }
-  return `${clean.slice(0, maxLength - 1).trim()}…`;
+  return trimAtWordBoundary(clean, maxLength);
 }
 
 export function fitSeoDescription(rawDescription: string, maxLength = 158): string {
@@ -71,10 +81,30 @@ export function buildRegionCraftTitle(craftName: string, regionName: string, bra
   return fitSeoTitle(`${craftName} · ${regionName} | ${brand}`, 60, brand);
 }
 
-export function buildProductImageAlt(productName: string, regionName: string | null | undefined, makerName: string | null | undefined): string {
-  const region = (regionName ?? '').trim() || 'the Indian Himalayas';
-  const maker = (makerName ?? '').trim() || BRAND_NAME;
-  return `${productName} handmade in ${region} by ${maker}`;
+export function buildProductImageAlt(
+  productName: string,
+  regionName: string | null | undefined,
+  makerName: string | null | undefined,
+  options?: {
+    categorySlug?: string | null;
+    originVerified?: boolean;
+    materials?: string | null;
+  },
+): string {
+  const region = cleanSeoText(regionName) || 'Himachal Pradesh';
+  const maker = cleanSeoText(makerName);
+  const mats = cleanSeoText(options?.materials);
+  const slug = (options?.categorySlug ?? '').toLowerCase();
+  const isVerifiedCraft = Boolean(
+    options?.originVerified && (slug.includes('craft') || slug.includes('handicraft') || slug.includes('handloom')),
+  );
+  if (isVerifiedCraft) {
+    return cleanSeoText(`${productName} handmade in ${region}${maker ? ` by ${maker}` : ''}`, 140);
+  }
+  return cleanSeoText(
+    `${productName}${mats ? ` (${mats})` : ''} from ${region}${maker ? ` — ${maker}` : ''} on ${BRAND_NAME}`,
+    140,
+  );
 }
 
 export function isDemoSellerInput(seller: {
@@ -167,11 +197,16 @@ export function productTitleSuffix(categorySlug?: string | null, categoryName?: 
   return 'Authentic Himachal Origin';
 }
 
-export function buildProductSeoTitle(input: ProductSeoInput): string {
+export function buildProductSeoTitle(
+  input: ProductSeoInput & { seoTitle?: string | null; originVerified?: boolean },
+): string {
+  if (input.seoTitle?.trim()) {
+    return fitSeoTitle(input.seoTitle.trim(), 60, BRAND_NAME);
+  }
   const craftOrMaterial = (input.craftType || input.materials || '').trim();
   const region = (input.region || '').trim();
-  if (craftOrMaterial && region) {
-    return fitSeoTitle(`${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`, 60, BRAND_NAME);
+  if (craftOrMaterial && region && `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`.length <= 60) {
+    return `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`;
   }
   const suffix = productTitleSuffix(input.categorySlug, input.categoryName);
   const full = `${input.name} — ${suffix} | ${BRAND_NAME}`;
@@ -179,7 +214,9 @@ export function buildProductSeoTitle(input: ProductSeoInput): string {
   const compactSuffix = suffix.replace(/^(?:Authentic|Fresh|Pure)\s+/i, '').trim();
   const compact = `${input.name} — ${compactSuffix} | ${BRAND_NAME}`;
   if (compact.length <= 60) return compact;
-  return fitSeoTitle(compact, 60, BRAND_NAME);
+  const plain = `${input.name} | ${BRAND_NAME}`;
+  if (plain.length <= 60) return plain;
+  return fitSeoTitle(plain, 60, BRAND_NAME);
 }
 
 export function buildProductFallbackDescription(input: ProductSeoInput): string {
@@ -194,36 +231,39 @@ export function buildProductFallbackDescription(input: ProductSeoInput): string 
       text = `Buy pure ${input.name} sourced from ${origin}. Authentic Himalayan harvest from verified local producers on Dear Hills.`;
       break;
     case 'textile':
-      text = `Shop authentic ${input.name} handwoven in ${origin}. Genuine Himachali handloom from verified artisans on Dear Hills.`;
+      text = `Shop ${input.name} sourced via ${origin}. Warm winter wool and woven shawl styling curated on Dear Hills with India delivery.`;
       break;
     case 'clothing':
-      text = `Shop authentic ${input.name} made in ${origin}. Direct from verified Himachali makers on Dear Hills.`;
+      text = `Shop ${input.name} from ${origin}. Warm winter accessories and traditional caps delivered across India on Dear Hills.`;
       break;
     case 'craft':
       text = `Shop authentic ${input.name} handcrafted in ${origin}. Genuine Himalayan craft from verified local artisans on Dear Hills.`;
       break;
     default:
-      text = `Shop authentic ${input.name} from ${origin}. Verified Himalayan origin and quality on Dear Hills.`;
+      text = `Shop ${input.name} from ${origin}. Transparent product specifications and nationwide delivery on Dear Hills.`;
       break;
   }
   return cleanSeoText(text, 160);
 }
 
-export function buildCategorySeoTitle(input: CategorySeoInput): string {
+export function buildCategorySeoTitle(input: CategorySeoInput & { seoTitle?: string | null }): string {
+  if (input.seoTitle?.trim()) {
+    return fitSeoTitle(input.seoTitle.trim(), 60, BRAND_NAME);
+  }
   const group = complianceGroupFor(input.slug, input.name);
   switch (group) {
     case 'raw_produce':
-      return `${input.name} — Fresh Himachal Harvest | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Fresh Himachal Harvest | Dear Hills`, 60, BRAND_NAME);
     case 'food':
-      return `${input.name} — Authentic Himalayan Harvest | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Authentic Himalayan Harvest | Dear Hills`, 60, BRAND_NAME);
     case 'textile':
-      return `${input.name} — Authentic Handloom Himachal | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Winter Shawls & Stoles | Dear Hills`, 60, BRAND_NAME);
     case 'clothing':
-      return `${input.name} — Authentic Himachali Woollens & Apparel | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Authentic Himachali Woollens & Apparel | Dear Hills`, 60, BRAND_NAME);
     case 'craft':
-      return `${input.name} — Authentic Handcrafted Himachal | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Authentic Handcrafted Himachal | Dear Hills`, 60, BRAND_NAME);
     default:
-      return `${input.name} — Authentic Himachal Origin | Dear Hills`;
+      return fitSeoTitle(`${input.name} — Authentic Himachal Origin | Dear Hills`, 60, BRAND_NAME);
   }
 }
 
@@ -238,19 +278,101 @@ export function buildCategoryFallbackDescription(input: CategorySeoInput): strin
       text = `Buy pure ${input.name} sourced from Himachal Pradesh. Direct from verified mountain growers and food producers on Dear Hills.`;
       break;
     case 'textile':
-      text = `Shop authentic ${input.name} handwoven across Himachal Pradesh. Direct from verified mountain weavers on Dear Hills.`;
+      text = `Shop winter ${input.name}, wool shawls, stoles, and textured weaves on Dear Hills with transparent material notes and India-wide delivery.`;
       break;
     case 'clothing':
-      text = `Shop authentic ${input.name} made across Himachal Pradesh. Direct from verified mountain makers on Dear Hills.`;
+      text = `Shop ${input.name}, warm winter mufflers, and traditional mountain headwear on Dear Hills with verified seller dispatch across India.`;
       break;
     case 'craft':
       text = `Shop authentic ${input.name} handcrafted across Himachal Pradesh. Direct from verified mountain artisans on Dear Hills.`;
       break;
     default:
-      text = `Explore authentic ${input.name} made and grown across Himachal Pradesh. Direct from verified mountain makers and growers on Dear Hills.`;
+      text = `Explore curated ${input.name} with clear specifications and direct seller dispatch across India on Dear Hills.`;
       break;
   }
   return cleanSeoText(text, 160);
+}
+
+export interface SeoQualityCheckResult {
+  score: number;
+  warnings: string[];
+  passed: string[];
+}
+
+export function evaluateProductSeo(input: {
+  name: string;
+  seoTitle?: string | null;
+  seoMetaDescription?: string | null;
+  shortDescription?: string | null;
+  description: string;
+  primaryKeyword?: string | null;
+  imageAlts?: (string | null | undefined)[];
+  seoNoindex?: boolean;
+}): SeoQualityCheckResult {
+  const warnings: string[] = [];
+  const passed: string[] = [];
+  let score = 100;
+
+  const effectiveTitle = (input.seoTitle || `${input.name} | ${BRAND_NAME}`).trim();
+  if (effectiveTitle.length < 25) {
+    warnings.push(`SEO title is short (${effectiveTitle.length} chars; aim for 40–60 chars).`);
+    score -= 12;
+  } else if (effectiveTitle.length > 60) {
+    warnings.push(`SEO title exceeds 60 chars (${effectiveTitle.length} chars) and may truncate in SERPs.`);
+    score -= 10;
+  } else {
+    passed.push(`SEO title length optimal (${effectiveTitle.length}/60 chars).`);
+  }
+
+  const effectiveDesc = (input.seoMetaDescription || input.shortDescription || '').trim();
+  if (effectiveDesc.length < 110) {
+    warnings.push(`Meta description is brief (${effectiveDesc.length} chars; aim for 130–158 chars).`);
+    score -= 12;
+  } else if (effectiveDesc.length > 160) {
+    warnings.push(`Meta description exceeds 160 chars (${effectiveDesc.length} chars).`);
+    score -= 8;
+  } else {
+    passed.push(`Meta description length optimal (${effectiveDesc.length}/160 chars).`);
+  }
+
+  const words = input.description.trim().split(/\s+/).filter(Boolean).length;
+  if (words < 120) {
+    warnings.push(`Product description has ${words} words (target 150+ unique descriptive words).`);
+    score -= 20;
+  } else {
+    passed.push(`Rich product description (${words} words).`);
+  }
+
+  if (!input.primaryKeyword?.trim()) {
+    warnings.push('No primary target keyword assigned.');
+    score -= 8;
+  } else {
+    const kw = input.primaryKeyword.trim().toLowerCase();
+    const haystack = `${effectiveTitle} ${effectiveDesc} ${input.description}`.toLowerCase();
+    if (!haystack.includes(kw)) {
+      warnings.push(`Primary keyword "${input.primaryKeyword}" not present in title/description.`);
+      score -= 10;
+    } else {
+      passed.push(`Primary keyword "${input.primaryKeyword}" covered naturally.`);
+    }
+  }
+
+  const alts = input.imageAlts ?? [];
+  if (alts.length === 0) {
+    warnings.push('No product images uploaded yet.');
+    score -= 15;
+  } else if (alts.some((alt) => !alt || alt.trim().length < 12 || /photograph$/i.test(alt.trim()))) {
+    warnings.push('One or more product image alt attributes are missing or too generic.');
+    score -= 12;
+  } else {
+    passed.push(`All ${alts.length} product image alt attributes are descriptive.`);
+  }
+
+  if (input.seoNoindex) {
+    warnings.push('Marked noindex — excluded from XML sitemap and search results.');
+  }
+
+  return { score: Math.max(0, Math.min(100, score)), warnings, passed };
 }
 
 export function buildProductShortFallback(input: ProductSeoInput): string {

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ProductSummary } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { api, errorMessage } from '@/lib/api';
+import { trackAddToCart } from '@/lib/analytics';
 import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { useInView } from '@/lib/useInView';
@@ -72,6 +73,7 @@ export function ProductCard({
   const addToCart = useMutation({
     mutationFn: () => api('/cart/items', { method: 'POST', body: { productId: product.id, quantity: 1 } }),
     onSuccess: async () => {
+      trackAddToCart(product, 1);
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       toast.push(`${product.name} added to your bag.`);
     },
@@ -86,8 +88,12 @@ export function ProductCard({
             {product.imageUrl && !imageError ? (
               <img
                 src={product.imageUrl}
-                alt={product.imageAlt ?? product.name}
+                alt={product.imageAlt?.trim() || `${product.name} — Dear Hills`}
+                width={400}
+                height={500}
                 loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
+                decoding={priority ? 'sync' : 'async'}
                 onError={() => setImageError(true)}
                 className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
               />

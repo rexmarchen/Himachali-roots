@@ -1,444 +1,467 @@
+export interface BlogFaq {
+  question: string;
+  answer: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
   title: string;
   metaTitle: string;
   metaDescription: string;
-  publishedAt: string;
-  readTime: string;
+  category: string;
   author: {
     name: string;
     role: string;
     avatar: string;
   };
-  category: string;
+  publishedAt: string;
+  readTime: string;
   coverImage: string;
   coverAlt: string;
   summary: string;
   content: string;
   relatedProductSlugs: string[];
-  relatedCategorySlugs?: string[];
+  relatedCategorySlugs: string[];
   tags: string[];
-  faqs?: Array<{ question: string; answer: string }>;
+  faqs: BlogFaq[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: 'post_1',
-    slug: 'best-himachali-products-to-buy-online',
-    title: 'Best Himachali Products to Buy Online: From Kullu Shawls to Wild Forest Honey',
-    metaTitle: 'Best Himachali Products to Buy Online (2026 Guide) | Dear Hills',
+    slug: 'how-to-choose-winter-shawl-or-stole-india-guide',
+    title: 'How to Choose a Winter Shawl or Stole in India: Wool, Jacquard, Borders & Everyday Styling',
+    metaTitle: 'Winter Shawl & Stole Buying Guide India | Dear Hills',
     metaDescription:
-      'Discover the top authentic products to buy from Himachal Pradesh online — GI-tagged Kullu shawls, Kangra orthodox tea, raw wildflower honey, and wild apricot oil.',
-    publishedAt: '2026-11-10',
-    readTime: '6 min read',
+      'Compare winter wool shawls, stoles, acrylic weaves, geometric and paisley borders, dimensions, and care tips to pick the right layer on Dear Hills.',
+    category: 'Winter Styling & Guides',
     author: {
-      name: 'Sunita Sharma',
-      role: 'Pahadi Heritage & Craft Curator',
-      avatar: '/images/editorial-spinning.jpg',
+      name: 'Meera Thakur',
+      role: 'Apparel & Textile Curation Desk',
+      avatar: '/images/editorial-terrace.jpg',
     },
-    category: 'Shopping & Heritage Guides',
-    coverImage: '/images/home/kalpa-dawn-1100.jpg',
-    coverAlt: 'Snowcapped Himalayan mountains at dawn above Kinnaur valley',
+    publishedAt: '2026-11-20',
+    readTime: '7 min read',
+    coverImage: '/images/own/dh-own-ows-01-1.jpg',
+    coverAlt: 'Cream wool winter shawl with woven charcoal and terracotta geometric diamond border',
     summary:
-      'Himachal Pradesh is home to world-renowned artisanal handicrafts and pure alpine food traditions. Here is our curated guide to the best authentic Himachali products to buy online with verified provenance.',
-    tags: ['Himachal Products', 'Kullu Shawl', 'Kangra Tea', 'Pahadi Honey', 'Handloom'],
+      'Understanding the difference between full-size winter shawls, structured stoles, paisley jacquard weaves, wool and easy-care acrylic fabrics before you buy online.',
     relatedProductSlugs: [
-      'kullu-handwoven-wool-shawl',
-      'kangra-first-flush-black-tea',
-      'lahaul-wildflower-honey',
-      'wild-apricot-kernel-oil-chuli',
+      'cream-wool-winter-shawl-woven-geometric-border-tassels',
+      'classic-black-wool-winter-shawl-beige-paisley-border',
+      'dear-hills-select-woven-kullu-style-winter-shawl',
+      'dear-hills-select-classic-black-woven-winter-stole',
     ],
-    relatedCategorySlugs: ['shawls-and-weaves', 'tea-and-infusions', 'pantry-and-preserves', 'cold-pressed-oils'],
+    relatedCategorySlugs: ['shawls-and-weaves', 'winter-accessories'],
+    tags: [
+      'winter shawls online India',
+      'woolen shawl buying guide',
+      'stole vs shawl size',
+      'geometric border shawl',
+      'paisley winter wrap',
+    ],
+    content: `Choosing a winter shawl online in India often comes down to guesswork unless you know what details actually change how a wrap drapes, warms, and wears across different seasons. From lightweight office stoles to full-length black and cream wool shawls with woven borders, every cut and yarn serves a distinct wardrobe purpose.
+
+This guide breaks down shawl dimensions, border styling, fabric expectations, and practical styling notes across the [Dear Hills Shawls & Wraps collection](/categories/shawls-and-weaves) so you can choose confidently without falling for vague labels.
+
+## 1. Shawl vs. Stole: Choosing the Right Coverage
+
+Shoppers frequently use the words *shawl* and *stole* interchangeably, yet dimension differences dictate how versatile each piece feels on the body.
+
+- **Full-Size Winter Shawls (approx. 200 × 100 cm):** Full wraps give generous two-shoulder coverage when seated indoors, outdoors at evening gatherings, or paired with ethnic suits and sarees. A cream wrap like our [Cream Wool Winter Shawl with Woven Geometric Border & Fringe Tassels](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) drapes wide enough to fold neatly across both shoulders or wrap double at the collar.
+- **Structured Stoles (approx. 70 × 200 cm or Free Size):** Stoles sit trimmer along the collar and lapels without adding bulk under coats or jackets. Pieces like the [Dear Hills Select Classic Black Woven Winter Stole](/shop/dear-hills-select-classic-black-woven-winter-stole) transition smoothly between daytime office wear and formal evening kurtas.
+
+## 2. Picking a Border Pattern for Your Wardrobe
+
+Border motifs anchor an entire winter outfit because your shawl frames your torso and neckline in most photographs and indoor rooms.
+
+### Geometric Mountain Borders
+Crisp diamond, zigzag, and linear woven stripes along cream or dark grounds balance plain monochrome sweaters and wool coats. The charcoal-and-terracotta geometric diamonds on cream wool or the black-and-crimson trim of the [Dear Hills Select Woven Kullu-Style Winter Shawl](/shop/dear-hills-select-woven-kullu-style-winter-shawl) add heritage visual rhythm without overpowering solid kurtas or denim.
+
+### Tonal Jacquard & Paisley Borders
+If you prefer refined evening elegance for weddings, festive dinners, or formal sarees, darker shades framed by understated scrolls stand out cleanly. A jet-black wool body finished with woven beige floral paisley borders—such as our [Classic Black Wool Winter Shawl with Beige Paisley Border](/shop/classic-black-wool-winter-shawl-beige-paisley-border)—complements black, camel, cream, ruby, and forest outfits alike.
+
+### Bright Floral Multi-Tone Shawls
+Rich crimson and multicolor woven floral panels bring warmth and festivity to dark winter wardrobes and make memorable gifts for mothers and elders during peak winter. Explore our [Dear Hills Select Multicolor Woven Winter Shawl](/shop/dear-hills-select-multicolor-woven-winter-shawl) when you want vibrant seasonal colour.
+
+## 3. Wool vs. Acrylic Winter Shawls: What Honest Labels Tell You
+
+At Dear Hills, product listings clearly state whether an item is wool or acrylic—and disclose curatorial sourcing transparently—so you can pick the maintenance profile that suits your routine.
+
+1. **Wool-Finish Winter Wraps:** Offer soft cozy warmth with traditional matte texture. Ideal for evenings, cool travel, and festive ethnic layering. Best maintained via dry cleaning or gentle cold soak without wringing.
+2. **Woven Acrylic Wraps:** Lightweight, budget-friendly, and highly practical for daily college or commute wear where frequent cold gentle hand-washing is preferred—for instance the [Cream Acrylic Woven Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl).
+
+## 4. Simple Styling Formulas That Always Work
+
+- **Office Trench or Cardigan:** Loop a black woven stole loosely once around the collar with the tasseled hem resting evenly down the lapel.
+- **Festive Saree or Suit:** Pin a full black-and-beige paisley or crimson floral shawl diagonally over the left shoulder so both front and back borders frame the silhouette cleanly.
+- **Weekend Jacket & Scarf Pairing:** When a full shawl feels wide for brisk walks, step down to a structured [winter wool neck muffler](/categories/winter-accessories) tucked cleanly into your jacket collar.
+
+## 5. Transparent Ordering, Shipping & COD on Dear Hills
+
+Dear Hills shows transparent shipping rates before payment: Direct Local Delivery listings ship at a flat ₹12 fee, while courier-dispatched listings follow flat ₹29 shipping under ₹699 and ship free at ₹699 or above. Orders above ₹400 support Cash on Delivery (plus ₹19 COD fee) subject to confirmation, alongside online checkout via Razorpay.`,
     faqs: [
       {
-        question: 'What are the most famous products of Himachal Pradesh?',
+        question: 'What is the ideal shawl size for full winter coverage in India?',
         answer:
-          'The most famous products include GI-tagged Kullu and Kinnauri shawls, orthodox Kangra tea, raw wildflower honey, Chamba Rumal embroidery, Himachali caps, Chamba rajma, and cold-pressed wild apricot kernel oil.',
+          'A full-length shawl measuring roughly 200 × 100 cm gives generous dual-shoulder coverage over kurtas and sarees, whereas narrower stoles work best folded under coats or draped neatly over office shirts.',
       },
       {
-        question: 'How can I ensure the Himachali products I buy online are authentic?',
+        question: 'Should I choose a geometric border shawl or a paisley border shawl?',
         answer:
-          'Always look for verified GI (Geographical Indication) tags, direct artisan cooperative sourcing, batch provenance records, and platforms like Dear Hills that eliminate synthetic industrial mass-duplicates.',
+          'Choose woven geometric borders in cream or crimson when pairing with casual solids, denim, or everyday kurtas. Choose dark paisley or jacquard borders in black and beige for evening gatherings, weddings, and formal sarees.',
+      },
+      {
+        question: 'Can I wash winter shawls at home or should I dry clean them?',
+        answer:
+          'Wool and ornate jacquard shawls hold their border finish longest when dry cleaned or soaked briefly in cold water without wringing and dried flat in shade. Acrylic everyday shawls tolerate gentle cold hand-washing.',
       },
     ],
-    content: `
-## Why Authentic Himachali Goods Are Unlike Anything Else
-
-Perched across steep alpine river valleys between 4,000 and 12,000 feet, Himachal Pradesh preserves living craft and agro-traditions that have remained virtually unchanged for centuries. Unlike industrial factory production, true mountain goods are shaped by high-altitude climate, mineral-rich glacial waters, and generational family guilds.
-
-However, the rise of commercial e-commerce has led to a flood of cheap acrylic and polyester counterfeits falsely labeled as "Kullu shawls" or "Pahadi honey." In this comprehensive guide, we walk you through the top authentic products crafted in Himachal Pradesh that you can ethically buy online.
-
----
-
-### 1. Handwoven Kullu & Kinnauri Wool Shawls
-The crown jewels of Himalayan handloom, Kullu and Kinnauri shawls are woven on traditional wooden pit looms using pure indigenous sheep wool and fine Merino threads.
-
-- **Kullu Shawls**: Known for their clean geometric borders in madder-red, ochre, and indigo. The main body is usually un-dyed natural sheep fleece (cream, brown, or charcoal grey).
-- **Kinnauri Shawls**: Highly intricate masterpieces featuring Buddhist and animist sacred iconography. A single authentic Kinnauri shawl can take up to three months of daily handweaving.
-- **Buyer's Tip**: Real wool warms up gently with body heat and has a subtle, earthy lanolin scent. Avoid shawls with slick, synthetic sheen or printed patterns on the reverse side.
-
----
-
-### 2. Kangra Orthodox Whole-Leaf Tea
-Cultivated on the southern slopes of the Dhauladhar range since 1849, Kangra tea holds an internationally recognized Geographical Indication (GI) status. 
-
-Unlike the heavy CTC (Crush, Tear, Curl) dust tea used for milky chai in northern plains, Kangra tea is processed strictly using orthodox methods: hand-plucked two leaves and a bud, withered slowly, and twisted to release essential aromatic oils.
-
-- **Flavor Profile**: Light amber or golden liquor, delicate floral muscatel notes, and zero astringent bitterness.
-- **Health Benefits**: Packed with catechin antioxidants, L-theanine, and trace Himalayan minerals.
-
----
-
-### 3. Raw Unpasteurized Wild Pahadi Honey
-In the sub-alpine forests of Mandi, Chamba, and Shimla, indigenous bees (*Apis cerana indica* and *Apis laboriosa*) forage across wild apple orchards, wild thyme, and rhododendron groves.
-
-- **Why It Matters**: Most commercial supermarket honeys are heated above 65°C and ultra-filtered to prevent crystallization, destroying delicate pollen enzymes and medicinal propolis.
-- **Authentic Characteristic**: Raw Himalayan honey naturally crystallizes during winter into a velvety, spreadable cream. Crystallization is proof of raw, unheated honey.
-
----
-
-### 4. Cold-Pressed Wild Apricot Kernel Oil (*Gutthi ka Tel*)
-Locally referred to as *Chuli ka Tel*, this ancestral mountain oil is stone-ground or wooden-pressed from the seeds of wild mountain apricots collected in Kinnaur and Spiti.
-
-- Rich in natural vitamins A, E, and essential linoleic fatty acids.
-- Traditionally used across mountain households as a deep restorative moisturizer for dry winter skin, natural hair treatment, and joint massage oil.
-
----
-
-### 5. Traditional Himachali Caps (*Topi*)
-The round, flat-topped Himachali cap is a beloved cultural emblem. Worn by locals across ceremonial village fairs, weddings, and daily valley life:
-- **Kulluvi Topi**: Vibrant woven geometric border sewn onto pure wool.
-- **Bushahri Topi**: Features a majestic green or maroon velvet fold, favored across upper Shimla and Kinnaur.
-
----
-
-## Supporting Mountain Communities Through Conscious Commerce
-When you purchase genuine Himachali goods through platforms like Dear Hills, over 88% of your payment flows directly into the bank accounts of certified rural weavers, beekeepers, and farmer collectives. This prevents rural economic distress migration and keeps these irreplaceable cultural crafts alive.
-    `,
   },
   {
     id: 'post_2',
-    slug: 'kullu-vs-kinnauri-shawl-difference',
-    title: 'Kullu vs Kinnauri Shawl: Weaving Techniques, Geometric Motifs & How to Tell the Difference',
-    metaTitle: 'Kullu vs Kinnauri Shawl: What is the Difference? | Dear Hills',
+    slug: 'kinnaur-apples-kangra-oranges-chamba-walnuts-harvest-guide',
+    title: 'Kinnaur Apples, Kangra Santra Oranges & Chamba Kagzi Walnuts: Harvest & Storage Guide',
+    metaTitle: 'Kinnaur Apples, Oranges & Chamba Walnuts Guide | Dear Hills',
     metaDescription:
-      'Confused between a Kullu and a Kinnauri shawl? Learn the key differences in weaving techniques, geometric motifs, borders, time required, and GI protection.',
-    publishedAt: '2026-11-08',
-    readTime: '7 min read',
+      'Learn how to identify thin-shell Chamba Kagzi akhroat walnuts, Kinnaur Royal Gala apples & Kangra Santra oranges, plus airtight storage tips.',
+    category: 'Orchard & Harvest',
     author: {
-      name: 'Thakur Ram Sen',
-      role: 'Master Weaver & Textile Historian',
-      avatar: '/images/editorial-spinning.jpg',
+      name: 'Rajeshwar Negi',
+      role: 'Mountain Produce Sourcing Desk',
+      avatar: '/images/home/apple-orchard-1100.jpg',
     },
-    category: 'Handloom & Textiles',
-    coverImage: '/images/product-shawl.jpg',
-    coverAlt: 'Detailed close-up of geometric handwoven Kullu wool border',
+    publishedAt: '2026-11-18',
+    readTime: '6 min read',
+    coverImage: '/images/produce/apples.jpg',
+    coverAlt: 'Fresh Kinnaur Royal Gala apples harvested in high-altitude Himachal orchards',
     summary:
-      'While both are celebrated Himalayan GI-tagged treasures, Kullu and Kinnauri shawls have distinct structural, cultural, and technical differences. Here is how to distinguish them like an expert.',
-    tags: ['Kullu Shawl', 'Kinnauri Shawl', 'Handloom', 'Textile Heritage', 'Weaving'],
-    relatedProductSlugs: ['kullu-handwoven-wool-shawl', 'chamba-rumal-embroidered-stole', 'pashmina-angora-cloud-wrap'],
-    relatedCategorySlugs: ['shawls-and-weaves', 'knitwear'],
+      'What sets high-altitude Kinnaur apples, loose-peel Kangra Santra mandarins, and thin-shell Chamba Kagzi walnuts apart—and how to keep every harvest crisp at home.',
+    relatedProductSlugs: [
+      'kinnaur-royal-gala-apples-2kg-orchard-box',
+      'kangra-fresh-santra-mandarin-oranges-2kg',
+      'chamba-thin-shell-kagzi-akhroat-walnuts-1kg',
+      'apples',
+    ],
+    relatedCategorySlugs: ['fruits-and-fresh-produce', 'dry-fruit-and-nuts'],
+    tags: [
+      'Kinnaur apples online',
+      'Kangra Santra oranges',
+      'Chamba Kagzi walnuts',
+      'akhroat online India',
+      'Himachal orchard harvest',
+    ],
+    content: `Fresh fruit and tree nuts from Himachal Pradesh reflect the altitude, winter chill, and sunlit slopes where they mature. Whether you are ordering a crisp 2 kg box of Kinnaur apples for family fruit bowls, easy-peel Kangra Santra mandarins, or sun-dried Chamba thin-shell Kagzi akhroat for winter snacking, knowing what to check when the box arrives ensures peak flavour and zero spoilage.
+
+Browse seasonal harvests across [Fruits & Fresh Produce](/categories/fruits-and-fresh-produce) and [Dry Fruit & Nuts](/categories/dry-fruit-and-nuts) on Dear Hills.
+
+## 1. High-Altitude Kinnaur Apples: Crispness Without Wax
+
+Cool mountain nights above 7,000 ft concentrate natural sugars inside the fruit while building dense, crunchy cell walls. Unlike cold-storage supermarket fruit coated in synthetic shine, natural orchard lots like our [Kinnaur Royal Gala Apples — 2 kg Orchard Box](/shop/kinnaur-royal-gala-apples-2kg-orchard-box) and [Fresh Himalayan Apples](/shop/apples) prioritize skin integrity, cushioned tray packing, and natural flavour.
+
+### How to Store Fresh Apples at Home
+- Keep unwashed apples in a cool room for immediate snacking or inside your refrigerator crisper drawer at 2–4 °C for extended crunch.
+- Avoid sealing damp apples in tight plastic bags, which traps condensation and softens skins faster.
+- Rinse under cool running water right before slicing.
+
+## 2. Kangra Santra Mandarin Oranges: Sunlit Foothill Citrus
+
+Orchards across the Kangra valley foothills harvest winter **Santra** mandarins prized across North India for their vibrant saffron-orange peel that loosens cleanly by hand. Our [Kangra Fresh Santra Mandarin Oranges — 2 kg Box](/shop/kangra-fresh-santra-mandarin-oranges-2kg) arrive in ventilated cartons designed to reduce bruising.
+
+### Keeping Mandarins Juicy
+Store loose-skin Santra oranges in an open airy fruit basket away from radiators and direct midday sunlight for up to 5 days, or move leftover fruit dry into the crisper drawer for 10–12 days.
+
+## 3. Chamba Thin-Shell Kagzi Akhroat: Cracking Quality Whole Walnuts
+
+Among Indian dry fruits, **Kagzi** literally refers to shells thin and delicate enough that two walnuts pressed gently in your palm—or lightly tapped—release whole, ivory-amber kernel halves cleanly. Whole in-shell [Chamba Thin-Shell Kagzi Akhroat (Walnuts) — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) naturally protect healthy polyunsaturated oils from air oxidation until the moment you crack them open.
+
+### Checks When You Crack Open Kagzi Walnuts
+1. **Unbleached Shell Colour:** Look for warm natural tan shells rather than harsh chalk-white bleached exteriors.
+2. **Sweet Nutty Aroma:** Freshly cracked kernels smell clean, mild, and earthy with zero rancid paint-like sharpness.
+3. **Storage Habit:** Transfer unopened or shelled walnuts into a dry glass or steel airtight jar away from stove steam; refrigerate if storing across warm summer months.
+
+## 4. Everyday Culinary Uses for Mountain Fruit & Walnuts
+
+- **Morning Bowls & Oats:** Chop fresh Kinnaur Royal Gala apples and pair with two to three freshly cracked Chamba Kagzi walnut halves over warm porridge or yogurt without refined sugar.
+- **Winter Snacking & Tiffins:** Easy-peel Kangra Santra mandarins slip effortlessly into workday or school bags with zero sticky mess, giving natural vitamin C alongside afternoon tea.
+- **Festive Kheer & Winter Laddoos:** Lightly dry-roasted Kagzi akhroat kernels add subtle sweet nutty crunch to rice kheer, suji halwa, and homemade sesame or jaggery treats.
+
+## 5. Ordering Orchard Produce Online Across India
+
+Every fresh produce listing on Dear Hills ships in protective trays with upfront 2 kg or 1 kg net weight transparency. Orders reaching ₹699 enjoy complimentary shipping on courier-fulfilled items (below ₹699 flat ₹29), while eligible baskets above ₹400 qualify for Cash on Delivery (+₹19 COD fee).`,
     faqs: [
       {
-        question: 'Which is more expensive: a Kullu shawl or a Kinnauri shawl?',
+        question: 'Why are thin-shell Kagzi akhroat sold with their shells on?',
         answer:
-          'Kinnauri shawls are generally significantly more expensive because of their extreme motif complexity. While a Kullu shawl takes 3 to 7 days to weave, a fully patterned Kinnauri shawl can take 45 to 90 days of daily handweaving.',
+          'Whole walnut shells naturally shield delicate kernel oils from light and air oxidation, preserving fresh nutty flavour far longer than pre-shelled halves stored in bulk sacks.',
       },
       {
-        question: 'Are both Kullu and Kinnauri shawls protected by GI tags?',
+        question: 'Are Kinnaur apples waxed before dispatch?',
         answer:
-          'Yes. The Kullu Shawl received its Geographical Indication (GI) registration in 2004, and the Kinnauri Shawl received its GI registration in 2008, legally protecting their traditional regional origin.',
+          'No artificial wax shine is applied to our Kinnaur Royal Gala apples; they are rinsed, graded, and packed in cushioned ventilated trays so the skin stays natural.',
+      },
+      {
+        question: 'How long do Kangra Santra oranges stay fresh after delivery?',
+        answer:
+          'Kept dry in a cool airy basket they stay fresh for 4–5 days, or up to 10–12 days inside a refrigerator vegetable crisper drawer.',
       },
     ],
-    content: `
-## Two Valleys, Two Master Weaving Legacies
-
-If you travel along the turbulent Beas and Satluj river valleys in Himachal Pradesh, handloom weaving is the pulse of domestic mountain life. When winter blizzards blanket the slopes, families gather around the wooden pit loom (*khaddi*). 
-
-Two shawls dominate Himachal's textile legacy: the **Kullu Shawl** and the **Kinnauri Shawl**. While casual buyers often mistake them for one another, seasoned connoisseurs recognize vast differences in loom mechanics, symbolic meaning, and time investment.
-
----
-
-### 1. Geometric Motifs & Symbolism
-
-#### The Kullu Shawl
-- **Origin**: Kullu Valley (Bhunter, Naggar, Vashisht).
-- **Motifs**: Distinct geometric patterns arranged strictly across the two lateral borders (*palla*). 
-- **Common Shapes**: *Chashm-e-Bulbul* (eye of the nightingale), stepped diamonds, triangles symbolizing Himalayan mountain ridges, and stylized floral motifs.
-- **Color Palette**: Typically uses between 2 to 6 bright colors (madder red, saffron yellow, forest green, turquoise blue) against an un-dyed natural wool base.
-
-#### The Kinnauri Shawl
-- **Origin**: Kinnaur District (Sangla, Kalpa, Ribba).
-- **Motifs**: Deeply spiritual and complex. Kinnauri borders reflect Buddhist tantric cosmology, Hindu mythology, and local nature deities.
-- **Iconography**: Motifs represent the five elemental forces: Earth (yellow), Water (white), Fire (red), Air (green), and Ether (blue). Patterns include temple spires (*chorten*), sacred stupas, wheel of life (*dharmachakra*), and ceremonial knotwork (*dordi*).
-
----
-
-### 2. Weaving Technique & Time on the Loom
-
-| Dimension | Kullu Handloom Shawl | Kinnauri Master Shawl |
-| :--- | :--- | :--- |
-| **Loom Type** | Traditional Pit Loom / Fly Shuttle | Frame Loom / Throw Shuttle |
-| **Patterning Technique** | Slit tapestry weave & dovetailing | Inlaid supplementary weft counted thread |
-| **Production Time** | 3 to 7 working days | 30 to 90 working days |
-| **Border Position** | 2 lateral ends (pallas) | All 4 borders, sometimes full body inlay |
-| **Yarn Counts** | 2/48s to 2/64s sheep wool or Merino | Ultra-fine Merino, Cashmere or Desi wool |
-
----
-
-### 3. How to Spot Machine-Made Fakes
-
-Because genuine handlooms command premium prices, powerloom factories in industrial hubs produce cheap polyester duplicates that flood tourist markets.
-
-1. **Check the Reverse of the Border**:
-   - On a genuine handloom, the threads on the reverse side are hand-tucked, exhibiting slight irregularities and hand-knotted joins.
-   - On a machine-made fake, the back shows perfectly uniform, loose hanging thread loops across the entire width.
-2. **The "Cold-Touch" Wool Test**:
-   - Natural Himalayan sheep wool feels warm and textured immediately upon touch.
-   - Acrylic and polyester imitations feel slippery, plasticky, and cold.
-3. **The Burn Test**:
-   - A single thread of genuine wool burns slowly with a self-extinguishing flame, smelling distinctly like burnt hair, leaving a crumbly ash.
-   - Synthetic acrylic melts into a hard, plastic chemical bead.
-
----
-
-## Conclusion
-Both Kullu and Kinnauri shawls represent irreplaceable cultural heritages of Himachal Pradesh. A Kullu shawl is perfect for everyday elegance, morning winter strolls, and gift-giving. A genuine Kinnauri shawl is a museum-grade textile heirloom designed to be cherished across generations.
-    `,
   },
   {
     id: 'post_3',
-    slug: 'famous-authentic-gifts-from-himachal-pradesh',
-    title: '7 Famous Souvenirs & Gifts from Himachal Pradesh That Support Local Artisans',
-    metaTitle: '7 Famous Gifts & Souvenirs from Himachal Pradesh | Dear Hills',
+    slug: 'himachali-topi-guide-kullu-bushahri-makhmal-caps',
+    title: 'Guide to Himachali Topis: Kullu Patterned Bands, Bushahri Velvet Caps & Fit Guide',
+    metaTitle: 'Himachali Topi Buying & Style Guide | Dear Hills',
     metaDescription:
-      'Looking for meaningful gifts from Himachal Pradesh? Explore 7 authentic souvenirs including GI shawls, Kinnaur walnuts, wild raw honey, and Himachali caps.',
-    publishedAt: '2026-11-05',
-    readTime: '5 min read',
+      'Compare Kullu-style ethnic patterned wool caps, Bushahri emerald makhmal velvet-band topis, and fit measurements in our complete Himachali topi guide.',
+    category: 'Headwear & Culture',
     author: {
-      name: 'Sunita Sharma',
-      role: 'Pahadi Heritage & Craft Curator',
-      avatar: '/images/editorial-spinning.jpg',
+      name: 'Devender Sharma',
+      role: 'Regional Culture & Headwear Editor',
+      avatar: '/images/select/dh-sel-gmk-05-1.jpg',
     },
-    category: 'Travel & Gifting',
-    coverImage: '/images/editorial-terrace.jpg',
-    coverAlt: 'Himalayan terrace valley and artisan village wooden houses',
+    publishedAt: '2026-11-16',
+    readTime: '6 min read',
+    coverImage: '/images/select/dh-sel-gmk-05-1.jpg',
+    coverAlt: 'Emerald green makhmal velvet-band Himachali winter topi with structured wool crown',
     summary:
-      'Skip the plastic mass-produced souvenirs. Discover 7 authentic, sustainable gifts from Himachal Pradesh that embody the mountain spirit and directly empower artisan families.',
-    tags: ['Gifts', 'Souvenirs', 'Himachal Travel', 'Handmade Gifts', 'Ethical Shopping'],
+      'Explore the visual distinctions between colorful patterned Kullu-style bands, Kinnauri/Bushahri solid green velvet bands, measurements, and winter outfit pairings.',
     relatedProductSlugs: [
-      'kullu-handwoven-wool-shawl',
-      'lahaul-wildflower-honey',
-      'bushahri-kinnauri-wool-cap',
-      'mountain-pantry-gift-box',
+      'dear-hills-select-emerald-makhmal-band-winter-cap',
+      'dear-hills-select-himachali-style-ethnic-pattern-cap',
+      'dear-hills-select-himalayan-border-topi',
+      'dear-hills-select-woven-kullu-style-winter-shawl',
     ],
-    relatedCategorySlugs: ['gifting', 'shawls-and-weaves', 'caps-and-headwear'],
+    relatedCategorySlugs: ['caps-and-headwear', 'shawls-and-weaves'],
+    tags: [
+      'Himachali topi online',
+      'Bushahri green velvet cap',
+      'Kullu style winter cap',
+      'Pahadi wool cap',
+      'makhmal band topi',
+    ],
+    content: `Few garments identify Himachal Pradesh across India as unmistakably as the flat-crowned **Himachali topi**. Worn through crisp mountain mornings, cultural festivals, weddings, and winter travel, modern curated wool topis offer both practical forehead insulation and rich visual character.
+
+Compare all styles inside our [Himachali Caps & Headwear collection](/categories/caps-and-headwear).
+
+## 1. Recognizing the Two Most Popular Himachali Topi Styles
+
+### Bushahri & Kinnauri Solid Makhmal Velvet-Band Topis
+Characterized by a tailored circular brown or earth-toned wool crown accented with a rich solid **emerald-green velvet (makhmal)** band across the front brow, this dignified silhouette hails traditionally from Rampur Bushahr and Kinnaur gatherings. Our [Dear Hills Select Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) captures this crisp circular profile (22.5 inch circumference × 3.5 inch height, Size L / Free Size).
+
+### Patterned Kullu & Pahadi Border Topis
+Where vibrant geometric tapestry bands wrap the front visor over textured grey-brown wool bodies, patterned caps feel celebratory, youthful, and effortless for mountain road trips or casual Nehru-jacket outfits. Compare both our [Dear Hills Select Himachali Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) and lightweight [Dear Hills Select Himalayan Border Topi](/shop/dear-hills-select-himalayan-border-topi) (19 cm × 8 cm profile).
+
+## 2. Checking Fit, Construction & Comfort
+
+1. **Crown Structure & Inner Lining:** A quality winter cap includes soft stitched inner lining along the brim so wool never irritates your forehead during full-day outdoor wear.
+2. **Crown Height & Brim Stability:** Caps measuring roughly 3.5 inches (8–9 cm) tall sit evenly above the ears while shielding your forehead from brisk wind.
+3. **Care Without Losing Shape:** Never soak or tumble-wash a structured Himachali cap in hot water—use a soft clothes brush to remove dust and spot-clean the makhmal band gently with a barely damp cloth before air drying upright.
+
+## 3. Pairing Your Topi with Winter Shawls & Outerwear
+
+- **Formal Cultural Events & Ceremonies:** Pair the emerald velvet-band cap with an off-white kurta, charcoal bandhgala, or [black winter stole](/shop/dear-hills-select-classic-black-woven-winter-stole).
+- **Mountain Travel & Everyday Sweaters:** Match a geometric-band topi with quilted gilets, wool cardigans, or a [Kullu-style woven shawl](/shop/dear-hills-select-woven-kullu-style-winter-shawl) draped cleanly across the shoulders.
+- **Casual Heritage Layers:** Combine neutral beige sweaters or denim coats with patterned border caps and matching wool neck mufflers to bring balanced texture without clutter.
+
+## 4. Comparing Dear Hills Select Himachali Caps at a Glance
+
+Whether you want your first traditional mountain cap for a winter trip or a ceremonial gift for family elders, comparing construction weight and border styling helps narrow the choice quickly:
+
+- **Everyday Lightweight Pick (₹274):** Choose the [Dear Hills Select Himalayan Border Topi](/shop/dear-hills-select-himalayan-border-topi) (150g, stitched lining) if you prefer bright multicolor mountain patterns at an easy pocket-friendly price.
+- **Patterned Statement Pick (₹286):** Pick the [Dear Hills Select Himachali Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) (150g, Free Size) for classic symmetrical red, mustard, and forest border geometry.
+- **Velvet-Band Formal Pick (₹619):** Select the [Dear Hills Select Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (22.5 inch circular crown) when a solid green velvet band suits formal family gatherings, receptions, and cultural felicitations.
+
+## 5. Transparent Shipping, Dispatch & Ordering across India
+
+Every headwear piece in our [Caps & Headwear catalogue](/categories/caps-and-headwear) ships in neutral protected packaging across India. Courier-dispatched cap orders carry a flat ₹29 shipping charge below ₹699—so adding a second topi or pairing with a shawl easily crosses the ₹699 threshold for complimentary delivery—and eligible orders above ₹400 support Cash on Delivery (+₹19 COD fee).`,
     faqs: [
       {
-        question: 'What are the best authentic gifts to buy from Himachal Pradesh?',
+        question: 'What is the difference between a Bushahri green topi and a patterned Kullu topi?',
         answer:
-          'Top authentic gifts include handwoven Kullu wool shawls, Bushahri velvet-banded Himachali caps, raw Lahaul wildflower honey, thin-shelled Kinnaur walnuts, cold-pressed wild apricot kernel oil, and curated mountain pantry gift boxes.',
+          'A Bushahri or Kinnauri-style topi traditionally features a solid green velvet (makhmal) front band across an earth-toned crown, while a Kullu-style topi displays multi-color geometric woven borders along the front brim.',
       },
       {
-        question: 'Does Dear Hills offer gift hampers from verified local artisans?',
+        question: 'How do I clean a wool Himachali cap without spoiling the makhmal band?',
         answer:
-          'Yes. Dear Hills curates gift crates and boxes directly from reviewed village cooperatives and family makers across Kullu, Kangra, Kinnaur, Lahaul, and Chamba.',
+          'Brush loose surface dust lightly with a soft dry brush or damp spot-clean only the inner band. Avoid soaking or twisting the structured crown so it retains its cylindrical shape.',
+      },
+      {
+        question: 'Are Free Size Himachali caps suitable for gifting?',
+        answer:
+          'Yes. Standard Free Size / L caps (around 22.5 inch circumference) comfortably fit most adult head sizes and make easy cultural gifts.',
       },
     ],
-    content: `
-## Why Thoughtful Mountain Gifting Matters
-
-Whenever travelers return from the misty pine valleys of Manali, Dharamshala, or Shimla, shopping bags are filled with souvenirs. But too often, those roadside items are factory-made plastics imported from metropolitan industrial zones that have nothing to do with Himachal's real artisans.
-
-If you are looking for memorable, heartfelt gifts for loved ones, wedding favors, corporate gifting, or personal keepsakes, here are 7 authentic Himalayan treasures that carry genuine mountain soul.
-
----
-
-### 1. Traditional Kullu Handloom Shawl
-Few gifts convey warmth and thoughtfulness quite like a genuine Himalayan handloom shawl. Crafted from pure sheep wool on pit looms, it offers timeless elegance suitable for men and women across formal and casual occasions.
-
-### 2. Raw Wildflower Mountain Honey in Glass Jars
-Unlike commercial sugar-syrup blends, wild mountain honey gathered from forest hives is packed with natural pollen enzymes and medicinal propolis. A jar of raw Pahadi honey is a sweet, health-giving gift of pure nature.
-
-### 3. Iconic Velvet-Banded Bushahri Cap
-The Himachali cap (*topi*) is an instant symbol of mountain dignity. Compact, lightweight, and culturally rich, it makes an unforgettable token of hospitality and respect for family elders and cultural enthusiasts.
-
-### 4. Single-Estate Orthodox Kangra Black & Green Tea
-Presented in handcrafted wooden boxes or tin caddies, first flush Kangra orthodox tea is an extraordinary connoisseur's gift. It brews into an aromatic, golden cup that transports any tea lover straight to the misty slopes of Palampur.
-
-### 5. Cold-Desert Kinnaur Walnuts (*Akhrot*)
-Thin-shelled, buttery, and brimming with heart-healthy omega-3 fatty acids, Kinnaur walnuts can be easily cracked open by pressing two nuts in your palm. They are a beloved nutritious festive gift.
-
-### 6. Pure Wild Apricot Kernel Oil (*Gutthi ka Tel*)
-Cold-pressed in village wooden presses, wild apricot oil is a luxurious natural cosmetic elixir. It soothes dry winter skin, repairs hair cuticles, and offers natural anti-aging nourishment without a single synthetic chemical.
-
-### 7. Authentic Hand-Carved Deodar Cedar Accents
-Carved from fallen deodar wood (the "Wood of the Gods") by village woodcarvers, handcrafted coasters, incense holders, and carved boxes infuse any home with a soothing, earthy cedar aroma that naturally repels insects.
-
----
-
-## The Dear Hills Difference
-Every gift you select from Dear Hills comes directly from reviewed village cooperatives and family makers. We pack every order in recyclable, plastic-free mountain packaging accompanied by an artisan provenance certificate.
-    `,
   },
   {
     id: 'post_4',
-    slug: 'how-to-identify-authentic-pahadi-honey',
-    title: 'How to Identify Pure, Raw Pahadi Honey vs Supermarket Adulterated Honey',
-    metaTitle: 'How to Identify Pure Pahadi Honey vs Fake Honey | Dear Hills',
+    slug: 'winter-mufflers-stoles-care-and-styling-guide',
+    title: 'How to Style Winter Mufflers & Neck Wraps Without Bulk + Wool & Acrylic Wash Care',
+    metaTitle: 'Winter Mufflers & Wool Care Guide India | Dear Hills',
     metaDescription:
-      'Learn how to test real, raw Pahadi honey at home. Discover crystallization myths, water tests, pollen analysis, and why wild Himalayan honey is superior.',
-    publishedAt: '2026-11-01',
-    readTime: '6 min read',
+      'Discover how to layer winter mufflers and wool shawls without bulk, plus safe hand-wash, drying, and storage tips for winter textiles.',
+    category: 'Fabric Care & Styling',
     author: {
-      name: 'Virender Negi',
-      role: 'Alpine Apiculture & Agro-Forestry Specialist',
-      avatar: '/images/product-honey.jpg',
+      name: 'Ananya Verma',
+      role: 'Winter Wardrobe & Textile Care Desk',
+      avatar: '/images/own/dh-own-bnm-05-1.jpg',
     },
-    category: 'Pantry & Food Purity',
-    coverImage: '/images/product-honey.jpg',
-    coverAlt: 'Golden raw wildflower honey dripping from honey dipper',
+    publishedAt: '2026-11-14',
+    readTime: '6 min read',
+    coverImage: '/images/own/dh-own-cmm-04-1.jpg',
+    coverAlt: 'Cream wool winter muffler with colorful geometric border and fringe tassels',
     summary:
-      'Is your honey pure or just colored sugar syrup? Learn the biological truth about raw Himalayan forest honey and simple home tests to verify authenticity.',
-    tags: ['Pahadi Honey', 'Pure Honey', 'Raw Honey', 'Food Purity', 'Himalayan Harvest'],
-    relatedProductSlugs: ['lahaul-wildflower-honey', 'mountain-pantry-gift-box'],
-    relatedCategorySlugs: ['pantry-and-preserves', 'gifting'],
+      'Practical tips for folding, knotting, washing, drying, and storing wool and acrylic winter mufflers, stoles, and shawls so borders and tassels stay crisp for years.',
+    relatedProductSlugs: [
+      'mens-cream-wool-winter-muffler-geometric-tassel-border',
+      'unisex-beige-wool-winter-neck-muffler-embroidered-border',
+      'cream-acrylic-woven-ethnic-border-winter-shawl',
+      'cream-wool-winter-shawl-woven-geometric-border-tassels',
+    ],
+    relatedCategorySlugs: ['winter-accessories', 'shawls-and-weaves'],
+    tags: [
+      'winter muffler styling men women',
+      'how to wash wool shawl India',
+      'neck scarf care guide',
+      'wool vs acrylic care',
+    ],
+    content: `When winter winds pick up during morning commutes or hill station trips, most heat escapes right around an open coat collar. Adding a structured **winter muffler** seals warmth instantly without needing bulky sweaters indoors—provided you pick a proportion and weave suited to how you move.
+
+Explore everyday cold-weather layers inside our [Winter Accessories shelf](/categories/winter-accessories) and [Shawls & Wraps collection](/categories/shawls-and-weaves).
+
+## 1. Three Clean Ways to Wear a Winter Muffler
+
+1. **The Parisian Loop (Best Under Zippers & Trench Coats):** Fold your 165 × 30 cm muffler in half lengthwise, drape it behind your neck, and thread the tassel ends through the folded loop. Works cleanly with our [Men's Cream Wool Winter Muffler with Geometric Tassel Border](/shop/mens-cream-wool-winter-muffler-geometric-tassel-border).
+2. **The Inside-Collar Tuck (Best for Formal Blazers):** Lay a narrow neutral wrap like the [Unisex Beige Wool Winter Neck Muffler with Embroidered Border](/shop/unisex-beige-wool-winter-neck-muffler-embroidered-border) flat under coat lapels so only the textured embroidered edge peaks out against dark charcoal or navy wool.
+3. **Single Drape Over Hoodies & Denim:** Leave the border and twisted fringe hanging symmetrically over zip jackets for effortless weekend texture.
+
+## 2. Step-by-Step Care for Wool & Acrylic Winter Wraps
+
+Proper maintenance prevents pilling, stretched borders, and tangled fringes:
+
+- **Never Wring or Twist:** Soak gently for 10 minutes in cool water (under 25 °C) using a drop of mild pH-neutral liquid cleanser. Gently press suds through the fabric with flat palms.
+- **Avoid Direct Sunlight & Hangers:** Hanging soaked wool pulls borders diagonally out of shape. Lay your muffler or [cream winter shawl](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) flat on a clean cotton towel in shaded breeze.
+- **Choose Acrylic for Daily Heavy Wash Loads:** When you want fast-drying everyday durability for frequent cold washes, pick pieces like our [Cream Acrylic Woven Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl).
+- **Off-Season Storage:** Ensure zero lingering dampness, fold neatly inside breathable muslin or cotton pillowcases—never airtight sticky plastic—and tuck dried neem leaves beside winter woollens.
+
+## 3. Wool Muffler vs. Acrylic Shawl: Choosing Based on Your Commute
+
+Picking the right piece saves frustration during busy weekday mornings and weekend highway travel:
+
+1. **Urban Two-Wheeler & Metro Commutes:** A compact trim muffler around 165 × 30 cm—like our [Men's Cream Wool Winter Muffler](/shop/mens-cream-wool-winter-muffler-geometric-tassel-border) or [Unisex Beige Wool Neck Muffler](/shop/unisex-beige-wool-winter-neck-muffler-embroidered-border)—wraps snugly inside collars without trailing loose corners near scooter zippers or bag straps.
+2. **Campus, Office & Evening Shifts:** If your office air conditioning runs brisk year-round or your commute transitions from sunny afternoons to chilly evenings, keeping an easy-wash geometric border shawl folded in your tote gives instant shoulder and lap coverage on demand.
+
+## 4. Handling Fringe Tassels & Embroidered Borders Over Time
+
+Twisted fringe tassels and woven geometric borders look sharpest when stored flat rather than stuffed loose into overcoat pockets. Before packing away any winter wrap for summer:
+- Shake out surface dust gently outdoors and check tassel knots.
+- Let worn scarves air out over a smooth chair back for a few hours before folding so body humidity evaporates completely.
+- Always avoid direct hot-iron contact over wool or acrylic border embroidery; if pressing creases is needed, place a clean damp cotton pressing cloth over the reverse side on low heat.
+
+Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 local direct delivery rates where eligible or standard courier shipping across India.`,
     faqs: [
       {
-        question: 'Does pure raw honey freeze or crystallize in winter?',
+        question: 'What length is ideal for a winter neck muffler?',
         answer:
-          'Yes! Natural, unheated honey ALWAYS crystallizes in cold temperatures because the natural glucose precipitates out of solution around microscopic pollen grains. Commercial brands add high-fructose corn syrup and heat honey above 65°C specifically to stop crystallization, which kills the beneficial enzymes.',
+          'A muffler around 165 × 30 cm gives clean front-loop coverage that stays secure beneath buttoned jackets or blazers without creating bulk around the chest.',
       },
       {
-        question: 'How do you liquefy crystallized honey safely?',
+        question: 'Can I machine-wash embroidered wool mufflers or shawls?',
         answer:
-          'Never microwave honey! Place the glass jar into a bowl of warm water (under 45°C) for 15 minutes. It will gently return to liquid golden state without damaging active enzymes.',
+          'Even delicate spin cycles can catch twisted fringe tassels and felt wool fibers. Gentle hand soaking in cool water or spot/dry cleaning preserves crisp borders longest.',
+      },
+      {
+        question: 'How do I dry wool shawls and mufflers without stretching them?',
+        answer:
+          'Press excess water out gently inside a dry towel without twisting, then lay flat on a shaded rack away from direct afternoon sunlight.',
       },
     ],
-    content: `
-## The Scandal in the Honey Aisle
-
-In recent years, investigative food safety audits by the Centre for Science and Environment (CSE) revealed that over 70% of major commercial honey brands in India failed the Nuclear Magnetic Resonance (NMR) purity test. Most commercial honeys were adulterated with modified rice syrup, corn syrup, and synthetic inverted sugars specifically engineered to pass basic laboratory checks.
-
-If you are buying honey for its immunity-boosting, antimicrobial, and antioxidant properties, consuming heated sugar syrup does more harm than good. Here is how true **Raw Pahadi Honey** differs, and how you can verify it.
-
----
-
-### The Biological Difference: Raw Mountain Honey vs Factory Honey
-
-1. **Cold Extraction vs High-Heat Pasteurization**:
-   - **Factory Honey**: Heated above 70°C and forced through micron filters to make it ultra-clear, runny, and prevent crystallization on supermarket shelves. This destroys invertase, amylase, and catalase enzymes.
-   - **Raw Pahadi Honey**: Extracted by gentle gravity filtration through fine cotton muslin cloth. It retains all living pollen grains, propolis particles, and natural royal jelly compounds.
-
-2. **Multi-Floral Terroir vs Single Crop Feeding**:
-   - Commercial bees are often fed refined sugar water in commercial monoculture farms.
-   - Himalayan wild bees (*Apis cerana indica*) forage across hundreds of sub-alpine medicinal herbs, wild rhododendron, wild cherry blossoms, and mountain clover.
-
----
-
-### 3 Simple At-Home Tests to Check Real Honey
-
-#### Test 1: The Cold Water Dissolution Test
-- Take a transparent glass of cold water.
-- Drop a single teaspoon of honey into the center.
-- **Pure Raw Honey**: Dense and cohesive. It drops straight to the bottom like a solid lump without dissolving immediately, remaining intact until stirred.
-- **Fake / Adulterated Honey**: Dissolves into the water immediately, creating cloudy trails before reaching the bottom.
-
-#### Test 2: The Thumb Viscosity Test
-- Place a single drop of room-temperature honey on your thumbnail.
-- **Pure Honey**: Forms a firm, rounded bead that holds its surface tension and does not spill over.
-- **Syrup Honey**: Spreads or drips off the nail instantly due to excess moisture and thin liquid sugars.
-
-#### Test 3: The Natural Crystallization Check
-- During cold Himalayan or northern winter months, pure honey will slowly turn cloudy and solidify into a delicious, creamy grain texture.
-- **Golden Rule**: If a jar of honey remains completely clear and liquid when left in a 10°C room during winter, it has almost certainly been pasteurized or diluted with industrial inverted syrups!
-
----
-
-## Experience 100% Unprocessed Himalayan Wild Honey
-At Dear Hills, our Wild Forest Honey is gathered sustainably from high-altitude hives in Chamba and Mandi. Every harvest is unfiltered, unpasteurized, and independently tested for purity.
-    `,
   },
   {
     id: 'post_5',
-    slug: 'kangra-orthodox-tea-first-flush-guide',
-    title: 'Kangra Orthodox Tea Guide: Why Himachal’s First Flush is India’s Hidden Gem',
-    metaTitle: 'Kangra Orthodox Tea: First Flush Heritage Guide | Dear Hills',
+    slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
+    title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
+    metaTitle: 'Winter Gift Ideas Under ₹700 in India | Dear Hills',
     metaDescription:
-      'Learn why GI-tagged Kangra orthodox black and green teas are prized by tea connoisseurs worldwide. Terroir, tasting notes, and brewing perfection.',
-    publishedAt: '2026-10-28',
-    readTime: '6 min read',
+      'Discover practical winter gift ideas in India under ₹700—geometric & paisley wool shawls, emerald velvet Himachali topis, and Chamba Kagzi walnuts.',
+    category: 'Curated Gifting',
     author: {
-      name: 'Sunita Sharma',
-      role: 'Pahadi Heritage & Craft Curator',
-      avatar: '/images/editorial-spinning.jpg',
+      name: 'Karan Thakur',
+      role: 'Gifting & Merchandising Desk',
+      avatar: '/images/produce/akhroat.jpg',
     },
-    category: 'Pantry & Food Purity',
-    coverImage: '/images/product-tea.jpg',
-    coverAlt: 'Fresh green tea leaves in wooden sorting basket in Kangra valley',
+    publishedAt: '2026-11-12',
+    readTime: '6 min read',
+    coverImage: '/images/produce/akhroat.jpg',
+    coverAlt: 'Chamba thin-shell Kagzi whole walnuts alongside cracked ivory walnut halves',
     summary:
-      'Tucked under the snow-laden Dhauladhar mountains, Kangra produces delicate orthodox black and green teas that rival the finest Darjeelings. Here is the ultimate buyer’s guide.',
-    tags: ['Kangra Tea', 'Orthodox Tea', 'First Flush', 'Green Tea', 'Himachal Tea'],
+      'Skip generic gift boxes this season with useful winter wool shawls, classic Himachali caps, and 1 kg Chamba Kagzi akhroat packs—all transparently priced under ₹700.',
     relatedProductSlugs: [
-      'kangra-first-flush-black-tea',
-      'kangra-valley-green-tea',
-      'chamomile-wild-rhododendron-infusion',
+      'chamba-thin-shell-kagzi-akhroat-walnuts-1kg',
+      'classic-black-wool-winter-shawl-beige-paisley-border',
+      'dear-hills-select-emerald-makhmal-band-winter-cap',
+      'cream-wool-winter-shawl-woven-geometric-border-tassels',
     ],
-    relatedCategorySlugs: ['tea-and-infusions'],
+    relatedCategorySlugs: ['shawls-and-weaves', 'dry-fruit-and-nuts', 'caps-and-headwear'],
+    tags: [
+      'winter gift ideas under 700',
+      'walnut gift pack India',
+      'woolen shawl gift for mother',
+      'Himachali cap gift',
+      'Dear Hills shopping',
+    ],
+    content: `Finding a meaningful winter gift under ₹700—one that feels genuinely personal, practical for Indian households, and free from inflated gifting markups—can feel surprisingly difficult. Combining warm textiles, traditional mountain headwear, and natural winter tree nuts lets you give items people actually wear and enjoy across the entire season.
+
+Every pick below sits live in the Dear Hills catalogue with exact transparent pricing.
+
+## 1. For Parents & Elders: Chamba Thin-Shell Kagzi Walnuts (₹649)
+
+Walnuts belong naturally on Indian winter dining tables, and whole in-shell [Chamba Thin-Shell Kagzi Akhroat — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) pack nutrition, mild sweet crunch, and thin shells anyone can crack easily by hand. Unlike mixed salted snack tins, 1 kg of natural sun-dried walnuts stays fresh in a pantry jar for festive cooking, winter snacking, or morning breakfasts.
+
+## 2. For Mothers, Sisters & Classic Wardrobes: Winter Shawls (₹216–₹625)
+
+- **Understated Festive Luxury (₹352):** The [Classic Black Wool Winter Shawl with Beige Paisley Border](/shop/classic-black-wool-winter-shawl-beige-paisley-border) delivers timeless contrast that elevates any black, maroon, or cream winter outfit.
+- **Crisp Heritage Geometry (₹308):** Our [Cream Wool Winter Shawl with Woven Geometric Border](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) offers easy daytime versatility across kurtas and sweaters.
+- **Kullu-Style Border Warmth (₹625):** Curated for effortless festive drape, the [Dear Hills Select Woven Kullu-Style Winter Shawl](/shop/dear-hills-select-woven-kullu-style-winter-shawl) pairs black body weave with rich crimson borders.
+
+## 3. For Fathers, Mentors & Cultural Celebrations: Himachali Topis (₹274–₹619)
+
+For ceremonial warmth or mountain heritage pride, pair a [Dear Hills Select Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (₹619) or a patterned [Himachali-Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) (₹286). Structured wool crowns travel safely and suit all ages.
+
+## 4. Budget-Friendly Pairing Combos That Unlock Free Shipping
+
+Since standard courier-fulfilled items on Dear Hills ship **free at ₹699 or above** (flat ₹29 under ₹699; while Direct Local Delivery wraps carry a flat ₹12 fee), pairing two items makes gifting even smarter:
+
+- **Combo Example A:** Chamba Kagzi Walnuts 1 kg (₹649) + Himalayan Border Topi (₹274) -> crosses ₹699 smoothly and qualifies for Cash on Delivery (>₹400 + ₹19 COD fee) or instant online checkout!
+- **Combo Example B:** Woven Kullu-Style Winter Shawl (₹625) + 2 kg Kinnaur Royal Gala Apples (₹499) -> balanced textile + orchard surprise delivered across India.
+- **Combo Example C:** Classic Black Wool Winter Shawl (₹352) + Cream Wool Winter Shawl (₹308) -> practical his-and-hers winter wrap bundle shipped cleanly under ₹690 before delivery.
+
+## 5. Practical Gifting Checklist Before Placing Your Order
+
+Before confirming a direct delivery to a parent's, friend's, or colleague's home elsewhere in India, take thirty seconds to verify these three practical details:
+
+1. **Check Recipient PIN Code & Reachable Number:** Enter the destination PIN code directly on the Dear Hills product page before adding to cart, and ensure the delivery phone belongs to someone available at that address so couriers hand off parcels without return delays.
+2. **Prepaid vs. Cash on Delivery Etiquette:** If sending a genuine surprise parcel directly to a relative's doorstep, completing online UPI or card payment via Razorpay ensures they only receive a warm gift box with zero payment collection at the door. Use Cash on Delivery (>₹400 + ₹19 COD fee) when ordering for your own home or personal hand-delivery.
+3. **Timing Ahead of Family Occasions:** Standard courier parcels across India typically reach destination PINs in 3–7 working days after dispatch, so ordering five to six days ahead of anniversaries, housewarmings, or Lohri/winter celebrations keeps gifting stress-free.
+
+Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
     faqs: [
       {
-        question: 'What makes Kangra tea different from regular Assam CTC chai?',
+        question: 'Can I buy a winter gift on Cash on Delivery (COD) on Dear Hills?',
         answer:
-          'Kangra cultivates fine-leaf Camellia sinensis sinensis processed strictly using orthodox whole-leaf rolling rather than CTC crushing. It yields a fragrant golden liquor with floral muscatel notes meant to be brewed gently without boiling.',
+          'Yes! Eligible orders above ₹400 support Cash on Delivery (+₹19 COD handling fee) subject to order confirmation, in addition to online cards, UPI, and net-banking via Razorpay.',
       },
       {
-        question: 'How hot should water be when brewing Kangra first flush tea?',
+        question: 'How much is shipping when ordering multiple gifts together?',
         answer:
-          'Steep 1 level teaspoon (around 2.5g) per 200ml cup in water cooled to 85°C–90°C for 3 to 4 minutes. Boiling the leaves directly makes delicate whole-leaf tea bitter.',
+          'Standard courier-dispatched listings ship free on cart totals of ₹699 or more (otherwise ₹29 flat). Items tagged Direct Local Delivery carry a flat ₹12 delivery fee.',
+      },
+      {
+        question: 'What are the best giftable products under ₹500 on Dear Hills?',
+        answer:
+          'Top picks under ₹500 include the Classic Black Wool Winter Shawl (₹352), Cream Wool Geometric Border Shawl (₹308), Dear Hills Select Multicolor Woven Shawl (₹390), Kangra Fresh Santra Oranges 2 kg (₹429), and Kinnaur Royal Gala Apples 2 kg (₹499).',
       },
     ],
-    content: `
-## The Valley of Golden Tea
-
-While Darjeeling and Assam capture the bulk of international tea headlines, the discerning tea sommelier knows that the **Kangra Valley** in Himachal Pradesh is one of the world's most extraordinary, historic tea terroirs.
-
-Tea cultivation in Kangra was initiated in 1849 by Dr. Jameson, Superintendent of the Botanical Gardens at Saharanpur, who discovered that the high-altitude soil, acidic pH, and alpine micro-climate of Dharamshala and Palampur mirrored China's finest tea-growing regions. At the London Exhibition of 1886 and Amsterdam in 1895, Kangra teas won gold medals for unmatched aroma and liquor delicacy.
-
----
-
-### What Makes Kangra Tea Unique?
-
-1. **Glacial Soil & Dhauladhar Terroir**:
-   Kangra tea gardens sit between 3,500 and 5,000 feet directly beneath the towering Dhauladhar mountains. Cold katabatic winds blow down the mountain faces every night, slowing leaf growth and concentrating natural essential oils within the tender shoots.
-
-2. **The Camellia sinensis sinensis Variety**:
-   While Assam grows the large-leaf *assamica* variety best suited for harsh CTC crushing, Kangra exclusively cultivates the fine-leaf Chinese *sinensis* variety, which yields delicate, aromatic whole-leaf orthodox teas.
-
-3. **Geographical Indication (GI) Protected**:
-   Kangra tea received its Indian GI tag in 2005 and European Union GI protection in 2023, validating its distinct geographical uniqueness and stringent quality standards.
-
----
-
-### Understanding the Flushes
-
-- **First Flush (April – May)**:
-  Harvested immediately after winter snows melt. The tender young shoots yield a pale golden-green liquor with ethereal floral notes, sweet muscatel character, and crisp vegetal sweetness.
-- **Second Flush (June – July)**:
-  Possesses a richer amber color and bolder body with hints of dried apricots, wood spice, and wild honey.
-- **Autumn Flush (October – November)**:
-  Smooth, mellow, and comforting with deep copper hues and low caffeine content.
-
----
-
-### How to Brew Whole-Leaf Kangra Tea Correctly
-
-Because orthodox whole-leaf tea is delicate, boiling it like CTC chai destroys its nuanced flavors.
-
-1. **Water Temperature**: Use water heated to 85°C – 90°C (let boiling water rest for 2 minutes).
-2. **Tea-to-Water Ratio**: Use 1 level teaspoon (approx. 2.5g) for every 200ml cup.
-3. **Steep Time**: Cover and steep for **3 to 4 minutes**. Never boil tea leaves directly in a saucepan with milk!
-4. **Enjoy Pure**: True Kangra tea should be enjoyed pure, without milk or heavy sugar, to appreciate its natural lingering sweetness.
-    `,
   },
 ];

@@ -1,0 +1,180 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Express } from 'express';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { closeDb, execute, queryOne, type Db } from '../db.js';
+import { getSeoMetadata, injectSeoIntoHtml } from '../lib/seo.js';
+import { buildProductImageAlt, evaluateProductSeo, fitSeoTitle } from '../../shared/seo.js';
+import { applyProductionSeoOptimizations } from '../scripts/applyProductionSeo.js';
+import { IDS, login, mutate, resetDb, seedFixtures, setupTestApp } from './helpers.js';
+
+let app: Express;
+let db: Db;
+
+beforeAll(() => {
+  ({ app, db } = setupTestApp());
+});
+
+afterAll(() => {
+  closeDb();
+});
+
+beforeEach(() => {
+  resetDb(db);
+  seedFixtures(db);
+});
+
+describe('Production SEO system, schema overrides, blog CMS, redirects & compliance guards', () => {
+  it('trims long SEO titles cleanly at word boundaries without mid-word ellipsis artifacts', () => {
+    const fitted = fitSeoTitle(
+      'Cream Wool Winter Shawl with Woven Geometric Border & Fringe Tassels | Dear Hills',
+      60,
+    );
+    expect(fitted.length).toBeLessThanOrEqual(60);
+    expect(fitted).toContain('| Dear Hills');
+    expect(fitted).not.toMatch(/B…|\s…|…/);
+  });
+
+  it('prevents false handmade claims in product image alt text for produce or unverified items', () => {
+    const orchardAlt = buildProductImageAlt('Kinnaur Royal Gala Apples', 'Kinnaur', 'Anshu', {
+      categorySlug: 'fruits-and-fresh-produce',
+      originVerified: true,
+    });
+    expect(orchardAlt.toLowerCase()).not.toContain('handmade');
+
+    const panipatAlt = buildProductImageAlt('Cream Wool Winter Shawl', 'Panipat', 'Anshu', {
+      categorySlug: 'shawls-and-weaves',
+      originVerified: false,
+      materials: 'Wool',
+    });
+    expect(panipatAlt.toLowerCase()).not.toContain('handmade');
+    expect(panipatAlt).toContain('Wool');
+
+    const craftAlt = buildProductImageAlt('Carved Cedar Box', 'Chamba', 'Chamba Studio', {
+      categorySlug: 'crafts-and-handicrafts',
+      originVerified: true,
+    });
+    expect(craftAlt.toLowerCase()).toContain('handmade in chamba');
+  });
+
+  it('honors custom product/category SEO fields, OWN_DELIVERY shippingDetails ₹12, and seo_noindex exclusion', async () => {
+    const baseHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+
+    execute(
+      db,
+      `UPDATE products
+          SET seo_title = 'Custom Shawl Title Under 60 Chars | Dear Hills',
+              seo_meta_description = 'Custom search description tailored for real wool winter shawl shoppers across India.',
+              primary_keyword = 'winter wool shawl India',
+              fulfilment_method = 'OWN_DELIVERY',
+              shipping_config_json = '{"fulfilmentMethod":"OWN_DELIVERY","deliveryChargePaise":1200}'
+        WHERE id = ?`,
+      IDS.product,
+    );
+
+    const pdpSeo = getSeoMetadata(db, '/shop/test-shawl', 'www.dearhills.in');
+    expect(pdpSeo.title).toBe('Custom Shawl Title Under 60 Chars | Dear Hills');
+    expect(pdpSeo.description).toBe(
+      'Custom search description tailored for real wool winter shawl shoppers across India.',
+    );
+    const pdpHtml = injectSeoIntoHtml(baseHtml, pdpSeo);
+    const ldMatch = pdpHtml.match(/id="seo-structured-data">([\s\S]*?)<\/script>/i);
+    const ld = JSON.parse(ldMatch![1]) as { '@graph': Array<Record<string, unknown>> };
+    const productNode = ld['@graph'].find((n) => n['@type'] === 'Product') as {
+      offers: { shippingDetails: { shippingRate: { value: string; currency: string } } };
+    };
+    expect(productNode.offers.shippingDetails.shippingRate.value).toBe('12.00');
+    expect(productNode.offers.shippingDetails.shippingRate.currency).toBe('INR');
+
+    // Marking seo_noindex excludes product from sitemap & Merchant feed
+    execute(db, 'UPDATE products SET seo_noindex = 1 WHERE id = ?', IDS.product);
+    expect(getSeoMetadata(db, '/shop/test-shawl', 'www.dearhills.in').noindex).toBe(true);
+    const sitemap = await request(app).get('/sitemap.xml').set('Host', 'www.dearhills.in');
+    expect(sitemap.text).not.toContain('/shop/test-shawl');
+    const feed = await request(app).get('/feeds/google-merchant.xml').set('Host', 'www.dearhills.in');
+    expect(feed.text).not.toContain('/shop/test-shawl');
+  });
+
+  it('gives distinct metadata to /blog vs /guides, preloads hero WebP on /, and serves valid SSR category links', () => {
+    const blogSeo = getSeoMetadata(db, '/blog', 'www.dearhills.in');
+    const guidesSeo = getSeoMetadata(db, '/guides', 'www.dearhills.in');
+    expect(blogSeo.title).not.toBe(guidesSeo.title);
+    expect(blogSeo.description).not.toBe(guidesSeo.description);
+
+    const baseHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    const homeSeo = getSeoMetadata(db, '/', 'www.dearhills.in');
+    const homeHtml = injectSeoIntoHtml(baseHtml, homeSeo);
+    expect(homeHtml).toContain('type="image/webp" fetchpriority="high"');
+    expect(homeHtml).toContain('/categories/shawls-and-weaves');
+    expect(homeHtml).toContain('/categories/fruits-and-fresh-produce');
+    expect(homeHtml).not.toContain('/categories/tea-and-infusions');
+  });
+
+  it('supports Admin Blog CMS CRUD, product SEO audit endpoint, image alt editing, and idempotent catalog SEO seeding', async () => {
+    const admin = await login(app, 'admin@test.local');
+
+    // Admin updates product SEO fields & image alt
+    const patchProd = await mutate(admin.patch(`/api/admin/products/${IDS.product}`)).send({
+      seoTitle: 'Admin Updated Shawl Title | Dear Hills',
+      seoMetaDescription: 'Admin edited SEO meta description covering verified wool wrap attributes cleanly.',
+      primaryKeyword: 'admin wool shawl',
+    });
+    expect(patchProd.status).toBe(200);
+
+    const imgRow = queryOne<{ id: string }>(db, 'SELECT id FROM product_images WHERE product_id = ? LIMIT 1', IDS.product);
+    if (imgRow) {
+      const patchImg = await mutate(admin.patch(`/api/admin/products/${IDS.product}/images/${imgRow.id}`)).send({
+        alt: 'Updated descriptive alt text for cream wool geometric border shawl',
+      });
+      expect(patchImg.status).toBe(200);
+    }
+
+    // Create a custom blog post via Admin Blog CMS
+    const createdPost = await mutate(admin.post('/api/admin/blog')).send({
+      title: 'How to Care for High-Altitude Winter Mufflers & Wool Caps in India',
+      slug: 'how-to-care-for-winter-mufflers-and-wool-caps',
+      metaTitle: 'Care for Winter Mufflers & Wool Caps | Dear Hills',
+      metaDescription: 'Learn simple steps to brush, air, fold, and store winter wool mufflers and velvet-band Himachali caps without warping.',
+      primaryKeyword: 'winter muffler care guide',
+      category: 'Fabric Care & Styling',
+      publishedAt: '2026-11-28',
+      coverImage: '/images/own/dh-own-cmm-04-1.jpg',
+      coverAlt: 'Cream winter wool muffler with geometric tassel borders laid flat',
+      summary: 'A step-by-step wool and velvet-band cleaning checklist to preserve winter scarves and caps season after season.',
+      content:
+        'Keeping winter wool scarves and caps crisp relies on cold gentle soaking and shaded flat drying. '.repeat(12),
+      relatedProductSlugs: ['test-shawl'],
+      relatedCategorySlugs: ['test-weaves'],
+      tags: ['winter muffler care guide', 'wool cap storage'],
+      status: 'published',
+    });
+    expect(createdPost.status).toBe(201);
+
+    const publicBlogRes = await request(app).get('/api/blog/how-to-care-for-winter-mufflers-and-wool-caps');
+    expect(publicBlogRes.status).toBe(200);
+    expect(publicBlogRes.body.post.primaryKeyword).toBe('winter muffler care guide');
+
+    const sitemapWithCustomPost = await request(app).get('/sitemap.xml').set('Host', 'www.dearhills.in');
+    expect(sitemapWithCustomPost.text).toContain('/blog/how-to-care-for-winter-mufflers-and-wool-caps');
+
+    // Audit endpoint returns structured score
+    const auditRes = await admin.get('/api/admin/seo/audit');
+    expect(auditRes.status).toBe(200);
+    expect(Array.isArray(auditRes.body.products)).toBe(true);
+    const localAudit = evaluateProductSeo({
+      name: 'Test',
+      seoTitle: 'Optimal Title Under Sixty Characters | Dear Hills',
+      seoMetaDescription: 'Unique factual description exceeding one hundred and ten characters with authentic product highlights for Indian shoppers.',
+      description: 'word '.repeat(130),
+      primaryKeyword: 'optimal title',
+      imageAlts: ['Descriptive photo of product on plain table'],
+    });
+    expect(localAudit.score).toBe(100);
+
+    // Idempotent production script applies cleanly even on fixture DB (0 crashes, seeds blogs)
+    const firstRun = applyProductionSeoOptimizations(db);
+    const secondRun = applyProductionSeoOptimizations(db);
+    expect(firstRun.productsUpdated).toBe(secondRun.productsUpdated);
+  });
+});

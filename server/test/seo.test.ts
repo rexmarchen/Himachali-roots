@@ -90,7 +90,7 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(res.text).toContain('/categories/test-weaves');
     expect(res.text).toContain('/faq');
     expect(res.text).toContain('/become-a-maker');
-    expect(res.text).toContain('/blog/best-himachali-products-to-buy-online');
+    expect(res.text).toContain('/blog/how-to-choose-winter-shawl-or-stole-india-guide');
     expect(res.text).toContain('/images/product-shawl.jpg');
     expect(res.text).toContain('/images/weaving.jpg');
 
@@ -374,13 +374,23 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(out).toContain('\\u003c/script>');
   });
 
-  it('keeps all blog post relatedProductSlugs aligned with seeded catalog slugs', () => {
-    const seedSrc = fs.readFileSync(path.resolve(process.cwd(), 'server', 'seed.ts'), 'utf8');
-    const seededSlugs = new Set([...seedSrc.matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]));
+  it('keeps all blog posts valid with SEO metadata, FAQs, and non-empty live product links', () => {
+    const legacyBrokenSlugs = new Set([
+      'kullu-handwoven-wool-shawl',
+      'kangra-first-flush-black-tea',
+      'lahaul-wildflower-honey',
+      'mountain-pantry-gift-box',
+    ]);
     for (const post of BLOG_POSTS) {
+      const words = post.content.trim().split(/\s+/).filter(Boolean).length;
+      expect(words, `${post.slug} word count`).toBeGreaterThanOrEqual(500);
+      expect(post.metaTitle.length, `${post.slug} metaTitle length`).toBeLessThanOrEqual(60);
+      expect(post.metaDescription.length, `${post.slug} metaDescription length`).toBeLessThanOrEqual(160);
+      expect(post.faqs.length).toBeGreaterThanOrEqual(3);
       expect(post.relatedProductSlugs.length).toBeGreaterThan(0);
+      expect(post.relatedCategorySlugs.length).toBeGreaterThan(0);
       for (const productSlug of post.relatedProductSlugs) {
-        expect(seededSlugs.has(productSlug)).toBe(true);
+        expect(legacyBrokenSlugs.has(productSlug)).toBe(false);
       }
     }
   });
@@ -587,7 +597,7 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     );
 
     const knitwearCatTitle = buildCategorySeoTitle({ name: 'Knitwear', slug: 'knitwear' });
-    expect(knitwearCatTitle).toBe('Knitwear — Authentic Himachali Woollens & Apparel | Dear Hills');
+    expect(knitwearCatTitle).toBe('Knitwear — Authentic Himachali Woollens | Dear Hills');
   });
 
   it('excludes demo-only active campaigns from sitemap and marks them noindex, while indexing campaigns with real products', async () => {

@@ -72,6 +72,8 @@ import {
 import { EXTERNAL_FIXED_MARKUP_PAISE } from '../../shared/types.js';
 import { firstComplianceError, findProtectedClaimViolations, sellerAcceptedProofFlags, validateProductCompliance, complianceGroupFor } from '../lib/productCompliance.js';
 import { listCrafts, listRegions, recordSlugRedirect, slugifyValue } from '../lib/himalayan.js';
+import { estimateReadTime, listBlogPosts, seedDefaultBlogPosts } from '../lib/blogStore.js';
+import { evaluateProductSeo } from '../../shared/seo.js';
 import {
   applySellerDecision,
   checkDocumentRequirements,
@@ -979,6 +981,17 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         returnPolicyOverride: z.string().trim().max(500).nullable().optional(),
         returnWindowDays: z.number().int().min(0).max(30).nullable().optional(),
         returnShippingBearer: z.enum(['customer', 'seller', 'partner_defective_only', 'non_returnable']).nullable().optional(),
+        seoTitle: z.string().trim().max(120).nullable().optional(),
+        seoMetaDescription: z.string().trim().max(260).nullable().optional(),
+        primaryKeyword: z.string().trim().max(120).nullable().optional(),
+        seoCanonicalUrl: z
+          .string()
+          .trim()
+          .max(500)
+          .nullable()
+          .optional()
+          .refine((val) => !val || val.startsWith('/') || /^https:\/\//i.test(val), 'Use an https:// URL or a site-relative path.'),
+        seoNoindex: z.boolean().optional(),
       }).strict(),
       req.body,
     );
@@ -1080,9 +1093,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
            craft_type, craft_slug, technique, gi_tagged, gi_name, gi_registration_ref,
            gi_verified_at, gi_verified_by, made_to_order, origin_verified, fulfilment_method,
            is_select_curated, availability_policy, max_order_quantity, return_policy_override,
-           return_window_days, return_shipping_bearer, status,
+           return_window_days, return_shipping_bearer, seo_title, seo_meta_description,
+           primary_keyword, seo_canonical_url, seo_noindex, status,
            is_demo, published_at, approved_at, created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         productId,
         seller.id,
         category.id,
@@ -1120,6 +1134,11 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         input.returnPolicyOverride ?? null,
         input.returnWindowDays ?? null,
         input.returnShippingBearer ?? null,
+        input.seoTitle ?? null,
+        input.seoMetaDescription ?? null,
+        input.primaryKeyword ?? null,
+        input.seoCanonicalUrl ?? null,
+        input.seoNoindex ? 1 : 0,
         input.status,
         input.isDemo ? 1 : 0,
         isApproved ? now : null,
@@ -1215,6 +1234,17 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         returnPolicyOverride: z.string().trim().max(500).nullable().optional(),
         returnWindowDays: z.number().int().min(0).max(30).nullable().optional(),
         returnShippingBearer: z.enum(['customer', 'seller', 'partner_defective_only', 'non_returnable']).nullable().optional(),
+        seoTitle: z.string().trim().max(120).nullable().optional(),
+        seoMetaDescription: z.string().trim().max(260).nullable().optional(),
+        primaryKeyword: z.string().trim().max(120).nullable().optional(),
+        seoCanonicalUrl: z
+          .string()
+          .trim()
+          .max(500)
+          .nullable()
+          .optional()
+          .refine((val) => !val || val.startsWith('/') || /^https:\/\//i.test(val), 'Use an https:// URL or a site-relative path.'),
+        seoNoindex: z.boolean().optional(),
       }).strict(),
       req.body,
     );
@@ -1385,6 +1415,11 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
            return_policy_override = CASE WHEN ? IS NOT NULL THEN ? ELSE return_policy_override END,
            return_window_days = CASE WHEN ? IS NOT NULL THEN ? ELSE return_window_days END,
            return_shipping_bearer = CASE WHEN ? IS NOT NULL THEN ? ELSE return_shipping_bearer END,
+           seo_title = CASE WHEN ? IS NOT NULL THEN ? ELSE seo_title END,
+           seo_meta_description = CASE WHEN ? IS NOT NULL THEN ? ELSE seo_meta_description END,
+           primary_keyword = CASE WHEN ? IS NOT NULL THEN ? ELSE primary_keyword END,
+           seo_canonical_url = CASE WHEN ? IS NOT NULL THEN ? ELSE seo_canonical_url END,
+           seo_noindex = CASE WHEN ? IS NOT NULL THEN ? ELSE seo_noindex END,
            published_at = CASE WHEN ? = 'approved' THEN COALESCE(published_at, ?) ELSE published_at END,
            updated_at = ?
          WHERE id = ?`,
@@ -1451,6 +1486,16 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         input.returnWindowDays ?? null,
         input.returnShippingBearer !== undefined ? 1 : null,
         input.returnShippingBearer ?? null,
+        input.seoTitle !== undefined ? 1 : null,
+        input.seoTitle ?? null,
+        input.seoMetaDescription !== undefined ? 1 : null,
+        input.seoMetaDescription ?? null,
+        input.primaryKeyword !== undefined ? 1 : null,
+        input.primaryKeyword ?? null,
+        input.seoCanonicalUrl !== undefined ? 1 : null,
+        input.seoCanonicalUrl ?? null,
+        input.seoNoindex !== undefined ? 1 : null,
+        input.seoNoindex ? 1 : 0,
         nextStatus,
         now,
         now,
@@ -1789,6 +1834,34 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
 
     audit(db, req.user!, 'product.image_added_by_admin', 'product', product.id, null, { imageId, url });
     res.status(201).json({ id: imageId, url, alt, message: 'Image uploaded successfully.' });
+  });
+
+  router.patch('/products/:id/images/:imageId', (req, res) => {
+    const input = parse(
+      z.object({
+        alt: z.string().trim().min(5, 'Alt text must be at least 5 characters.').max(200),
+        credit: z.string().trim().max(200).nullable().optional(),
+      }),
+      req.body,
+    );
+    const image = queryOne<{ id: string; product_id: string; alt: string }>(
+      db,
+      'SELECT id, product_id, alt FROM product_images WHERE id = ? AND product_id = ?',
+      String(req.params.imageId),
+      String(req.params.id),
+    );
+    if (!image) throw notFound('Image not found.');
+
+    execute(
+      db,
+      'UPDATE product_images SET alt = ?, credit = CASE WHEN ? = 1 THEN ? ELSE credit END WHERE id = ?',
+      input.alt,
+      input.credit !== undefined ? 1 : 0,
+      input.credit ?? null,
+      image.id,
+    );
+    audit(db, req.user!, 'product.image_alt_updated_by_admin', 'product', image.product_id, { alt: image.alt }, { alt: input.alt });
+    res.json({ ok: true, id: image.id, alt: input.alt, message: 'Image alt text updated.' });
   });
 
   router.delete('/products/:id/images/:imageId', (req, res) => {
@@ -2562,6 +2635,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         name: z.string().trim().min(2, 'Enter a category name.').max(80),
         slug: categorySlug,
         description: z.string().trim().max(500).optional().default(''),
+        seoTitle: z.string().trim().max(120).nullable().optional(),
+        seoMetaDescription: z.string().trim().max(260).nullable().optional(),
+        primaryKeyword: z.string().trim().max(120).nullable().optional(),
+        seoIntroCopy: z.string().trim().max(3000).nullable().optional(),
         imageUrl: z
           .string()
           .trim()
@@ -2583,13 +2660,17 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
     const id = newId('cat_');
     execute(
       db,
-      `INSERT INTO categories (id, name, slug, parent_id, description, image_url, sort_order, is_active, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO categories (id, name, slug, parent_id, description, seo_title, seo_meta_description, primary_keyword, seo_intro_copy, image_url, sort_order, is_active, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       input.name,
       input.slug,
       parentId,
       input.description || null,
+      input.seoTitle || null,
+      input.seoMetaDescription || null,
+      input.primaryKeyword || null,
+      input.seoIntroCopy || null,
       input.imageUrl || null,
       input.sortOrder,
       input.isActive ? 1 : 0,
@@ -2610,6 +2691,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       slug: string;
       parent_id: string | null;
       description: string | null;
+      seo_title: string | null;
+      seo_meta_description: string | null;
+      primary_keyword: string | null;
+      seo_intro_copy: string | null;
       image_url: string | null;
       sort_order: number;
       is_active: number;
@@ -2620,6 +2705,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         name: z.string().trim().min(2).max(80).optional(),
         slug: categorySlug.optional(),
         description: z.string().trim().max(500).optional(),
+        seoTitle: z.string().trim().max(120).nullable().optional(),
+        seoMetaDescription: z.string().trim().max(260).nullable().optional(),
+        primaryKeyword: z.string().trim().max(120).nullable().optional(),
+        seoIntroCopy: z.string().trim().max(3000).nullable().optional(),
         imageUrl: z
           .string()
           .trim()
@@ -2647,14 +2736,22 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         throw conflict('Move or archive this category’s products before deactivating it.', 'category_in_use');
       }
     }
+    if (input.slug && input.slug !== current.slug) {
+      recordSlugRedirect(db, `/categories/${current.slug}`, `/categories/${input.slug}`);
+    }
     execute(
       db,
-      `UPDATE categories SET name = ?, slug = ?, parent_id = ?, description = ?, image_url = ?,
-              sort_order = ?, is_active = ? WHERE id = ?`,
+      `UPDATE categories SET name = ?, slug = ?, parent_id = ?, description = ?,
+              seo_title = ?, seo_meta_description = ?, primary_keyword = ?, seo_intro_copy = ?,
+              image_url = ?, sort_order = ?, is_active = ? WHERE id = ?`,
       input.name ?? current.name,
       input.slug ?? current.slug,
       nextParent,
       input.description === undefined ? current.description : input.description || null,
+      input.seoTitle === undefined ? current.seo_title : input.seoTitle || null,
+      input.seoMetaDescription === undefined ? current.seo_meta_description : input.seoMetaDescription || null,
+      input.primaryKeyword === undefined ? current.primary_keyword : input.primaryKeyword || null,
+      input.seoIntroCopy === undefined ? current.seo_intro_copy : input.seoIntroCopy || null,
       input.imageUrl === undefined ? current.image_url : input.imageUrl || null,
       input.sortOrder ?? current.sort_order,
       input.isActive === undefined ? current.is_active : input.isActive ? 1 : 0,
@@ -4450,6 +4547,189 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
 
     const updated = queryOne<PickupLocationRow>(db, 'SELECT * FROM seller_pickup_locations WHERE id = ?', row.id)!;
     res.json({ ok: true, pickupLocation: mapPickupLocationRow(updated) });
+  });
+
+  /* --------------------------- SEO & Blog CMS --------------------------- */
+
+  const blogSlugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const blogPostInputSchema = z.object({
+    title: z.string().trim().min(10, 'Enter an article title.').max(180),
+    slug: z.string().trim().min(4).max(120).regex(blogSlugRegex, 'Use lowercase letters, numbers and hyphens only.'),
+    metaTitle: z.string().trim().min(10).max(90),
+    metaDescription: z.string().trim().min(40).max(200),
+    primaryKeyword: z.string().trim().max(120).nullable().optional(),
+    category: z.string().trim().min(2).max(60),
+    authorName: z.string().trim().max(80).optional().default('Dear Hills Editorial Desk'),
+    authorRole: z.string().trim().max(100).optional().default('Himachal Market & Craft Research'),
+    authorAvatar: z.string().trim().max(300).optional().default('/favicon-192x192.png'),
+    publishedAt: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}/, 'Use YYYY-MM-DD date format.'),
+    coverImage: z.string().trim().min(2).max(500),
+    coverAlt: z.string().trim().min(8).max(200),
+    summary: z.string().trim().min(20).max(500),
+    content: z.string().trim().min(100, 'Article body should be at least 100 characters.'),
+    relatedProductSlugs: z.array(z.string().trim()).max(12).optional().default([]),
+    relatedCategorySlugs: z.array(z.string().trim()).max(8).optional().default([]),
+    tags: z.array(z.string().trim()).max(15).optional().default([]),
+    faqs: z.array(z.object({ question: z.string().trim().min(5), answer: z.string().trim().min(10) })).max(10).optional().default([]),
+    status: z.enum(['draft', 'published', 'archived']).optional().default('published'),
+    isFeatured: z.boolean().optional().default(false),
+    seoNoindex: z.boolean().optional().default(false),
+  });
+
+  router.get('/blog', (_req, res) => {
+    seedDefaultBlogPosts(db, false);
+    const posts = listBlogPosts(db, { includeUnpublished: true });
+    res.json({ posts });
+  });
+
+  router.post('/blog', (req, res) => {
+    const input = parse(blogPostInputSchema, req.body);
+    if (queryOne(db, 'SELECT 1 FROM blog_posts WHERE slug = ? COLLATE NOCASE', input.slug)) {
+      throw conflict('A blog article with that slug already exists.', 'slug_in_use');
+    }
+    const id = newId('post_');
+    const now = new Date().toISOString();
+    const readTime = estimateReadTime(input.content);
+    execute(
+      db,
+      `INSERT INTO blog_posts (
+        id, slug, title, meta_title, meta_description, primary_keyword, category,
+        author_name, author_role, author_avatar, published_at, read_time,
+        cover_image, cover_alt, summary, content,
+        related_product_slugs_json, related_category_slugs_json, tags_json, faqs_json,
+        status, is_featured, seo_noindex, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      input.slug,
+      input.title,
+      input.metaTitle,
+      input.metaDescription,
+      input.primaryKeyword ?? null,
+      input.category,
+      input.authorName,
+      input.authorRole,
+      input.authorAvatar,
+      input.publishedAt.slice(0, 10),
+      readTime,
+      input.coverImage,
+      input.coverAlt,
+      input.summary,
+      input.content,
+      JSON.stringify(input.relatedProductSlugs),
+      JSON.stringify(input.relatedCategorySlugs),
+      JSON.stringify(input.tags),
+      JSON.stringify(input.faqs),
+      input.status,
+      input.isFeatured ? 1 : 0,
+      input.seoNoindex ? 1 : 0,
+      now,
+      now,
+    );
+    audit(db, req.user!, 'blog_post.created', 'blog_post', id, null, { slug: input.slug, status: input.status });
+    res.status(201).json({ post: listBlogPosts(db, { includeUnpublished: true }).find((p) => p.id === id) });
+  });
+
+  router.patch('/blog/:id', (req, res) => {
+    seedDefaultBlogPosts(db, false);
+    const existing = queryOne<{ id: string; slug: string }>(db, 'SELECT id, slug FROM blog_posts WHERE id = ?', String(req.params.id));
+    if (!existing) throw notFound('Blog article not found.');
+    const input = parse(blogPostInputSchema.partial(), req.body);
+    if (input.slug && input.slug !== existing.slug && queryOne(db, 'SELECT 1 FROM blog_posts WHERE slug = ? COLLATE NOCASE AND id != ?', input.slug, existing.id)) {
+      throw conflict('A blog article with that slug already exists.', 'slug_in_use');
+    }
+    if (input.slug && input.slug !== existing.slug) {
+      recordSlugRedirect(db, `/blog/${existing.slug}`, `/blog/${input.slug}`);
+    }
+    const current = listBlogPosts(db, { includeUnpublished: true }).find((p) => p.id === existing.id)!;
+    const nextContent = input.content ?? current.content;
+    const now = new Date().toISOString();
+    execute(
+      db,
+      `UPDATE blog_posts SET
+         slug = ?, title = ?, meta_title = ?, meta_description = ?, primary_keyword = ?, category = ?,
+         author_name = ?, author_role = ?, author_avatar = ?, published_at = ?, read_time = ?,
+         cover_image = ?, cover_alt = ?, summary = ?, content = ?,
+         related_product_slugs_json = ?, related_category_slugs_json = ?, tags_json = ?, faqs_json = ?,
+         status = ?, is_featured = ?, seo_noindex = ?, updated_at = ?
+       WHERE id = ?`,
+      input.slug ?? current.slug,
+      input.title ?? current.title,
+      input.metaTitle ?? current.metaTitle,
+      input.metaDescription ?? current.metaDescription,
+      input.primaryKeyword === undefined ? current.primaryKeyword : input.primaryKeyword,
+      input.category ?? current.category,
+      input.authorName ?? current.author.name,
+      input.authorRole ?? current.author.role,
+      input.authorAvatar ?? current.author.avatar,
+      (input.publishedAt ?? current.publishedAt).slice(0, 10),
+      estimateReadTime(nextContent),
+      input.coverImage ?? current.coverImage,
+      input.coverAlt ?? current.coverAlt,
+      input.summary ?? current.summary,
+      nextContent,
+      JSON.stringify(input.relatedProductSlugs ?? current.relatedProductSlugs),
+      JSON.stringify(input.relatedCategorySlugs ?? current.relatedCategorySlugs),
+      JSON.stringify(input.tags ?? current.tags),
+      JSON.stringify(input.faqs ?? current.faqs),
+      input.status ?? current.status,
+      (input.isFeatured ?? current.isFeatured) ? 1 : 0,
+      (input.seoNoindex ?? current.seoNoindex) ? 1 : 0,
+      now,
+      existing.id,
+    );
+    audit(db, req.user!, 'blog_post.updated', 'blog_post', existing.id, { slug: existing.slug }, { slug: input.slug ?? existing.slug });
+    res.json({ post: listBlogPosts(db, { includeUnpublished: true }).find((p) => p.id === existing.id) });
+  });
+
+  router.delete('/blog/:id', (req, res) => {
+    const existing = queryOne<{ id: string; slug: string }>(db, 'SELECT id, slug FROM blog_posts WHERE id = ?', String(req.params.id));
+    if (!existing) throw notFound('Blog article not found.');
+    execute(db, "UPDATE blog_posts SET status = 'archived', updated_at = ? WHERE id = ?", new Date().toISOString(), existing.id);
+    audit(db, req.user!, 'blog_post.archived', 'blog_post', existing.id, { slug: existing.slug }, { status: 'archived' });
+    res.json({ ok: true });
+  });
+
+  router.get('/seo/audit', (_req, res) => {
+    const rows = queryAll<{
+      id: string;
+      name: string;
+      slug: string;
+      sku: string;
+      seo_title: string | null;
+      seo_meta_description: string | null;
+      short_description: string;
+      description: string;
+      primary_keyword: string | null;
+      seo_noindex: number;
+    }>(
+      db,
+      `SELECT p.id, p.name, p.slug, p.sku, p.seo_title, p.seo_meta_description,
+              p.short_description, p.description, p.primary_keyword, COALESCE(p.seo_noindex, 0) AS seo_noindex
+         FROM products p
+        WHERE p.status = 'approved' AND p.is_demo = 0
+        ORDER BY p.updated_at DESC`,
+    );
+    const productAudits = rows.map((row) => {
+      const alts = queryAll<{ alt: string }>(db, 'SELECT alt FROM product_images WHERE product_id = ?', row.id).map((a) => a.alt);
+      const check = evaluateProductSeo({
+        name: row.name,
+        seoTitle: row.seo_title,
+        seoMetaDescription: row.seo_meta_description,
+        shortDescription: row.short_description,
+        description: row.description,
+        primaryKeyword: row.primary_keyword,
+        imageAlts: alts,
+        seoNoindex: row.seo_noindex === 1,
+      });
+      return {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        sku: row.sku,
+        ...check,
+      };
+    });
+    res.json({ products: productAudits });
   });
 
   return router;

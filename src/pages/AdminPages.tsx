@@ -24,6 +24,7 @@ import {
   formatINR,
 } from '@shared/types';
 import { safeExternalUrl } from '@shared/urls';
+import { evaluateProductSeo } from '@shared/seo';
 import type { SiteContent } from '@shared/content';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/session';
@@ -476,6 +477,7 @@ const ADMIN_NAV: {
       { label: 'Commissions', to: '/admin/commissions', icon: 'commissions' },
       { label: 'Coupons', to: '/admin/coupons', icon: 'coupons' },
       { label: 'Campaigns', to: '/admin/campaigns', icon: 'campaigns' },
+      { label: 'SEO & Blog CMS', to: '/admin/blog', icon: 'content' },
       { label: 'Site content', to: '/admin/content', icon: 'content' },
     ],
   },
@@ -3855,6 +3857,11 @@ interface AdminProductDetail {
     return_window_days?: number | null;
     return_shipping_bearer?: string | null;
     return_policy_override?: string | null;
+    seo_title?: string | null;
+    seo_meta_description?: string | null;
+    primary_keyword?: string | null;
+    seo_canonical_url?: string | null;
+    seo_noindex?: number;
     variants?: ProductVariant[];
     sourcing?: ProductSourcingSummary | null;
     externalReadiness?: { ready: boolean; blockers: string[] } | null;
@@ -3902,6 +3909,9 @@ export function AdminProductDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [altTarget, setAltTarget] = useState<{ id: string; alt: string } | null>(null);
+  const [altValue, setAltValue] = useState('');
+  const [savingAlt, setSavingAlt] = useState(false);
   const [editForm, setEditForm] = useState({
     name: '',
     categoryId: '',
@@ -3925,6 +3935,11 @@ export function AdminProductDetailPage() {
     giName: '',
     giRegistrationRef: '',
     madeToOrder: false,
+    seoTitle: '',
+    seoMetaDescription: '',
+    primaryKeyword: '',
+    seoCanonicalUrl: '',
+    seoNoindex: false,
   });
 
   const detail = useQuery({
@@ -3970,8 +3985,32 @@ export function AdminProductDetailPage() {
       giName: String(product.gi_name ?? ''),
       giRegistrationRef: String(product.gi_registration_ref ?? ''),
       madeToOrder: Boolean(product.made_to_order),
+      seoTitle: String(product.seo_title ?? ''),
+      seoMetaDescription: String(product.seo_meta_description ?? ''),
+      primaryKeyword: String(product.primary_keyword ?? ''),
+      seoCanonicalUrl: String(product.seo_canonical_url ?? ''),
+      seoNoindex: Boolean(product.seo_noindex),
     });
     setEditOpen(true);
+  };
+
+  const saveImageAlt = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!altTarget) return;
+    setSavingAlt(true);
+    try {
+      await api(`/admin/products/${id}/images/${altTarget.id}`, {
+        method: 'PATCH',
+        body: { alt: altValue.trim() },
+      });
+      toast.push('Photograph alt text updated.');
+      setAltTarget(null);
+      await refresh();
+    } catch (error) {
+      toast.push(errorMessage(error), 'error');
+    } finally {
+      setSavingAlt(false);
+    }
   };
 
   const saveProductEdits = async (event: FormEvent) => {
@@ -4027,6 +4066,11 @@ export function AdminProductDetailPage() {
           giName: editForm.giName.trim() || null,
           giRegistrationRef: editForm.giRegistrationRef.trim() || null,
           madeToOrder: editForm.madeToOrder,
+          seoTitle: editForm.seoTitle.trim() || null,
+          seoMetaDescription: editForm.seoMetaDescription.trim() || null,
+          primaryKeyword: editForm.primaryKeyword.trim() || null,
+          seoCanonicalUrl: editForm.seoCanonicalUrl.trim() || null,
+          seoNoindex: editForm.seoNoindex,
         },
       });
       toast.push('Product details saved.');
@@ -4408,6 +4452,60 @@ export function AdminProductDetailPage() {
             </dl>
           </AdminSection>
 
+          {(() => {
+            const seoCheck = evaluateProductSeo({
+              name: String(product.name ?? ''),
+              seoTitle: product.seo_title ?? null,
+              seoMetaDescription: product.seo_meta_description ?? null,
+              shortDescription: String(product.short_description ?? ''),
+              description: String(product.description ?? ''),
+              primaryKeyword: product.primary_keyword ?? null,
+              imageAlts: product.images.map((img) => img.alt),
+              seoNoindex: Boolean(product.seo_noindex),
+            });
+            return (
+              <AdminSection
+                title={`Search Engine Optimization (${seoCheck.score}/100)`}
+                description="Overrides for search results, social snippets, keyword focus, and indexing."
+                action={
+                  <Button size="sm" variant="ghost" onClick={openEditModal}>
+                    Edit SEO
+                  </Button>
+                }
+              >
+                <dl className="grid gap-x-6 gap-y-3 text-[12px] sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-muted">Custom SEO title</dt>
+                    <dd className="mt-0.5 font-medium text-ink">{text(product.seo_title)}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-muted">Custom meta description</dt>
+                    <dd className="mt-0.5 text-ink">{text(product.seo_meta_description)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-muted">Primary keyword</dt>
+                    <dd className="mt-0.5">{text(product.primary_keyword)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-muted">Indexing</dt>
+                    <dd className="mt-0.5">{product.seo_noindex ? 'Excluded (noindex)' : 'Indexable'}</dd>
+                  </div>
+                </dl>
+                {seoCheck.warnings.length ? (
+                  <ul className="mt-3 space-y-1 border-t border-line pt-3 text-[11px] text-amber-800">
+                    {seoCheck.warnings.map((w) => (
+                      <li key={w}>• {w}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 border-t border-line pt-3 text-[11px] font-medium text-emerald-700">
+                    All core product SEO checks passed cleanly.
+                  </p>
+                )}
+              </AdminSection>
+            );
+          })()}
+
           <AdminSection
             title={`Photographs (${product.images.length}/8)`}
             description="Uploaded images are served from the configured storage path. Alt text is required for accessibility."
@@ -4421,13 +4519,25 @@ export function AdminProductDetailPage() {
                     <figcaption className="p-2.5 text-[10.5px] text-muted">
                       <p className="truncate text-ink">{image.alt}</p>
                       {image.credit ? <p className="truncate">{image.credit}</p> : null}
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget({ id: image.id, alt: image.alt })}
-                        className="mt-1 text-terra underline underline-offset-2 hover:opacity-80"
-                      >
-                        Delete photo
-                      </button>
+                      <div className="mt-1 flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAltTarget({ id: image.id, alt: image.alt });
+                            setAltValue(image.alt);
+                          }}
+                          className="text-forest underline underline-offset-2 hover:opacity-80"
+                        >
+                          Edit alt
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: image.id, alt: image.alt })}
+                          className="text-terra underline underline-offset-2 hover:opacity-80"
+                        >
+                          Delete photo
+                        </button>
+                      </div>
                     </figcaption>
                   </figure>
                 ))}
@@ -4862,7 +4972,73 @@ export function AdminProductDetailPage() {
               </span>
             </label>
           </div>
+
+          <div className="space-y-3 border border-line bg-surface p-3.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">Search Engine Optimization (SEO)</p>
+            <Field label={`SEO title (${editForm.seoTitle.length}/60 chars)`} hint="Leave blank to auto-generate cleanly">
+              <Input
+                value={editForm.seoTitle}
+                maxLength={120}
+                onChange={(event) => setEditForm((previous) => ({ ...previous, seoTitle: event.target.value }))}
+                placeholder="e.g. Cream Wool Winter Shawl Geometric Border | Dear Hills"
+              />
+            </Field>
+            <Field label={`SEO meta description (${editForm.seoMetaDescription.length}/160 chars)`}>
+              <Textarea
+                rows={2}
+                value={editForm.seoMetaDescription}
+                maxLength={260}
+                onChange={(event) => setEditForm((previous) => ({ ...previous, seoMetaDescription: event.target.value }))}
+                placeholder="Original 135–158 character summary for Google snippets"
+              />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Primary target keyword">
+                <Input
+                  value={editForm.primaryKeyword}
+                  maxLength={120}
+                  onChange={(event) => setEditForm((previous) => ({ ...previous, primaryKeyword: event.target.value }))}
+                  placeholder="e.g. cream wool winter shawl"
+                />
+              </Field>
+              <Field label="Custom canonical URL (optional)">
+                <Input
+                  value={editForm.seoCanonicalUrl}
+                  maxLength={500}
+                  onChange={(event) => setEditForm((previous) => ({ ...previous, seoCanonicalUrl: event.target.value }))}
+                  placeholder="/shop/my-canonical-slug"
+                />
+              </Field>
+            </div>
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={editForm.seoNoindex}
+                onChange={(event) => setEditForm((previous) => ({ ...previous, seoNoindex: event.target.checked }))}
+                className="accent-forest"
+              />
+              <span>Exclude this listing from search engine indexing (noindex)</span>
+            </label>
+          </div>
           <button type="submit" className="hidden" aria-hidden />
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(altTarget)}
+        onClose={() => setAltTarget(null)}
+        title="Edit photograph alt text"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAltTarget(null)}>Cancel</Button>
+            <Button loading={savingAlt} onClick={(event) => void saveImageAlt(event)}>Save alt text</Button>
+          </>
+        }
+      >
+        <form onSubmit={saveImageAlt} className="space-y-3 text-left">
+          <Field label="Descriptive image alt text" required hint="Describe clearly what appears in the photograph (5–200 chars).">
+            <Textarea rows={3} value={altValue} maxLength={200} required onChange={(e) => setAltValue(e.target.value)} />
+          </Field>
         </form>
       </Modal>
 
@@ -4956,6 +5132,10 @@ interface AdminCategory {
   slug: string;
   parent_id: string | null;
   description: string | null;
+  seo_title: string | null;
+  seo_meta_description: string | null;
+  primary_keyword: string | null;
+  seo_intro_copy: string | null;
   image_url: string | null;
   sort_order: number;
   is_active: number;
@@ -4968,6 +5148,10 @@ interface CategoryForm {
   name: string;
   slug: string;
   description: string;
+  seoTitle: string;
+  seoMetaDescription: string;
+  primaryKeyword: string;
+  seoIntroCopy: string;
   imageUrl: string;
   parentId: string;
   sortOrder: number;
@@ -4978,6 +5162,10 @@ const EMPTY_CATEGORY_FORM: CategoryForm = {
   name: '',
   slug: '',
   description: '',
+  seoTitle: '',
+  seoMetaDescription: '',
+  primaryKeyword: '',
+  seoIntroCopy: '',
   imageUrl: '',
   parentId: '',
   sortOrder: 0,
@@ -5021,6 +5209,10 @@ export function AdminCategoriesPage() {
       name: category.name,
       slug: category.slug,
       description: category.description ?? '',
+      seoTitle: category.seo_title ?? '',
+      seoMetaDescription: category.seo_meta_description ?? '',
+      primaryKeyword: category.primary_keyword ?? '',
+      seoIntroCopy: category.seo_intro_copy ?? '',
       imageUrl: category.image_url ?? '',
       parentId: category.parent_id ?? '',
       sortOrder: category.sort_order,
@@ -5037,6 +5229,10 @@ export function AdminCategoriesPage() {
         name: form.name,
         slug: form.slug,
         description: form.description,
+        seoTitle: form.seoTitle.trim() || null,
+        seoMetaDescription: form.seoMetaDescription.trim() || null,
+        primaryKeyword: form.primaryKeyword.trim() || null,
+        seoIntroCopy: form.seoIntroCopy.trim() || null,
         imageUrl: form.imageUrl,
         parentId: form.parentId || null,
         sortOrder: form.sortOrder,
@@ -5136,6 +5332,43 @@ export function AdminCategoriesPage() {
                 onChange={(event) => setForm((current) => ({ ...current, imageUrl: event.target.value }))}
               />
             </Field>
+            <div className="space-y-2.5 rounded-xl border border-[#DFD5C6] bg-[#FAF6EE]/60 p-3">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0D4A3A]">Category SEO Overrides</p>
+              <Field label={`SEO Title (${form.seoTitle.length}/60)`} htmlFor="category-seo-title">
+                <Input
+                  id="category-seo-title"
+                  value={form.seoTitle}
+                  maxLength={120}
+                  onChange={(event) => setForm((current) => ({ ...current, seoTitle: event.target.value }))}
+                />
+              </Field>
+              <Field label={`SEO Meta Description (${form.seoMetaDescription.length}/160)`} htmlFor="category-seo-desc">
+                <Textarea
+                  id="category-seo-desc"
+                  rows={2}
+                  value={form.seoMetaDescription}
+                  maxLength={260}
+                  onChange={(event) => setForm((current) => ({ ...current, seoMetaDescription: event.target.value }))}
+                />
+              </Field>
+              <Field label="Primary Keyword" htmlFor="category-seo-keyword">
+                <Input
+                  id="category-seo-keyword"
+                  value={form.primaryKeyword}
+                  maxLength={120}
+                  onChange={(event) => setForm((current) => ({ ...current, primaryKeyword: event.target.value }))}
+                />
+              </Field>
+              <Field label="Collection Intro Copy" htmlFor="category-seo-intro">
+                <Textarea
+                  id="category-seo-intro"
+                  rows={2}
+                  value={form.seoIntroCopy}
+                  maxLength={3000}
+                  onChange={(event) => setForm((current) => ({ ...current, seoIntroCopy: event.target.value }))}
+                />
+              </Field>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Sort order" hint="Lower numbers appear first." htmlFor="category-sort">
                 <Input
