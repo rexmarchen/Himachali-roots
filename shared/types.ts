@@ -92,7 +92,8 @@ export const FULFILMENT_STATUS_LABELS: Record<string, string> = {
   rto_initiated: 'RTO Initiated',
   rto_delivered: 'RTO Delivered',
   order_confirmed: 'Order Confirmed',
-  accepted: 'Accepted by Seller',
+  awaiting_admin_dispatch: 'Awaiting Admin Dispatch Choice',
+  accepted: 'Shipping Confirmed',
   preparing: 'Preparing Order',
   delivery_failed: 'Delivery Failed',
   supplier_confirmed: 'Supplier Availability Confirmed',
@@ -491,6 +492,7 @@ export interface CartLine {
   maxQuantity: number;
   fulfilmentMethod?: FulfilmentMethod;
   deliveryChargePaise?: number | null;
+  isSourcedProduct?: boolean;
   variantId?: string | null;
   variantLabel?: string | null;
   sourceUrl?: string | null;
@@ -547,6 +549,7 @@ export interface OrderItemSummary {
   sellerOrderId: string;
   fulfilmentMethod?: FulfilmentMethod | string;
   fulfilmentId?: string | null;
+  isSourced?: boolean;
   variantId?: string | null;
   variantLabel?: string | null;
   sourceUrl?: string | null;
@@ -592,11 +595,18 @@ export interface OrderEventView {
   occurredAt: string;
 }
 
+export type AdminDispatchStatus =
+  | 'pending_admin_review'
+  | 'confirmed_shiprocket'
+  | 'confirmed_own_delivery'
+  | 'not_required';
+
 export interface OrderView {
   id: string;
   orderNumber: string;
   status: string;
   paymentMethod?: 'razorpay' | 'cod';
+  adminDispatchStatus?: AdminDispatchStatus | null;
   email: string;
   subtotalPaise: number;
   discountPaise: number;
@@ -671,7 +681,7 @@ export interface ApiErrorShape {
 
 export const FREE_SHIPPING_THRESHOLD_PAISE = 69900;
 export const FLAT_SHIPPING_PAISE = 2900;
-export const COD_MIN_ORDER_PAISE = 50000;
+export const COD_MIN_ORDER_PAISE = 40000;
 export const COD_STRICT_OVER_MIN = true;
 export const COD_FEE_PAISE = 1900;
 export const DEFAULT_COMMISSION_BP = 1200;

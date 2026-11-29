@@ -2366,7 +2366,11 @@ export function sellerRouter(db: Db): Router {
               json_extract(o.shipping_address, '$.fullName') AS customer_name,
               (SELECT SUM(quantity) FROM order_items WHERE seller_order_id = so.id) AS item_count
          FROM seller_orders so JOIN orders o ON o.id = so.order_id
-        WHERE so.seller_id = ? AND (o.paid_at IS NOT NULL OR o.confirmed_at IS NOT NULL) ${status ? 'AND so.status = ?' : ''}
+        WHERE so.seller_id = ?
+          AND (o.paid_at IS NOT NULL OR o.confirmed_at IS NOT NULL)
+          AND o.status != 'pending_cod_confirmation'
+          AND COALESCE(o.admin_dispatch_status, 'not_required') != 'pending_admin_review'
+          ${status ? 'AND so.status = ?' : ''}
         ORDER BY CASE so.status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 WHEN 'packed' THEN 2 ELSE 3 END,
                  so.created_at DESC
         LIMIT 100`,

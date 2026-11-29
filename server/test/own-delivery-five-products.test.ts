@@ -167,6 +167,22 @@ describe('5 Meesho-referenced Own Delivery products (+₹50 price, ₹12 deliver
     );
     expect(outboxJobs).toHaveLength(0);
 
+    const heldFul = queryOne<{ id: string; fulfilment_method: string; status: string; provider: string }>(
+      ctx.db,
+      `SELECT id, fulfilment_method, status, provider FROM order_fulfilments WHERE order_id = (SELECT id FROM orders WHERE order_number = ?)`,
+      orderNumber,
+    );
+    expect(heldFul).toBeTruthy();
+    expect(heldFul!.fulfilment_method).toBe('OWN_DELIVERY');
+    expect(heldFul!.status).toBe('awaiting_admin_dispatch');
+
+    // Admin reviews paid Meesho-sourced order and confirms Own Delivery ("Shipping Confirmed")
+    const dispatchRes = await mutate(admin.post(`/api/admin/orders/${orderNumber}/dispatch/confirm`)).send({
+      dispatchMethod: 'OWN_DELIVERY',
+    });
+    expect(dispatchRes.status).toBe(200);
+    expect(dispatchRes.body.dispatchMethod).toBe('OWN_DELIVERY');
+
     const ful = queryOne<{ id: string; fulfilment_method: string; status: string; provider: string }>(
       ctx.db,
       `SELECT id, fulfilment_method, status, provider FROM order_fulfilments WHERE order_id = (SELECT id FROM orders WHERE order_number = ?)`,
@@ -175,10 +191,10 @@ describe('5 Meesho-referenced Own Delivery products (+₹50 price, ₹12 deliver
     expect(ful).toBeTruthy();
     expect(ful!.fulfilment_method).toBe('OWN_DELIVERY');
     expect(ful!.provider).toBe('own_delivery');
-    expect(ful!.status).toBe('order_confirmed');
+    expect(ful!.status).toBe('accepted');
 
-    // Run full Own Delivery workflow through seller routes: accept -> preparing -> out_for_delivery -> delivered
-    for (const action of ['accept', 'preparing', 'out_for_delivery', 'delivered'] as const) {
+    // Run remaining Own Delivery workflow through seller routes: preparing -> out_for_delivery -> delivered
+    for (const action of ['preparing', 'out_for_delivery', 'delivered'] as const) {
       const stepRes = await mutate(seller.post(`/api/seller/fulfilments/${ful!.id}/own-delivery`)).send({
         action,
         note: `Stage ${action}`,

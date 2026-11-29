@@ -141,23 +141,162 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
     return locId;
   }
 
-  it('rejects COD for orders <= ₹500 and for non-Shiprocket products', async () => {
+  it('rejects COD for orders <= ₹400 and allows COD over ₹400 across ALL fulfilment methods', async () => {
     setupVerifiedPickupForPrimarySeller();
-    execute(db, 'UPDATE products SET price_paise = 50000 WHERE id = ?', IDS.product); // Exact ₹500 (not OVER ₹500)
+    execute(db, 'UPDATE products SET price_paise = 40000 WHERE id = ?', IDS.product); // Exact ₹400 (not OVER ₹400)
 
     const cust = await login(app, 'customer@test.local');
     await addToCart(app, cust, IDS.product, 1);
-    const exact500 = await mutate(cust.post('/api/checkout'))
-      .send({ address: ADDRESS, idempotencyKey: 'cod-reject-exact-500-key-01', paymentMethod: 'cod' });
-    expect(exact500.status).toBe(400);
-    expect(exact500.body.error.message).toMatch(/over ₹500/i);
+    const exact400 = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'cod-reject-exact-400-key-01', paymentMethod: 'cod' });
+    expect(exact400.status).toBe(400);
+    expect(exact400.body.error.message).toMatch(/over ₹400/i);
 
-    // Raise price above ₹500 (₹600), but switch product to OWN_DELIVERY
-    execute(db, "UPDATE products SET price_paise = 60000, fulfilment_method = 'OWN_DELIVERY' WHERE id = ?", IDS.product);
-    const nonSr = await mutate(cust.post('/api/checkout'))
-      .send({ address: ADDRESS, idempotencyKey: 'cod-reject-non-sr-key-002', paymentMethod: 'cod' });
-    expect(nonSr.status).toBe(400);
-    expect(nonSr.body.error.message).toMatch(/Shiprocket/i);
+    // Raise price above ₹400 (₹450) and switch product to OWN_DELIVERY -> COD succeeds!
+    execute(db, "UPDATE products SET price_paise = 45000, fulfilment_method = 'OWN_DELIVERY' WHERE id = ?", IDS.product);
+    const ownCod = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'cod-allow-own-450-key-002', paymentMethod: 'cod' });
+    expect(ownCod.status).toBe(201);
+    expect(ownCod.body.order.status).toBe('pending_cod_confirmation');
+    expect(ownCod.body.order.paymentMethod).toBe('cod');
+    expect(ownCod.body.order.codFeePaise).toBe(1900);
+
+    // Also allow COD on EXTERNAL_SUPPLIER (Meesho / Select) over ₹400
+    execute(
+      db,
+      `UPDATE products
+          SET price_paise = 46000,
+              fulfilment_method = 'EXTERNAL_SUPPLIER',
+              shipping_config_json = '{"fulfilmentMethod":"EXTERNAL_SUPPLIER","supplierName":"Panipat Weavers","estimatedDeliveryDays":"5-8 days"}'
+        WHERE id = ?`,
+      IDS.product,
+    );
+    await addToCart(app, cust, IDS.product, 1);
+    const extCod = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'cod-allow-ext-460-key-003', paymentMethod: 'cod' });
+    expect(extCod.status).toBe(201);
+    expect(extCod.body.order.status).toBe('pending_cod_confirmation');
+  });
+
+  it('supports Admin 2-option COD dispatch: Own Delivery marks Shipping Confirmed with 0 Shiprocket calls & completes COD collection', async () => {
+    const { calls } = installMockShiprocket();
+    execute(
+      db,
+      `UPDATE products
+          SET price_paise = 45000,
+              fulfilment_method = 'EXTERNAL_SUPPLIER',
+              shipping_config_json = '{"fulfilmentMethod":"EXTERNAL_SUPPLIER","supplierName":"Meesho Supplier","estimatedDeliveryDays":"5-8 days"}'
+        WHERE id = ?`,
+      IDS.product,
+    );
+
+    const cust = await login(app, 'customer@test.local');
+    await addToCart(app, cust, IDS.product, 1);
+    const orderRes = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'cod-own-choice-450-key-01', paymentMethod: 'cod' });
+    expect(orderRes.status).toBe(201);
+
+    const admin = await login(app, 'admin@test.local');
+    // Without verified pickup location, choosing SHIPROCKET cleanly blocks with 400 while preserving pending_cod_confirmation
+    const noPickup = await mutate(admin.post(`/api/admin/orders/${orderRes.body.order.orderNumber}/dispatch/confirm`)).send({
+      dispatchMethod: 'SHIPROCKET',
+    });
+    expect(noPickup.status).toBe(400);
+    expect(noPickup.body.error.message).toMatch(/verified and approved Shiprocket pickup/i);
+
+    // Choose Own Delivery -> marks 'accepted' (Shipping Confirmed), 0 Shiprocket calls
+    const ownConfirm = await mutate(admin.post(`/api/admin/orders/${orderRes.body.order.orderNumber}/dispatch/confirm`)).send({
+      dispatchMethod: 'OWN_DELIVERY',
+      note: 'Confirmed Own Delivery dispatch',
+    });
+    expect(ownConfirm.status).toBe(200);
+    expect(ownConfirm.body.dispatchMethod).toBe('OWN_DELIVERY');
+    expect(ownConfirm.body.order.status).toBe('confirmed');
+    expect(ownConfirm.body.order.adminDispatchStatus).toBe('confirmed_own_delivery');
+    expect(ownConfirm.body.fulfilments).toHaveLength(1);
+    expect(ownConfirm.body.fulfilments[0].fulfilmentMethod).toBe('OWN_DELIVERY');
+    expect(ownConfirm.body.fulfilments[0].status).toBe('accepted');
+    expect(calls.filter((c) => c.url.includes('shiprocket'))).toHaveLength(0);
+    expect(queryAll(db, 'SELECT id FROM shipping_sync_outbox WHERE order_id = ?', orderRes.body.order.id)).toHaveLength(0);
+
+    // Advance Own Delivery -> preparing -> out_for_delivery -> delivered (collects COD)
+    const fulId = ownConfirm.body.fulfilments[0].id as string;
+    expect(
+      (await mutate(admin.post(`/api/admin/shipping/fulfilments/${fulId}/own-delivery`)).send({ action: 'preparing' })).status,
+    ).toBe(200);
+    expect(
+      (await mutate(admin.post(`/api/admin/shipping/fulfilments/${fulId}/own-delivery`)).send({ action: 'out_for_delivery' })).status,
+    ).toBe(200);
+    expect(
+      (await mutate(admin.post(`/api/admin/shipping/fulfilments/${fulId}/own-delivery`)).send({ action: 'delivered', recipientName: 'Anshu' })).status,
+    ).toBe(200);
+
+    const updatedOrder = queryOne<{ status: string; paid_at: string | null }>(db, 'SELECT status, paid_at FROM orders WHERE id = ?', orderRes.body.order.id);
+    const updatedPayment = queryOne<{ status: string; method: string | null }>(db, 'SELECT status, method FROM payments WHERE order_id = ?', orderRes.body.order.id);
+    expect(updatedOrder?.status).toBe('fulfilled');
+    expect(updatedOrder?.paid_at).toBeTruthy();
+    expect(updatedPayment?.status).toBe('paid');
+    expect(updatedPayment?.method).toBe('cod_collected');
+    expect(calls.filter((c) => c.url.includes('shiprocket'))).toHaveLength(0);
+  });
+
+  it('holds online-paid Meesho-sourced orders behind Admin dispatch choice (0 auto Shiprocket calls until confirmed)', async () => {
+    setupVerifiedPickupForPrimarySeller();
+    execute(
+      db,
+      `INSERT INTO product_sourcing (product_id, sourcing_channel, source_url, supplier_price_paise, markup_paise, price_verified, supplier_available, image_authorization_status)
+       VALUES (?, 'meesho', 'https://www.meesho.com/s/p/testpaid1', 25000, 10000, 1, 1, 'authorized')`,
+      IDS.product,
+    );
+    execute(db, 'UPDATE products SET price_paise = 39000 WHERE id = ?', IDS.product);
+    const { calls } = installMockShiprocket();
+
+    const cust = await login(app, 'customer@test.local');
+    await addToCart(app, cust, IDS.product, 1);
+    const orderRes = await checkout(app, cust, { idempotencyKey: 'prepaid-meesho-hold-gate-01' });
+    expect(orderRes.status).toBe(201);
+    const order = orderRes.body.order as { id: string; orderNumber: string; totalPaise: number; sellerOrders: { id: string }[] };
+
+    markOrderPaid(db, {
+      orderId: order.id,
+      provider: 'razorpay',
+      providerEventId: 'evt_prepaid_meesho_hold_1',
+      providerPaymentId: 'pay_prepaid_meesho_hold_1',
+      amountPaise: order.totalPaise,
+    });
+    await notifyOrderPaid(db, order.id);
+
+    // CRITICAL: 0 Shiprocket calls & 0 outbox rows while Admin hasn't selected Shiprocket or Own Delivery
+    expect(calls.filter((c) => c.url.includes('/orders/create/adhoc'))).toHaveLength(0);
+    expect(queryAll(db, 'SELECT id FROM shipping_sync_outbox WHERE order_id = ?', order.id)).toHaveLength(0);
+    const heldFul = queryOne<{ id: string; status: string; shiprocket_sync_status: string }>(
+      db,
+      'SELECT id, status, shiprocket_sync_status FROM order_fulfilments WHERE order_id = ?',
+      order.id,
+    );
+    expect(heldFul?.status).toBe('awaiting_admin_dispatch');
+    expect(heldFul?.shiprocket_sync_status).toBe('not_applicable');
+
+    // Seller cannot act on held order yet
+    const seller = await login(app, 'seller@test.local');
+    const sellerList = await seller.get('/api/seller/orders');
+    expect(sellerList.body.orders.some((o: { orderNumber: string }) => o.orderNumber === order.orderNumber)).toBe(false);
+    const prematureSeller = await mutate(seller.post(`/api/seller/orders/${order.sellerOrders[0].id}/action`)).send({ action: 'confirm' });
+    expect(prematureSeller.status).toBe(409);
+
+    // Admin chooses Shiprocket -> Prepaid order details now push cleanly to Shiprocket
+    const admin = await login(app, 'admin@test.local');
+    const dispatchRes = await mutate(admin.post(`/api/admin/orders/${order.orderNumber}/dispatch/confirm`)).send({
+      dispatchMethod: 'SHIPROCKET',
+      note: 'Verified Meesho stock, dispatch via Shiprocket',
+    });
+    expect(dispatchRes.status).toBe(200);
+    expect(dispatchRes.body.dispatchMethod).toBe('SHIPROCKET');
+    expect(dispatchRes.body.order.adminDispatchStatus).toBe('confirmed_shiprocket');
+    expect(dispatchRes.body.fulfilments[0].shiprocketOrderId).toBe(950001);
+    const adhocCalls = calls.filter((c) => c.url.includes('/orders/create/adhoc'));
+    expect(adhocCalls).toHaveLength(1);
+    expect(adhocCalls[0].body?.payment_method).toBe('Prepaid');
   });
 
   it('places >₹500 COD order with ₹19 fee, holds Shiprocket until Admin 1-click confirms, then pushes COD payload', async () => {

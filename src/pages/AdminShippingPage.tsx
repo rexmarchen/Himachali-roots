@@ -17,6 +17,7 @@ import { Alert, Badge, Button, EmptyState, ErrorState, Field, Input, LoadingBloc
 
 type FilterTab =
   | 'all'
+  | 'awaiting_admin_dispatch'
   | 'shiprocket'
   | 'own_delivery'
   | 'external_supplier'
@@ -123,6 +124,7 @@ export function AdminShippingPage() {
   const counts = overview.data?.counts;
   const filterButtons: Array<{ key: FilterTab; label: string; count?: number }> = [
     { key: 'all', label: 'All', count: counts?.all },
+    { key: 'awaiting_admin_dispatch', label: 'Awaiting Dispatch Choice', count: counts?.awaiting_admin_dispatch },
     { key: 'shiprocket', label: 'Shiprocket', count: counts?.shiprocket },
     { key: 'own_delivery', label: 'Own Delivery', count: counts?.own_delivery },
     { key: 'external_supplier', label: 'External Supplier', count: counts?.external_supplier },
@@ -354,6 +356,95 @@ export function AdminShippingPage() {
                     ) : null}
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {f.status === 'awaiting_admin_dispatch' && f.orderNumber ? (
+                        <>
+                          <Button
+                            size="sm"
+                            loading={busyId === f.id}
+                            onClick={() =>
+                              void runAction(
+                                f.id,
+                                `/admin/orders/${encodeURIComponent(f.orderNumber!)}/dispatch/confirm`,
+                                { dispatchMethod: 'SHIPROCKET' },
+                                `Order ${f.orderNumber} routed to Shiprocket.`,
+                              )
+                            }
+                          >
+                            Send via Shiprocket
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            loading={busyId === f.id}
+                            onClick={() =>
+                              void runAction(
+                                f.id,
+                                `/admin/orders/${encodeURIComponent(f.orderNumber!)}/dispatch/confirm`,
+                                { dispatchMethod: 'OWN_DELIVERY' },
+                                `Order ${f.orderNumber}: Shipping Confirmed (Own Delivery).`,
+                              )
+                            }
+                          >
+                            Own Delivery · Confirm Shipping
+                          </Button>
+                        </>
+                      ) : null}
+
+                      {f.fulfilmentMethod === 'OWN_DELIVERY' &&
+                      ['order_confirmed', 'accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                        <>
+                          {['order_confirmed', 'accepted'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              loading={busyId === f.id}
+                              onClick={() =>
+                                void runAction(
+                                  f.id,
+                                  `/admin/shipping/fulfilments/${f.id}/own-delivery`,
+                                  { action: 'preparing' },
+                                  'Own Delivery marked Preparing.',
+                                )
+                              }
+                            >
+                              Mark Preparing
+                            </Button>
+                          ) : null}
+                          {['order_confirmed', 'accepted', 'preparing'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              loading={busyId === f.id}
+                              onClick={() =>
+                                void runAction(
+                                  f.id,
+                                  `/admin/shipping/fulfilments/${f.id}/own-delivery`,
+                                  { action: 'out_for_delivery' },
+                                  'Own Delivery marked Out for Delivery.',
+                                )
+                              }
+                            >
+                              Out for Delivery
+                            </Button>
+                          ) : null}
+                          {['accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              loading={busyId === f.id}
+                              onClick={() =>
+                                void runAction(
+                                  f.id,
+                                  `/admin/shipping/fulfilments/${f.id}/own-delivery`,
+                                  { action: 'delivered' },
+                                  'Own Delivery marked Delivered.',
+                                )
+                              }
+                            >
+                              Mark Delivered
+                            </Button>
+                          ) : null}
+                        </>
+                      ) : null}
+
                       {f.fulfilmentMethod === 'SHIPROCKET' &&
                       ['pending_sync', 'sync_failed'].includes(f.status) &&
                       !f.shiprocketOrderId ? (

@@ -91,7 +91,7 @@ export function ReviewStep({
             {method === 'razorpay'
               ? 'After the order is saved you will be asked to pay in Razorpay’s secure window. The order is confirmed only after server-side verification.'
               : method === 'cod'
-                ? 'Your COD order is reviewed and confirmed by the Dear Hills team before dispatch via Shiprocket. Pay the courier on delivery.'
+                ? 'Your COD order is reviewed and confirmed by the Dear Hills team before dispatch via Shiprocket or Own Delivery. Pay on delivery.'
                 : 'The order is saved first, then marked paid through the local development simulation. This order is a demo, not a real sale.'}
           </p>
         </div>

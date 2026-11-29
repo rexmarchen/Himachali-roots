@@ -312,7 +312,9 @@ export function CheckoutPage() {
       setCoupon(result);
       if (effectiveMethod === 'cod' && !codEligibility(cart, result.discountPaise, config).eligible) {
         setPaymentMethod(options.razorpay ? 'razorpay' : null);
-        setOrderError('Coupon discount brought the product total to ₹500 or below, so COD is no longer eligible. Switched to online payment.');
+        setOrderError(
+          `Coupon discount brought the product total to ${formatINR(config?.cod?.minOrderPaise ?? 40000)} or below, so COD is no longer eligible. Switched to online payment.`,
+        );
         setCouponChecking(false);
         return;
       }

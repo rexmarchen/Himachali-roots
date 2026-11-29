@@ -217,7 +217,7 @@ export function codEligibility(
   const minOrderPaise = config?.cod?.minOrderPaise ?? COD_MIN_ORDER_PAISE;
   const strictOverMin = config?.cod?.strictOverMin ?? COD_STRICT_OVER_MIN;
   const feePaise = config?.cod?.feePaise ?? COD_FEE_PAISE;
-  const shiprocketOnly = config?.cod?.shiprocketOnly ?? true;
+  const shiprocketOnly = config?.cod?.shiprocketOnly ?? false;
 
   if (!enabled) {
     return { enabled: false, eligible: false, feePaise, minOrderPaise, shortfallPaise: 0, reason: 'Cash on Delivery is currently turned off.' };

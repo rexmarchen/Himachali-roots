@@ -12,9 +12,17 @@ import type {
   ProductStatus,
   ProductVariant,
   RegionEntity,
+  SellerPickupLocation,
 } from '@shared/types';
 import { ExternalSourcingPanel } from '@/components/products/ExternalSourcingPanel';
-import { APPLICATION_STATUS_LABELS, PRODUCT_WORKFLOW_LABELS, STORE_STATUS_LABELS, formatINR } from '@shared/types';
+import {
+  APPLICATION_STATUS_LABELS,
+  FULFILMENT_METHOD_LABELS,
+  FULFILMENT_STATUS_LABELS,
+  PRODUCT_WORKFLOW_LABELS,
+  STORE_STATUS_LABELS,
+  formatINR,
+} from '@shared/types';
 import { safeExternalUrl } from '@shared/urls';
 import type { SiteContent } from '@shared/content';
 import { api, ApiError, errorMessage } from '@/lib/api';
@@ -501,6 +509,7 @@ interface OverviewResponse {
     demo_orders?: number;
     total_orders?: number;
     pending_cod_confirmations?: number;
+    pending_dispatch_reviews?: number;
     published_products?: number;
     draft_products?: number;
     rejected_products?: number;
@@ -1529,10 +1538,10 @@ export function AdminOverviewPage() {
   const queues = [
     {
       key: 'cod',
-      label: 'COD orders to confirm',
-      count: m.pending_cod_confirmations ?? 0,
-      note: 'Confirm Cash on Delivery orders and push to Shiprocket in one click',
-      to: '/admin/orders?status=pending_cod_confirmation',
+      label: 'COD & dispatch review',
+      count: m.pending_dispatch_reviews ?? m.pending_cod_confirmations ?? 0,
+      note: 'Review COD and sourced orders, then send to Shiprocket or confirm Own Delivery',
+      to: '/admin/orders?dispatch=pending_review',
       icon: <NavIcon type="orders" />,
     },
     {
@@ -4935,7 +4944,8 @@ export function AdminProductDetailPage() {
 }
 
 interface AdminOrderRow {
-  orderNumber: string; email: string; status: string; paymentMethod?: 'razorpay' | 'cod'; codFeePaise?: number;
+  orderNumber: string; email: string; status: string; paymentMethod?: 'razorpay' | 'cod';
+  adminDispatchStatus?: string | null; awaitingAdminDispatch?: boolean; codFeePaise?: number;
   totalPaise: number; placedAt: string; confirmedAt?: string | null; paidAt: string | null;
   customerName: string; destination: string; sellerStatuses: string[]; refundCount: number; isDemo?: boolean;
 }
@@ -5436,34 +5446,43 @@ export function AdminOrdersPage() {
   const paymentMethod = searchParams.get('paymentMethod') ?? '';
   const isDemo = searchParams.get('isDemo') ?? '';
   const fulfilment = searchParams.get('fulfilment') === 'open';
+  const dispatchReview = searchParams.get('dispatch') === 'pending_review';
   const toast = useToast();
   const queryClient = useQueryClient();
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [codBusy, setCodBusy] = useState<string | null>(null);
   const orders = useQuery({
-    queryKey: ['admin-orders', q, status, paymentMethod, isDemo, fulfilment, page],
+    queryKey: ['admin-orders', q, status, paymentMethod, isDemo, fulfilment, dispatchReview, page],
     queryFn: () =>
       api<{ orders: AdminOrderRow[]; page: number; totalPages: number; total: number }>(
-        `/admin/orders?page=${page}${status ? `&status=${encodeURIComponent(status)}` : ''}${paymentMethod ? `&paymentMethod=${encodeURIComponent(paymentMethod)}` : ''}${isDemo ? `&isDemo=${isDemo}` : ''}${fulfilment ? '&fulfilment=open' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`,
+        `/admin/orders?page=${page}${status ? `&status=${encodeURIComponent(status)}` : ''}${paymentMethod ? `&paymentMethod=${encodeURIComponent(paymentMethod)}` : ''}${isDemo ? `&isDemo=${isDemo}` : ''}${fulfilment ? '&fulfilment=open' : ''}${dispatchReview ? '&dispatch=pending_review' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`,
       ),
   });
 
-  const confirmCodOrder = async (orderNumber: string) => {
-    setCodBusy(orderNumber);
+  const confirmDispatchOrder = async (orderNumber: string, dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY') => {
+    setCodBusy(`${orderNumber}:${dispatchMethod}`);
     try {
       const res = await api<{
         ok: boolean;
+        dispatchMethod?: 'SHIPROCKET' | 'OWN_DELIVERY';
         fulfilments?: { shiprocketOrderId: number | null; shiprocketSyncStatus: string; lastSyncError: string | null }[];
-      }>(`/admin/orders/${encodeURIComponent(orderNumber)}/cod/confirm`, { method: 'POST', body: {} });
-      const srIds = (res.fulfilments ?? []).map((f) => f.shiprocketOrderId).filter(Boolean);
-      const syncErr = (res.fulfilments ?? []).find((f) => f.lastSyncError)?.lastSyncError;
-      if (srIds.length > 0) {
-        toast.push(`COD ${orderNumber} confirmed & sent to Shiprocket (#${srIds.join(', #')}).`);
-      } else if (syncErr) {
-        toast.push(`COD ${orderNumber} confirmed locally, but Shiprocket sync reported: ${syncErr}`, 'error');
+      }>(`/admin/orders/${encodeURIComponent(orderNumber)}/dispatch/confirm`, {
+        method: 'POST',
+        body: { dispatchMethod },
+      });
+      if (dispatchMethod === 'OWN_DELIVERY') {
+        toast.push(`Order ${orderNumber}: Shipping Confirmed via Own Delivery (Shiprocket bypassed).`);
       } else {
-        toast.push(`COD ${orderNumber} confirmed & routed for fulfilment.`);
+        const srIds = (res.fulfilments ?? []).map((f) => f.shiprocketOrderId).filter(Boolean);
+        const syncErr = (res.fulfilments ?? []).find((f) => f.lastSyncError)?.lastSyncError;
+        if (srIds.length > 0) {
+          toast.push(`Order ${orderNumber} confirmed & sent to Shiprocket (#${srIds.join(', #')}).`);
+        } else if (syncErr) {
+          toast.push(`Order ${orderNumber} confirmed locally, but Shiprocket sync reported: ${syncErr}`, 'error');
+        } else {
+          toast.push(`Order ${orderNumber} confirmed & queued for Shiprocket dispatch.`);
+        }
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['admin-orders'] }),
@@ -5478,7 +5497,7 @@ export function AdminOrdersPage() {
 
   const rejectCodOrder = async (orderNumber: string) => {
     if (!window.confirm(`Reject and cancel COD order ${orderNumber}? Stock will be released.`)) return;
-    setCodBusy(orderNumber);
+    setCodBusy(`${orderNumber}:REJECT`);
     try {
       await api(`/admin/orders/${encodeURIComponent(orderNumber)}/cod/reject`, {
         method: 'POST',
@@ -5521,9 +5540,17 @@ export function AdminOrdersPage() {
     setSearchParams(params, { replace: true });
   };
 
+  const toggleDispatchReview = () => {
+    const params = new URLSearchParams(searchParams);
+    if (dispatchReview) params.delete('dispatch');
+    else params.set('dispatch', 'pending_review');
+    setPage(1);
+    setSearchParams(params, { replace: true });
+  };
+
   return (
     <div>
-      <PageHeader eyebrow="Operations" title="Orders" lede="Marketplace orders split into seller shipments. Confirm COD orders here to send them to Shiprocket in one click." />
+      <PageHeader eyebrow="Operations" title="Orders" lede="Review COD and sourced orders before dispatch. Choose Send to Shiprocket or Own Delivery (Shipping Confirmed)." />
       <div className="mt-5 flex flex-wrap items-end gap-3">
         <Field label="Search"><Input value={q} onChange={(event) => { setQ(event.target.value); setPage(1); }} placeholder="Order, email or customer" /></Field>
         <Field label="Status">
@@ -5546,6 +5573,15 @@ export function AdminOrdersPage() {
             <option value="true">Demo orders only</option>
           </Select>
         </Field>
+        <Button
+          type="button"
+          size="sm"
+          variant={dispatchReview ? 'primary' : 'secondary'}
+          onClick={toggleDispatchReview}
+          className="mb-0.5"
+        >
+          Needs Dispatch Choice
+        </Button>
         <Button
           type="button"
           size="sm"
@@ -5634,25 +5670,40 @@ export function AdminOrdersPage() {
                   ) : null}
 
                   <div className="mt-3.5 pt-2 border-t border-[#EFE7DA] space-y-2">
-                    {order.status === 'pending_cod_confirmation' ? (
-                      <div className="flex gap-2">
+                    {order.status === 'pending_cod_confirmation' || order.awaitingAdminDispatch ? (
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           size="sm"
-                          loading={codBusy === order.orderNumber}
-                          onClick={() => void confirmCodOrder(order.orderNumber)}
+                          loading={codBusy === `${order.orderNumber}:SHIPROCKET`}
+                          disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                          onClick={() => void confirmDispatchOrder(order.orderNumber, 'SHIPROCKET')}
                           className="flex-1"
                         >
-                          Confirm COD → Shiprocket
+                          → Shiprocket
                         </Button>
                         <Button
                           size="sm"
-                          variant="danger"
-                          disabled={codBusy === order.orderNumber}
-                          onClick={() => void rejectCodOrder(order.orderNumber)}
+                          variant="secondary"
+                          loading={codBusy === `${order.orderNumber}:OWN_DELIVERY`}
+                          disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                          onClick={() => void confirmDispatchOrder(order.orderNumber, 'OWN_DELIVERY')}
+                          className="flex-1"
                         >
-                          Reject
+                          → Own Delivery
                         </Button>
+                        {order.status === 'pending_cod_confirmation' ? (
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                            onClick={() => void rejectCodOrder(order.orderNumber)}
+                          >
+                            Reject
+                          </Button>
+                        ) : null}
                       </div>
+                    ) : order.adminDispatchStatus === 'confirmed_own_delivery' ? (
+                      <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge>
                     ) : null}
                     <Link
                       to={`/admin/orders/${order.orderNumber}`}
@@ -5684,25 +5735,44 @@ export function AdminOrdersPage() {
                       </td>
                       <td className="px-4 py-4">{order.customerName}<p className="text-[10.5px] text-[#5C6662]">{order.email} · {order.destination}</p></td>
                       <td className="px-4 py-4">
-                        <StatusBadge status={order.status} label={orderStatusLabel(order.status)} />
-                        {order.status === 'pending_cod_confirmation' ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusBadge status={order.status} label={orderStatusLabel(order.status)} />
+                          {order.awaitingAdminDispatch && order.status !== 'pending_cod_confirmation' ? (
+                            <Badge tone="terra">Needs Dispatch Choice</Badge>
+                          ) : order.adminDispatchStatus === 'confirmed_own_delivery' ? (
+                            <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge>
+                          ) : null}
+                        </div>
+                        {order.status === 'pending_cod_confirmation' || order.awaitingAdminDispatch ? (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             <Button
                               size="sm"
-                              loading={codBusy === order.orderNumber}
-                              onClick={() => void confirmCodOrder(order.orderNumber)}
+                              loading={codBusy === `${order.orderNumber}:SHIPROCKET`}
+                              disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                              onClick={() => void confirmDispatchOrder(order.orderNumber, 'SHIPROCKET')}
                             >
-                              Confirm COD → Shiprocket
+                              → Shiprocket
                             </Button>
                             <Button
                               size="sm"
-                              variant="ghost"
-                              disabled={codBusy === order.orderNumber}
-                              onClick={() => void rejectCodOrder(order.orderNumber)}
-                              className="text-red-700 hover:text-red-800"
+                              variant="secondary"
+                              loading={codBusy === `${order.orderNumber}:OWN_DELIVERY`}
+                              disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                              onClick={() => void confirmDispatchOrder(order.orderNumber, 'OWN_DELIVERY')}
                             >
-                              Reject
+                              → Own Delivery
                             </Button>
+                            {order.status === 'pending_cod_confirmation' ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                                onClick={() => void rejectCodOrder(order.orderNumber)}
+                                className="text-red-700 hover:text-red-800"
+                              >
+                                Reject
+                              </Button>
+                            ) : null}
                           </div>
                         ) : null}
                       </td>
@@ -5751,6 +5821,7 @@ interface AdminOrderDetail {
   returns: Record<string, unknown>[];
   cancellations: Record<string, unknown>[];
   events: { id: string; provider: string; provider_event_id: string; type: string; summary: string | null; processed_at: string }[];
+  pickupLocations?: SellerPickupLocation[];
 }
 
 export function AdminOrderDetailPage() {
@@ -5766,7 +5837,10 @@ export function AdminOrderDetailPage() {
   const [cancelWholeOrderOpen, setCancelWholeOrderOpen] = useState(false);
   const [cancelNote, setCancelNote] = useState('');
   const [cancelling, setCancelling] = useState(false);
-  const [codBusy, setCodBusy] = useState<'confirm' | 'reject' | null>(null);
+  const [codBusy, setCodBusy] = useState<'SHIPROCKET' | 'OWN_DELIVERY' | 'reject' | null>(null);
+  const [selectedPickupId, setSelectedPickupId] = useState('');
+  const [dispatchNote, setDispatchNote] = useState('');
+  const [fulfilmentBusyId, setFulfilmentBusyId] = useState<string | null>(null);
 
   const detail = useQuery({
     queryKey: ['admin-order', orderNumber],
@@ -5837,27 +5911,56 @@ export function AdminOrderDetailPage() {
     }
   };
 
-  const confirmCodOrder = async () => {
-    setCodBusy('confirm');
+  const confirmDispatch = async (dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY') => {
+    setCodBusy(dispatchMethod);
     try {
       const res = await api<{
         ok: boolean;
+        dispatchMethod?: 'SHIPROCKET' | 'OWN_DELIVERY';
         fulfilments?: { shiprocketOrderId: number | null; lastSyncError: string | null }[];
-      }>(`/admin/orders/${encodeURIComponent(orderNumber)}/cod/confirm`, { method: 'POST', body: {} });
-      const srIds = (res.fulfilments ?? []).map((f) => f.shiprocketOrderId).filter(Boolean);
-      const syncErr = (res.fulfilments ?? []).find((f) => f.lastSyncError)?.lastSyncError;
-      if (srIds.length > 0) {
-        toast.push(`COD order confirmed & sent to Shiprocket (#${srIds.join(', #')}).`);
-      } else if (syncErr) {
-        toast.push(`COD confirmed, but Shiprocket sync reported: ${syncErr}`, 'error');
+      }>(`/admin/orders/${encodeURIComponent(orderNumber)}/dispatch/confirm`, {
+        method: 'POST',
+        body: {
+          dispatchMethod,
+          ...(dispatchMethod === 'SHIPROCKET' && selectedPickupId ? { pickupLocationId: selectedPickupId } : {}),
+          ...(dispatchNote.trim() ? { note: dispatchNote.trim() } : {}),
+        },
+      });
+      if (dispatchMethod === 'OWN_DELIVERY') {
+        toast.push('Shipping Confirmed via Own Delivery (Shiprocket bypassed).');
       } else {
-        toast.push('COD order confirmed & routed for fulfilment.');
+        const srIds = (res.fulfilments ?? []).map((f) => f.shiprocketOrderId).filter(Boolean);
+        const syncErr = (res.fulfilments ?? []).find((f) => f.lastSyncError)?.lastSyncError;
+        if (srIds.length > 0) {
+          toast.push(`Confirmed & sent to Shiprocket (#${srIds.join(', #')}).`);
+        } else if (syncErr) {
+          toast.push(`Confirmed locally, but Shiprocket sync reported: ${syncErr}`, 'error');
+        } else {
+          toast.push('Confirmed & queued for Shiprocket dispatch.');
+        }
       }
+      setDispatchNote('');
       await refresh();
     } catch (error) {
       toast.push(errorMessage(error), 'error');
     } finally {
       setCodBusy(null);
+    }
+  };
+
+  const advanceOwnDelivery = async (fulfilmentId: string, stepAction: 'preparing' | 'out_for_delivery' | 'delivered', label: string) => {
+    setFulfilmentBusyId(fulfilmentId);
+    try {
+      await api(`/admin/shipping/fulfilments/${encodeURIComponent(fulfilmentId)}/own-delivery`, {
+        method: 'POST',
+        body: { action: stepAction },
+      });
+      toast.push(label);
+      await refresh();
+    } catch (error) {
+      toast.push(errorMessage(error), 'error');
+    } finally {
+      setFulfilmentBusyId(null);
     }
   };
 
@@ -5882,6 +5985,17 @@ export function AdminOrderDetailPage() {
   if (detail.isError || !detail.data) return <ErrorState title="Order not found" body={detail.error ? errorMessage(detail.error) : undefined} onRetry={() => void detail.refetch()} />;
   const data = detail.data;
   const order = data.order;
+  const verifiedPickups = (data.pickupLocations ?? []).filter((loc) => loc.isVerified && loc.isApproved && loc.isActive);
+  const needsAdminDispatch =
+    !['cancelled', 'refunded', 'expired', 'pending_payment'].includes(order.status) &&
+    (order.status === 'pending_cod_confirmation' ||
+      order.adminDispatchStatus === 'pending_admin_review' ||
+      (order.fulfilments ?? []).some((f) => f.status === 'awaiting_admin_dispatch'));
+  const hasOwnDeliveryConfirmed =
+    order.adminDispatchStatus === 'confirmed_own_delivery' ||
+    (order.fulfilments ?? []).some(
+      (f) => f.fulfilmentMethod === 'OWN_DELIVERY' && ['accepted', 'preparing', 'out_for_delivery', 'delivered'].includes(f.status),
+    );
 
   return (
     <div className="space-y-7">
@@ -5894,11 +6008,7 @@ export function AdminOrderDetailPage() {
             {order.paymentMethod === 'cod' ? <Badge tone="terra">COD Order</Badge> : null}
             {order.isDemo ? <Badge tone="sand">DEMO ORDER</Badge> : null}
             <StatusBadge status={order.status} label={orderStatusLabel(order.status)} />
-            {order.status === 'pending_cod_confirmation' ? (
-              <Button size="sm" loading={codBusy === 'confirm'} onClick={() => void confirmCodOrder()}>
-                Confirm COD &amp; Send to Shiprocket
-              </Button>
-            ) : null}
+            {hasOwnDeliveryConfirmed ? <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge> : null}
             {order.status !== 'cancelled' && order.status !== 'fulfilled' ? (
               <Button size="sm" variant="danger" onClick={() => setCancelWholeOrderOpen(true)}>Cancel Order & Restore Stock</Button>
             ) : null}
@@ -5906,21 +6016,93 @@ export function AdminOrderDetailPage() {
         }
       />
 
-      {order.status === 'pending_cod_confirmation' ? (
-        <Alert tone="warning" title="Cash on Delivery awaiting admin confirmation">
+      {needsAdminDispatch ? (
+        <Alert
+          tone="warning"
+          title={
+            order.status === 'pending_cod_confirmation'
+              ? 'Cash on Delivery — Select Dispatch Option'
+              : 'Paid Sourced Order — Admin Dispatch Confirmation Required'
+          }
+        >
           <p>
-            This COD order ({formatINR(order.totalPaise)}, including {formatINR(order.codFeePaise ?? 0)} COD fee) has{' '}
-            <strong>not</strong> been sent to Shiprocket yet. Verify customer details, then click once to confirm and
-            push to Shiprocket.
+            {order.status === 'pending_cod_confirmation'
+              ? `This COD order (${formatINR(order.totalPaise)}, including ${formatINR(order.codFeePaise ?? 0)} COD fee) has NOT been sent to Shiprocket or sellers yet.`
+              : `Online payment (${formatINR(order.totalPaise)}) succeeded, and this order was held before Shiprocket sync because it includes Meesho/sourced items.`}{' '}
+            Verify items (and click any <strong>Open Meesho Source ↗</strong> links below), then choose how to dispatch:
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" loading={codBusy === 'confirm'} onClick={() => void confirmCodOrder()}>
-              Confirm COD &amp; Send to Shiprocket
-            </Button>
-            <Button size="sm" variant="danger" loading={codBusy === 'reject'} onClick={() => void rejectCodOrder()}>
-              Reject COD Order
-            </Button>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field
+              label="Shiprocket Pickup Address (if sending via Shiprocket)"
+              hint={
+                verifiedPickups.length > 0
+                  ? 'Verified seller pickup locations ready for Shiprocket dispatch.'
+                  : 'No verified pickup address for this seller yet — verify in Shipping Management or select Own Delivery.'
+              }
+            >
+              {verifiedPickups.length > 0 ? (
+                <Select
+                  value={selectedPickupId || verifiedPickups[0].id}
+                  onChange={(e) => setSelectedPickupId(e.target.value)}
+                >
+                  {verifiedPickups.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.nickname} ({loc.shiprocketLocationName} · {loc.pincode})
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <Link
+                  to="/admin/shipping"
+                  className="inline-flex h-10 items-center text-xs font-semibold text-forest underline"
+                >
+                  Verify Pickup Location in Shipping Management →
+                </Link>
+              )}
+            </Field>
+            <Field label="Dispatch / Confirmation Note (optional)">
+              <Input
+                value={dispatchNote}
+                onChange={(e) => setDispatchNote(e.target.value)}
+                placeholder="e.g. Verified stock on Meesho, sending via Own Delivery"
+              />
+            </Field>
           </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              loading={codBusy === 'SHIPROCKET'}
+              disabled={codBusy !== null || verifiedPickups.length === 0}
+              onClick={() => void confirmDispatch('SHIPROCKET')}
+            >
+              Confirm &amp; Send via Shiprocket
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={codBusy === 'OWN_DELIVERY'}
+              disabled={codBusy !== null}
+              onClick={() => void confirmDispatch('OWN_DELIVERY')}
+            >
+              Confirm Own Delivery (Shipping Confirmed)
+            </Button>
+            {order.status === 'pending_cod_confirmation' ? (
+              <Button
+                size="sm"
+                variant="danger"
+                loading={codBusy === 'reject'}
+                disabled={codBusy !== null}
+                onClick={() => void rejectCodOrder()}
+              >
+                Reject COD Order
+              </Button>
+            ) : null}
+          </div>
+        </Alert>
+      ) : hasOwnDeliveryConfirmed ? (
+        <Alert tone="success" title="Shipping Confirmed · Own Delivery">
+          This order is confirmed for <strong>Dear Hills Own Delivery</strong>. Shiprocket was intentionally bypassed — use
+          the Own Delivery progression controls below (or in Shipping Management) to update status as it moves to delivery.
         </Alert>
       ) : null}
 
@@ -5971,13 +6153,70 @@ export function AdminOrderDetailPage() {
                 <span>Platform Fee {formatINR(sellerOrder.commissionPaise ?? 0)}</span>
                 <span>Seller earning {formatINR(sellerOrder.sellerEarningPaise ?? 0)}</span>
               </div>
-              <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
-                {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
-                {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
-                {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
-                {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
-                {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
-              </div>
+              {sellerOrder.fulfilments?.length ? (
+                <div className="space-y-2 border-t border-line bg-paper/40 px-5 py-3">
+                  {sellerOrder.fulfilments.map((f) => (
+                    <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="neutral">
+                          {FULFILMENT_METHOD_LABELS[f.fulfilmentMethod as keyof typeof FULFILMENT_METHOD_LABELS] ?? f.fulfilmentMethod}
+                        </Badge>
+                        <StatusBadge
+                          status={f.status}
+                          label={FULFILMENT_STATUS_LABELS[f.status] ?? humanise(f.status)}
+                        />
+                        {f.shiprocketOrderId ? (
+                          <span className="font-mono text-[11px] text-muted">
+                            SR #{f.shiprocketOrderId}{f.awbCode ? ` · AWB ${f.awbCode}` : ''}
+                          </span>
+                        ) : null}
+                      </div>
+                      {f.fulfilmentMethod === 'OWN_DELIVERY' &&
+                      ['order_confirmed', 'accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {['order_confirmed', 'accepted'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              loading={fulfilmentBusyId === f.id}
+                              onClick={() => void advanceOwnDelivery(f.id, 'preparing', 'Marked Preparing (Own Delivery).')}
+                            >
+                              Mark Preparing
+                            </Button>
+                          ) : null}
+                          {['order_confirmed', 'accepted', 'preparing'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              loading={fulfilmentBusyId === f.id}
+                              onClick={() => void advanceOwnDelivery(f.id, 'out_for_delivery', 'Marked Out for Delivery.')}
+                            >
+                              Out for Delivery
+                            </Button>
+                          ) : null}
+                          {['accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                            <Button
+                              size="sm"
+                              loading={fulfilmentBusyId === f.id}
+                              onClick={() => void advanceOwnDelivery(f.id, 'delivered', 'Marked Delivered.')}
+                            >
+                              Mark Delivered
+                            </Button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {!needsAdminDispatch ? (
+                <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
+                  {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
+                  {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
+                  {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
+                  {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
+                  {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
+                </div>
+              ) : null}
             </section>
           ))}
           <section className="rounded-2xl border border-[#DFD5C6] bg-white p-5 shadow-[0_2px_12px_rgba(13,74,58,0.04)]">

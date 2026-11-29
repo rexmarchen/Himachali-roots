@@ -106,6 +106,7 @@ function reconcileLegacySchema(db: Db): void {
   }
   if (tableExists(db, 'orders')) {
     addColumn(db, 'orders', 'is_demo', 'INTEGER NOT NULL DEFAULT 1');
+    addColumn(db, 'orders', 'admin_dispatch_status', 'TEXT');
   }
   if (tableExists(db, 'products')) {
     addColumn(db, 'products', 'estimated_cost_paise', 'INTEGER NOT NULL DEFAULT 0');
@@ -162,6 +163,7 @@ function reconcileLegacySchema(db: Db): void {
     addColumn(db, 'order_items', 'variant_id', 'TEXT');
     addColumn(db, 'order_items', 'variant_label', 'TEXT');
     addColumn(db, 'order_items', 'sourcing_cost_snapshot_paise', 'INTEGER');
+    addColumn(db, 'order_items', 'is_sourced', 'INTEGER NOT NULL DEFAULT 0');
   }
   if (tableExists(db, 'order_fulfilments')) {
     addColumn(db, 'order_fulfilments', 'sourcing_exception_type', 'TEXT');
@@ -443,7 +445,32 @@ export function openDatabase(filename: string): Db {
 
   migrateCustomerAccountDashboard(db);
   markMigration(db, 20);
+
+  migrateDispatchGateSupport(db);
+  markMigration(db, 21);
   return db;
+}
+
+/**
+ * Migration 21: Admin Dispatch Gate & Sourced Order Hold Support (additive only).
+ * Tracks `admin_dispatch_status` on `orders` and snapshots `is_sourced` on
+ * `order_items` so COD orders (>₹400 across all products) and online-paid
+ * Meesho/external-sourced orders pause cleanly for two-choice Admin dispatch
+ * (`SHIPROCKET` vs `OWN_DELIVERY`) before any courier API call happens.
+ */
+function migrateDispatchGateSupport(db: Db): void {
+  addColumn(db, 'orders', 'admin_dispatch_status', 'TEXT');
+  addColumn(db, 'order_items', 'is_sourced', 'INTEGER NOT NULL DEFAULT 0');
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_orders_dispatch_status ON orders(admin_dispatch_status, status);
+    UPDATE order_items
+       SET is_sourced = 1
+     WHERE is_sourced = 0
+       AND (
+         fulfilment_method = 'EXTERNAL_SUPPLIER'
+         OR product_id IN (SELECT product_id FROM product_sourcing)
+       );
+  `);
 }
 
 /**

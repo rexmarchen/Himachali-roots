@@ -107,10 +107,10 @@ export const env = {
   flatShippingPaise: int(process.env.FLAT_SHIPPING_PAISE, 2900),
   cod: {
     enabled: bool(process.env.COD_ENABLED, true),
-    minOrderPaise: int(process.env.COD_MIN_ORDER_PAISE, 50000),
+    minOrderPaise: int(process.env.COD_MIN_ORDER_PAISE, 40000),
     strictOverMin: bool(process.env.COD_STRICT_OVER_MIN, true),
     feePaise: int(process.env.COD_FEE_PAISE, 1900),
-    shiprocketOnly: bool(process.env.COD_SHIPROCKET_ONLY, true),
+    shiprocketOnly: bool(process.env.COD_SHIPROCKET_ONLY, false),
   },
   reservationMinutes: int(process.env.RESERVATION_MINUTES, 30),
   allowDevPayments: bool(process.env.ALLOW_DEV_PAYMENTS, false) && !isProduction,

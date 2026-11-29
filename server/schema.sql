@@ -562,12 +562,14 @@ CREATE TABLE IF NOT EXISTS orders (
   confirmed_at TEXT,
   paid_at TEXT,
   cancelled_at TEXT,
+  admin_dispatch_status TEXT,
   is_demo INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_demo ON orders(is_demo);
+CREATE INDEX IF NOT EXISTS idx_orders_dispatch_status ON orders(admin_dispatch_status, status);
 
 CREATE TABLE IF NOT EXISTS seller_orders (
   id TEXT PRIMARY KEY,
@@ -679,6 +681,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   variant_id TEXT,
   variant_label TEXT,
   sourcing_cost_snapshot_paise INTEGER,
+  is_sourced INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'ordered'
     CHECK (status IN ('ordered','shipped','delivered','cancelled','returned','refunded')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))

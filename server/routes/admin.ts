@@ -10,6 +10,7 @@ import { badRequest, conflict, notFound, parse, safeSiteHrefSchema } from '../li
 import { newId, uniqueSlug } from '../lib/ids.js';
 import { escapeHtml, notify, notificationQueueSummary } from '../lib/email.js';
 import {
+  confirmAdminOrderDispatch,
   confirmCodOrderAndRoute,
   createRefundForReturn,
   decideRefund,
@@ -17,6 +18,7 @@ import {
   getOrderView,
   markManualRefundCompleted,
   markSettlementPaid,
+  notifyAdminDispatchConfirmedAndSync,
   notifyCodOrderConfirmedAndSync,
   refreshOrderStatus,
   rejectCodOrder,
@@ -153,6 +155,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         (SELECT COUNT(*) FROM orders WHERE is_demo = 1) AS demo_orders,
         (SELECT COUNT(*) FROM orders) AS total_orders,
         (SELECT COUNT(*) FROM orders WHERE status = 'pending_cod_confirmation') AS pending_cod_confirmations,
+        (SELECT COUNT(*) FROM orders
+          WHERE status NOT IN ('cancelled','refunded','expired','pending_payment')
+            AND (admin_dispatch_status = 'pending_admin_review'
+                 OR EXISTS (SELECT 1 FROM order_fulfilments f WHERE f.order_id = orders.id AND f.status = 'awaiting_admin_dispatch'))) AS pending_dispatch_reviews,
         (SELECT COUNT(*) FROM products WHERE status = 'approved') AS published_products,
         (SELECT COUNT(*) FROM products WHERE status = 'draft') AS draft_products,
         (SELECT COUNT(*) FROM products WHERE status = 'rejected') AS rejected_products,
@@ -1816,6 +1822,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         : undefined;
     const isDemo = typeof req.query.isDemo === 'string' && req.query.isDemo ? req.query.isDemo : undefined;
     const fulfilment = req.query.fulfilment === 'open';
+    const dispatch = typeof req.query.dispatch === 'string' ? req.query.dispatch : undefined;
     const conditions: string[] = [];
     const params: (string | number)[] = [];
     if (q) {
@@ -1841,6 +1848,11 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         "EXISTS (SELECT 1 FROM seller_orders so WHERE so.order_id = o.id AND so.status IN ('pending','confirmed','packed'))",
       );
     }
+    if (dispatch === 'pending_review') {
+      conditions.push(
+        "o.status NOT IN ('cancelled','refunded','expired','pending_payment') AND (o.status = 'pending_cod_confirmation' OR o.admin_dispatch_status = 'pending_admin_review' OR EXISTS (SELECT 1 FROM order_fulfilments f WHERE f.order_id = o.id AND f.status = 'awaiting_admin_dispatch'))",
+      );
+    }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const total = queryOne<{ count: number }>(db, `SELECT COUNT(*) AS count FROM orders o ${where}`, ...params)?.count ?? 0;
     const rows = queryAll<{
@@ -1848,6 +1860,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       email: string;
       status: string;
       payment_method: string;
+      admin_dispatch_status: string | null;
       cod_fee_paise: number;
       total_paise: number;
       placed_at: string;
@@ -1856,15 +1869,22 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       shipping_address: string;
       seller_orders: string;
       refund_count: number;
+      awaiting_dispatch_count: number;
       is_demo: number;
     }>(
       db,
-      `SELECT o.order_number, o.email, o.status, o.payment_method, o.cod_fee_paise, o.total_paise,
+      `SELECT o.order_number, o.email, o.status, o.payment_method, o.admin_dispatch_status, o.cod_fee_paise, o.total_paise,
               o.placed_at, o.confirmed_at, o.paid_at, o.shipping_address, o.is_demo,
               (SELECT GROUP_CONCAT(so.status) FROM seller_orders so WHERE so.order_id = o.id) AS seller_orders,
-              (SELECT COUNT(*) FROM refunds r WHERE r.order_id = o.id) AS refund_count
+              (SELECT COUNT(*) FROM refunds r WHERE r.order_id = o.id) AS refund_count,
+              (SELECT COUNT(*) FROM order_fulfilments f WHERE f.order_id = o.id AND f.status = 'awaiting_admin_dispatch') AS awaiting_dispatch_count
          FROM orders o ${where}
-        ORDER BY CASE o.status WHEN 'pending_cod_confirmation' THEN 0 ELSE 1 END, o.placed_at DESC
+        ORDER BY CASE
+                   WHEN o.status = 'pending_cod_confirmation' THEN 0
+                   WHEN o.admin_dispatch_status = 'pending_admin_review' THEN 1
+                   ELSE 2
+                 END,
+                 o.placed_at DESC
         LIMIT ? OFFSET ?`,
       ...params,
       pageSize,
@@ -1878,6 +1898,12 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
           email: row.email,
           status: row.status,
           paymentMethod: (row.payment_method ?? 'razorpay') as 'razorpay' | 'cod',
+          adminDispatchStatus: row.admin_dispatch_status,
+          awaitingAdminDispatch:
+            !['cancelled', 'refunded', 'expired', 'pending_payment'].includes(row.status) &&
+            (row.status === 'pending_cod_confirmation' ||
+              row.admin_dispatch_status === 'pending_admin_review' ||
+              row.awaiting_dispatch_count > 0),
           codFeePaise: row.cod_fee_paise ?? 0,
           totalPaise: row.total_paise,
           placedAt: row.placed_at,
@@ -1932,7 +1958,15 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       'SELECT id, provider, provider_event_id, type, summary, processed_at FROM payment_events WHERE order_id = ? ORDER BY processed_at DESC',
       order.id,
     );
-    res.json({ order: view, payments, refunds, returns, cancellations, events });
+    const pickupLocations = queryAll<PickupLocationRow>(
+      db,
+      `SELECT spl.* FROM seller_pickup_locations spl
+        WHERE spl.seller_id IN (SELECT DISTINCT seller_id FROM seller_orders WHERE order_id = ?)
+          AND spl.is_active = 1
+        ORDER BY spl.is_verified DESC, spl.is_approved DESC, spl.is_default DESC, spl.created_at ASC`,
+      order.id,
+    ).map(mapPickupLocationRow);
+    res.json({ order: view, payments, refunds, returns, cancellations, events, pickupLocations });
   });
 
   router.post('/orders/:orderNumber/seller-orders/:sellerOrderId/action', async (req, res) => {
@@ -2025,20 +2059,56 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
 
   router.post('/orders/:orderNumber/cod/confirm', async (req, res) => {
     const input = parse(
-      z.object({ note: z.string().trim().max(500).optional() }),
+      z.object({
+        dispatchMethod: z.enum(['SHIPROCKET', 'OWN_DELIVERY']).optional(),
+        pickupLocationId: z.string().trim().max(80).optional(),
+        note: z.string().trim().max(500).optional(),
+      }),
       req.body ?? {},
     );
     const confirmed = confirmCodOrderAndRoute(db, {
       orderNumber: req.params.orderNumber,
       actor: req.user!,
+      dispatchMethod: input.dispatchMethod,
+      pickupLocationId: input.pickupLocationId,
       note: input.note,
     });
-    const syncResults = await notifyCodOrderConfirmedAndSync(db, confirmed.orderId);
+    const syncResults = await notifyCodOrderConfirmedAndSync(db, confirmed.orderId, confirmed.dispatchMethod);
     const fulfilments = getFulfilmentsForOrder(db, confirmed.orderId, { includeInternal: true });
     res.json({
       ok: true,
       orderNumber: confirmed.orderNumber,
       alreadyConfirmed: confirmed.alreadyConfirmed,
+      dispatchMethod: confirmed.dispatchMethod,
+      order: getOrderView(db, confirmed.orderId, { includeFinancials: true }),
+      fulfilments,
+      syncResults,
+    });
+  });
+
+  router.post('/orders/:orderNumber/dispatch/confirm', async (req, res) => {
+    const input = parse(
+      z.object({
+        dispatchMethod: z.enum(['SHIPROCKET', 'OWN_DELIVERY']),
+        pickupLocationId: z.string().trim().max(80).optional(),
+        note: z.string().trim().max(500).optional(),
+      }),
+      req.body ?? {},
+    );
+    const confirmed = confirmAdminOrderDispatch(db, {
+      orderNumber: req.params.orderNumber,
+      dispatchMethod: input.dispatchMethod,
+      pickupLocationId: input.pickupLocationId,
+      actor: req.user!,
+      note: input.note,
+    });
+    const syncResults = await notifyAdminDispatchConfirmedAndSync(db, confirmed.orderId, confirmed.dispatchMethod);
+    const fulfilments = getFulfilmentsForOrder(db, confirmed.orderId, { includeInternal: true });
+    res.json({
+      ok: true,
+      orderNumber: confirmed.orderNumber,
+      alreadyConfirmed: confirmed.alreadyConfirmed,
+      dispatchMethod: confirmed.dispatchMethod,
       order: getOrderView(db, confirmed.orderId, { includeFinancials: true }),
       fulfilments,
       syncResults,
@@ -3975,6 +4045,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         SUM(CASE WHEN status IN ('picked_up','in_transit','out_for_delivery','external_order_placed','preparing','accepted') THEN 1 ELSE 0 END) AS in_transit,
         SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
         SUM(CASE WHEN status = 'flagged_admin_review' THEN 1 ELSE 0 END) AS flagged_review,
+        SUM(CASE WHEN status = 'awaiting_admin_dispatch' THEN 1 ELSE 0 END) AS awaiting_admin_dispatch,
         (SELECT COUNT(*) FROM seller_pickup_locations WHERE is_verified = 0 OR is_approved = 0) AS unverified_pickups
        FROM order_fulfilments`,
     );
@@ -3990,6 +4061,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         in_transit: counts?.in_transit ?? 0,
         delivered: counts?.delivered ?? 0,
         flagged_review: counts?.flagged_review ?? 0,
+        awaiting_admin_dispatch: counts?.awaiting_admin_dispatch ?? 0,
         unverified_pickups: counts?.unverified_pickups ?? 0,
       },
       shiprocketConfigured: env.shiprocket.configured,
@@ -4020,6 +4092,8 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       conditions.push("f.status = 'delivered'");
     } else if (filter === 'flagged') {
       conditions.push("f.status = 'flagged_admin_review'");
+    } else if (filter === 'awaiting_admin_dispatch') {
+      conditions.push("f.status = 'awaiting_admin_dispatch'");
     }
 
     if (q) {

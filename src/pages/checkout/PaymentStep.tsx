@@ -75,6 +75,9 @@ export function PaymentStep({
                   <span className="mt-1 block text-[11.5px] leading-relaxed text-muted">
                     Pay in Razorpay’s secure window. The cards, UPI, net-banking or wallet options you see there depend on
                     what the merchant account has enabled.
+                    {cart.lines.some((line) => line.isSourcedProduct)
+                      ? ' Sourced items in your bag go through team confirmation before courier or own-delivery dispatch.'
+                      : ''}
                   </span>
                   {testMode ? (
                     <span className="mt-1.5 block text-[10.5px] leading-relaxed text-danger">
@@ -116,8 +119,8 @@ export function PaymentStep({
                   </span>
                   {codCheck.eligible ? (
                     <span className="mt-1 block text-[11.5px] leading-relaxed text-muted">
-                      Pay in cash or UPI when Shiprocket delivers your parcel. A {formatINR(codCheck.feePaise)} COD
-                      handling fee is added. Our team verifies COD orders before dispatch.
+                      Pay in cash or UPI on delivery via Shiprocket or Dear Hills Own Delivery. A {formatINR(codCheck.feePaise)}{' '}
+                      COD handling fee is added. Our team verifies COD orders before dispatch.
                     </span>
                   ) : (
                     <span className="mt-1 block text-[11.5px] leading-relaxed text-danger">

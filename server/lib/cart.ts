@@ -37,6 +37,7 @@ interface CartLineRow {
   seller_status: string;
   fulfilment_method: string | null;
   shipping_config_json: string | null;
+  has_sourcing: number;
 }
 
 export function ensureCart(db: Db, userId: string | null, token: string | null): { cart: CartRow; token: string } {
@@ -129,6 +130,7 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
     `SELECT ci.product_id, ci.variant_id, ci.variant_label, p.variants_json, p.max_order_quantity,
             p.slug, p.name, p.price_paise, acp.promo_price_paise, ci.quantity,
             p.status AS product_status, p.fulfilment_method, p.shipping_config_json,
+            CASE WHEN ps.product_id IS NOT NULL THEN 1 ELSE 0 END AS has_sourcing,
             i.quantity AS stock, i.reserved_quantity AS reserved,
             s.id AS seller_id, s.business_name AS seller_name, s.status AS seller_status,
             (SELECT url FROM product_images pi WHERE pi.product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url,
@@ -137,6 +139,7 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
        JOIN products p ON p.id = ci.product_id
        JOIN inventory i ON i.product_id = p.id
        JOIN seller_profiles s ON s.id = p.seller_id
+       LEFT JOIN product_sourcing ps ON ps.product_id = p.id
        LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
       WHERE ci.cart_id = ?
       ORDER BY ci.created_at`,
@@ -180,6 +183,7 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
       status: row.product_status as CartLine['status'],
       fulfilmentMethod: (row.fulfilment_method as CartLine['fulfilmentMethod']) ?? 'SHIPROCKET',
       deliveryChargePaise: ownDeliveryCharge,
+      isSourcedProduct: row.has_sourcing === 1 || row.fulfilment_method === 'EXTERNAL_SUPPLIER',
       variantId: row.variant_id || null,
       variantLabel: chosenVariant?.label ?? row.variant_label ?? null,
     };

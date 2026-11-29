@@ -1,6 +1,7 @@
 import { env } from '../env.js';
 import { execute, queryAll, queryOne, tx, type Db } from '../db.js';
 import type {
+  AdminDispatchStatus,
   OrderAddress,
   OrderItemSummary,
   OrderView,
@@ -23,7 +24,9 @@ import type { SessionUser } from '../../shared/types.js';
 import { OutboxService } from '../core/outbox/OutboxService.js';
 import { recordOrderEvent, refreshOrderStatus } from './orderLifecycle.js';
 import {
+  buildPickupSnapshot,
   getFulfilmentsForOrder,
+  markOwnDeliveryShippingConfirmedByAdmin,
   processOrderFulfilments,
   routeOrderFulfilmentsOnConfirmation,
   snapshotOrderItemShipping,
@@ -66,6 +69,7 @@ interface RawLine {
   seller_status: string;
   fulfilment_method: string | null;
   shipping_config_json: string | null;
+  has_sourcing: number;
   image_url: string | null;
   is_demo: number;
 }
@@ -137,6 +141,7 @@ export function createOrder(
             p.price_paise AS base_price_paise, ci.quantity,
             p.tax_rate_bp, p.category_id, p.status AS product_status, p.fulfilment_method,
             p.shipping_config_json, p.is_demo,
+            CASE WHEN ps.product_id IS NOT NULL THEN 1 ELSE 0 END AS has_sourcing,
             s.id AS seller_id, s.business_name AS seller_name, s.status AS seller_status,
             i.quantity - i.reserved_quantity AS quantity_available,
             (SELECT url FROM product_images pi WHERE pi.product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url
@@ -298,6 +303,10 @@ export function createOrder(
   const number = orderNumber();
   const now = new Date();
   const isCod = requestedMethod === 'cod';
+  const orderHasSourced = lines.some(
+    (line) => line.has_sourcing === 1 || (line.fulfilment_method ?? '').toUpperCase() === 'EXTERNAL_SUPPLIER',
+  );
+  const adminDispatchStatus: AdminDispatchStatus = isCod || orderHasSourced ? 'pending_admin_review' : 'not_required';
   const expires = isCod ? null : new Date(now.getTime() + env.reservationMinutes * 60_000).toISOString();
   const provider = isCod ? 'cod' : env.razorpay.configured ? 'razorpay' : 'unconfigured';
   const initialOrderStatus = isCod ? 'pending_cod_confirmation' : 'pending_payment';
@@ -343,8 +352,8 @@ export function createOrder(
       db,
       `INSERT INTO orders (id, order_number, user_id, email, status, payment_method, subtotal_paise, discount_paise,
                            shipping_paise, cod_fee_paise, tax_paise, total_paise, coupon_code, shipping_address,
-                           customer_note, reservation_expires_at, idempotency_key, placed_at, is_demo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                           customer_note, reservation_expires_at, idempotency_key, placed_at, admin_dispatch_status, is_demo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       number,
       input.userId,
@@ -363,6 +372,7 @@ export function createOrder(
       expires,
       input.idempotencyKey,
       now.toISOString(),
+      adminDispatchStatus,
       isDemoOrder,
     );
 
@@ -407,11 +417,14 @@ export function createOrder(
              FROM products WHERE id = ?`,
           item.line.product_id,
         );
+        const lineIsSourced =
+          item.line.has_sourcing === 1 || (productShip?.fulfilment_method ?? '').toUpperCase() === 'EXTERNAL_SUPPLIER';
         const snap = snapshotOrderItemShipping(
           db,
           productShip ?? { seller_id: item.line.seller_id },
           input.address,
           item.line.name,
+          { isSourced: lineIsSourced },
         );
 
         execute(
@@ -421,8 +434,8 @@ export function createOrder(
                                     discount_paise, tax_rate_bp, tax_paise, commission_rate_bp, commission_paise,
                                     seller_earning_paise, fulfilment_method, pickup_location_id, package_weight_g,
                                     package_length_cm, package_breadth_cm, package_height_cm, shipping_snapshot_json,
-                                    variant_id, variant_label, sourcing_cost_snapshot_paise)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                    variant_id, variant_label, sourcing_cost_snapshot_paise, is_sourced)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           newId('oit_'),
           id,
           sellerOrderId,
@@ -451,6 +464,7 @@ export function createOrder(
           item.line.variant_id || null,
           item.line.variant_label ?? null,
           item.line.landed_cost_paise ?? null,
+          lineIsSourced ? 1 : 0,
         );
       }
     }
@@ -843,10 +857,160 @@ function recordSellerLedgerEntriesForOrder(db: Db, orderId: string, dispatchBy: 
   }
 }
 
-export function confirmCodOrderAndRoute(
+interface DispatchPickupLocationRow {
+  id: string;
+  seller_id: string;
+  nickname: string;
+  shiprocket_location_name: string;
+  shiprocket_pickup_id: string | null;
+  contact_name: string;
+  phone: string;
+  email: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  is_verified: number;
+  is_approved: number;
+  is_active: number;
+}
+
+function resolveDispatchPickupForSeller(
   db: Db,
-  params: { orderNumber: string; actor: SessionUser; note?: string },
-): { orderId: string; orderNumber: string; alreadyConfirmed: boolean } {
+  sellerId: string,
+  preferredPickupId?: string | null,
+  itemPickupId?: string | null,
+): DispatchPickupLocationRow {
+  if (preferredPickupId) {
+    const explicit = queryOne<DispatchPickupLocationRow>(
+      db,
+      `SELECT * FROM seller_pickup_locations
+        WHERE id = ? AND seller_id = ? AND is_active = 1 AND is_verified = 1 AND is_approved = 1`,
+      preferredPickupId,
+      sellerId,
+    );
+    if (!explicit) {
+      throw badRequest(
+        'Selected Shiprocket pickup location is missing, unverified, or not approved for this seller.',
+        { pickupLocationId: 'Select a verified and approved Shiprocket pickup location.' },
+      );
+    }
+    return explicit;
+  }
+
+  if (itemPickupId) {
+    const fromItem = queryOne<DispatchPickupLocationRow>(
+      db,
+      `SELECT * FROM seller_pickup_locations
+        WHERE id = ? AND seller_id = ? AND is_active = 1 AND is_verified = 1 AND is_approved = 1`,
+      itemPickupId,
+      sellerId,
+    );
+    if (fromItem) return fromItem;
+  }
+
+  const verifiedDefault = queryOne<DispatchPickupLocationRow>(
+    db,
+    `SELECT * FROM seller_pickup_locations
+      WHERE seller_id = ? AND is_active = 1 AND is_verified = 1 AND is_approved = 1
+      ORDER BY is_default DESC, created_at ASC LIMIT 1`,
+    sellerId,
+  );
+  if (!verifiedDefault) {
+    throw badRequest(
+      'Seller does not have a verified and approved Shiprocket pickup address yet. Verify it in Shipping Management first, or confirm with Own Delivery instead.',
+      { pickupLocationId: 'No verified Shiprocket pickup location configured for this seller.' },
+    );
+  }
+  return verifiedDefault;
+}
+
+export function confirmAdminOrderDispatch(
+  db: Db,
+  params: {
+    orderNumber: string;
+    dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY';
+    pickupLocationId?: string;
+    actor: SessionUser;
+    note?: string;
+  },
+): {
+  orderId: string;
+  orderNumber: string;
+  alreadyConfirmed: boolean;
+  dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY';
+} {
+  const preOrder = queryOne<{
+    id: string;
+    order_number: string;
+    status: string;
+    payment_method: string;
+    confirmed_at: string | null;
+    admin_dispatch_status: string | null;
+    total_paise: number;
+  }>(
+    db,
+    `SELECT id, order_number, status, payment_method, confirmed_at, admin_dispatch_status, total_paise
+       FROM orders WHERE order_number = ?`,
+    params.orderNumber,
+  );
+  if (!preOrder) throw notFound('Order not found.');
+  if (['cancelled', 'refunded', 'expired'].includes(preOrder.status)) {
+    throw conflict(`Order ${preOrder.order_number} is already ${preOrder.status}.`);
+  }
+  if (preOrder.status === 'pending_payment') {
+    throw conflict('Online payment has not been completed for this order yet.');
+  }
+
+  const heldRows = queryAll<{ id: string }>(
+    db,
+    "SELECT id FROM order_fulfilments WHERE order_id = ? AND status = 'awaiting_admin_dispatch'",
+    preOrder.id,
+  );
+  const needsConfirmation =
+    preOrder.status === 'pending_cod_confirmation' ||
+    preOrder.admin_dispatch_status === 'pending_admin_review' ||
+    heldRows.length > 0;
+
+  if (!needsConfirmation) {
+    const existingTarget: 'SHIPROCKET' | 'OWN_DELIVERY' =
+      preOrder.admin_dispatch_status === 'confirmed_own_delivery' ? 'OWN_DELIVERY' : 'SHIPROCKET';
+    if (preOrder.admin_dispatch_status && existingTarget !== params.dispatchMethod) {
+      throw conflict(`Order dispatch was already confirmed via ${existingTarget}.`);
+    }
+    return {
+      orderId: preOrder.id,
+      orderNumber: preOrder.order_number,
+      alreadyConfirmed: true,
+      dispatchMethod: params.dispatchMethod,
+    };
+  }
+
+  // Validate pickup address up-front BEFORE mutating COD status or fulfilments.
+  const sellerPickups = new Map<string, DispatchPickupLocationRow>();
+  if (params.dispatchMethod === 'SHIPROCKET') {
+    const sellerIds = queryAll<{ seller_id: string }>(
+      db,
+      'SELECT DISTINCT seller_id FROM seller_orders WHERE order_id = ?',
+      preOrder.id,
+    );
+    for (const row of sellerIds) {
+      const existingItemPickup = queryOne<{ pickup_location_id: string | null }>(
+        db,
+        `SELECT pickup_location_id FROM order_items
+          WHERE order_id = ? AND seller_id = ? AND pickup_location_id IS NOT NULL LIMIT 1`,
+        preOrder.id,
+        row.seller_id,
+      )?.pickup_location_id;
+      sellerPickups.set(
+        row.seller_id,
+        resolveDispatchPickupForSeller(db, row.seller_id, params.pickupLocationId, existingItemPickup),
+      );
+    }
+  }
+
   return tx(db, () => {
     const order = queryOne<{
       id: string;
@@ -854,93 +1018,241 @@ export function confirmCodOrderAndRoute(
       status: string;
       payment_method: string;
       confirmed_at: string | null;
+      admin_dispatch_status: string | null;
       total_paise: number;
     }>(
       db,
-      'SELECT id, order_number, status, payment_method, confirmed_at, total_paise FROM orders WHERE order_number = ?',
-      params.orderNumber,
-    );
-    if (!order) throw notFound('Order not found.');
-    if (order.payment_method !== 'cod') {
-      throw conflict('Only Cash on Delivery orders can be confirmed from the COD queue.');
-    }
-    if (order.status === 'cancelled') {
-      throw conflict('This COD order has already been cancelled.');
-    }
-    if (order.status !== 'pending_cod_confirmation' || order.confirmed_at) {
-      routeOrderFulfilmentsOnConfirmation(db, order.id);
-      return { orderId: order.id, orderNumber: order.order_number, alreadyConfirmed: true };
-    }
-
+      `SELECT id, order_number, status, payment_method, confirmed_at, admin_dispatch_status, total_paise
+         FROM orders WHERE id = ?`,
+      preOrder.id,
+    )!;
     const nowIso = new Date().toISOString();
-    const claimed = execute(
-      db,
-      "UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ? AND status = 'pending_cod_confirmation'",
-      nowIso,
-      order.id,
-    );
-    if (Number(claimed.changes) !== 1) {
-      throw conflict('Order state changed before COD confirmation completed.');
+    const isCodConfirmation = order.status === 'pending_cod_confirmation';
+    const nextAdminDispatchStatus: AdminDispatchStatus =
+      params.dispatchMethod === 'SHIPROCKET' ? 'confirmed_shiprocket' : 'confirmed_own_delivery';
+
+    if (isCodConfirmation) {
+      const claimed = execute(
+        db,
+        `UPDATE orders
+            SET status = 'confirmed',
+                confirmed_at = COALESCE(confirmed_at, ?),
+                admin_dispatch_status = ?
+          WHERE id = ? AND status = 'pending_cod_confirmation'`,
+        nowIso,
+        nextAdminDispatchStatus,
+        order.id,
+      );
+      if (Number(claimed.changes) !== 1) {
+        throw conflict('Order state changed before confirmation completed.');
+      }
+      const dispatchBy = new Date(Date.now() + 2 * 86400_000).toISOString();
+      recordSellerLedgerEntriesForOrder(db, order.id, dispatchBy);
+    } else {
+      execute(
+        db,
+        `UPDATE orders
+            SET confirmed_at = COALESCE(confirmed_at, ?),
+                admin_dispatch_status = ?
+          WHERE id = ?`,
+        nowIso,
+        nextAdminDispatchStatus,
+        order.id,
+      );
     }
 
-    const dispatchBy = new Date(Date.now() + 2 * 86400_000).toISOString();
-    recordSellerLedgerEntriesForOrder(db, order.id, dispatchBy);
-    routeOrderFulfilmentsOnConfirmation(db, order.id);
+    // Rewrite order_items snapshots to reflect the Admin's chosen dispatch mode.
+    const items = queryAll<{
+      id: string;
+      seller_id: string;
+      shipping_snapshot_json: string | null;
+      fulfilment_id: string | null;
+    }>(db, 'SELECT id, seller_id, shipping_snapshot_json, fulfilment_id FROM order_items WHERE order_id = ?', order.id);
+
+    const heldIds = new Set(
+      queryAll<{ id: string }>(
+        db,
+        "SELECT id FROM order_fulfilments WHERE order_id = ? AND status = 'awaiting_admin_dispatch'",
+        order.id,
+      ).map((r) => r.id),
+    );
+
+    for (const item of items) {
+      // Only rewrite items that are unrouted or inside an awaiting_admin_dispatch placeholder.
+      if (item.fulfilment_id && !heldIds.has(item.fulfilment_id)) continue;
+      const snap = safeJsonParse<Record<string, unknown>>(item.shipping_snapshot_json, {});
+      if (params.dispatchMethod === 'SHIPROCKET') {
+        const pickup = sellerPickups.get(item.seller_id)!;
+        const nextSnap = {
+          ...snap,
+          fulfilmentMethod: 'SHIPROCKET',
+          pickupLocationId: pickup.id,
+          pickupLocation: buildPickupSnapshot(pickup),
+          adminDispatchOverride: 'SHIPROCKET',
+        };
+        execute(
+          db,
+          `UPDATE order_items
+              SET fulfilment_method = 'SHIPROCKET',
+                  pickup_location_id = ?,
+                  shipping_snapshot_json = ?,
+                  fulfilment_id = NULL
+            WHERE id = ?`,
+          pickup.id,
+          JSON.stringify(nextSnap),
+          item.id,
+        );
+      } else {
+        const nextSnap = {
+          ...snap,
+          fulfilmentMethod: 'OWN_DELIVERY',
+          pickupLocationId: null,
+          pickupLocation: null,
+          adminDispatchOverride: 'OWN_DELIVERY',
+        };
+        execute(
+          db,
+          `UPDATE order_items
+              SET fulfilment_method = 'OWN_DELIVERY',
+                  pickup_location_id = NULL,
+                  shipping_snapshot_json = ?,
+                  fulfilment_id = NULL
+            WHERE id = ?`,
+          JSON.stringify(nextSnap),
+          item.id,
+        );
+      }
+    }
+
+    if (heldIds.size > 0) {
+      execute(db, "DELETE FROM order_fulfilments WHERE order_id = ? AND status = 'awaiting_admin_dispatch'", order.id);
+    }
+
+    routeOrderFulfilmentsOnConfirmation(db, order.id, { forceRoute: true });
+
+    if (params.dispatchMethod === 'OWN_DELIVERY') {
+      markOwnDeliveryShippingConfirmedByAdmin(db, order.id, params.actor, params.note);
+    }
+
+    const description =
+      params.note?.trim() ||
+      (params.dispatchMethod === 'SHIPROCKET'
+        ? `Administrator confirmed ${order.payment_method === 'cod' ? 'COD ' : ''}order and routed dispatch to Shiprocket.`
+        : `Administrator confirmed ${order.payment_method === 'cod' ? 'COD ' : ''}order via Own Delivery — Shipping Confirmed (Shiprocket bypassed).`);
 
     recordOrderEvent(db, {
       orderId: order.id,
-      type: 'order.cod_confirmed',
-      description:
-        params.note?.trim() ||
-        'Administrator verified this Cash on Delivery order and routed eligible items to Shiprocket.',
+      type: isCodConfirmation ? 'order.cod_confirmed' : 'order.dispatch_confirmed',
+      description,
       actor: params.actor,
-      metadata: { totalPaise: order.total_paise },
+      metadata: {
+        totalPaise: order.total_paise,
+        dispatchMethod: params.dispatchMethod,
+        paymentMethod: order.payment_method,
+      },
     });
 
     OutboxService.enqueue(db, {
       aggregateType: 'order',
       aggregateId: order.id,
-      eventType: 'order.cod_confirmed',
+      eventType: isCodConfirmation ? 'order.cod_confirmed' : 'order.dispatch_confirmed',
       payload: {
         orderId: order.id,
         orderNumber: order.order_number,
         actorId: params.actor.id,
+        dispatchMethod: params.dispatchMethod,
       },
     });
 
     audit(
       db,
       params.actor,
-      'order.cod_confirmed',
+      isCodConfirmation ? 'order.cod_confirmed' : 'order.dispatch_confirmed',
       'order',
       order.id,
-      { status: 'pending_cod_confirmation' },
-      { status: 'confirmed', note: params.note?.trim() || null },
+      { status: order.status, adminDispatchStatus: order.admin_dispatch_status },
+      {
+        status: isCodConfirmation ? 'confirmed' : order.status,
+        adminDispatchStatus: nextAdminDispatchStatus,
+        dispatchMethod: params.dispatchMethod,
+        note: params.note?.trim() || null,
+      },
     );
 
-    return { orderId: order.id, orderNumber: order.order_number, alreadyConfirmed: false };
+    return {
+      orderId: order.id,
+      orderNumber: order.order_number,
+      alreadyConfirmed: false,
+      dispatchMethod: params.dispatchMethod,
+    };
   });
 }
 
-export async function notifyCodOrderConfirmedAndSync(
+export function confirmCodOrderAndRoute(
+  db: Db,
+  params: {
+    orderNumber: string;
+    actor: SessionUser;
+    note?: string;
+    dispatchMethod?: 'SHIPROCKET' | 'OWN_DELIVERY';
+    pickupLocationId?: string;
+  },
+): { orderId: string; orderNumber: string; alreadyConfirmed: boolean; dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY' } {
+  let resolvedMethod = params.dispatchMethod;
+  if (!resolvedMethod) {
+    const order = queryOne<{ id: string }>(db, 'SELECT id FROM orders WHERE order_number = ?', params.orderNumber);
+    if (!order) throw notFound('Order not found.');
+    const items = queryAll<{ fulfilment_method: string | null }>(
+      db,
+      'SELECT fulfilment_method FROM order_items WHERE order_id = ?',
+      order.id,
+    );
+    const hasShiprocketItem = items.some((i) => (i.fulfilment_method ?? 'SHIPROCKET').toUpperCase() === 'SHIPROCKET');
+    resolvedMethod = hasShiprocketItem ? 'SHIPROCKET' : 'OWN_DELIVERY';
+  }
+  return confirmAdminOrderDispatch(db, {
+    orderNumber: params.orderNumber,
+    dispatchMethod: resolvedMethod,
+    pickupLocationId: params.pickupLocationId,
+    actor: params.actor,
+    note: params.note,
+  });
+}
+
+export async function notifyAdminDispatchConfirmedAndSync(
   db: Db,
   orderId: string,
+  dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY' = 'SHIPROCKET',
 ): Promise<Awaited<ReturnType<typeof processOrderFulfilments>>> {
   const { notify } = await import('./email.js');
-  const order = queryOne<{ order_number: string; total_paise: number; cod_fee_paise: number; email: string; user_id: string }>(
+  const order = queryOne<{
+    order_number: string;
+    total_paise: number;
+    cod_fee_paise: number;
+    payment_method: string;
+    email: string;
+    user_id: string;
+  }>(
     db,
-    'SELECT order_number, total_paise, cod_fee_paise, email, user_id FROM orders WHERE id = ?',
+    'SELECT order_number, total_paise, cod_fee_paise, payment_method, email, user_id FROM orders WHERE id = ?',
     orderId,
   );
   if (order) {
+    const isCod = order.payment_method === 'cod';
+    const isOwnDelivery = dispatchMethod === 'OWN_DELIVERY';
     await notify(db, {
       userId: order.user_id,
       email: order.email,
-      type: 'cod_order_confirmed',
-      subject: `COD order ${order.order_number} confirmed for dispatch`,
-      body: `<p>Your Cash on Delivery order has been confirmed by our team and sent to the maker for dispatch.</p>
-        <p><strong>Order:</strong> ${order.order_number}<br/><strong>Payable on delivery:</strong> ₹${(order.total_paise / 100).toLocaleString('en-IN')} (includes ₹${((order.cod_fee_paise ?? 0) / 100).toLocaleString('en-IN')} COD fee)</p>`,
-      dedupeKey: `cod-confirmed:${orderId}`,
+      type: isCod ? 'cod_order_confirmed' : 'order_dispatch_confirmed',
+      subject: isOwnDelivery
+        ? `Order ${order.order_number} shipping confirmed (Own Delivery)`
+        : `${isCod ? 'COD order' : 'Order'} ${order.order_number} confirmed for dispatch`,
+      body: isCod
+        ? `<p>Your Cash on Delivery order has been confirmed by our team${isOwnDelivery ? ' and shipping is confirmed via Dear Hills Own Delivery' : ' for dispatch via Shiprocket'}.</p>
+        <p><strong>Order:</strong> ${order.order_number}<br/><strong>Payable on delivery:</strong> ₹${(order.total_paise / 100).toLocaleString('en-IN')} (includes ₹${((order.cod_fee_paise ?? 0) / 100).toLocaleString('en-IN')} COD fee)</p>`
+        : `<p>Your order has been reviewed by our team and ${isOwnDelivery ? 'shipping is confirmed via Dear Hills Own Delivery' : 'dispatched to Shiprocket'}.</p>
+        <p><strong>Order:</strong> ${order.order_number}<br/><strong>Total:</strong> ₹${(order.total_paise / 100).toLocaleString('en-IN')}</p>`,
+      dedupeKey: `dispatch-confirmed:${orderId}`,
     });
 
     const sellers = queryAll<{ email: string; user_id: string; seller_order_id: string; reference: string }>(
@@ -957,16 +1269,24 @@ export async function notifyCodOrderConfirmedAndSync(
         userId: seller.user_id,
         email: seller.email,
         type: 'seller_new_order',
-        subject: `New COD order ${seller.reference} confirmed — confirm within 48 hours`,
-        body: `<p>A Cash on Delivery customer order has been verified and confirmed for dispatch.</p>
+        subject: `Order ${seller.reference} confirmed (${isOwnDelivery ? 'Own Delivery' : 'Shiprocket'})`,
+        body: `<p>An order has been confirmed by the administrator using <strong>${isOwnDelivery ? 'Own Delivery — Shipping Confirmed' : 'Shiprocket'}</strong>.</p>
           <p><strong>Seller order:</strong> ${seller.reference}<br/><strong>Parent order:</strong> ${order.order_number}</p>
-          <p>Sign in to your seller dashboard to pack and mark it Ready to Ship.</p>`,
-        dedupeKey: `seller-new-order:${seller.seller_order_id}`,
+          <p>Sign in to your seller dashboard to continue preparation and delivery updates.</p>`,
+        dedupeKey: `seller-dispatch-confirmed:${seller.seller_order_id}`,
       });
     }
   }
 
   return processOrderFulfilments(db, orderId);
+}
+
+export async function notifyCodOrderConfirmedAndSync(
+  db: Db,
+  orderId: string,
+  dispatchMethod: 'SHIPROCKET' | 'OWN_DELIVERY' = 'SHIPROCKET',
+): Promise<Awaited<ReturnType<typeof processOrderFulfilments>>> {
+  return notifyAdminDispatchConfirmedAndSync(db, orderId, dispatchMethod);
 }
 
 export function rejectCodOrder(
@@ -1101,42 +1421,62 @@ export function markCodDeliveredIfSettled(db: Db, orderId: string, collectedAt =
 
 export async function notifyOrderPaid(db: Db, orderId: string): Promise<void> {
   const { notify } = await import('./email.js');
-  const order = queryOne<{ order_number: string; total_paise: number; email: string; user_id: string }>(
+  const order = queryOne<{
+    order_number: string;
+    total_paise: number;
+    email: string;
+    user_id: string;
+    admin_dispatch_status: string | null;
+  }>(
     db,
-    'SELECT order_number, total_paise, email, user_id FROM orders WHERE id = ?',
+    'SELECT order_number, total_paise, email, user_id, admin_dispatch_status FROM orders WHERE id = ?',
     orderId,
   );
   if (!order) return;
+  const heldForAdminDispatch =
+    order.admin_dispatch_status === 'pending_admin_review' ||
+    Boolean(
+      queryOne<{ found: number }>(
+        db,
+        "SELECT 1 AS found FROM order_fulfilments WHERE order_id = ? AND status = 'awaiting_admin_dispatch' LIMIT 1",
+        orderId,
+      ),
+    );
   await notify(db, {
     userId: order.user_id,
     email: order.email,
     type: 'payment_confirmed',
     subject: `Payment received for ${order.order_number}`,
-    body: `<p>We have received your payment. Your order is confirmed and the makers have been notified.</p>
+    body: heldForAdminDispatch
+      ? `<p>We have received your payment. Our team is reviewing your order before scheduling dispatch.</p>
+      <p><strong>Order:</strong> ${order.order_number}<br/><strong>Total:</strong> ₹${(order.total_paise / 100).toLocaleString('en-IN')}</p>`
+      : `<p>We have received your payment. Your order is confirmed and the makers have been notified.</p>
       <p><strong>Order:</strong> ${order.order_number}<br/><strong>Total:</strong> ₹${(order.total_paise / 100).toLocaleString('en-IN')}</p>`,
     dedupeKey: `order-paid:${orderId}`,
   });
 
-  const sellers = queryAll<{ email: string; user_id: string; seller_order_id: string; reference: string }>(
-    db,
-    `SELECT u.email, u.id AS user_id, so.id AS seller_order_id, so.reference
-       FROM seller_orders so
-       JOIN seller_profiles sp ON sp.id = so.seller_id
-       JOIN users u ON u.id = sp.user_id
-      WHERE so.order_id = ?`,
-    orderId,
-  );
-  for (const seller of sellers) {
-    await notify(db, {
-      userId: seller.user_id,
-      email: seller.email,
-      type: 'seller_new_order',
-      subject: `New order ${seller.reference} — confirm within 48 hours`,
-      body: `<p>A customer order has been paid and is ready for you to confirm.</p>
-        <p><strong>Seller order:</strong> ${seller.reference}<br/><strong>Parent order:</strong> ${order.order_number}</p>
-        <p>Sign in to your seller dashboard to confirm availability and book dispatch.</p>`,
-      dedupeKey: `seller-new-order:${seller.seller_order_id}`,
-    });
+  if (!heldForAdminDispatch) {
+    const sellers = queryAll<{ email: string; user_id: string; seller_order_id: string; reference: string }>(
+      db,
+      `SELECT u.email, u.id AS user_id, so.id AS seller_order_id, so.reference
+         FROM seller_orders so
+         JOIN seller_profiles sp ON sp.id = so.seller_id
+         JOIN users u ON u.id = sp.user_id
+        WHERE so.order_id = ?`,
+      orderId,
+    );
+    for (const seller of sellers) {
+      await notify(db, {
+        userId: seller.user_id,
+        email: seller.email,
+        type: 'seller_new_order',
+        subject: `New order ${seller.reference} — confirm within 48 hours`,
+        body: `<p>A customer order has been paid and is ready for you to confirm.</p>
+          <p><strong>Seller order:</strong> ${seller.reference}<br/><strong>Parent order:</strong> ${order.order_number}</p>
+          <p>Sign in to your seller dashboard to confirm availability and book dispatch.</p>`,
+        dedupeKey: `seller-new-order:${seller.seller_order_id}`,
+      });
+    }
   }
 
   await processOrderFulfilments(db, orderId);
@@ -1234,6 +1574,7 @@ interface OrderRow {
   confirmed_at: string | null;
   paid_at: string | null;
   reservation_expires_at: string | null;
+  admin_dispatch_status: string | null;
   is_demo: number;
 }
 
@@ -1282,6 +1623,7 @@ export function getOrderView(
     status: string;
     fulfilment_method: string | null;
     fulfilment_id: string | null;
+    is_sourced: number;
     variant_id: string | null;
     variant_label: string | null;
     source_url?: string | null;
@@ -1347,6 +1689,7 @@ export function getOrderView(
         sellerOrderId: item.seller_order_id,
         fulfilmentMethod: item.fulfilment_method ?? undefined,
         fulfilmentId: item.fulfilment_id ?? undefined,
+        isSourced: Boolean(item.is_sourced),
         variantId: item.variant_id ?? null,
         variantLabel: item.variant_label ?? null,
         ...(options.includeFinancials ? { sourceUrl: item.source_url ?? null } : {}),
@@ -1409,6 +1752,7 @@ export function getOrderView(
     orderNumber: order.order_number,
     status: order.status,
     paymentMethod: (order.payment_method as 'razorpay' | 'cod') ?? 'razorpay',
+    adminDispatchStatus: (order.admin_dispatch_status as AdminDispatchStatus | null) ?? null,
     email: order.email,
     subtotalPaise: order.subtotal_paise,
     discountPaise: order.discount_paise,
@@ -1468,15 +1812,19 @@ export function sellerOrderAction(
     paid_at: string | null;
     confirmed_at: string | null;
     payment_method: string;
+    admin_dispatch_status: string | null;
   }>(
     db,
-    `SELECT so.*, o.order_number, o.paid_at, o.confirmed_at, o.payment_method FROM seller_orders so
+    `SELECT so.*, o.order_number, o.paid_at, o.confirmed_at, o.payment_method, o.admin_dispatch_status FROM seller_orders so
        JOIN orders o ON o.id = so.order_id WHERE so.id = ?`,
     params.sellerOrderId,
   );
   if (!so) throw notFound('Seller order not found.');
   if (params.ownerSellerId && so.seller_id !== params.ownerSellerId) throw notFound('Seller order not found.');
   if (!so.paid_at && !so.confirmed_at) throw conflict('This order has not been paid or confirmed yet.');
+  if (so.admin_dispatch_status === 'pending_admin_review' && params.action !== 'cancel') {
+    throw conflict('This order is waiting for Administrator dispatch confirmation (Shiprocket vs Own Delivery).');
+  }
   if (so.status === 'cancelled') throw conflict('This order is already cancelled.');
 
   const action = params.action;

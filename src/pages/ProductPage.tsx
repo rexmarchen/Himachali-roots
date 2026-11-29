@@ -1131,8 +1131,8 @@ export function ProductPage() {
                 </p>
                 <p className="text-[11px] leading-relaxed text-muted">
                   {config?.payments.configured
-                    ? product.fulfilmentMethod === 'SHIPROCKET' && config?.cod?.enabled !== false
-                      ? `Cards, UPI & netbanking via Razorpay. Cash on Delivery (COD) available on Shiprocket orders over ${formatINR(config?.cod?.minOrderPaise ?? 50000)} (+${formatINR(config?.cod?.feePaise ?? 1900)} fee).`
+                    ? (!config?.cod?.shiprocketOnly || product.fulfilmentMethod === 'SHIPROCKET') && config?.cod?.enabled !== false
+                      ? `Cards, UPI & netbanking via Razorpay. Cash on Delivery (COD) available on orders over ${formatINR(config?.cod?.minOrderPaise ?? 40000)} (+${formatINR(config?.cod?.feePaise ?? 1900)} fee).`
                       : product.fulfilmentMethod !== 'SHIPROCKET'
                         ? 'Cards, UPI & netbanking are processed securely by Razorpay. Prepaid online payment required for this selection.'
                         : 'Cards, UPI and netbanking are processed securely by Razorpay. Cash on delivery is not offered.'

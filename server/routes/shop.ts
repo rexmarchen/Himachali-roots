@@ -155,7 +155,7 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
         subject: `COD order ${created.orderNumber} received — awaiting confirmation`,
         body: `<p>Thank you for your order! We have received your Cash on Delivery order.</p>
           <p><strong>Order:</strong> ${created.orderNumber}<br/><strong>Payable on delivery:</strong> ₹${(created.totalPaise / 100).toLocaleString('en-IN')} (includes ₹${(created.codFeePaise / 100).toLocaleString('en-IN')} COD fee)</p>
-          <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket.</p>`,
+          <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket or Dear Hills Own Delivery.</p>`,
         dedupeKey: `cod-placed:${created.orderId}`,
       });
       const order = getOrderView(db, created.orderId);

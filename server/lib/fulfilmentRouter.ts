@@ -423,6 +423,46 @@ function parseDimensionsFallback(dimensionsText: string | null | undefined): { l
   return { l: 15, b: 12, h: 8 };
 }
 
+export function buildPickupSnapshot(pickupRow: {
+  id: string;
+  seller_id: string;
+  nickname: string;
+  shiprocket_location_name: string;
+  shiprocket_pickup_id: string | null;
+  contact_name: string;
+  phone: string;
+  email: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  is_verified: number;
+  is_approved: number;
+  is_active: number;
+}): Record<string, unknown> {
+  return {
+    id: pickupRow.id,
+    sellerId: pickupRow.seller_id,
+    nickname: pickupRow.nickname,
+    shiprocketLocationName: pickupRow.shiprocket_location_name,
+    shiprocketPickupId: pickupRow.shiprocket_pickup_id,
+    contactName: pickupRow.contact_name,
+    phone: pickupRow.phone,
+    email: pickupRow.email,
+    line1: pickupRow.line1,
+    line2: pickupRow.line2,
+    city: pickupRow.city,
+    state: pickupRow.state,
+    pincode: pickupRow.pincode,
+    country: pickupRow.country,
+    isVerified: pickupRow.is_verified === 1,
+    isApproved: pickupRow.is_approved === 1,
+    isActive: pickupRow.is_active === 1,
+  };
+}
+
 export function snapshotOrderItemShipping(
   db: Db,
   product: {
@@ -439,6 +479,7 @@ export function snapshotOrderItemShipping(
   },
   deliveryAddress?: OrderAddress,
   productName?: string,
+  extraMeta?: { isSourced?: boolean },
 ): OrderItemShippingSnapshot {
   const method = product.fulfilment_method || 'SHIPROCKET';
   const parsedCfg = safeJsonParse<Record<string, unknown>>(product.shipping_config_json, {});
@@ -472,25 +513,7 @@ export function snapshotOrderItemShipping(
       resolvedPickupId,
     );
     if (pickupRow) {
-      pickupSnapshot = {
-        id: pickupRow.id,
-        sellerId: pickupRow.seller_id,
-        nickname: pickupRow.nickname,
-        shiprocketLocationName: pickupRow.shiprocket_location_name,
-        shiprocketPickupId: pickupRow.shiprocket_pickup_id,
-        contactName: pickupRow.contact_name,
-        phone: pickupRow.phone,
-        email: pickupRow.email,
-        line1: pickupRow.line1,
-        line2: pickupRow.line2,
-        city: pickupRow.city,
-        state: pickupRow.state,
-        pincode: pickupRow.pincode,
-        country: pickupRow.country,
-        isVerified: pickupRow.is_verified === 1,
-        isApproved: pickupRow.is_approved === 1,
-        isActive: pickupRow.is_active === 1,
-      };
+      pickupSnapshot = buildPickupSnapshot(pickupRow);
     }
   }
 
@@ -512,6 +535,7 @@ export function snapshotOrderItemShipping(
       packageHeightCm: heightCm,
       handlingDays,
       config: parsedCfg,
+      ...(extraMeta?.isSourced ? { isSourced: true } : {}),
       capturedAt: new Date().toISOString(),
     }),
   };
@@ -541,6 +565,7 @@ interface SnapshotOrderItemRow {
   package_height_cm: number | null;
   shipping_snapshot_json: string | null;
   fulfilment_id: string | null;
+  is_sourced?: number;
 }
 
 function recordFulfilmentEvent(
@@ -589,49 +614,85 @@ function recordFulfilmentEvent(
  * - EXTERNAL_SUPPLIER -> `order_confirmed` (zero Shiprocket interaction)
  * - Unrecognized -> `flagged_admin_review`
  */
-export function routeOrderFulfilmentsOnConfirmation(db: Db, orderId: string): string[] {
+export function routeOrderFulfilmentsOnConfirmation(
+  db: Db,
+  orderId: string,
+  options: { forceRoute?: boolean } = {},
+): string[] {
   const existing = queryAll<{ id: string }>(
     db,
     'SELECT id FROM order_fulfilments WHERE order_id = ? ORDER BY created_at',
     orderId,
   );
-  if (existing.length > 0) {
+  if (existing.length > 0 && !options.forceRoute) {
     return existing.map((r) => r.id);
   }
 
-  const items = queryAll<SnapshotOrderItemRow>(
+  const orderRow = queryOne<{ admin_dispatch_status: string | null }>(
     db,
-    'SELECT * FROM order_items WHERE order_id = ? ORDER BY created_at, id',
+    'SELECT admin_dispatch_status FROM orders WHERE id = ?',
     orderId,
   );
-  if (items.length === 0) return [];
+  const holdForAdminDispatch = !options.forceRoute && orderRow?.admin_dispatch_status === 'pending_admin_review';
 
-  const groups = new Map<string, { method: FulfilmentMethod | 'UNKNOWN'; items: SnapshotOrderItemRow[] }>();
+  const items = queryAll<SnapshotOrderItemRow>(
+    db,
+    `SELECT oi.*
+       FROM order_items oi
+      WHERE oi.order_id = ? AND oi.fulfilment_id IS NULL
+      ORDER BY oi.created_at, oi.id`,
+    orderId,
+  );
+  if (items.length === 0) return existing.map((r) => r.id);
+
+  // Detect per-seller-order whether ANY item is Meesho/external-sourced so a seller's
+  // basket stays together under one Admin dispatch decision (Shiprocket vs Own Delivery).
+  const sourcedSellerOrders = new Set<string>();
+  if (holdForAdminDispatch) {
+    for (const item of items) {
+      const snap = safeJsonParse<Record<string, unknown>>(item.shipping_snapshot_json, {});
+      const rawMethod = (item.fulfilment_method || (typeof snap.fulfilmentMethod === 'string' ? snap.fulfilmentMethod : '')).toUpperCase();
+      const hasSourcingRow = Boolean(
+        queryOne<{ found: number }>(db, 'SELECT 1 AS found FROM product_sourcing WHERE product_id = ? LIMIT 1', item.product_id),
+      );
+      if (item.is_sourced === 1 || snap.isSourced === true || rawMethod === 'EXTERNAL_SUPPLIER' || hasSourcingRow) {
+        sourcedSellerOrders.add(item.seller_order_id);
+      }
+    }
+  }
+
+  const groups = new Map<string, { method: FulfilmentMethod | 'UNKNOWN'; heldForAdmin: boolean; items: SnapshotOrderItemRow[] }>();
 
   for (const item of items) {
     const snap = safeJsonParse<Record<string, unknown>>(item.shipping_snapshot_json, {});
     const rawMethod = (item.fulfilment_method || (typeof snap.fulfilmentMethod === 'string' ? snap.fulfilmentMethod : '')).toUpperCase();
+    const isHeldSellerOrder = holdForAdminDispatch && sourcedSellerOrders.has(item.seller_order_id);
     let method: FulfilmentMethod | 'UNKNOWN' = 'UNKNOWN';
     let groupKey: string;
 
     if (rawMethod === 'SHIPROCKET') {
       method = 'SHIPROCKET';
       const pickupKey = item.pickup_location_id || (typeof snap.pickupLocationId === 'string' ? snap.pickupLocationId : 'NONE');
-      groupKey = `${item.seller_order_id}::SHIPROCKET::${pickupKey}`;
+      groupKey = isHeldSellerOrder ? `${item.seller_order_id}::ADMIN_HOLD` : `${item.seller_order_id}::SHIPROCKET::${pickupKey}`;
     } else if (rawMethod === 'OWN_DELIVERY') {
       method = 'OWN_DELIVERY';
-      groupKey = `${item.seller_order_id}::OWN_DELIVERY`;
+      groupKey = isHeldSellerOrder ? `${item.seller_order_id}::ADMIN_HOLD` : `${item.seller_order_id}::OWN_DELIVERY`;
     } else if (rawMethod === 'EXTERNAL_SUPPLIER') {
       method = 'EXTERNAL_SUPPLIER';
       const cfg = (snap.config && typeof snap.config === 'object' ? snap.config : {}) as Record<string, unknown>;
       const supplierKey = typeof cfg.supplierName === 'string' ? cfg.supplierName.trim().toLowerCase() : 'default';
-      groupKey = `${item.seller_order_id}::EXTERNAL_SUPPLIER::${supplierKey}`;
+      groupKey = isHeldSellerOrder ? `${item.seller_order_id}::ADMIN_HOLD` : `${item.seller_order_id}::EXTERNAL_SUPPLIER::${supplierKey}`;
     } else {
       method = 'UNKNOWN';
       groupKey = `${item.seller_order_id}::UNKNOWN::${item.id}`;
     }
 
-    const bucket = groups.get(groupKey) ?? { method, items: [] };
+    const bucket = groups.get(groupKey) ?? { method, heldForAdmin: isHeldSellerOrder, items: [] };
+    if (isHeldSellerOrder) {
+      bucket.heldForAdmin = true;
+      // Preserve existing sourced product method until Admin picks Shiprocket vs Own Delivery.
+      if (bucket.method === 'UNKNOWN') bucket.method = method;
+    }
     bucket.items.push(item);
     groups.set(groupKey, bucket);
   }
@@ -671,7 +732,14 @@ export function routeOrderFulfilmentsOnConfirmation(db: Db, orderId: string): st
     let externalSupplierName: string | null = null;
     let adminReviewReason: string | null = null;
 
-    if (group.method === 'SHIPROCKET') {
+    if (group.heldForAdmin) {
+      initialStatus = 'awaiting_admin_dispatch';
+      provider = 'manual';
+      syncStatus = 'not_applicable';
+      externalSupplierName = typeof cfg.supplierName === 'string' ? cfg.supplierName : null;
+      estimatedDeliveryText = 'Awaiting dispatch confirmation (Shiprocket or Own Delivery)';
+      adminReviewReason = 'Meesho / external sourced order held for Administrator dispatch choice before routing.';
+    } else if (group.method === 'SHIPROCKET') {
       initialStatus = 'pending_sync';
       provider = 'shiprocket';
       syncStatus = 'pending';
@@ -732,7 +800,23 @@ export function routeOrderFulfilmentsOnConfirmation(db: Db, orderId: string): st
       execute(db, 'UPDATE order_items SET fulfilment_id = ? WHERE id = ?', fulfilmentId, item.id);
     }
 
-    if (group.method === 'SHIPROCKET') {
+    if (group.heldForAdmin) {
+      recordFulfilmentEvent(db, {
+        fulfilmentId,
+        eventId: `init:${fulfilmentId}`,
+        source: 'system',
+        status: 'awaiting_admin_dispatch',
+        description:
+          'Online payment captured for Meesho/sourced product. Held for Administrator dispatch choice (Shiprocket or Own Delivery); Shiprocket was NOT called.',
+        occurredAt: now,
+      });
+      recordOrderEvent(db, {
+        orderId,
+        sellerOrderId: first.seller_order_id,
+        type: 'order.awaiting_admin_dispatch',
+        description: 'Payment confirmed; awaiting Administrator selection of Shiprocket or Own Delivery dispatch.',
+      });
+    } else if (group.method === 'SHIPROCKET') {
       execute(
         db,
         `INSERT OR IGNORE INTO shipping_sync_outbox
@@ -795,6 +879,55 @@ export function routeOrderFulfilmentsOnConfirmation(db: Db, orderId: string): st
   }
 
   return createdIds;
+}
+
+/**
+ * Transitions newly routed `OWN_DELIVERY` fulfilments on an order to `'accepted'`
+ * (displayed as "Shipping Confirmed") when Admin approves Own Delivery dispatch.
+ */
+export function markOwnDeliveryShippingConfirmedByAdmin(
+  db: Db,
+  orderId: string,
+  actor: SessionUser,
+  note?: string,
+): void {
+  const rows = queryAll<{ id: string; seller_order_id: string; status: string }>(
+    db,
+    "SELECT id, seller_order_id, status FROM order_fulfilments WHERE order_id = ? AND fulfilment_method = 'OWN_DELIVERY' AND status != 'cancelled'",
+    orderId,
+  );
+  const nowIso = new Date().toISOString();
+  const description = note?.trim() || 'Shipping confirmed via Own Delivery by Administrator (Shiprocket bypassed).';
+  for (const row of rows) {
+    if (row.status === 'order_confirmed') {
+      execute(
+        db,
+        `UPDATE order_fulfilments
+            SET status = 'accepted',
+                admin_review_reason = NULL,
+                estimated_delivery_text = COALESCE(estimated_delivery_text, 'Shipping Confirmed · Own Delivery'),
+                updated_at = ?
+          WHERE id = ?`,
+        nowIso,
+        row.id,
+      );
+    }
+    recordFulfilmentEvent(db, {
+      fulfilmentId: row.id,
+      eventId: `own-confirm:${row.id}`,
+      source: 'admin',
+      status: 'accepted',
+      description,
+      actor,
+      occurredAt: nowIso,
+    });
+    execute(
+      db,
+      "UPDATE seller_orders SET status = CASE WHEN status = 'pending' THEN 'confirmed' ELSE status END, updated_at = ? WHERE id = ?",
+      nowIso,
+      row.seller_order_id,
+    );
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -944,6 +1077,12 @@ export async function syncShiprocketFulfilment(
     throw conflict(
       `Fulfilment ${fulfilmentId} uses ${row.fulfilment_method}. Shiprocket synchronization is strictly blocked.`,
       'shipping_method_mismatch',
+    );
+  }
+  if (row.status === 'awaiting_admin_dispatch') {
+    throw conflict(
+      'This order is awaiting Administrator dispatch confirmation (Shiprocket vs Own Delivery) before Shiprocket sync.',
+      'admin_dispatch_required',
     );
   }
   if (row.status === 'cancelled') {
@@ -1641,6 +1780,12 @@ export async function markFulfilmentReadyToShip(
       'shipping_method_mismatch',
     );
   }
+  if (row.status === 'awaiting_admin_dispatch') {
+    throw conflict(
+      'Administrator must confirm dispatch mode (Shiprocket vs Own Delivery) before scheduling pickup.',
+      'admin_dispatch_required',
+    );
+  }
   if (['cancelled', 'delivered', 'rto_delivered'].includes(row.status)) {
     throw conflict(`Cannot mark a ${row.status} fulfilment ready to ship.`);
   }
@@ -1924,6 +2069,9 @@ export function updateOwnDeliveryFulfilment(
   if (params.ownerSellerId && row.seller_id !== params.ownerSellerId) throw notFound('Fulfilment record not found.');
   if (row.fulfilment_method !== 'OWN_DELIVERY') {
     throw conflict('Own delivery status actions can only be applied to Own Delivery fulfilments.', 'shipping_method_mismatch');
+  }
+  if (row.status === 'awaiting_admin_dispatch') {
+    throw conflict('Administrator must confirm dispatch mode (Shiprocket vs Own Delivery) before updating delivery status.', 'admin_dispatch_required');
   }
   if (row.status === 'cancelled') throw conflict('This fulfilment has been cancelled.');
   if (row.status === 'delivered') throw conflict('This fulfilment is already delivered.');
