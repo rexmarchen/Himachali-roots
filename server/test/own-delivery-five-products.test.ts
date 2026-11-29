@@ -7,6 +7,10 @@ import {
   OWN_DELIVERY_FIXED_FEE_PAISE,
   seedMeesho5OwnDeliveryCatalogue,
 } from '../scripts/seedMeesho5OwnDeliveryCatalogue.js';
+import {
+  OWN_5_SUPPLIER_GALLERY_MEDIA,
+  completeMeesho5OwnDeliveryCatalogue,
+} from '../scripts/completeMeesho5OwnDeliveryCatalogue.js';
 import { calculateCartShippingPaise } from '../../shared/shipping.js';
 import { ADDRESS, IDS, login, mutate, resetDb, seedFixtures, setupTestApp } from './helpers.js';
 
@@ -209,5 +213,31 @@ describe('5 Meesho-referenced Own Delivery products (+₹50 price, ₹12 deliver
     expect(deliveredOrder.body.order.fulfilments[0].status).toBe('delivered');
 
     fetchSpy.mockRestore();
+  });
+
+  it('idempotently attaches local /images/own galleries and publishes all 5 Own-Delivery products live with zero public Meesho exposure', async () => {
+    const first = completeMeesho5OwnDeliveryCatalogue(ctx.db, { sellerId: IDS.seller });
+    expect(first.blockedSkus).toEqual({});
+    expect(first.publishedSkus).toEqual(MEESHO_5_OWN_DELIVERY_SPECS.map((s) => s.sku));
+    expect(first.updatedImageSkus).toEqual(MEESHO_5_OWN_DELIVERY_SPECS.map((s) => s.sku));
+
+    const replay = completeMeesho5OwnDeliveryCatalogue(ctx.db, { sellerId: IDS.seller });
+    expect(replay.blockedSkus).toEqual({});
+    expect(replay.publishedSkus).toEqual(MEESHO_5_OWN_DELIVERY_SPECS.map((s) => s.sku));
+    expect(replay.updatedImageSkus).toEqual([]);
+
+    const catalogRes = await request(ctx.app).get('/api/products?pageSize=48');
+    expect(catalogRes.status).toBe(200);
+    const bySlug = new Map<string, { pricePaise: number; imageUrl: string | null }>(
+      catalogRes.body.items.map((p: { slug: string; pricePaise: number; imageUrl: string | null }) => [p.slug, p]),
+    );
+    for (const spec of MEESHO_5_OWN_DELIVERY_SPECS) {
+      const card = bySlug.get(spec.slug);
+      expect(card).toBeTruthy();
+      expect(card!.pricePaise).toBe(spec.dearHillsPricePaise);
+      expect(card!.imageUrl).toBe(OWN_5_SUPPLIER_GALLERY_MEDIA[spec.sku][0].url);
+      expect(card!.imageUrl).not.toMatch(/meesho/i);
+    }
+    expect(JSON.stringify(catalogRes.body)).not.toMatch(/meesho/i);
   });
 });
