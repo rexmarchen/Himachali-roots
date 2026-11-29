@@ -268,32 +268,40 @@ function authLimiter(max: number) {
   });
 }
 
-async function issueVerification(
+export async function issueVerification(
   db: Db,
   user: { id: string; email: string; fullName: string },
-  options: { isResend?: boolean } = {},
+  options: { isResend?: boolean; targetEmail?: string | null } = {},
 ): Promise<string | null> {
   const token = randomToken(32);
   const tokenHash = sha256(token);
+  const destinationEmail = options.targetEmail ? normalizeEmail(options.targetEmail) : normalizeEmail(user.email);
   execute(
     db,
-    `INSERT INTO email_verification_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)`,
+    `INSERT INTO email_verification_tokens (token_hash, user_id, target_email, expires_at) VALUES (?, ?, ?, ?)`,
     tokenHash,
     user.id,
+    options.targetEmail ? destinationEmail : null,
     new Date(Date.now() + 24 * 3600_000).toISOString(),
   );
   const link = `${env.appUrl}/verify-email?token=${encodeURIComponent(token)}`;
-  const dedupeKey = options.isResend
-    ? `verify:${user.id}:resend:${tokenHash.slice(0, 12)}`
-    : `verify:${user.id}:${new Date().toISOString().slice(0, 10)}`;
+  const dedupeKey = options.targetEmail
+    ? `verify-change:${user.id}:${tokenHash.slice(0, 12)}`
+    : options.isResend
+      ? `verify:${user.id}:resend:${tokenHash.slice(0, 12)}`
+      : `verify:${user.id}:${new Date().toISOString().slice(0, 10)}`;
   await notify(db, {
     userId: user.id,
-    email: user.email,
-    type: 'verify_email',
-    subject: 'Confirm your DEAR HILLS account',
-    body: `<p>Hello ${escapeHtml(user.fullName || 'there')},</p><p>Please confirm your email address to finish setting up your account.</p>
+    email: destinationEmail,
+    type: options.targetEmail ? 'verify_email_change' : 'verify_email',
+    subject: options.targetEmail ? 'Confirm your new DEAR HILLS email address' : 'Confirm your DEAR HILLS account',
+    body: `<p>Hello ${escapeHtml(user.fullName || 'there')},</p><p>${
+      options.targetEmail
+        ? `Please confirm that you want to change your Dear Hills account email to <strong>${escapeHtml(destinationEmail)}</strong>.`
+        : 'Please confirm your email address to finish setting up your account.'
+    }</p>
       <p><a href="${link}" style="display:inline-block;background:#243D32;color:#F7F3EB;padding:12px 20px;text-decoration:none">Confirm email</a></p>
-      <p style="font-size:13px;color:#6B6F68">If you did not create this account, you can ignore this message.</p>`,
+      <p style="font-size:13px;color:#6B6F68">If you did not request this change, you can ignore this message.</p>`,
     dedupeKey,
   });
   return env.allowDevAuthHelpers && !env.email.configured ? link : null;
@@ -695,7 +703,10 @@ export function authRouter(db: Db, deps: Partial<AuthRouterDeps> = {}): Router {
         execute(db, 'INSERT INTO profiles (id, full_name) VALUES (?, ?)', userId, fullName.slice(0, 120));
         execute(db, "INSERT INTO user_roles (user_id, role) VALUES (?, 'customer')", userId);
         recordGoogleIdentity(db, userId, profile);
-        return createSession(db, userId);
+        return createSession(db, userId, {
+          userAgent: req.get('user-agent') ?? null,
+          ipAddress: req.ip,
+        });
       });
     } catch (error) {
       // Concurrent first sign-ins can race on the email or subject uniqueness.
@@ -884,18 +895,43 @@ export function authRouter(db: Db, deps: Partial<AuthRouterDeps> = {}): Router {
 
   router.post('/verify-email', authLimiter(20), (req, res) => {
     const input = parse(z.object({ token: z.string().min(20).max(200) }), req.body);
-    const row = queryOne<{ user_id: string }>(
+    const now = new Date().toISOString();
+    const row = queryOne<{ user_id: string; target_email: string | null }>(
       db,
-      'SELECT user_id FROM email_verification_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
+      'SELECT user_id, target_email FROM email_verification_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
       sha256(input.token),
-      new Date().toISOString(),
+      now,
     );
     if (!row) throw badRequest('That confirmation link is invalid or has expired. Request a new one.');
+    if (row.target_email) {
+      const taken = queryOne<{ id: string }>(
+        db,
+        'SELECT id FROM users WHERE email = ? AND id != ?',
+        row.target_email,
+        row.user_id,
+      );
+      if (taken) {
+        throw conflict('That email address is already linked to another account.');
+      }
+      tx(db, () => {
+        execute(db, 'UPDATE email_verification_tokens SET used_at = ? WHERE token_hash = ?', now, sha256(input.token));
+        execute(
+          db,
+          'UPDATE users SET email = ?, pending_email = NULL, email_verified = 1, updated_at = ? WHERE id = ?',
+          row.target_email!,
+          now,
+          row.user_id,
+        );
+        audit(db, { id: row.user_id, email: row.target_email! }, 'auth.email.changed', 'user', row.user_id);
+      });
+      res.json({ ok: true, emailChanged: true, email: row.target_email });
+      return;
+    }
     tx(db, () => {
-      execute(db, 'UPDATE email_verification_tokens SET used_at = ? WHERE token_hash = ?', new Date().toISOString(), sha256(input.token));
-      execute(db, 'UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?', new Date().toISOString(), row.user_id);
+      execute(db, 'UPDATE email_verification_tokens SET used_at = ? WHERE token_hash = ?', now, sha256(input.token));
+      execute(db, 'UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?', now, row.user_id);
     });
-    res.json({ ok: true });
+    res.json({ ok: true, emailChanged: false });
   });
 
   router.post('/resend-verification', authLimiter(5), requireAuth, async (req, res) => {

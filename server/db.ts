@@ -55,10 +55,30 @@ function reconcileLegacySchema(db: Db): void {
     addColumn(db, 'users', 'mfa_enabled_at', 'TEXT');
     addColumn(db, 'users', 'failed_login_attempts', 'INTEGER NOT NULL DEFAULT 0');
     addColumn(db, 'users', 'locked_until', 'TEXT');
+    addColumn(db, 'users', 'pending_email', 'TEXT');
+  }
+  if (tableExists(db, 'profiles')) {
+    addColumn(db, 'profiles', 'avatar_url', 'TEXT');
   }
   if (tableExists(db, 'sessions')) {
     addColumn(db, 'sessions', 'scope', "TEXT NOT NULL DEFAULT 'standard'");
     addColumn(db, 'sessions', 'mfa_verified_at', 'TEXT');
+    addColumn(db, 'sessions', 'user_agent', 'TEXT');
+    addColumn(db, 'sessions', 'ip_masked', 'TEXT');
+  }
+  if (tableExists(db, 'email_verification_tokens')) {
+    addColumn(db, 'email_verification_tokens', 'target_email', 'TEXT');
+  }
+  if (tableExists(db, 'wishlist_items')) {
+    addColumn(db, 'wishlist_items', 'variant_id', 'TEXT');
+    addColumn(db, 'wishlist_items', 'variant_label', 'TEXT');
+  }
+  if (tableExists(db, 'addresses')) {
+    addColumn(db, 'addresses', 'landmark', 'TEXT');
+    addColumn(db, 'addresses', 'country', "TEXT NOT NULL DEFAULT 'India'");
+  }
+  if (tableExists(db, 'notifications')) {
+    addColumn(db, 'notifications', 'read_at', 'TEXT');
   }
   if (tableExists(db, 'audit_logs')) {
     addColumn(db, 'audit_logs', 'ip_address', 'TEXT');
@@ -420,7 +440,40 @@ export function openDatabase(filename: string): Db {
 
   migrateExternalSourcingAndVariants(db);
   markMigration(db, 19);
+
+  migrateCustomerAccountDashboard(db);
+  markMigration(db, 20);
   return db;
+}
+
+/**
+ * Migration 20: Customer Account Dashboard schema upgrades (additive only).
+ * Adds profile avatars, pending verified email changes, address landmarks/country,
+ * variant-aware wishlist items, notification read receipts, session metadata, and
+ * cross-device recently viewed product tracking.
+ */
+function migrateCustomerAccountDashboard(db: Db): void {
+  addColumn(db, 'users', 'pending_email', 'TEXT');
+  addColumn(db, 'profiles', 'avatar_url', 'TEXT');
+  addColumn(db, 'email_verification_tokens', 'target_email', 'TEXT');
+  addColumn(db, 'sessions', 'user_agent', 'TEXT');
+  addColumn(db, 'sessions', 'ip_masked', 'TEXT');
+  addColumn(db, 'wishlist_items', 'variant_id', 'TEXT');
+  addColumn(db, 'wishlist_items', 'variant_label', 'TEXT');
+  addColumn(db, 'addresses', 'landmark', 'TEXT');
+  addColumn(db, 'addresses', 'country', "TEXT NOT NULL DEFAULT 'India'");
+  addColumn(db, 'notifications', 'read_at', 'TEXT');
+
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS recently_viewed_products (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      PRIMARY KEY (user_id, product_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_recently_viewed_user_time ON recently_viewed_products(user_id, viewed_at DESC);
+  `);
 }
 
 /**

@@ -78,10 +78,16 @@ describe('legacy database migrations', () => {
       const versions = queryAll<{ version: number }>(db, 'SELECT version FROM schema_migrations ORDER BY version').map(
         (row) => row.version,
       );
-      expect(versions).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+      expect(versions).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
 
       const userColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(users)').map((row) => row.name);
-      expect(userColumns).toEqual(expect.arrayContaining(['mfa_secret', 'mfa_enabled_at']));
+      expect(userColumns).toEqual(expect.arrayContaining(['mfa_secret', 'mfa_enabled_at', 'pending_email']));
+      const profileColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(profiles)').map((row) => row.name);
+      expect(profileColumns).toContain('avatar_url');
+      const notificationColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(notifications)').map((row) => row.name);
+      expect(notificationColumns).toContain('read_at');
+      const addressColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(addresses)').map((row) => row.name);
+      expect(addressColumns).toEqual(expect.arrayContaining(['landmark', 'country']));
       const sellerColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(seller_profiles)').map((row) => row.name);
       expect(sellerColumns).toContain('payout_status_before_hold');
       const challengeColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(mfa_challenges)').map((row) => row.name);
@@ -190,7 +196,7 @@ describe('legacy database migrations', () => {
     const db = openDatabase(file);
     try {
       const versions = queryAll<{ version: number }>(db, 'SELECT version FROM schema_migrations ORDER BY version');
-      expect(versions.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+      expect(versions.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
       for (const [table, column] of [
         ['refunds', 'dedupe_key'],
         ['refunds', 'return_request_id'],
@@ -224,7 +230,7 @@ describe('legacy database migrations', () => {
     const db = openDatabase(file);
     try {
       const versions = queryAll<{ version: number }>(db, 'SELECT version FROM schema_migrations ORDER BY version');
-      expect(versions.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+      expect(versions.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
       const orderItemColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(order_items)').map((row) => row.name);
       expect(orderItemColumns).toContain('original_unit_price_paise');
       const sessionColumns = queryAll<{ name: string }>(db, 'PRAGMA table_info(sessions)').map((row) => row.name);

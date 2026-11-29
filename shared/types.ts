@@ -290,6 +290,12 @@ export interface SessionUser {
   sellerId: string | null;
   sellerStatus: SellerStatus | null;
   emailVerified: boolean;
+  /** Customer-uploaded avatar (/uploads/...) or linked provider portrait fallback. */
+  avatarUrl?: string | null;
+  /** Pending new email awaiting confirmation link verification. */
+  pendingEmail?: string | null;
+  /** ISO-8601 account creation timestamp. */
+  createdAt?: string | null;
   /** True when TOTP two-factor authentication is enrolled and active. */
   mfaEnabled?: boolean;
   /** True when the active isolated admin session has a recent TOTP step-up verification. */
@@ -619,9 +625,11 @@ export interface Address {
   phone: string;
   line1: string;
   line2: string | null;
+  landmark?: string | null;
   city: string;
   state: string;
   pincode: string;
+  country?: string;
   isDefault: boolean;
 }
 
@@ -772,5 +780,256 @@ export interface MakersQueryResponse {
     categories: { id: string; name: string; slug: string; count: number }[];
     regions: { region: string; count: number }[];
   };
+}
+
+export interface AccountOverview {
+  profile: {
+    fullName: string;
+    email: string;
+    pendingEmail?: string | null;
+    phone: string | null;
+    phoneVerified?: boolean;
+    avatarUrl?: string | null;
+    marketingConsent: boolean;
+    emailVerified: boolean;
+    deletionRequestedAt: string | null;
+    createdAt?: string | null;
+    roles: string[];
+    hasPassword?: boolean;
+    authProviders?: string[];
+    mfaEnabled?: boolean;
+  };
+  counts: {
+    orders: number;
+    activeOrders?: number;
+    wishlist: number;
+    addresses: number;
+    returns: number;
+    unreadNotifications?: number;
+    openSupportTickets?: number;
+    recentlyViewed?: number;
+  };
+}
+
+export interface AccountOrderItemPreview {
+  id: string;
+  productId: string;
+  slug: string | null;
+  name: string;
+  sku: string;
+  imageUrl: string | null;
+  quantity: number;
+  unitPricePaise: number;
+  sellerName: string;
+  variantId?: string | null;
+  variantLabel?: string | null;
+}
+
+export interface AccountOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  paymentMethod: 'razorpay' | 'cod';
+  paymentStatus: string | null;
+  codFeePaise: number;
+  totalPaise: number;
+  placedAt: string;
+  paidAt: string | null;
+  itemCount: number;
+  title: string;
+  imageUrl: string | null;
+  sellerCount: number;
+  shipmentStatus: string | null;
+  trackingSummary?: {
+    courierName: string | null;
+    trackingNumber: string | null;
+    trackingUrl: string | null;
+    estimatedDeliveryText: string | null;
+  } | null;
+  itemsPreview?: AccountOrderItemPreview[];
+  canCancel?: boolean;
+  canRequestReturn?: boolean;
+  canDownloadInvoice?: boolean;
+  hasReturnOrRefund?: boolean;
+}
+
+export interface OrderInvoiceView {
+  invoiceNumber: string;
+  orderNumber: string;
+  issuedAt: string;
+  status: string;
+  paymentMethod: 'razorpay' | 'cod';
+  paymentStatus: string | null;
+  providerPaymentId: string | null;
+  billingName: string;
+  billingEmail: string;
+  shippingAddress: OrderAddress;
+  sellerSections: Array<{
+    reference: string;
+    sellerName: string;
+    items: Array<{
+      name: string;
+      sku: string;
+      variantLabel: string | null;
+      quantity: number;
+      unitPricePaise: number;
+      lineSubtotalPaise: number;
+      taxPaise: number;
+    }>;
+    subtotalPaise: number;
+    shippingPaise: number;
+    discountPaise: number;
+    taxPaise: number;
+    totalPaise: number;
+  }>;
+  subtotalPaise: number;
+  discountPaise: number;
+  shippingPaise: number;
+  codFeePaise: number;
+  taxPaise: number;
+  totalPaise: number;
+  couponCode: string | null;
+}
+
+export interface AccountPaymentTransaction {
+  id: string;
+  orderNumber: string;
+  orderStatus: string;
+  paymentMethod: 'razorpay' | 'cod';
+  provider: string;
+  providerPaymentId: string | null;
+  amountPaise: number;
+  currency: string;
+  status: string;
+  method: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+}
+
+export interface AccountRefundSummary {
+  id: string;
+  orderNumber: string;
+  sellerName: string | null;
+  amountPaise: number;
+  reason: string;
+  status: string;
+  providerRefundId: string | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface AccountReturnEligibleOrder {
+  orderNumber: string;
+  sellerOrderId: string;
+  sellerName: string;
+  deliveredAt: string | null;
+  returnDeadline: string | null;
+  totalPaise: number;
+  itemCount: number;
+  firstItemName: string;
+}
+
+export interface AccountRequestsOverview {
+  returns: {
+    id: string;
+    orderNumber: string;
+    sellerName: string | null;
+    reason: string;
+    description: string | null;
+    requestedAmountPaise: number;
+    status: string;
+    resolutionNote: string | null;
+    createdAt: string;
+  }[];
+  cancellations: {
+    id: string;
+    orderNumber: string;
+    reason: string;
+    status: string;
+    resolutionNote: string | null;
+    createdAt: string;
+  }[];
+  refunds: AccountRefundSummary[];
+  eligibleOrders: AccountReturnEligibleOrder[];
+}
+
+export interface AccountCouponItem {
+  id: string;
+  code: string;
+  description: string;
+  type: 'percent' | 'fixed';
+  value: number;
+  minOrderPaise: number;
+  maxDiscountPaise: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  perUserLimit: number | null;
+  userUsedCount: number;
+  remainingForUser: number | null;
+}
+
+export interface AccountCouponRedemption {
+  id: string;
+  code: string;
+  description: string;
+  orderNumber: string;
+  discountPaise: number;
+  redeemedAt: string;
+}
+
+export interface AccountNotificationItem {
+  id: string;
+  type: string;
+  category: 'orders' | 'shipping' | 'returns' | 'security' | 'promotions' | 'general';
+  subject: string;
+  status: string;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+  sentAt: string | null;
+}
+
+export interface AccountSupportTicket {
+  id: string;
+  reference: string;
+  subject: string;
+  message: string;
+  orderNumber: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface AccountSessionView {
+  id: string;
+  scope: 'standard' | 'admin';
+  isCurrent: boolean;
+  deviceLabel: string;
+  ipMasked: string | null;
+  mfaVerified: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+}
+
+export interface AccountSecurityActivity {
+  id: string;
+  action: string;
+  label: string;
+  ipMasked: string | null;
+  createdAt: string;
+}
+
+export interface RecentlyViewedProduct {
+  id: string;
+  slug: string;
+  name: string;
+  pricePaise: number;
+  compareAtPricePaise: number | null;
+  imageUrl: string | null;
+  imageAlt: string | null;
+  sellerName: string;
+  stock: number;
+  available: boolean;
+  viewedAt: string;
 }
 

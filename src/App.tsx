@@ -61,20 +61,42 @@ const AccountOverviewPage = lazy(() =>
   import('@/pages/AccountPages').then((module) => ({ default: module.AccountOverviewPage })),
 );
 const OrdersPage = lazy(() => import('@/pages/AccountPages').then((module) => ({ default: module.OrdersPage })));
+const TrackOrdersPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.TrackOrdersPage })),
+);
 const OrderDetailPage = lazy(() =>
   import('@/pages/AccountPages').then((module) => ({ default: module.OrderDetailPage })),
 );
-const RequestsPage = lazy(() => import('@/pages/AccountPages').then((module) => ({ default: module.RequestsPage })));
+const ReturnsRefundsPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.ReturnsRefundsPage })),
+);
 const AddressesPage = lazy(() =>
   import('@/pages/AccountPages').then((module) => ({ default: module.AddressesPage })),
 );
 const WishlistPage = lazy(() =>
   import('@/pages/AccountPages').then((module) => ({ default: module.WishlistPage })),
 );
+const RecentlyViewedPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.RecentlyViewedPage })),
+);
+const CouponsOffersPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.CouponsOffersPage })),
+);
+const PaymentsPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.PaymentsPage })),
+);
+const SecurityPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.SecurityPage })),
+);
 const NotificationsPage = lazy(() =>
   import('@/pages/AccountPages').then((module) => ({ default: module.NotificationsPage })),
 );
-const ProfilePage = lazy(() => import('@/pages/AccountPages').then((module) => ({ default: module.ProfilePage })));
+const ProfilePage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.ProfilePage })),
+);
+const SupportPage = lazy(() =>
+  import('@/pages/AccountPages').then((module) => ({ default: module.SupportPage })),
+);
 
 const SellerLayout = lazy(() => import('@/pages/SellerPages').then((module) => ({ default: module.SellerLayout })));
 const SellerDashboardPage = lazy(() =>
@@ -240,16 +262,23 @@ export function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="checkout" element={<CheckoutPage />} />
-          <Route path="account" element={<AccountLayout />}>
-            <Route index element={<AccountOverviewPage />} />
-            <Route path="orders" element={<OrdersPage />} />
-            <Route path="orders/:orderNumber" element={<OrderDetailPage />} />
-            <Route path="requests" element={<RequestsPage />} />
-            <Route path="addresses" element={<AddressesPage />} />
-            <Route path="wishlist" element={<WishlistPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
-            <Route path="profile" element={<ProfilePage />} />
-          </Route>
+        </Route>
+        <Route path="account" element={<AccountLayout />}>
+          <Route index element={<AccountOverviewPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:orderNumber" element={<OrderDetailPage />} />
+          <Route path="track" element={<TrackOrdersPage />} />
+          <Route path="returns" element={<ReturnsRefundsPage />} />
+          <Route path="requests" element={<ReturnsRefundsPage />} />
+          <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="recently-viewed" element={<RecentlyViewedPage />} />
+          <Route path="coupons" element={<CouponsOffersPage />} />
+          <Route path="addresses" element={<AddressesPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
+          <Route path="security" element={<SecurityPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="support" element={<SupportPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

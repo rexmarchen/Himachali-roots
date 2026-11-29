@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   mfa_enabled_at TEXT,
   failed_login_attempts INTEGER NOT NULL DEFAULT 0,
   locked_until TEXT,
+  pending_email TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL DEFAULT '',
   phone TEXT,
+  avatar_url TEXT,
   marketing_consent INTEGER NOT NULL DEFAULT 0,
   deletion_requested_at TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -42,6 +44,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   scope TEXT NOT NULL DEFAULT 'standard' CHECK (scope IN ('standard','admin')),
   mfa_verified_at TEXT,
+  user_agent TEXT,
+  ip_masked TEXT,
   expires_at TEXT NOT NULL,
   last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -140,6 +144,7 @@ CREATE INDEX IF NOT EXISTS idx_reset_auth_expires ON auth_reset_authorizations(e
 CREATE TABLE IF NOT EXISTS email_verification_tokens (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_email TEXT,
   expires_at TEXT NOT NULL,
   used_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -509,6 +514,8 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  variant_id TEXT,
+  variant_label TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE (user_id, product_id)
 );
@@ -521,9 +528,11 @@ CREATE TABLE IF NOT EXISTS addresses (
   phone TEXT NOT NULL,
   line1 TEXT NOT NULL,
   line2 TEXT,
+  landmark TEXT,
   city TEXT NOT NULL,
   state TEXT NOT NULL,
   pincode TEXT NOT NULL,
+  country TEXT NOT NULL DEFAULT 'India',
   is_default INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -1038,11 +1047,13 @@ CREATE TABLE IF NOT EXISTS notifications (
   body TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sent','failed','skipped')),
   sent_at TEXT,
+  read_at TEXT,
   error TEXT,
   provider_message_id TEXT,
   dedupe_key TEXT UNIQUE,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS support_tickets (
   id TEXT PRIMARY KEY,
@@ -1120,4 +1131,12 @@ CREATE TABLE IF NOT EXISTS auth_handoff_tokens (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_handoff_expires ON auth_handoff_tokens(expires_at);
+
+CREATE TABLE IF NOT EXISTS recently_viewed_products (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  viewed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (user_id, product_id)
+);
+CREATE INDEX IF NOT EXISTS idx_recently_viewed_user_time ON recently_viewed_products(user_id, viewed_at DESC);
 

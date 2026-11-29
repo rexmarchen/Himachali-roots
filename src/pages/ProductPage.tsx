@@ -157,6 +157,14 @@ export function ProductPage() {
     setQuantity(1);
   }, [slug]);
 
+  useEffect(() => {
+    const productId = productQuery.data?.product.id;
+    if (!user?.id || !productId) return;
+    void api(`/account/recently-viewed/${encodeURIComponent(productId)}`, { method: 'POST' })
+      .then(() => queryClient.invalidateQueries({ queryKey: ['account-recently-viewed'] }))
+      .catch(() => {});
+  }, [user?.id, productQuery.data?.product.id, queryClient]);
+
   // Track scroll position to show/hide the sticky buy bar
   useEffect(() => {
     const handleScroll = () => {
@@ -214,7 +222,13 @@ export function ProductPage() {
   const toggleWishlist = useMutation({
     mutationFn: async (saved: boolean) => {
       if (!productQuery.data) return;
-      await api(`/account/wishlist/${productQuery.data.product.id}`, { method: saved ? 'DELETE' : 'POST' });
+      const variants = productQuery.data.product.variants ?? [];
+      const activeVar =
+        variants.find((v) => v.id === selectedVariantId) ?? variants.find((v) => v.available) ?? variants[0];
+      await api(`/account/wishlist/${productQuery.data.product.id}`, {
+        method: saved ? 'DELETE' : 'POST',
+        ...(!saved && activeVar ? { body: { variantId: activeVar.id, variantLabel: activeVar.label } } : {}),
+      });
     },
     onSuccess: async (_result, saved) => {
       await queryClient.invalidateQueries({ queryKey: ['wishlist'] });

@@ -130,13 +130,19 @@ function AccountMenu({ light = false }: { light?: boolean }) {
             <p className="truncate text-[11px] text-muted">{user.email}</p>
           </div>
           <MenuLink to="/account" onClick={() => setOpen(false)}>
-            Your account
+            Account overview
           </MenuLink>
           <MenuLink to="/account/orders" onClick={() => setOpen(false)}>
-            Orders &amp; returns
+            My orders &amp; tracking
           </MenuLink>
           <MenuLink to="/account/wishlist" onClick={() => setOpen(false)}>
-            Saved items
+            Saved wishlist
+          </MenuLink>
+          <MenuLink to="/account/addresses" onClick={() => setOpen(false)}>
+            Saved addresses
+          </MenuLink>
+          <MenuLink to="/account/support" onClick={() => setOpen(false)}>
+            Help &amp; support
           </MenuLink>
           {user.roles.includes('seller') && !user.roles.includes('admin') ? (
             <MenuLink to="/seller" onClick={() => setOpen(false)}>

@@ -37,12 +37,35 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+export function maskIpAddress(ip: string | null | undefined): string | null {
+  if (!ip) return null;
+  const clean = ip.replace(/^::ffff:/i, '').trim();
+  if (!clean) return null;
+  if (clean === '::1' || clean === '127.0.0.1') return 'localhost';
+  if (clean.includes('.')) {
+    const parts = clean.split('.');
+    if (parts.length === 4) return `${parts[0]}.${parts[1]}.${parts[2]}.*`;
+  }
+  if (clean.includes(':')) {
+    const segments = clean.split(':').filter(Boolean);
+    return `${segments.slice(0, 2).join(':')}::*`;
+  }
+  return null;
+}
+
+export function sessionPublicId(tokenHash: string): string {
+  return sha256(`session_pub:${tokenHash}`).slice(0, 20);
+}
+
 interface UserRow {
   id: string;
   email: string;
   email_verified: number;
   is_disabled: number;
   full_name: string;
+  avatar_url?: string | null;
+  pending_email?: string | null;
+  user_created_at?: string | null;
   password_hash: string;
   mfa_secret?: string | null;
   mfa_enabled_at?: string | null;
@@ -74,7 +97,20 @@ function sessionCutoffs(scope: SessionScope = 'standard'): { now: string; idleCu
 
 export function buildSessionUser(
   db: Db,
-  user: Pick<UserRow, 'id' | 'email' | 'email_verified' | 'full_name' | 'password_hash' | 'mfa_secret' | 'mfa_enabled_at' | 'mfa_verified_at'>,
+  user: Pick<
+    UserRow,
+    | 'id'
+    | 'email'
+    | 'email_verified'
+    | 'full_name'
+    | 'avatar_url'
+    | 'pending_email'
+    | 'user_created_at'
+    | 'password_hash'
+    | 'mfa_secret'
+    | 'mfa_enabled_at'
+    | 'mfa_verified_at'
+  >,
 ): SessionUser {
   const roles = queryAll<{ role: Role }>(db, 'SELECT role FROM user_roles WHERE user_id = ?', user.id).map((r) => r.role);
   const seller = queryOne<{ id: string; status: SellerStatus }>(
@@ -82,11 +118,13 @@ export function buildSessionUser(
     'SELECT id, status FROM seller_profiles WHERE user_id = ?',
     user.id,
   );
-  const providers = queryAll<{ provider: string }>(
+  const identities = queryAll<{ provider: string; avatar_url: string | null }>(
     db,
-    'SELECT provider FROM auth_identities WHERE user_id = ? ORDER BY provider',
+    'SELECT provider, avatar_url FROM auth_identities WHERE user_id = ? ORDER BY provider',
     user.id,
-  ).map((row) => row.provider);
+  );
+  const providers = identities.map((row) => row.provider);
+  const providerAvatar = identities.find((row) => row.avatar_url)?.avatar_url ?? null;
   const mfaEnabled = Boolean(user.mfa_secret && user.mfa_enabled_at);
   return {
     id: user.id,
@@ -96,6 +134,9 @@ export function buildSessionUser(
     sellerId: seller?.id ?? null,
     sellerStatus: seller?.status ?? null,
     emailVerified: user.email_verified === 1,
+    avatarUrl: user.avatar_url ?? providerAvatar ?? null,
+    pendingEmail: user.pending_email ?? null,
+    createdAt: user.user_created_at ?? null,
     mfaEnabled,
     adminStepUpActive: mfaEnabled && isStepUpFresh(user.mfa_verified_at),
     hasPassword: hasUsablePassword(user.password_hash),
@@ -106,9 +147,9 @@ export function buildSessionUser(
 export function getSessionUser(db: Db, userId: string): SessionUser | null {
   const row = queryOne<UserRow>(
     db,
-    `SELECT u.id, u.email, u.email_verified, u.is_disabled, u.password_hash,
-            u.mfa_secret, u.mfa_enabled_at, NULL AS mfa_verified_at,
-            COALESCE(p.full_name, '') AS full_name, '' AS last_seen_at, '' AS created_at
+    `SELECT u.id, u.email, u.email_verified, u.is_disabled, u.password_hash, u.pending_email,
+            u.created_at AS user_created_at, u.mfa_secret, u.mfa_enabled_at, NULL AS mfa_verified_at,
+            COALESCE(p.full_name, '') AS full_name, p.avatar_url, '' AS last_seen_at, '' AS created_at
        FROM users u
        LEFT JOIN profiles p ON p.id = u.id
       WHERE u.id = ?`,
@@ -123,9 +164,9 @@ export function loadSessionUser(db: Db, token: string | undefined, requiredScope
   const { now, idleCutoff } = sessionCutoffs(requiredScope);
   const row = queryOne<UserRow>(
     db,
-    `SELECT u.id, u.email, u.email_verified, u.is_disabled, u.password_hash,
-            u.mfa_secret, u.mfa_enabled_at, s.mfa_verified_at,
-            COALESCE(p.full_name, '') AS full_name,
+    `SELECT u.id, u.email, u.email_verified, u.is_disabled, u.password_hash, u.pending_email,
+            u.created_at AS user_created_at, u.mfa_secret, u.mfa_enabled_at, s.mfa_verified_at,
+            COALESCE(p.full_name, '') AS full_name, p.avatar_url,
             COALESCE(s.last_seen_at, s.created_at) AS last_seen_at,
             s.created_at
        FROM sessions s
@@ -163,7 +204,7 @@ export function loadSessionUser(db: Db, token: string | undefined, requiredScope
 export function createSession(
   db: Db,
   userId: string,
-  options: { scope?: SessionScope; mfaVerifiedAt?: string | null } = {},
+  options: { scope?: SessionScope; mfaVerifiedAt?: string | null; userAgent?: string | null; ipAddress?: string | null } = {},
 ): string {
   const scope = options.scope ?? 'standard';
   const token = randomToken(32);
@@ -174,6 +215,8 @@ export function createSession(
       ? new Date(now.getTime() + ADMIN_SESSION_ABSOLUTE_HOURS * 3600_000).toISOString()
       : new Date(now.getTime() + env.sessionDays * 86400_000).toISOString();
   const { idleCutoff } = sessionCutoffs(scope);
+  const ua = options.userAgent ? options.userAgent.trim().slice(0, 240) : null;
+  const ipMasked = maskIpAddress(options.ipAddress);
   execute(
     db,
     'DELETE FROM sessions WHERE scope = ? AND (expires_at <= ? OR COALESCE(last_seen_at, created_at) <= ?)',
@@ -183,11 +226,13 @@ export function createSession(
   );
   execute(
     db,
-    'INSERT INTO sessions (token_hash, user_id, scope, mfa_verified_at, expires_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO sessions (token_hash, user_id, scope, mfa_verified_at, user_agent, ip_masked, expires_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     sha256(token),
     userId,
     scope,
     options.mfaVerifiedAt ?? null,
+    ua,
+    ipMasked,
     expires,
     createdAt,
   );
@@ -208,12 +253,24 @@ export function rotateSession(
 ): string {
   destroySession(db, sessionToken(req));
   destroySession(db, adminSessionToken(req));
-  const token = createSession(db, userId, { scope: 'standard', mfaVerifiedAt: options.mfaVerifiedAt ?? null });
+  const userAgent = req.get('user-agent') ?? null;
+  const ipAddress = clientIp(req);
+  const token = createSession(db, userId, {
+    scope: 'standard',
+    mfaVerifiedAt: options.mfaVerifiedAt ?? null,
+    userAgent,
+    ipAddress,
+  });
   setSessionCookie(req, res, token);
 
   const isAdmin = Boolean(queryOne(db, "SELECT 1 FROM user_roles WHERE user_id = ? AND role = 'admin'", userId));
   if (isAdmin) {
-    const adminToken = createSession(db, userId, { scope: 'admin', mfaVerifiedAt: options.mfaVerifiedAt ?? null });
+    const adminToken = createSession(db, userId, {
+      scope: 'admin',
+      mfaVerifiedAt: options.mfaVerifiedAt ?? null,
+      userAgent,
+      ipAddress,
+    });
     setAdminSessionCookie(req, res, adminToken);
   } else {
     clearAdminSessionCookie(req, res);

@@ -274,7 +274,7 @@ export function LoginPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const rawNext = params.get('next');
-  const next = rawNext && isSafeInternalPath(rawNext) && rawNext !== '/account' ? rawNext : '/';
+  const next = rawNext && isSafeInternalPath(rawNext) ? rawNext : '/';
 
   const completeSignIn = async (message = 'Signed in.') => {
     await queryClient.invalidateQueries({ queryKey: ['session'] });
@@ -439,7 +439,7 @@ export function RegisterPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const rawNext = params.get('next');
-  const next = rawNext && isSafeInternalPath(rawNext) && rawNext !== '/account' ? rawNext : '/';
+  const next = rawNext && isSafeInternalPath(rawNext) ? rawNext : '/';
 
   const completeRegistration = async (message: string) => {
     await queryClient.invalidateQueries({ queryKey: ['session'] });
