@@ -9,6 +9,7 @@ import { closeDb, execute, openDatabase, queryAll, queryOne, type Db } from '../
 import { env } from '../env.js';
 import { markOrderPaid, notifyOrderPaid } from '../lib/orders.js';
 import { resetShiprocketTokenCache } from '../lib/shiprocketService.js';
+import { seedHimalayanProduce } from '../scripts/seedHimalayanProduce.js';
 import {
   ADDRESS,
   IDS,
@@ -529,5 +530,138 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
         // Ignore transient Windows SQLite WAL handle release delay in tmp dir
       }
     }
+  });
+
+  it('resolves seller default verified pickup and sends both seller pickup and customer shipping fields to Shiprocket', async () => {
+    setupVerifiedPickupForPrimarySeller();
+    // Simulate a legacy SHIPROCKET product whose pickup_location_id column is NULL
+    execute(db, 'UPDATE products SET pickup_location_id = NULL, price_paise = 60000 WHERE id = ?', IDS.product);
+    const { calls } = installMockShiprocket();
+
+    const cust = await login(app, 'customer@test.local');
+    await addToCart(app, cust, IDS.product, 1);
+    const placed = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'sr-pickup-shipping-fallback-01', paymentMethod: 'cod' });
+    expect(placed.status).toBe(201);
+
+    const admin = await login(app, 'admin@test.local');
+    const confirm = await mutate(admin.post(`/api/admin/orders/${placed.body.order.orderNumber}/cod/confirm`)).send({
+      dispatchMethod: 'SHIPROCKET',
+    });
+    expect(confirm.status).toBe(200);
+    expect(confirm.body.fulfilments).toHaveLength(1);
+    expect(confirm.body.fulfilments[0].shiprocketSyncStatus).toBe('synced');
+
+    const adhocCalls = calls.filter((c) => c.url.includes('/orders/create/adhoc'));
+    expect(adhocCalls).toHaveLength(1);
+    const payload = adhocCalls[0].body!;
+    expect(payload.pickup_location).toBe('Kullu_Workshop_Hub');
+    expect(payload.billing_customer_name).toBeTruthy();
+    expect(payload.billing_address).toBe(ADDRESS.line1);
+    expect(payload.billing_city).toBe(ADDRESS.city);
+    expect(payload.billing_state).toBe(ADDRESS.state);
+    expect(payload.billing_pincode).toBe(ADDRESS.pincode);
+    expect(payload.shipping_is_billing).toBe(true);
+    expect(payload.shipping_customer_name).toBe(payload.billing_customer_name);
+    expect(payload.shipping_address).toBe(ADDRESS.line1);
+    expect(payload.shipping_city).toBe(ADDRESS.city);
+    expect(payload.shipping_state).toBe(ADDRESS.state);
+    expect(payload.shipping_pincode).toBe(ADDRESS.pincode);
+    expect(payload.shipping_phone).toBe(payload.billing_phone);
+  });
+
+  it('allows admin to mark any active order Delivered so customer immediately sees Delivered & can review', async () => {
+    execute(db, "UPDATE products SET price_paise = 52000, fulfilment_method = 'OWN_DELIVERY' WHERE id = ?", IDS.product);
+
+    const cust = await login(app, 'customer@test.local');
+    await addToCart(app, cust, IDS.product, 1);
+    const placed = await mutate(cust.post('/api/checkout'))
+      .send({ address: ADDRESS, idempotencyKey: 'admin-mark-delivered-flow-01', paymentMethod: 'cod' });
+    expect(placed.status).toBe(201);
+    const orderNumber = placed.body.order.orderNumber as string;
+
+    const admin = await login(app, 'admin@test.local');
+    const confirmOwn = await mutate(admin.post(`/api/admin/orders/${orderNumber}/dispatch/confirm`)).send({
+      dispatchMethod: 'OWN_DELIVERY',
+    });
+    expect(confirmOwn.status).toBe(200);
+
+    const deliverRes = await mutate(admin.post(`/api/admin/orders/${orderNumber}/deliver`)).send({
+      recipientName: 'Ramesh Thakur',
+      note: 'Handed over in person at Kullu gate',
+    });
+    expect(deliverRes.status).toBe(200);
+    expect(deliverRes.body.ok).toBe(true);
+    expect(deliverRes.body.alreadyDelivered).toBe(false);
+    expect(deliverRes.body.status).toBe('fulfilled');
+    expect(deliverRes.body.order.status).toBe('fulfilled');
+    expect(deliverRes.body.order.sellerOrders[0].status).toBe('delivered');
+    expect(deliverRes.body.order.payment.status).toBe('paid');
+    const paymentRow = queryOne<{ status: string; method: string | null }>(
+      db,
+      'SELECT status, method FROM payments WHERE order_id = ?',
+      placed.body.order.id,
+    );
+    expect(paymentRow?.status).toBe('paid');
+    expect(paymentRow?.method).toBe('cod_collected');
+
+    // Inventory reservation was consumed on delivery
+    const inv = queryOne<{ quantity: number; reserved_quantity: number }>(
+      db,
+      'SELECT quantity, reserved_quantity FROM inventory WHERE product_id = ?',
+      IDS.product,
+    );
+    expect(inv?.reserved_quantity).toBe(0);
+
+    // Customer My Orders -> Delivered tab & Detail page show Delivered and allow reviews/returns
+    const custList = await cust.get('/api/account/orders?status=delivered');
+    expect(custList.status).toBe(200);
+    expect(
+      custList.body.items.some(
+        (o: { orderNumber: string; status: string; canRequestReturn: boolean }) =>
+          o.orderNumber === orderNumber && o.status === 'fulfilled' && o.canRequestReturn === true,
+      ),
+    ).toBe(true);
+
+    const custDetail = await cust.get(`/api/account/orders/${orderNumber}`);
+    expect(custDetail.status).toBe(200);
+    expect(custDetail.body.order.status).toBe('fulfilled');
+    expect(custDetail.body.order.sellerOrders[0].status).toBe('delivered');
+    expect(custDetail.body.order.sellerOrders[0].items[0].canReview).toBe(true);
+
+    // Re-running deliver is safely idempotent
+    const replay = await mutate(admin.post(`/api/admin/orders/${orderNumber}/deliver`)).send({});
+    expect(replay.status).toBe(200);
+    expect(replay.body.alreadyDelivered).toBe(true);
+  });
+
+  it('idempotently seeds approved Himalayan Apples, Oranges, and Kagzi Akhroat visible on /api/products', async () => {
+    setupVerifiedPickupForPrimarySeller();
+
+    const firstRun = seedHimalayanProduce(db, { sellerId: IDS.seller });
+    expect(firstRun.createdIds).toHaveLength(3);
+    expect(firstRun.pickupLocationId).toBe('pkl_cod_kullu_hub');
+
+    const secondRun = seedHimalayanProduce(db, { sellerId: IDS.seller });
+    expect(secondRun.createdIds).toHaveLength(0);
+    expect(secondRun.updatedIds).toHaveLength(3);
+
+    const catalogRes = await request(app).get('/api/products?limit=24');
+    expect(catalogRes.status).toBe(200);
+    const bySlug = new Map<string, { pricePaise: number; imageUrl: string | null; stock: number }>(
+      catalogRes.body.items.map((p: { slug: string; pricePaise: number; imageUrl: string | null; stock: number }) => [
+        p.slug,
+        p,
+      ]),
+    );
+    expect(bySlug.has('kinnaur-royal-gala-apples-2kg-orchard-box')).toBe(true);
+    expect(bySlug.has('kangra-fresh-santra-mandarin-oranges-2kg')).toBe(true);
+    expect(bySlug.has('chamba-thin-shell-kagzi-akhroat-walnuts-1kg')).toBe(true);
+    expect(bySlug.get('kinnaur-royal-gala-apples-2kg-orchard-box')?.pricePaise).toBe(49900);
+    expect(bySlug.get('kangra-fresh-santra-mandarin-oranges-2kg')?.pricePaise).toBe(42900);
+    expect(bySlug.get('chamba-thin-shell-kagzi-akhroat-walnuts-1kg')?.pricePaise).toBe(64900);
+    expect(bySlug.get('kinnaur-royal-gala-apples-2kg-orchard-box')?.imageUrl).toBe('/images/produce/apples.jpg');
+    expect(bySlug.get('kangra-fresh-santra-mandarin-oranges-2kg')?.imageUrl).toBe('/images/produce/oranges.jpg');
+    expect(bySlug.get('chamba-thin-shell-kagzi-akhroat-walnuts-1kg')?.imageUrl).toBe('/images/produce/akhroat.jpg');
   });
 });

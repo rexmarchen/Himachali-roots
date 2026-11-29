@@ -5515,6 +5515,26 @@ export function AdminOrdersPage() {
     }
   };
 
+  const markOrderDelivered = async (orderNumber: string) => {
+    if (!window.confirm(`Mark order ${orderNumber} as Delivered? Customer will see it as Delivered.`)) return;
+    setCodBusy(`${orderNumber}:DELIVER`);
+    try {
+      await api(`/admin/orders/${encodeURIComponent(orderNumber)}/deliver`, {
+        method: 'POST',
+        body: {},
+      });
+      toast.push(`Order ${orderNumber} marked Delivered.`);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-orders'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-overview'] }),
+      ]);
+    } catch (err) {
+      toast.push(errorMessage(err), 'error');
+    } finally {
+      setCodBusy(null);
+    }
+  };
+
   const setParam = (key: 'status' | 'isDemo' | 'paymentMethod', value: string) => {
     const params = new URLSearchParams(searchParams);
     if (value) params.set(key, value);
@@ -5705,6 +5725,18 @@ export function AdminOrdersPage() {
                     ) : order.adminDispatchStatus === 'confirmed_own_delivery' ? (
                       <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge>
                     ) : null}
+                    {!['pending_payment', 'cancelled', 'refunded', 'expired', 'fulfilled'].includes(order.status) ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        loading={codBusy === `${order.orderNumber}:DELIVER`}
+                        disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                        onClick={() => void markOrderDelivered(order.orderNumber)}
+                        className="w-full"
+                      >
+                        Mark Delivered (Show Customer)
+                      </Button>
+                    ) : null}
                     <Link
                       to={`/admin/orders/${order.orderNumber}`}
                       className="flex h-10 w-full items-center justify-center rounded-xl border border-[#C6E3D5] bg-[#E7F4EE] text-xs font-semibold text-[#0D4A3A] hover:bg-[#0D4A3A] hover:text-white transition-colors"
@@ -5775,6 +5807,19 @@ export function AdminOrdersPage() {
                             ) : null}
                           </div>
                         ) : null}
+                        {!['pending_payment', 'cancelled', 'refunded', 'expired', 'fulfilled'].includes(order.status) ? (
+                          <div className="mt-2">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              loading={codBusy === `${order.orderNumber}:DELIVER`}
+                              disabled={codBusy !== null && codBusy.startsWith(`${order.orderNumber}:`)}
+                              onClick={() => void markOrderDelivered(order.orderNumber)}
+                            >
+                              Mark Delivered
+                            </Button>
+                          </div>
+                        ) : null}
                       </td>
                       <td className="px-4 py-4"><div className="flex flex-wrap gap-1">{order.sellerStatuses.map((sellerStatus, index) => <StatusBadge key={`${sellerStatus}-${index}`} status={sellerStatus} label={sellerOrderStatusLabel(sellerStatus)} />)}</div></td>
                       <td className="px-4 py-4 font-semibold tabular-nums text-[#0D4A3A]">{formatINR(order.totalPaise)}</td>
@@ -5837,7 +5882,7 @@ export function AdminOrderDetailPage() {
   const [cancelWholeOrderOpen, setCancelWholeOrderOpen] = useState(false);
   const [cancelNote, setCancelNote] = useState('');
   const [cancelling, setCancelling] = useState(false);
-  const [codBusy, setCodBusy] = useState<'SHIPROCKET' | 'OWN_DELIVERY' | 'reject' | null>(null);
+  const [codBusy, setCodBusy] = useState<'SHIPROCKET' | 'OWN_DELIVERY' | 'reject' | 'deliver' | null>(null);
   const [selectedPickupId, setSelectedPickupId] = useState('');
   const [dispatchNote, setDispatchNote] = useState('');
   const [fulfilmentBusyId, setFulfilmentBusyId] = useState<string | null>(null);
@@ -5981,6 +6026,26 @@ export function AdminOrderDetailPage() {
     }
   };
 
+  const markWholeOrderDelivered = async () => {
+    if (!window.confirm(`Mark order ${orderNumber} as Delivered? The customer will immediately see this order as Delivered.`)) return;
+    setCodBusy('deliver');
+    try {
+      await api(`/admin/orders/${encodeURIComponent(orderNumber)}/deliver`, {
+        method: 'POST',
+        body: {
+          ...(dispatchNote.trim() ? { note: dispatchNote.trim() } : {}),
+        },
+      });
+      toast.push('Order marked Delivered — customer now sees Delivered status.');
+      setDispatchNote('');
+      await refresh();
+    } catch (error) {
+      toast.push(errorMessage(error), 'error');
+    } finally {
+      setCodBusy(null);
+    }
+  };
+
   if (detail.isLoading) return <LoadingBlock rows={4} />;
   if (detail.isError || !detail.data) return <ErrorState title="Order not found" body={detail.error ? errorMessage(detail.error) : undefined} onRetry={() => void detail.refetch()} />;
   const data = detail.data;
@@ -6009,6 +6074,16 @@ export function AdminOrderDetailPage() {
             {order.isDemo ? <Badge tone="sand">DEMO ORDER</Badge> : null}
             <StatusBadge status={order.status} label={orderStatusLabel(order.status)} />
             {hasOwnDeliveryConfirmed ? <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge> : null}
+            {!['pending_payment', 'cancelled', 'refunded', 'expired', 'fulfilled'].includes(order.status) ? (
+              <Button
+                size="sm"
+                loading={codBusy === 'deliver'}
+                disabled={codBusy !== null}
+                onClick={() => void markWholeOrderDelivered()}
+              >
+                Mark Order Delivered
+              </Button>
+            ) : null}
             {order.status !== 'cancelled' && order.status !== 'fulfilled' ? (
               <Button size="sm" variant="danger" onClick={() => setCancelWholeOrderOpen(true)}>Cancel Order & Restore Stock</Button>
             ) : null}

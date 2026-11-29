@@ -416,23 +416,55 @@ export async function checkShiprocketServiceability(params: {
 export async function createShiprocketOrderOnly(
   input: ShiprocketOrderCreateInput,
 ): Promise<ShiprocketOrderCreateResult> {
+  const cleanPickup = input.pickupLocation.trim();
+  const cleanAddress = input.customer.address.trim();
+  const cleanAddress2 = (input.customer.address2 ?? '').trim();
+  const cleanCity = input.customer.city.trim();
+  const cleanState = input.customer.state.trim();
+  const cleanPincode = input.customer.pincode.replace(/\D/g, '').slice(0, 6);
+  const cleanPhone = input.customer.phone.replace(/\D/g, '').slice(-10);
+  const cleanEmail = input.customer.email.trim();
+  const cleanCountry = (input.customer.country ?? '').trim() || 'India';
+  const cleanFirstName = input.customer.firstName.trim() || 'Customer';
+  const cleanLastName = input.customer.lastName.trim() || '.';
+
+  if (!cleanPickup) {
+    throw badRequest('Seller Shiprocket pickup location is required before syncing.');
+  }
+  if (!cleanAddress || !cleanCity || !cleanState || !/^\d{6}$/.test(cleanPincode)) {
+    throw badRequest('Complete customer delivery address, city, state, and 6-digit PIN code are required for Shiprocket.');
+  }
+  if (!/^\d{10}$/.test(cleanPhone)) {
+    throw badRequest('Valid 10-digit customer phone number is required for Shiprocket.');
+  }
+
   const payload = {
     order_id: input.channelOrderId,
     order_date: input.orderDate,
-    pickup_location: input.pickupLocation,
+    pickup_location: cleanPickup,
     channel_id: '',
     comment: `Dear Hills Marketplace Order ${input.channelOrderId}`,
-    billing_customer_name: input.customer.firstName,
-    billing_last_name: input.customer.lastName,
-    billing_address: input.customer.address,
-    billing_address_2: input.customer.address2 ?? '',
-    billing_city: input.customer.city,
-    billing_pincode: input.customer.pincode,
-    billing_state: input.customer.state,
-    billing_country: input.customer.country || 'India',
-    billing_email: input.customer.email,
-    billing_phone: input.customer.phone,
+    billing_customer_name: cleanFirstName,
+    billing_last_name: cleanLastName,
+    billing_address: cleanAddress,
+    billing_address_2: cleanAddress2,
+    billing_city: cleanCity,
+    billing_pincode: cleanPincode,
+    billing_state: cleanState,
+    billing_country: cleanCountry,
+    billing_email: cleanEmail,
+    billing_phone: cleanPhone,
     shipping_is_billing: true,
+    shipping_customer_name: cleanFirstName,
+    shipping_last_name: cleanLastName,
+    shipping_address: cleanAddress,
+    shipping_address_2: cleanAddress2,
+    shipping_city: cleanCity,
+    shipping_pincode: cleanPincode,
+    shipping_country: cleanCountry,
+    shipping_state: cleanState,
+    shipping_email: cleanEmail,
+    shipping_phone: cleanPhone,
     order_items: input.items.map((item) => ({
       name: item.name.slice(0, 180),
       sku: item.sku.slice(0, 80),

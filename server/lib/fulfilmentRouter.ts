@@ -504,7 +504,18 @@ export function snapshotOrderItemShipping(
   }
 
   let pickupSnapshot: Record<string, unknown> | null = null;
-  const resolvedPickupId: string | null = product.pickup_location_id ?? null;
+  let resolvedPickupId: string | null = product.pickup_location_id ?? null;
+
+  if (method === 'SHIPROCKET' && !resolvedPickupId) {
+    const defaultPickup = queryOne<PickupLocationRow>(
+      db,
+      `SELECT * FROM seller_pickup_locations
+        WHERE seller_id = ? AND is_active = 1 AND is_verified = 1 AND is_approved = 1
+        ORDER BY is_default DESC, created_at ASC LIMIT 1`,
+      product.seller_id,
+    );
+    if (defaultPickup) resolvedPickupId = defaultPickup.id;
+  }
 
   if (resolvedPickupId) {
     const pickupRow = queryOne<PickupLocationRow>(
@@ -568,7 +579,7 @@ interface SnapshotOrderItemRow {
   is_sourced?: number;
 }
 
-function recordFulfilmentEvent(
+export function recordFulfilmentEvent(
   db: Db,
   params: {
     fulfilmentId: string;
@@ -1043,6 +1054,31 @@ function resolveValidatedPickupForFulfilment(
       shiprocketLocationName: pickupSnap.shiprocketLocationName.trim(),
       pincode: String(pickupSnap.pincode ?? ''),
       summary: pickupSnap,
+    };
+  }
+
+  // Fallback to this seller's active verified & approved default Shiprocket pickup address
+  // if the product originally had pickup_location_id = NULL at order placement time.
+  const sellerDefaultPickup = queryOne<PickupLocationRow>(
+    db,
+    `SELECT * FROM seller_pickup_locations
+      WHERE seller_id = ? AND is_active = 1 AND is_verified = 1 AND is_approved = 1
+      ORDER BY is_default DESC, created_at ASC LIMIT 1`,
+    fulfilment.seller_id,
+  );
+  if (sellerDefaultPickup && sellerDefaultPickup.shiprocket_location_name.trim()) {
+    return {
+      ok: true,
+      shiprocketLocationName: sellerDefaultPickup.shiprocket_location_name.trim(),
+      pincode: sellerDefaultPickup.pincode,
+      summary: {
+        id: sellerDefaultPickup.id,
+        nickname: sellerDefaultPickup.nickname,
+        shiprocketLocationName: sellerDefaultPickup.shiprocket_location_name,
+        city: sellerDefaultPickup.city,
+        state: sellerDefaultPickup.state,
+        pincode: sellerDefaultPickup.pincode,
+      },
     };
   }
 
@@ -1536,7 +1572,7 @@ export async function processPendingShippingOutboxBatch(db: Db, limit = 15): Pro
 /* Inventory Consumption & Rollup Helpers                              */
 /* ------------------------------------------------------------------ */
 
-function consumeInventoryForFulfilmentItems(
+export function consumeInventoryForFulfilmentItems(
   db: Db,
   fulfilmentId: string,
   orderNumber: string,
@@ -1584,7 +1620,7 @@ function consumeInventoryForFulfilmentItems(
   }
 }
 
-function upsertLegacyShipmentForSellerOrder(
+export function upsertLegacyShipmentForSellerOrder(
   db: Db,
   params: {
     sellerOrderId: string;

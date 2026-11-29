@@ -25,11 +25,14 @@ import { OutboxService } from '../core/outbox/OutboxService.js';
 import { recordOrderEvent, refreshOrderStatus } from './orderLifecycle.js';
 import {
   buildPickupSnapshot,
+  consumeInventoryForFulfilmentItems,
   getFulfilmentsForOrder,
   markOwnDeliveryShippingConfirmedByAdmin,
   processOrderFulfilments,
+  recordFulfilmentEvent,
   routeOrderFulfilmentsOnConfirmation,
   snapshotOrderItemShipping,
+  upsertLegacyShipmentForSellerOrder,
 } from './fulfilmentRouter.js';
 import { parseProductVariants } from './externalSourcing.js';
 
@@ -1375,6 +1378,375 @@ export function rejectCodOrder(
 
     return { orderId: order.id, orderNumber: order.order_number };
   });
+}
+
+export async function markOrderDeliveredByAdmin(
+  db: Db,
+  params: { orderNumber: string; actor: SessionUser; recipientName?: string; note?: string },
+): Promise<{ orderId: string; orderNumber: string; alreadyDelivered: boolean; status: string }> {
+  const { notify, escapeHtml } = await import('./email.js');
+  const cleanRecipient = params.recipientName?.trim() || null;
+  const cleanNote =
+    params.note?.trim() ||
+    (cleanRecipient
+      ? `Marked delivered by administrator (received by ${cleanRecipient}).`
+      : 'Marked delivered by administrator.');
+
+  const result = tx(db, () => {
+    const order = queryOne<{
+      id: string;
+      order_number: string;
+      user_id: string;
+      email: string;
+      status: string;
+      payment_method: string;
+      confirmed_at: string | null;
+      admin_dispatch_status: string | null;
+      total_paise: number;
+    }>(
+      db,
+      `SELECT id, order_number, user_id, email, status, payment_method, confirmed_at, admin_dispatch_status, total_paise
+         FROM orders
+        WHERE order_number = ?`,
+      params.orderNumber,
+    );
+    if (!order) throw notFound('Order not found.');
+    if (['cancelled', 'refunded', 'expired'].includes(order.status)) {
+      throw conflict(`Orders with status '${order.status}' cannot be marked delivered.`);
+    }
+    if (order.status === 'pending_payment') {
+      throw conflict('Prepaid payment has not completed for this order yet.');
+    }
+
+    const sellerOrders = queryAll<{
+      id: string;
+      seller_id: string;
+      reference: string;
+      status: string;
+      shipped_at: string | null;
+      delivered_at: string | null;
+    }>(
+      db,
+      'SELECT id, seller_id, reference, status, shipped_at, delivered_at FROM seller_orders WHERE order_id = ?',
+      order.id,
+    );
+    const activeSellerOrders = sellerOrders.filter((s) => s.status !== 'cancelled');
+    if (
+      order.status === 'fulfilled' &&
+      activeSellerOrders.length > 0 &&
+      activeSellerOrders.every((s) => s.status === 'delivered')
+    ) {
+      return {
+        orderId: order.id,
+        orderNumber: order.order_number,
+        alreadyDelivered: true,
+        status: order.status,
+        userId: order.user_id,
+        email: order.email,
+      };
+    }
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const availableAt = new Date(now.getTime() + 7 * 86400_000).toISOString();
+    const wasPendingCod = order.status === 'pending_cod_confirmation';
+
+    if (wasPendingCod || order.admin_dispatch_status === 'pending_admin_review' || !order.confirmed_at) {
+      const nextAdminDispatch =
+        !order.admin_dispatch_status || order.admin_dispatch_status === 'pending_admin_review'
+          ? 'confirmed_own_delivery'
+          : order.admin_dispatch_status;
+      execute(
+        db,
+        `UPDATE orders
+            SET status = CASE WHEN status = 'pending_cod_confirmation' THEN 'confirmed' ELSE status END,
+                confirmed_at = COALESCE(confirmed_at, ?),
+                admin_dispatch_status = ?
+          WHERE id = ?`,
+        nowIso,
+        nextAdminDispatch,
+        order.id,
+      );
+      if (wasPendingCod) {
+        const dispatchBy = new Date(now.getTime() + 2 * 86400_000).toISOString();
+        recordSellerLedgerEntriesForOrder(db, order.id, dispatchBy);
+      }
+    }
+
+    execute(
+      db,
+      `UPDATE shipping_sync_outbox
+          SET status = 'dead_letter',
+              last_error = 'Order manually marked delivered by administrator',
+              updated_at = ?
+        WHERE order_id = ? AND status IN ('pending', 'failed')`,
+      nowIso,
+      order.id,
+    );
+
+    const fulfilments = queryAll<{
+      id: string;
+      seller_order_id: string;
+      fulfilment_method: string;
+      status: string;
+      provider: string | null;
+      courier_name: string | null;
+      awb_code: string | null;
+      tracking_url: string | null;
+      dispatched_at: string | null;
+      delivered_at: string | null;
+      own_delivery_evidence_json: string | null;
+    }>(
+      db,
+      `SELECT id, seller_order_id, fulfilment_method, status, provider, courier_name, awb_code, tracking_url, dispatched_at, delivered_at, own_delivery_evidence_json
+         FROM order_fulfilments
+        WHERE order_id = ? AND status != 'cancelled'`,
+      order.id,
+    );
+
+    for (const ful of fulfilments) {
+      if (ful.status !== 'delivered') {
+        consumeInventoryForFulfilmentItems(
+          db,
+          ful.id,
+          order.order_number,
+          'delivered',
+          cleanNote,
+        );
+        const existingEvidence = safeJsonParse<Record<string, unknown>>(ful.own_delivery_evidence_json, {});
+        const nextEvidence = {
+          ...existingEvidence,
+          markedDeliveredByAdmin: true,
+          recordedAt: nowIso,
+          ...(cleanRecipient ? { recipientName: cleanRecipient } : {}),
+          ...(params.note?.trim() ? { note: params.note.trim() } : {}),
+        };
+        const resolvedMethod = ful.status === 'awaiting_admin_dispatch' ? 'OWN_DELIVERY' : ful.fulfilment_method;
+        const resolvedProvider =
+          ful.status === 'awaiting_admin_dispatch' ? 'own_delivery' : ful.provider ?? 'manual';
+        execute(
+          db,
+          `UPDATE order_fulfilments
+              SET fulfilment_method = ?,
+                  provider = ?,
+                  status = 'delivered',
+                  dispatched_at = COALESCE(dispatched_at, ?),
+                  delivered_at = COALESCE(delivered_at, ?),
+                  admin_review_reason = NULL,
+                  own_delivery_evidence_json = ?,
+                  updated_at = ?
+            WHERE id = ?`,
+          resolvedMethod,
+          resolvedProvider,
+          nowIso,
+          nowIso,
+          JSON.stringify(nextEvidence),
+          nowIso,
+          ful.id,
+        );
+        recordFulfilmentEvent(db, {
+          fulfilmentId: ful.id,
+          eventId: `admin-deliver:${ful.id}`,
+          source: 'admin',
+          status: 'delivered',
+          description: cleanNote,
+          actor: params.actor,
+          metadata: {
+            ...(cleanRecipient ? { recipientName: cleanRecipient } : {}),
+          },
+          occurredAt: nowIso,
+        });
+      } else {
+        execute(
+          db,
+          "UPDATE order_items SET status = 'delivered' WHERE fulfilment_id = ? AND status IN ('ordered', 'shipped')",
+          ful.id,
+        );
+      }
+    }
+
+    // Handle any legacy/unlinked order_items without an active fulfilment record
+    const remainingItems = queryAll<{ id: string; product_id: string; quantity: number; status: string }>(
+      db,
+      `SELECT id, product_id, quantity, status
+         FROM order_items
+        WHERE order_id = ? AND status IN ('ordered', 'shipped')`,
+      order.id,
+    );
+    for (const item of remainingItems) {
+      if (item.status === 'ordered') {
+        const moved = execute(
+          db,
+          `UPDATE inventory
+              SET quantity = quantity - ?, reserved_quantity = reserved_quantity - ?, updated_at = ?
+            WHERE product_id = ? AND quantity >= ? AND reserved_quantity >= ?`,
+          item.quantity,
+          item.quantity,
+          nowIso,
+          item.product_id,
+          item.quantity,
+          item.quantity,
+        );
+        if (Number(moved.changes) !== 1) {
+          throw conflict(
+            'Stock could not be settled because reserved inventory changed after checkout.',
+            'inventory_mismatch',
+          );
+        }
+        execute(
+          db,
+          `INSERT INTO inventory_movements (id, product_id, change, reason, reference, note)
+           VALUES (?, ?, ?, 'sale', ?, ?)`,
+          newId('mov_'),
+          item.product_id,
+          -item.quantity,
+          order.order_number,
+          cleanNote,
+        );
+      }
+      execute(db, "UPDATE order_items SET status = 'delivered' WHERE id = ?", item.id);
+    }
+
+    for (const so of activeSellerOrders) {
+      const existingShipment = queryOne<{ id: string }>(
+        db,
+        'SELECT id FROM shipments WHERE seller_order_id = ?',
+        so.id,
+      );
+      if (existingShipment) {
+        execute(
+          db,
+          `UPDATE shipments
+              SET status = 'delivered',
+                  shipped_at = COALESCE(shipped_at, ?),
+                  delivered_at = COALESCE(delivered_at, ?)
+            WHERE id = ?`,
+          so.shipped_at ?? nowIso,
+          so.delivered_at ?? nowIso,
+          existingShipment.id,
+        );
+        execute(
+          db,
+          `INSERT OR IGNORE INTO shipment_events (id, shipment_id, event_id, status, description, occurred_at)
+           VALUES (?, ?, ?, 'delivered', ?, ?)`,
+          newId('she_'),
+          existingShipment.id,
+          `admin-deliver:${so.id}`,
+          cleanNote,
+          nowIso,
+        );
+      } else {
+        const linkedFul = fulfilments.find((f) => f.seller_order_id === so.id) ?? null;
+        const provider =
+          linkedFul?.fulfilment_method === 'SHIPROCKET'
+            ? 'shiprocket'
+            : linkedFul?.fulfilment_method === 'EXTERNAL_SUPPLIER'
+              ? 'external_supplier'
+              : linkedFul?.fulfilment_method === 'OWN_DELIVERY'
+                ? 'own_delivery'
+                : 'manual';
+        const carrier =
+          linkedFul?.courier_name ||
+          (provider === 'own_delivery'
+            ? 'Dear Hills Own Delivery'
+            : provider === 'external_supplier'
+              ? 'Supplier Direct Delivery'
+              : provider === 'shiprocket'
+                ? 'Shiprocket Courier'
+                : 'Direct Delivery');
+        upsertLegacyShipmentForSellerOrder(db, {
+          sellerOrderId: so.id,
+          fulfilmentId: linkedFul?.id ?? so.id,
+          provider,
+          carrier,
+          trackingNumber: linkedFul?.awb_code || linkedFul?.id || so.reference,
+          trackingUrl: linkedFul?.tracking_url ?? null,
+          status: 'delivered',
+          shippedAt: so.shipped_at ?? nowIso,
+          deliveredAt: so.delivered_at ?? nowIso,
+          eventDescription: cleanNote,
+          eventId: `admin-deliver:${so.id}`,
+        });
+      }
+
+      if (so.status !== 'delivered') {
+        execute(
+          db,
+          `UPDATE seller_orders
+              SET status = 'delivered',
+                  shipped_at = COALESCE(shipped_at, ?),
+                  delivered_at = COALESCE(delivered_at, ?),
+                  updated_at = ?
+            WHERE id = ?`,
+          so.shipped_at ?? nowIso,
+          so.delivered_at ?? nowIso,
+          nowIso,
+          so.id,
+        );
+      }
+
+      execute(
+        db,
+        `UPDATE seller_ledger_entries
+            SET status = 'eligible',
+                available_at = COALESCE(available_at, ?)
+          WHERE seller_order_id = ? AND status = 'pending'`,
+        availableAt,
+        so.id,
+      );
+
+      recordOrderEvent(db, {
+        orderId: order.id,
+        sellerOrderId: so.id,
+        type: 'order.delivered',
+        description: cleanNote,
+        actor: params.actor,
+        metadata: cleanRecipient ? { recipientName: cleanRecipient } : undefined,
+      });
+    }
+
+    markCodDeliveredIfSettled(db, order.id, nowIso);
+    const nextOrderStatus = refreshOrderStatus(db, order.id);
+
+    audit(
+      db,
+      params.actor,
+      'order.marked_delivered',
+      'order',
+      order.id,
+      { status: order.status },
+      { status: nextOrderStatus, recipientName: cleanRecipient, note: cleanNote.slice(0, 200) },
+    );
+
+    return {
+      orderId: order.id,
+      orderNumber: order.order_number,
+      alreadyDelivered: false,
+      status: nextOrderStatus,
+      userId: order.user_id,
+      email: order.email,
+    };
+  });
+
+  if (!result.alreadyDelivered) {
+    await notify(db, {
+      userId: result.userId,
+      email: result.email,
+      type: 'order_delivered',
+      subject: `Order ${result.orderNumber} delivered`,
+      body: `<p>Your Dear Hills order <strong>${escapeHtml(result.orderNumber)}</strong> has been marked <strong>Delivered</strong>.</p>
+        ${cleanRecipient ? `<p><strong>Received by:</strong> ${escapeHtml(cleanRecipient)}</p>` : ''}
+        <p>You can now view your delivered order details and leave a verified review in your Dear Hills account.</p>`,
+      dedupeKey: `order-delivered:${result.orderId}`,
+    });
+  }
+
+  return {
+    orderId: result.orderId,
+    orderNumber: result.orderNumber,
+    alreadyDelivered: result.alreadyDelivered,
+    status: result.status,
+  };
 }
 
 export function markCodDeliveredIfSettled(db: Db, orderId: string, collectedAt = new Date().toISOString()): void {

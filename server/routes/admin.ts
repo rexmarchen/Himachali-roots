@@ -17,6 +17,7 @@ import {
   generateSettlement,
   getOrderView,
   markManualRefundCompleted,
+  markOrderDeliveredByAdmin,
   markSettlementPaid,
   notifyAdminDispatchConfirmedAndSync,
   notifyCodOrderConfirmedAndSync,
@@ -2112,6 +2113,31 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       order: getOrderView(db, confirmed.orderId, { includeFinancials: true }),
       fulfilments,
       syncResults,
+    });
+  });
+
+  router.post('/orders/:orderNumber/deliver', async (req, res) => {
+    const input = parse(
+      z.object({
+        recipientName: z.string().trim().max(120).optional(),
+        note: z.string().trim().max(500).optional(),
+      }),
+      req.body ?? {},
+    );
+    const delivered = await markOrderDeliveredByAdmin(db, {
+      orderNumber: req.params.orderNumber,
+      actor: req.user!,
+      recipientName: input.recipientName,
+      note: input.note,
+    });
+    const fulfilments = getFulfilmentsForOrder(db, delivered.orderId, { includeInternal: true });
+    res.json({
+      ok: true,
+      orderNumber: delivered.orderNumber,
+      alreadyDelivered: delivered.alreadyDelivered,
+      status: delivered.status,
+      order: getOrderView(db, delivered.orderId, { includeFinancials: true }),
+      fulfilments,
     });
   });
 
