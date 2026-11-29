@@ -342,9 +342,12 @@ export function ProductPage() {
                 shippingRate: {
                   '@type': 'MonetaryAmount',
                   value:
-                    metaProduct.pricePaise <= 0 || freeThreshold <= 0 || metaProduct.pricePaise >= freeThreshold
-                      ? '0.00'
-                      : (flatShipping / 100).toFixed(2),
+                    metaProduct.shippingSummary?.fulfilmentMethod === 'OWN_DELIVERY' &&
+                    typeof metaProduct.shippingSummary.deliveryChargePaise === 'number'
+                      ? (metaProduct.shippingSummary.deliveryChargePaise / 100).toFixed(2)
+                      : metaProduct.pricePaise <= 0 || freeThreshold <= 0 || metaProduct.pricePaise >= freeThreshold
+                        ? '0.00'
+                        : (flatShipping / 100).toFixed(2),
                   currency: 'INR',
                 },
                 shippingDestination: {
@@ -513,7 +516,13 @@ export function ProductPage() {
       ? product.compareAtPricePaise
       : null);
   const calculatedTotal = currentItemPrice * quantity;
-  const freeShippingThreshold = config?.shipping.freeThresholdPaise ?? 0;
+  const isCustomOwnDelivery =
+    product.shippingSummary?.fulfilmentMethod === 'OWN_DELIVERY' &&
+    typeof product.shippingSummary.deliveryChargePaise === 'number';
+  const customOwnDeliveryFeePaise = isCustomOwnDelivery
+    ? Math.max(0, Math.round(product.shippingSummary!.deliveryChargePaise!))
+    : null;
+  const freeShippingThreshold = isCustomOwnDelivery ? 0 : (config?.shipping.freeThresholdPaise ?? 0);
   const showFreeShipping = freeShippingThreshold > 0;
   const amountToFreeShipping = Math.max(0, freeShippingThreshold - calculatedTotal);
   const shippingProgress = showFreeShipping
@@ -958,13 +967,23 @@ export function ProductPage() {
                 ) : (
                   <p className="mt-2 text-[11.5px] font-medium text-emerald-800">
                     🚚 {estimateDeliveryForPincode(checkedPincode, product.shippingEstimate)} ·{' '}
-                    {amountToFreeShipping === 0 ? 'Free Shipping' : `${formatINR(flatShipping)} flat shipping`}
+                    {isCustomOwnDelivery
+                      ? customOwnDeliveryFeePaise! > 0
+                        ? `${formatINR(customOwnDeliveryFeePaise!)} Own Delivery fee`
+                        : 'Free Own Delivery'
+                      : amountToFreeShipping === 0
+                        ? 'Free Shipping'
+                        : `${formatINR(flatShipping)} flat shipping`}
                   </p>
                 )
               ) : (
                 <p className="mt-1.5 text-[11px] text-slate-500">
                   {product.shippingSummary
-                    ? `${product.shippingSummary.methodLabel}${product.shippingSummary.deliveryArea ? ` (${product.shippingSummary.deliveryArea})` : ''}. `
+                    ? `${product.shippingSummary.methodLabel}${product.shippingSummary.deliveryArea ? ` (${product.shippingSummary.deliveryArea})` : ''}${
+                        isCustomOwnDelivery && customOwnDeliveryFeePaise! > 0
+                          ? ` · ${formatINR(customOwnDeliveryFeePaise!)} delivery fee`
+                          : ''
+                      }. `
                     : ''}
                   Dispatched directly from {product.seller.region ?? product.region ?? 'the Himalayas'}.
                 </p>

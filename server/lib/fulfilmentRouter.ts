@@ -82,7 +82,10 @@ export const ownDeliveryShippingInputSchema = z
     deliveryInstructions: z.string().trim().max(500).optional(),
   })
   .refine(
-    (v) => v.serviceablePincodes.length > 0 || (v.deliveryRadiusKm !== null && v.deliveryRadiusKm !== undefined),
+    (v) =>
+      v.serviceablePincodes.length > 0 ||
+      (v.deliveryRadiusKm !== null && v.deliveryRadiusKm !== undefined) ||
+      /\b(?:all[\s-]+india|pan[\s-]+india|nationwide|across india)\b/i.test(v.deliveryArea),
     { message: 'Provide at least one serviceable 6-digit PIN code or a delivery radius in km.', path: ['serviceablePincodes'] },
   );
 

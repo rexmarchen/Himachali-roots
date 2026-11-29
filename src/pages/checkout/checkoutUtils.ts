@@ -1,5 +1,6 @@
 import type { Address, CartView, OrderAddress, OrderView } from '@shared/types';
 import { COD_FEE_PAISE, COD_MIN_ORDER_PAISE, COD_STRICT_OVER_MIN, FLAT_SHIPPING_PAISE } from '@shared/types';
+import { calculateCartShippingPaise } from '@shared/shipping';
 import type { SiteConfig } from '@/lib/session';
 
 export type CheckoutStage = 1 | 2 | 3;
@@ -170,13 +171,13 @@ export function computeTotals(
   const discount = Math.max(0, Math.min(discountPaise, subtotalPaise));
   const discountedSubtotalPaise = subtotalPaise - discount;
   const threshold = cart.freeShippingThresholdPaise;
-  // Mirror shippingFor() exactly: a zero threshold means shipping is free.
-  const shippingPaise =
-    discountedSubtotalPaise <= 0
-      ? 0
-      : discountedSubtotalPaise >= threshold
-        ? 0
-        : flatShippingPaise;
+  const shippingBreakdown = calculateCartShippingPaise(
+    cart.lines,
+    discount,
+    flatShippingPaise,
+    threshold,
+  );
+  const shippingPaise = shippingBreakdown.totalShippingPaise;
   const codFeePaise = paymentMethod === 'cod' && discountedSubtotalPaise > 0 ? codFeeConfigPaise : 0;
 
   const productSavings = cart.lines.reduce((sum, line) => {
@@ -194,8 +195,8 @@ export function computeTotals(
     totalPaise: discountedSubtotalPaise + shippingPaise + codFeePaise,
     savingsPaise: productSavings + discount,
     amountToFreeShippingPaise:
-      threshold > 0 && discountedSubtotalPaise > 0 && discountedSubtotalPaise < threshold
-        ? threshold - discountedSubtotalPaise
+      !shippingBreakdown.hasCustomOwnDeliveryOnly && threshold > 0 && shippingBreakdown.standardSubtotalPaise > 0 && shippingBreakdown.standardSubtotalPaise < threshold
+        ? threshold - shippingBreakdown.standardSubtotalPaise
         : 0,
   };
 }

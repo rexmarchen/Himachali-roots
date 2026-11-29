@@ -1754,7 +1754,7 @@ export function sellerRouter(db: Db): Router {
     }
     const input = parse(productUpdateSchema, req.body);
     const nextPricePaise = input.pricePaise ?? existing.price_paise;
-    if (((existing.fulfilment_method as string | null) ?? 'SHIPROCKET') === 'EXTERNAL_SUPPLIER' && input.pricePaise !== undefined) {
+    if (input.pricePaise !== undefined) {
       enforceExternalPriceFloor(db, existing.id, nextPricePaise);
     }
     const nextCompareAtPaise =

@@ -901,6 +901,8 @@ export function sitemapRouter(db: Db): Router {
       promo_price_paise: number | null;
       sku: string;
       weight_g: number | null;
+      fulfilment_method: string | null;
+      shipping_config_json: string | null;
       region: string | null;
       craft_type: string | null;
       origin_place: string | null;
@@ -911,7 +913,8 @@ export function sitemapRouter(db: Db): Router {
     }>(
       db,
       `SELECT p.id, p.slug, p.name, p.short_description, p.description, p.price_paise,
-              p.sku, p.weight_g, COALESCE(NULLIF(p.region, ''), s.region) AS region,
+              p.sku, p.weight_g, p.fulfilment_method, p.shipping_config_json,
+              COALESCE(NULLIF(p.region, ''), s.region) AS region,
               p.craft_type, p.origin_place,
               acp.promo_price_paise,
               i.quantity - i.reserved_quantity AS stock,
@@ -988,7 +991,17 @@ export function sitemapRouter(db: Db): Router {
         const additionalImages = imgs.slice(1, 11);
         const hasPromo = row.promo_price_paise !== null && row.promo_price_paise < row.price_paise;
         const effectivePricePaise = hasPromo ? row.promo_price_paise! : row.price_paise;
-        const shippingPaise = shippingFor(effectivePricePaise);
+        let shippingPaise = shippingFor(effectivePricePaise);
+        if (row.fulfilment_method === 'OWN_DELIVERY' && row.shipping_config_json) {
+          try {
+            const cfg = JSON.parse(row.shipping_config_json) as { deliveryChargePaise?: unknown };
+            if (typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise > 0) {
+              shippingPaise = Math.round(cfg.deliveryChargePaise);
+            }
+          } catch {
+            // fallback to standard threshold rate if config JSON is unparseable
+          }
+        }
         const description =
           cleanSeoText(row.description, 5000) ||
           cleanSeoText(row.short_description, 5000) ||

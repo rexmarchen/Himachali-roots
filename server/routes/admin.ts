@@ -653,7 +653,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       conditions.push("p.fulfilment_method = 'EXTERNAL_SUPPLIER' AND COALESCE(ps.price_verified, 0) = 0");
     } else if (filter === 'image_authorization_required') {
       conditions.push(
-        "p.fulfilment_method = 'EXTERNAL_SUPPLIER' AND COALESCE(ps.image_authorization_status, 'pending_authorization') != 'authorized'",
+        "ps.product_id IS NOT NULL AND COALESCE(ps.image_authorization_status, 'pending_authorization') != 'authorized'",
       );
     }
     if (lowStock) {
@@ -1229,7 +1229,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
     if (!product) throw notFound('Product not found.');
 
     const newPrice = input.pricePaise !== undefined ? input.pricePaise : product.price_paise;
-    if (product.fulfilment_method === 'EXTERNAL_SUPPLIER' && input.pricePaise !== undefined) {
+    if (input.pricePaise !== undefined) {
       enforceExternalPriceFloor(db, product.id, newPrice);
     }
     const newCompareAt = input.compareAtPricePaise !== undefined ? input.compareAtPricePaise : product.compare_at_price_paise;
@@ -1326,7 +1326,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         hasAcceptedOriginOrCraftProof: proofFlags.hasAcceptedOriginOrCraftProof || (input.originVerified ?? current?.origin_verified === 1),
         giVerifiedByAdmin: (input.giTagged ?? current?.gi_tagged === 1) || proofFlags.hasAcceptedGiProof,
         hasAcceptedOrganicProof: proofFlags.hasAcceptedOrganicProof,
-        isExternalSourced: product.fulfilment_method === 'EXTERNAL_SUPPLIER',
+        isExternalSourced: product.fulfilment_method === 'EXTERNAL_SUPPLIER' || Boolean(getProductSourcing(db, product.id)),
       });
       const readiness = evaluateExternalProductReadiness(db, product.id);
       const allErrors = { ...compliance.errors, ...claimCheck.errors, ...readiness.fieldErrors };

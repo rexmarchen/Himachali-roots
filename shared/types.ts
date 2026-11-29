@@ -490,6 +490,7 @@ export interface CartLine {
   status: ProductStatus;
   maxQuantity: number;
   fulfilmentMethod?: FulfilmentMethod;
+  deliveryChargePaise?: number | null;
   variantId?: string | null;
   variantLabel?: string | null;
   sourceUrl?: string | null;

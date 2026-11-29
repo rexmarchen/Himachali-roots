@@ -2,9 +2,9 @@ import type { Request, Response } from 'express';
 import { env } from '../env.js';
 import { execute, queryAll, queryOne, type Db } from '../db.js';
 import type { CartLine, CartView } from '../../shared/types.js';
-import { conflict, notFound } from './http.js';
+import { conflict, notFound, safeJsonParse } from './http.js';
 import { newId, randomToken } from './ids.js';
-import { shippingFor } from './pricing.js';
+import { calculateCartShippingPaise } from '../../shared/shipping.js';
 import { parseProductVariants } from './externalSourcing.js';
 
 export const CART_COOKIE = 'pr_cart';
@@ -36,6 +36,7 @@ interface CartLineRow {
   seller_name: string;
   seller_status: string;
   fulfilment_method: string | null;
+  shipping_config_json: string | null;
 }
 
 export function ensureCart(db: Db, userId: string | null, token: string | null): { cart: CartRow; token: string } {
@@ -127,7 +128,7 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
     db,
     `SELECT ci.product_id, ci.variant_id, ci.variant_label, p.variants_json, p.max_order_quantity,
             p.slug, p.name, p.price_paise, acp.promo_price_paise, ci.quantity,
-            p.status AS product_status, p.fulfilment_method,
+            p.status AS product_status, p.fulfilment_method, p.shipping_config_json,
             i.quantity AS stock, i.reserved_quantity AS reserved,
             s.id AS seller_id, s.business_name AS seller_name, s.status AS seller_status,
             (SELECT url FROM product_images pi WHERE pi.product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url,
@@ -157,6 +158,11 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
         ? Math.max(100, row.promo_price_paise + delta)
         : null;
     const unitPrice = campaignPrice ?? baseWithVariant;
+    const cfg = safeJsonParse<Record<string, unknown>>(row.shipping_config_json, {});
+    const ownDeliveryCharge =
+      row.fulfilment_method === 'OWN_DELIVERY' && typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise > 0
+        ? Math.round(cfg.deliveryChargePaise)
+        : null;
     return {
       productId: row.product_id,
       slug: row.slug,
@@ -173,6 +179,7 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
       sellerName: row.seller_name,
       status: row.product_status as CartLine['status'],
       fulfilmentMethod: (row.fulfilment_method as CartLine['fulfilmentMethod']) ?? 'SHIPROCKET',
+      deliveryChargePaise: ownDeliveryCharge,
       variantId: row.variant_id || null,
       variantLabel: chosenVariant?.label ?? row.variant_label ?? null,
     };
@@ -182,6 +189,12 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
 export function getCartView(db: Db, cartId: string): CartView {
   const lines = cartLines(db, cartId);
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotalPaise, 0);
+  const shippingBreakdown = calculateCartShippingPaise(
+    lines,
+    0,
+    env.flatShippingPaise,
+    env.freeShippingThresholdPaise,
+  );
   return {
     lines,
     subtotalPaise: subtotal,
@@ -189,7 +202,7 @@ export function getCartView(db: Db, cartId: string): CartView {
     hasUnavailable: lines.some(
       (line) => line.status !== 'approved' || line.stock <= 0 || line.quantity > line.stock,
     ),
-    shippingEstimatePaise: shippingFor(subtotal),
+    shippingEstimatePaise: shippingBreakdown.totalShippingPaise,
     freeShippingThresholdPaise: env.freeShippingThresholdPaise,
   };
 }

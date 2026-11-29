@@ -15,9 +15,9 @@ import {
   evaluateCodEligibility,
   evaluateCoupon,
   resolveCommissionBp,
-  shippingFor,
   taxComponentInclusive,
 } from './pricing.js';
+import { calculateCartShippingPaise } from '../../shared/shipping.js';
 import { newId, orderNumber, sellerOrderReference } from './ids.js';
 import type { SessionUser } from '../../shared/types.js';
 import { OutboxService } from '../core/outbox/OutboxService.js';
@@ -65,6 +65,7 @@ interface RawLine {
   product_status: string;
   seller_status: string;
   fulfilment_method: string | null;
+  shipping_config_json: string | null;
   image_url: string | null;
   is_demo: number;
 }
@@ -134,7 +135,8 @@ export function createOrder(
             ps.landed_cost_paise, p.name, p.sku, p.slug,
             COALESCE(acp.promo_price_paise, p.price_paise) AS unit_price_paise,
             p.price_paise AS base_price_paise, ci.quantity,
-            p.tax_rate_bp, p.category_id, p.status AS product_status, p.fulfilment_method, p.is_demo,
+            p.tax_rate_bp, p.category_id, p.status AS product_status, p.fulfilment_method,
+            p.shipping_config_json, p.is_demo,
             s.id AS seller_id, s.business_name AS seller_name, s.status AS seller_status,
             i.quantity - i.reserved_quantity AS quantity_available,
             (SELECT url FROM product_images pi WHERE pi.product_id = p.id ORDER BY sort_order LIMIT 1) AS image_url
@@ -193,7 +195,26 @@ export function createOrder(
     discount = result.discountPaise;
   }
   const discountedSubtotal = subtotal - discount;
-  const shipping = shippingFor(discountedSubtotal);
+  const shipCalcLines = lines.map((line) => {
+    const cfg = safeJsonParse<Record<string, unknown>>(line.shipping_config_json, {});
+    const ownDeliveryCharge =
+      line.fulfilment_method === 'OWN_DELIVERY' && typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise > 0
+        ? Math.round(cfg.deliveryChargePaise)
+        : null;
+    return {
+      sellerId: line.seller_id,
+      lineTotalPaise: line.unit_price_paise * line.quantity,
+      fulfilmentMethod: line.fulfilment_method,
+      deliveryChargePaise: ownDeliveryCharge,
+    };
+  });
+  const shippingBreakdown = calculateCartShippingPaise(
+    shipCalcLines,
+    discount,
+    env.flatShippingPaise,
+    env.freeShippingThresholdPaise,
+  );
+  const shipping = shippingBreakdown.totalShippingPaise;
   const requestedMethod: 'razorpay' | 'cod' = input.paymentMethod === 'cod' ? 'cod' : 'razorpay';
   let codFeePaise = 0;
   if (requestedMethod === 'cod') {
@@ -248,27 +269,24 @@ export function createOrder(
   });
 
   const sellerIds = [...new Set(built.map((item) => item.line.seller_id))];
-  const sellerWeights = sellerIds.map((sellerId) =>
-    built.filter((item) => item.line.seller_id === sellerId).reduce((sum, item) => sum + item.lineSubtotal, 0),
-  );
-  const sellerShipping = allocate(shipping, sellerWeights);
 
-  const sellerSummaries = sellerIds.map((sellerId, index) => {
+  const sellerSummaries = sellerIds.map((sellerId) => {
     const items = built.filter((item) => item.line.seller_id === sellerId);
     const sellerSubtotal = items.reduce((sum, item) => sum + item.lineSubtotal, 0);
     const sellerDiscount = items.reduce((sum, item) => sum + item.discount, 0);
     const commission = items.reduce((sum, item) => sum + item.commission, 0);
     const earning = items.reduce((sum, item) => sum + item.earning, 0);
     const tax = items.reduce((sum, item) => sum + item.tax, 0);
+    const sellerShipPaise = shippingBreakdown.sellerShippingBySeller[sellerId] ?? 0;
     const basis = sellerSubtotal - sellerDiscount;
     return {
       sellerId,
       items,
       subtotal: sellerSubtotal,
       discount: sellerDiscount,
-      shipping: sellerShipping[index],
+      shipping: sellerShipPaise,
       tax,
-      total: sellerSubtotal - sellerDiscount + sellerShipping[index],
+      total: sellerSubtotal - sellerDiscount + sellerShipPaise,
       commission,
       earning,
       // Blended effective rate when a seller's basket spans categories.

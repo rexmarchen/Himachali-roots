@@ -48,8 +48,13 @@ export function CartPage() {
   });
 
   const cart = cartQuery.data?.cart;
-  const remainingForFreeShipping = cart ? Math.max(0, cart.freeShippingThresholdPaise - cart.subtotalPaise) : 0;
-  const progress = cart ? Math.min(100, Math.round((cart.subtotalPaise / cart.freeShippingThresholdPaise) * 100)) : 0;
+  const hasCustomOwnDeliveryOnly = Boolean(
+    cart &&
+      cart.lines.length > 0 &&
+      cart.lines.every((l) => l.fulfilmentMethod === 'OWN_DELIVERY' && typeof l.deliveryChargePaise === 'number' && l.deliveryChargePaise > 0),
+  );
+  const remainingForFreeShipping = cart && !hasCustomOwnDeliveryOnly ? Math.max(0, cart.freeShippingThresholdPaise - cart.subtotalPaise) : 0;
+  const progress = cart && !hasCustomOwnDeliveryOnly && cart.freeShippingThresholdPaise > 0 ? Math.min(100, Math.round((cart.subtotalPaise / cart.freeShippingThresholdPaise) * 100)) : 0;
   const hasLines = Boolean(cart && cart.lines.length > 0);
   const totalSavingsPaise = cart
     ? cart.lines.reduce(
@@ -102,11 +107,11 @@ export function CartPage() {
       ) : (
         <div className="mt-5 md:mt-10 grid gap-6 md:gap-10 lg:grid-cols-[1.4fr_0.6fr] lg:gap-14">
           <div>
-            {remainingForFreeShipping === 0 && cart.freeShippingThresholdPaise > 0 ? (
+            {!hasCustomOwnDeliveryOnly && remainingForFreeShipping === 0 && cart.freeShippingThresholdPaise > 0 ? (
               <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 md:hidden">
                 <span>🎉 Free delivery unlocked on this order!</span>
               </div>
-            ) : remainingForFreeShipping > 0 ? (
+            ) : !hasCustomOwnDeliveryOnly && remainingForFreeShipping > 0 ? (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 md:hidden">
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-950">
                   <span>Add {formatINR(remainingForFreeShipping)} for FREE shipping</span>
@@ -225,14 +230,22 @@ export function CartPage() {
               </p>
 
               <div className="mt-5">
-                <div className="h-1 w-full bg-sand/60">
-                  <div className="h-full bg-forest transition-all" style={{ width: `${progress}%` }} />
-                </div>
-                <p className="mt-2 text-[11px] text-muted">
-                  {remainingForFreeShipping > 0
-                    ? `${formatINR(remainingForFreeShipping)} more for complimentary shipping`
-                    : 'Complimentary shipping applied'}
-                </p>
+                {hasCustomOwnDeliveryOnly ? (
+                  <p className="rounded border border-sand bg-paper/60 px-3 py-2 text-[11px] font-medium text-forest">
+                    Dear Hills Own Delivery: {formatINR(cart.shippingEstimatePaise)} flat delivery fee
+                  </p>
+                ) : (
+                  <>
+                    <div className="h-1 w-full bg-sand/60">
+                      <div className="h-full bg-forest transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                    <p className="mt-2 text-[11px] text-muted">
+                      {remainingForFreeShipping > 0
+                        ? `${formatINR(remainingForFreeShipping)} more for complimentary shipping`
+                        : 'Complimentary shipping applied'}
+                    </p>
+                  </>
+                )}
               </div>
 
               {user ? (

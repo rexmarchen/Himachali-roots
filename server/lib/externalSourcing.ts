@@ -14,6 +14,7 @@ export interface ExternalPricingInput {
   supplierShippingPaise?: number;
   otherSourcingCostPaise?: number;
   markupPaise?: number;
+  minMarkupPaise?: number;
 }
 
 export interface ExternalPricingBreakdown {
@@ -29,7 +30,8 @@ export function calculateExternalPricing(input: ExternalPricingInput): ExternalP
   const supplierPricePaise = Math.max(0, Math.round(input.supplierPricePaise || 0));
   const supplierShippingPaise = Math.max(0, Math.round(input.supplierShippingPaise || 0));
   const otherSourcingCostPaise = Math.max(0, Math.round(input.otherSourcingCostPaise || 0));
-  const markupPaise = Math.max(EXTERNAL_FIXED_MARKUP_PAISE, Math.round(input.markupPaise ?? EXTERNAL_FIXED_MARKUP_PAISE));
+  const minMarkup = input.minMarkupPaise !== undefined ? Math.max(0, Math.round(input.minMarkupPaise)) : EXTERNAL_FIXED_MARKUP_PAISE;
+  const markupPaise = Math.max(minMarkup, Math.round(input.markupPaise ?? EXTERNAL_FIXED_MARKUP_PAISE));
   const landedCostPaise = supplierPricePaise + supplierShippingPaise + otherSourcingCostPaise;
   return {
     supplierPricePaise,
@@ -104,7 +106,7 @@ export interface ProductSourcingRow {
 
 export function mapSourcingSummary(row: ProductSourcingRow): ProductSourcingSummary {
   const landed = Number(row.landed_cost_paise ?? 0);
-  const markup = Math.max(EXTERNAL_FIXED_MARKUP_PAISE, Number(row.markup_paise ?? EXTERNAL_FIXED_MARKUP_PAISE));
+  const markup = Math.max(0, Number(row.markup_paise ?? EXTERNAL_FIXED_MARKUP_PAISE));
   return {
     productId: row.product_id,
     sourcingChannel: row.sourcing_channel || 'external',
@@ -161,20 +163,28 @@ export function upsertProductSourcing(
   },
 ): ProductSourcingSummary {
   const existing = queryOne<ProductSourcingRow>(db, 'SELECT * FROM product_sourcing WHERE product_id = ?', productId);
+  const productRow = queryOne<{ fulfilment_method: string | null }>(
+    db,
+    'SELECT fulfilment_method FROM products WHERE id = ?',
+    productId,
+  );
+  const isOwnDelivery = productRow?.fulfilment_method === 'OWN_DELIVERY';
   const now = new Date().toISOString();
 
   const supplierPricePaise = input.supplierPricePaise ?? existing?.supplier_price_paise ?? 0;
   const supplierShippingPaise = input.supplierShippingPaise ?? existing?.supplier_shipping_paise ?? 0;
   const otherSourcingCostPaise = input.otherSourcingCostPaise ?? existing?.other_sourcing_cost_paise ?? 0;
+  const minMarkupPaise = isOwnDelivery ? 0 : EXTERNAL_FIXED_MARKUP_PAISE;
   const markupPaise = Math.max(
-    EXTERNAL_FIXED_MARKUP_PAISE,
-    input.markupPaise ?? existing?.markup_paise ?? EXTERNAL_FIXED_MARKUP_PAISE,
+    minMarkupPaise,
+    input.markupPaise ?? existing?.markup_paise ?? (isOwnDelivery ? 5000 : EXTERNAL_FIXED_MARKUP_PAISE),
   );
   const calc = calculateExternalPricing({
     supplierPricePaise,
     supplierShippingPaise,
     otherSourcingCostPaise,
     markupPaise,
+    minMarkupPaise,
   });
 
   const nextPriceVerified =
@@ -273,14 +283,24 @@ export function enforceExternalPriceFloor(
 ): void {
   const sourcing = getProductSourcing(db, productId);
   if (!sourcing || !sourcing.priceFloorLocked) return;
-  const landed = overrideLandedPaise ?? sourcing.landedCostPaise;
+  const prod = queryOne<{ fulfilment_method: string | null }>(
+    db,
+    'SELECT fulfilment_method FROM products WHERE id = ?',
+    productId,
+  );
+  const isOwnDelivery = prod?.fulfilment_method === 'OWN_DELIVERY';
+  const landed = overrideLandedPaise ?? (isOwnDelivery ? sourcing.supplierPricePaise : sourcing.landedCostPaise);
   if (landed <= 0 && !sourcing.priceVerified) return;
-  const minAllowed = landed + Math.max(EXTERNAL_FIXED_MARKUP_PAISE, sourcing.markupPaise);
+  const appliedMarkup = isOwnDelivery
+    ? Math.max(0, sourcing.markupPaise)
+    : Math.max(EXTERNAL_FIXED_MARKUP_PAISE, sourcing.markupPaise);
+  const minAllowed = landed + appliedMarkup;
   if (sellingPricePaise < minAllowed) {
+    const markupRupees = Math.round(appliedMarkup / 100);
     throw badRequest(
-      `Selling price cannot be below total landed sourcing cost + ₹100 markup (minimum ₹${(minAllowed / 100).toFixed(2)}).`,
+      `Selling price cannot be below verified sourcing cost + ₹${markupRupees} markup (minimum ₹${(minAllowed / 100).toFixed(2)}).`,
       {
-        pricePaise: `Must be at least ₹${(minAllowed / 100).toFixed(2)} (landed ₹${(landed / 100).toFixed(2)} + ₹100 markup).`,
+        pricePaise: `Must be at least ₹${(minAllowed / 100).toFixed(2)} (base ₹${(landed / 100).toFixed(2)} + ₹${markupRupees} markup).`,
       },
     );
   }
@@ -293,7 +313,7 @@ export interface ExternalPublishGateResult {
 }
 
 /**
- * Evaluates full verification readiness before an EXTERNAL_SUPPLIER listing can be submitted or published.
+ * Evaluates full verification readiness before an externally sourced / curated listing can be submitted or published.
  */
 export function evaluateExternalProductReadiness(
   db: Db,
@@ -332,20 +352,27 @@ export function evaluateExternalProductReadiness(
 
   const blockers: string[] = [];
   const fieldErrors: Record<string, string> = {};
+  const sourcing = getProductSourcing(db, productId);
+  const isExternalSupplier = product.fulfilment_method === 'EXTERNAL_SUPPLIER';
 
-  if (product.fulfilment_method !== 'EXTERNAL_SUPPLIER') {
+  if (!isExternalSupplier && !sourcing) {
     return { ready: true, blockers, fieldErrors };
   }
 
-  const sourcing = getProductSourcing(db, productId);
-  if (!sourcing || !sourcing.priceVerified || sourcing.landedCostPaise <= 0) {
-    const msg = 'Supplier base price and landed sourcing cost must be verified before publishing.';
+  const isOwnDeliverySourced = product.fulfilment_method === 'OWN_DELIVERY';
+
+  if (!sourcing || !sourcing.priceVerified || (!isOwnDeliverySourced && sourcing.landedCostPaise <= 0) || (isOwnDeliverySourced && sourcing.supplierPricePaise <= 0)) {
+    const msg = 'Supplier base price must be verified before publishing.';
     blockers.push(msg);
     fieldErrors.priceVerified = msg;
   } else {
-    const minRequired = sourcing.landedCostPaise + Math.max(EXTERNAL_FIXED_MARKUP_PAISE, sourcing.markupPaise);
+    const baseCost = isOwnDeliverySourced ? sourcing.supplierPricePaise : sourcing.landedCostPaise;
+    const reqMarkup = isOwnDeliverySourced
+      ? Math.max(0, sourcing.markupPaise)
+      : Math.max(EXTERNAL_FIXED_MARKUP_PAISE, sourcing.markupPaise);
+    const minRequired = baseCost + reqMarkup;
     if (product.price_paise < minRequired) {
-      const msg = `Customer selling price (₹${(product.price_paise / 100).toFixed(2)}) must be at least Total Landed Cost + ₹100 (₹${(minRequired / 100).toFixed(2)}).`;
+      const msg = `Customer selling price (₹${(product.price_paise / 100).toFixed(2)}) must be at least Supplier Cost + ₹${Math.round(reqMarkup / 100)} (₹${(minRequired / 100).toFixed(2)}).`;
       blockers.push(msg);
       fieldErrors.pricePaise = msg;
     }
