@@ -337,7 +337,7 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(secondPass.publishedSkus).toEqual(reviewPass.reviewReadySkus);
     expect(queryAll(db, 'SELECT id FROM products WHERE seller_id = ?', POOKI_SELLER_ID)).toHaveLength(8);
     expect(queryAll(db, 'SELECT id FROM inventory_movements')).toHaveLength(6);
-    expect(queryAll(db, "SELECT id FROM product_images WHERE url LIKE '/images/select/%'")).toHaveLength(17);
+    expect(queryAll(db, "SELECT id FROM product_images WHERE url LIKE '/images/select/%'")).toHaveLength(19);
 
     // Admin panel product list receives private source_url (Meesho links), while public API hides it
     const admin = await login(app, 'admin@test.local');
@@ -413,6 +413,20 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(bySku['DH-SEL-MFL-07']?.supplier_available).toBe(0);
     expect(bySku['DH-SEL-WJK-08']?.status).toBe('draft');
     expect(bySku['DH-SEL-WJK-08']?.supplier_available).toBe(0);
+
+    // Out-of-stock drafts still carry their sourced reference photo so the
+    // catalogue has no image-less products, but stay out of the public feed.
+    const draftImages = queryAll<{ sku: string; url: string }>(
+      db,
+      `SELECT p.sku, pi.url
+         FROM products p JOIN product_images pi ON pi.product_id = p.id
+        WHERE p.sku IN ('DH-SEL-MFL-07', 'DH-SEL-WJK-08')
+        ORDER BY p.sku, pi.sort_order`,
+    );
+    expect(draftImages).toEqual([
+      { sku: 'DH-SEL-MFL-07', url: '/images/select/dh-sel-mfl-07-1.jpg' },
+      { sku: 'DH-SEL-WJK-08', url: '/images/select/dh-sel-wjk-08-1.jpg' },
+    ]);
 
     // Public storefront shows all 6 published items with photos and ZERO Meesho / supplier leaks
     const publicRes = await request(app).get('/api/products?pageSize=48');

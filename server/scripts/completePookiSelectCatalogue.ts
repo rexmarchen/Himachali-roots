@@ -123,7 +123,68 @@ const SELECT_SUPPLIER_GALLERY_MEDIA: Record<string, Array<{ url: string; alt: st
       alt: 'Dear Hills Select patterned wool winter topi border weave close-up',
     },
   ],
+  'DH-SEL-MFL-07': [
+    {
+      url: '/images/select/dh-sel-mfl-07-1.jpg',
+      alt: 'Dear Hills Select Himalayan pattern winter muffler folded with geometric woven border and tassels',
+    },
+  ],
+  'DH-SEL-WJK-08': [
+    {
+      url: '/images/select/dh-sel-wjk-08-1.jpg',
+      alt: "Dear Hills Select heritage trim women's green winter jacket with patterned collar and placket",
+    },
+  ],
 };
+
+/**
+ * Attach the curated supplier gallery for a SKU, replacing only images that were
+ * previously written by this script. Seller-uploaded photos are always preserved.
+ * Returns true when the SKU has an authorized gallery after the call.
+ */
+function syncSupplierGallery(
+  db: Db,
+  productId: string,
+  sku: string,
+  now: string,
+  attachGallery: boolean,
+): boolean {
+  const galleryMedia = SELECT_SUPPLIER_GALLERY_MEDIA[sku];
+  if (!attachGallery || !galleryMedia || galleryMedia.length === 0) return false;
+
+  const existingImgs = queryAll<{ id: string; url: string }>(
+    db,
+    'SELECT id, url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC',
+    productId,
+  );
+  const customUploaded = existingImgs.filter((img) => !img.url.startsWith('/images/select/'));
+  const currentSelectUrls = existingImgs
+    .filter((img) => img.url.startsWith('/images/select/'))
+    .map((img) => img.url);
+  const desiredUrls = galleryMedia.map((m) => m.url);
+  const selectGalleryMatches =
+    currentSelectUrls.length === desiredUrls.length &&
+    currentSelectUrls.every((u, idx) => u === desiredUrls[idx]);
+
+  if (!selectGalleryMatches && customUploaded.length === 0) {
+    execute(db, "DELETE FROM product_images WHERE product_id = ? AND url LIKE '/images/select/%'", productId);
+    galleryMedia.forEach((media, idx) => {
+      execute(
+        db,
+        `INSERT INTO product_images (id, product_id, url, alt, credit, sort_order, created_at)
+         VALUES (?, ?, ?, ?, 'Dear Hills Select Partner Catalogue', ?, ?)`,
+        newId('img_'),
+        productId,
+        media.url,
+        media.alt,
+        idx,
+        now,
+      );
+    });
+  }
+
+  return true;
+}
 
 export type PookiSelectUpdateSpec = VerifiedSelectUpdateSpec | UnavailableSelectUpdateSpec;
 
@@ -525,39 +586,13 @@ export function completePookiSelectCatalogue(
           );
         }
 
-        const galleryMedia = SELECT_SUPPLIER_GALLERY_MEDIA[spec.sku];
-        let hasAuthorizedGallery = false;
-        if (attachStudioImages && galleryMedia && galleryMedia.length > 0) {
-          const existingImgs = queryAll<{ id: string; url: string }>(
-            db,
-            'SELECT id, url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC',
-            existing.id,
-          );
-          const customUploaded = existingImgs.filter((img) => !img.url.startsWith('/images/select/'));
-          const currentSelectUrls = existingImgs.filter((img) => img.url.startsWith('/images/select/')).map((img) => img.url);
-          const desiredUrls = galleryMedia.map((m) => m.url);
-          const selectGalleryMatches =
-            currentSelectUrls.length === desiredUrls.length &&
-            currentSelectUrls.every((u, idx) => u === desiredUrls[idx]);
-
-          if (!selectGalleryMatches && customUploaded.length === 0) {
-            execute(db, "DELETE FROM product_images WHERE product_id = ? AND url LIKE '/images/select/%'", existing.id);
-            galleryMedia.forEach((media, idx) => {
-              execute(
-                db,
-                `INSERT INTO product_images (id, product_id, url, alt, credit, sort_order, created_at)
-                 VALUES (?, ?, ?, ?, 'Dear Hills Select Partner Catalogue', ?, ?)`,
-                newId('img_'),
-                existing.id,
-                media.url,
-                media.alt,
-                idx,
-                now,
-              );
-            });
-          }
-          hasAuthorizedGallery = true;
-        }
+        const hasAuthorizedGallery = syncSupplierGallery(
+          db,
+          existing.id,
+          spec.sku,
+          now,
+          attachStudioImages,
+        );
 
         upsertProductSourcing(db, existing.id, {
           sourcingChannel: 'meesho',
@@ -623,6 +658,13 @@ export function completePookiSelectCatalogue(
           now,
           existing.id,
         );
+        const hasDraftGallery = syncSupplierGallery(
+          db,
+          existing.id,
+          spec.sku,
+          now,
+          attachStudioImages,
+        );
         upsertProductSourcing(db, existing.id, {
           sourcingChannel: 'meesho',
           sourceUrl: spec.sourceUrl,
@@ -631,6 +673,13 @@ export function completePookiSelectCatalogue(
           priceVerified: false,
           supplierAvailable: false,
           availabilityVerified: true,
+          ...(hasDraftGallery
+            ? {
+                imageAuthorizationStatus: 'authorized' as const,
+                imageAuthorizationNote:
+                  'Reference photograph stored locally for the draft listing while the supplier listing is unavailable. Re-verify authorization before publishing.',
+              }
+            : {}),
           internalNotes: spec.internalNotes,
         });
         const readiness = evaluateExternalProductReadiness(db, existing.id);

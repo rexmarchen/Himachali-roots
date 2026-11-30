@@ -242,7 +242,7 @@ const SELLERS: DemoSeller[] = [
     story:
       'Demonstration seller profile. A live listing would explain orchard altitude, drying methods and the grading the grower applies. High-altitude Royal Kinnaur golden apples, thin-shelled Giri walnuts, and Mongra saffron cultivated above 2,700 metres.',
     coverUrl: '/images/maker-orchard.jpg',
-    logoUrl: '/images/product-walnuts.jpg',
+    logoUrl: '/images/product-walnut.jpg',
     verified: true,
     yearsOperating: 29,
     specialities: ['Royal Kinnauri Golden Apples', 'Thin-Shelled Giri Walnuts', 'Super Mongra Saffron (Grade 1)', 'High Altitude Snow Orchards'],

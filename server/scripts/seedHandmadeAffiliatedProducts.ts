@@ -10,7 +10,7 @@
  * Run via: node dist-server/server/scripts/seedHandmadeAffiliatedProducts.js
  */
 import { fileURLToPath } from 'node:url';
-import { execute, openDatabase, queryOne, tx, type Db } from '../db.js';
+import { execute, openDatabase, queryAll, queryOne, tx, type Db } from '../db.js';
 import { env } from '../env.js';
 import { newId, uniqueSlug } from '../lib/ids.js';
 import { upsertProductSourcing } from '../lib/externalSourcing.js';
@@ -385,6 +385,55 @@ function ensureGiftingCategory(db: Db): string {
 
 // ---- Main seeding function ----
 
+/**
+ * Keep the primary product image in sync with the bundled photo. Rows that
+ * still point at the retired SVG artwork are rewritten in place so re-running
+ * the seed heals production without touching seller-uploaded photos.
+ */
+function syncPrimaryImage(
+  db: Db,
+  productId: string,
+  spec: HandmadeSpec,
+  now: string,
+): 'inserted' | 'updated' | 'unchanged' | 'kept-custom' {
+  const images = queryAll<{ id: string; url: string }>(
+    db,
+    'SELECT id, url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC, created_at ASC',
+    productId,
+  );
+  if (images.some((image) => image.url === spec.imageFile)) return 'unchanged';
+
+  const targetBase = spec.imageFile.replace(/\.[^.]+$/, '');
+  const legacy = images.find((image) => image.url.replace(/\.[^.]+$/, '') === targetBase);
+  if (legacy) {
+    execute(db, 'UPDATE product_images SET url = ?, alt = ? WHERE id = ?', spec.imageFile, spec.imageAlt, legacy.id);
+    return 'updated';
+  }
+
+  const primary = images[0];
+  if (primary && primary.url.startsWith('/images/handmade/')) {
+    execute(db, 'UPDATE product_images SET url = ?, alt = ? WHERE id = ?', spec.imageFile, spec.imageAlt, primary.id);
+    return 'updated';
+  }
+
+  if (!primary) {
+    execute(
+      db,
+      `INSERT INTO product_images (id, product_id, url, alt, credit, sort_order, created_at)
+       VALUES (?, ?, ?, ?, ?, 0, ?)`,
+      newId('img_'),
+      productId,
+      spec.imageFile,
+      spec.imageAlt,
+      'Dear Hills / Affiliated Supplier',
+      now,
+    );
+    return 'inserted';
+  }
+
+  return 'kept-custom';
+}
+
 export function seedHandmadeAffiliatedProducts(
   db: Db,
   options: { sellerId?: string } = {},
@@ -393,6 +442,7 @@ export function seedHandmadeAffiliatedProducts(
   createdIds: string[];
   skippedSkus: string[];
   giftingProductIds: string[];
+  imageUpdatedSkus: string[];
 } {
   const targetSellerId = options.sellerId ?? HANDMADE_SELLER_ID;
   const seller = queryOne<{
@@ -441,6 +491,7 @@ export function seedHandmadeAffiliatedProducts(
   const createdIds: string[] = [];
   const skippedSkus: string[] = [];
   const giftingProductIds: string[] = [];
+  const imageUpdatedSkus: string[] = [];
   const now = new Date().toISOString();
 
   // Bouquet and evil eye pot are also added to gifting category (as featured gifts)
@@ -456,6 +507,8 @@ export function seedHandmadeAffiliatedProducts(
 
       if (existing) {
         skippedSkus.push(spec.sku);
+        const imageSync = syncPrimaryImage(db, existing.id, spec, now);
+        if (imageSync === 'updated' || imageSync === 'inserted') imageUpdatedSkus.push(spec.sku);
         // Still collect gifting IDs even if already seeded
         if (giftEligibleSkus.has(spec.sku)) giftingProductIds.push(existing.id);
         continue;
@@ -583,7 +636,7 @@ export function seedHandmadeAffiliatedProducts(
     // (we store them in both via the gifting campaign/banner rather than duplicating)
   });
 
-  return { sellerId: seller.id, createdIds, skippedSkus, giftingProductIds };
+  return { sellerId: seller.id, createdIds, skippedSkus, giftingProductIds, imageUpdatedSkus };
 }
 
 // ---- CLI entrypoint ----
