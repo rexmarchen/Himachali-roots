@@ -108,7 +108,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
       'Country of Origin': 'India',
     },
     stock: 10,
-    imageFile: '/images/handmade/macrame-crossbody-bag.svg',
+    imageFile: '/images/handmade/macrame-crossbody-bag.jpg',
     imageAlt: 'Handmade macrame crossbody bag in natural beige cotton cord for women',
   },
   {
@@ -161,7 +161,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
       'Country of Origin': 'India',
     },
     stock: 10,
-    imageFile: '/images/handmade/crochet-sunflower-pot.svg',
+    imageFile: '/images/handmade/crochet-sunflower-pot.jpg',
     imageAlt: 'Handmade crochet sunflower pot in yellow yarn for home decor',
   },
   {
@@ -220,7 +220,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
       'Country of Origin': 'India',
     },
     stock: 10,
-    imageFile: '/images/handmade/crochet-evil-eye-pot.svg',
+    imageFile: '/images/handmade/crochet-evil-eye-pot.jpg',
     imageAlt: 'Handmade crochet evil eye flower pot in blue and white yarn — 20 cm height',
   },
   {
@@ -275,7 +275,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
       'Country of Origin': 'India',
     },
     stock: 10,
-    imageFile: '/images/handmade/crochet-tulip-pot.svg',
+    imageFile: '/images/handmade/crochet-tulip-pot.jpg',
     imageAlt: 'Handmade crocheted tulip flowers in pot — colourful yarn plant decor',
   },
   {
@@ -334,7 +334,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
       'Country of Origin': 'India',
     },
     stock: 8,
-    imageFile: '/images/handmade/pastel-crochet-bouquet.svg',
+    imageFile: '/images/handmade/pastel-crochet-bouquet.jpg',
     imageAlt: 'Premium handmade pastel crochet flower bouquet in gift box — elegant gifting',
   },
 ];
