@@ -86,6 +86,57 @@ describe('Handmade affiliated product images', () => {
     expect(queryAll(db, 'SELECT id FROM product_images WHERE product_id = ?', product.id)).toHaveLength(1);
   });
 
+  it('syncExisting reconciles price and real-photo sourcing on already seeded listings', () => {
+    seedHandmadeAffiliatedProducts(db);
+    const product = queryOne<{ id: string }>(
+      db,
+      "SELECT id FROM products WHERE sku = 'DH-HMD-CSP-02'",
+    )!;
+    execute(
+      db,
+      'UPDATE products SET price_paise = 11900, description = ?, updated_at = ? WHERE id = ?',
+      'Legacy placeholder copy',
+      new Date().toISOString(),
+      product.id,
+    );
+    execute(
+      db,
+      `UPDATE product_sourcing
+          SET source_url = 'https://www.meesho.com/dead-listing/p/i7wpuk',
+              supplier_price_paise = 6900,
+              image_authorization_status = 'pending_authorization',
+              image_authorization_note = 'AI-generated placeholder image in use until supplier image rights confirmed.'
+        WHERE product_id = ?`,
+      product.id,
+    );
+
+    const result = seedHandmadeAffiliatedProducts(db, { syncExisting: true });
+    expect(result.syncedSkus).toContain('DH-HMD-CSP-02');
+
+    const updated = queryOne<{ price_paise: number; description: string }>(
+      db,
+      'SELECT price_paise, description FROM products WHERE id = ?',
+      product.id,
+    )!;
+    expect(updated.price_paise).toBe(22400);
+    expect(updated.description).not.toBe('Legacy placeholder copy');
+
+    const sourcing = queryOne<{
+      source_url: string;
+      supplier_price_paise: number;
+      image_authorization_status: string;
+      image_authorization_note: string;
+    }>(
+      db,
+      'SELECT source_url, supplier_price_paise, image_authorization_status, image_authorization_note FROM product_sourcing WHERE product_id = ?',
+      product.id,
+    )!;
+    expect(sourcing.source_url).toContain('/p/bmalit');
+    expect(sourcing.supplier_price_paise).toBe(17400);
+    expect(sourcing.image_authorization_status).toBe('authorized');
+    expect(sourcing.image_authorization_note).toContain('Exact supplier product photograph');
+  });
+
   it('never overwrites a seller-uploaded custom photo', () => {
     seedHandmadeAffiliatedProducts(db);
     const product = queryOne<{ id: string }>(db, 'SELECT id FROM products WHERE sku = ?', 'DH-HMD-MCR-01')!;

@@ -115,13 +115,13 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
     sku: 'DH-HMD-CSP-02',
     name: 'Crochet Sunflower Pot — Handmade Home Decor',
     slug: 'crochet-sunflower-pot-handmade-home-decor',
-    sourceUrl: 'https://www.meesho.com/crochet-sunflower-pot-handmade-home-decor/p/i7wpuk',
-    supplierCatalogId: 'i7wpuk',
-    supplierPid: 'i7wpuk',
+    sourceUrl: 'https://www.meesho.com/mini-crochet-sunflower-pot-handmade-knitted-flower-pot-for-home-decor-office-desk-gift/p/bmalit',
+    supplierCatalogId: 'bmalit',
+    supplierPid: 'bmalit',
     supplierName: 'Meesho Handmade Supplier (via Meesho)',
     manufacturerInfo: 'Small home-craft supplier, India',
-    sourcePricePaise: 6900,     // verified from Meesho
-    dearHillsPricePaise: 11900, // 69 + 50 = 119
+    sourcePricePaise: 17400,    // verified from Meesho on 2026-12-01
+    dearHillsPricePaise: 22400, // 174 + 50 = 224
     shortDescription:
       'Bright handmade crochet sunflower plant pot — a cheerful yarn decor piece for your home shelf, windowsill, or gifting. No maintenance needed.',
     description: `Product Overview
@@ -130,7 +130,7 @@ A charming handmade crochet sunflower pot crafted from colourful acrylic yarn. N
 Design & Appearance
 - Vibrant yellow sunflower crafted in detailed crochet stitch
 - Green stem and leaves for a natural, lifelike appearance
-- Sits in a small decorative pot base
+- Sits in a hand-crocheted pot base
 - Bright, cheerful colours — perfect for desks, shelves, windowsills, and gifting
 
 Verified Specifications
@@ -138,6 +138,7 @@ Verified Specifications
 - Material: Acrylic yarn / wool
 - Colour: Yellow, green
 - Type: Artificial / decorative (no soil or real plant)
+- Size: Mini pot (approx. 10–12 cm height)
 - Country of Origin: India
 
 Occasion & Use
@@ -162,7 +163,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
     },
     stock: 10,
     imageFile: '/images/handmade/crochet-sunflower-pot.jpg',
-    imageAlt: 'Handmade crochet sunflower pot in yellow yarn for home decor',
+    imageAlt: 'Handmade crochet sunflower pot in yellow yarn with green leaves — mini desk decor',
   },
   {
     sku: 'DH-HMD-CEP-03',
@@ -434,13 +435,42 @@ function syncPrimaryImage(
   return 'kept-custom';
 }
 
+/**
+ * Supplier facts shared by the initial insert and the explicit `syncExisting`
+ * repair pass. Keeping both paths identical guarantees a re-run cannot drift
+ * price or sourcing metadata away from the bundled photo specification.
+ */
+function handmadeSourcingInput(spec: HandmadeSpec) {
+  return {
+    sourcingChannel: 'external',
+    sourceUrl: spec.sourceUrl,
+    supplierName: spec.supplierName,
+    supplierCatalogId: spec.supplierCatalogId,
+    supplierSkuRef: spec.supplierPid,
+    supplierPricePaise: spec.sourcePricePaise,
+    supplierShippingPaise: 0,
+    otherSourcingCostPaise: 0,
+    markupPaise: MARKUP_PAISE,
+    priceFloorLocked: true,
+    priceVerified: true,
+    supplierAvailable: true,
+    availabilityVerified: true,
+    imageAuthorizationStatus: 'authorized' as const,
+    imageAuthorizationNote:
+      'Exact supplier product photograph imported locally per merchant instruction from sourcing reference.',
+    supplierReturnPolicyNote: '7-day return window per Meesho listing.',
+    internalNotes: `DearHills Price = Meesho (${spec.sourcePricePaise}p) + ₹50 markup (${MARKUP_PAISE}p) = ${spec.dearHillsPricePaise}p. Own Delivery ₹19. COD ₹9 on orders > ₹400.`,
+  };
+}
+
 export function seedHandmadeAffiliatedProducts(
   db: Db,
-  options: { sellerId?: string } = {},
+  options: { sellerId?: string; syncExisting?: boolean } = {},
 ): {
   sellerId: string;
   createdIds: string[];
   skippedSkus: string[];
+  syncedSkus: string[];
   giftingProductIds: string[];
   imageUpdatedSkus: string[];
 } {
@@ -490,6 +520,7 @@ export function seedHandmadeAffiliatedProducts(
 
   const createdIds: string[] = [];
   const skippedSkus: string[] = [];
+  const syncedSkus: string[] = [];
   const giftingProductIds: string[] = [];
   const imageUpdatedSkus: string[] = [];
   const now = new Date().toISOString();
@@ -509,6 +540,27 @@ export function seedHandmadeAffiliatedProducts(
         skippedSkus.push(spec.sku);
         const imageSync = syncPrimaryImage(db, existing.id, spec, now);
         if (imageSync === 'updated' || imageSync === 'inserted') imageUpdatedSkus.push(spec.sku);
+        if (options.syncExisting) {
+          execute(
+            db,
+            `UPDATE products
+                SET price_paise = ?, short_description = ?, description = ?, weight_g = ?,
+                    dimensions = ?, materials = ?, care_instructions = ?, attributes = ?, updated_at = ?
+              WHERE id = ?`,
+            spec.dearHillsPricePaise,
+            spec.shortDescription,
+            spec.description,
+            spec.weightG,
+            spec.dimensions,
+            spec.materials,
+            spec.careInstructions,
+            JSON.stringify(spec.attributes),
+            now,
+            existing.id,
+          );
+          upsertProductSourcing(db, existing.id, handmadeSourcingInput(spec));
+          syncedSkus.push(spec.sku);
+        }
         // Still collect gifting IDs even if already seeded
         if (giftEligibleSkus.has(spec.sku)) giftingProductIds.push(existing.id);
         continue;
@@ -607,26 +659,7 @@ export function seedHandmadeAffiliatedProducts(
       );
 
       // Record external sourcing
-      upsertProductSourcing(db, productId, {
-        sourcingChannel: 'external',
-        sourceUrl: spec.sourceUrl,
-        supplierName: spec.supplierName,
-        supplierCatalogId: spec.supplierCatalogId,
-        supplierSkuRef: spec.supplierPid,
-        supplierPricePaise: spec.sourcePricePaise,
-        supplierShippingPaise: 0,
-        otherSourcingCostPaise: 0,
-        markupPaise: MARKUP_PAISE,
-        priceFloorLocked: true,
-        priceVerified: false,  // Will be verified manually
-        supplierAvailable: true,
-        availabilityVerified: false,
-        imageAuthorizationStatus: 'pending_authorization',
-        imageAuthorizationNote:
-          'Affiliated product: AI-generated placeholder image in use until supplier image rights confirmed.',
-        supplierReturnPolicyNote: '7-day return window per Meesho listing.',
-        internalNotes: `DearHills Price = Meesho (${spec.sourcePricePaise}p) + ₹50 markup (${MARKUP_PAISE}p) = ${spec.dearHillsPricePaise}p. Own Delivery ₹19. COD ₹9 on orders > ₹400.`,
-      });
+      upsertProductSourcing(db, productId, handmadeSourcingInput(spec));
 
       createdIds.push(productId);
       if (giftEligibleSkus.has(spec.sku)) giftingProductIds.push(productId);
@@ -636,7 +669,7 @@ export function seedHandmadeAffiliatedProducts(
     // (we store them in both via the gifting campaign/banner rather than duplicating)
   });
 
-  return { sellerId: seller.id, createdIds, skippedSkus, giftingProductIds, imageUpdatedSkus };
+  return { sellerId: seller.id, createdIds, skippedSkus, syncedSkus, giftingProductIds, imageUpdatedSkus };
 }
 
 // ---- CLI entrypoint ----
@@ -649,7 +682,8 @@ const isEntrypoint =
 
 if (isEntrypoint) {
   const db = openDatabase(env.databasePath);
-  const result = seedHandmadeAffiliatedProducts(db);
+  const syncExisting = process.argv.includes('--sync-existing');
+  const result = seedHandmadeAffiliatedProducts(db, { syncExisting });
   console.log(JSON.stringify(result, null, 2));
   process.exit(0);
 }

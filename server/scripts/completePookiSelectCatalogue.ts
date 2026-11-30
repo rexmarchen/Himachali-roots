@@ -12,6 +12,8 @@ import type { ProductVariant } from '../../shared/types.js';
 interface VerifiedSelectUpdateSpec {
   sku: string;
   available: true;
+  /** Optional customer-facing title correction when a live replacement product differs from the original draft name. */
+  displayName?: string;
   supplierPricePaise: number;
   supplierShippingPaise: number;
   otherSourcingCostPaise: number;
@@ -126,13 +128,13 @@ const SELECT_SUPPLIER_GALLERY_MEDIA: Record<string, Array<{ url: string; alt: st
   'DH-SEL-MFL-07': [
     {
       url: '/images/select/dh-sel-mfl-07-1.jpg',
-      alt: 'Dear Hills Select Himalayan pattern winter muffler folded with geometric woven border and tassels',
+      alt: 'Dear Hills Select cream Kullu handloom wool muffler folded with red and black geometric border and tassels',
     },
   ],
   'DH-SEL-WJK-08': [
     {
       url: '/images/select/dh-sel-wjk-08-1.jpg',
-      alt: "Dear Hills Select heritage trim women's green winter jacket with patterned collar and placket",
+      alt: "Dear Hills Select olive green hooded women's winter jacket with faux fur trim",
     },
   ],
 };
@@ -421,19 +423,97 @@ export const POOKI_VERIFIED_UPDATES: PookiSelectUpdateSpec[] = [
   },
   {
     sku: 'DH-SEL-MFL-07',
-    available: false,
-    supplierCatalogCode: 'ayz345',
-    sourceUrl: 'https://www.meesho.com/kullu-muffler-nack-warm/p/ayz345',
+    available: true,
+    supplierPricePaise: 14400,
+    supplierShippingPaise: 0,
+    otherSourcingCostPaise: 0,
+    weightG: 250,
+    materials: 'Wool (Handloom Woven)',
+    dimensions: 'Free Size (Length 2 m)',
+    careInstructions: 'Gentle cold hand wash separately; dry flat in shade.',
+    shortDescription:
+      'Cream Kullu handloom wool muffler finished with a red and black geometric border and tasselled ends for everyday winter warmth.',
+    description:
+      'Part of the Dear Hills Select winter accessories edit, this cream handloom muffler is woven in wool with a traditional Kullu geometric border in red and black. The 2-metre free-size length wraps comfortably around the neck under jackets and sweaters, and the tasselled ends add a classic handloom finish. Dispatched on order in neutral Dear Hills packaging with tracked delivery and 7-day return support.',
+    originPlace: 'Kullu, Himachal Pradesh',
+    region: 'Kullu Valley',
+    regionSlug: 'kullu',
+    internalSupplierName: 'Kullu Handloom Supplier',
+    supplierCatalogCode: 'j2njj2',
+    sourceUrl:
+      'https://www.meesho.com/kullu-handloom-pure-woollen-muffler-for-men-women-authentic-himachali-ethnic-geometric-winter-neck-scarf-soft-warm-unisex-stole-wrap-for-winters-traditional-kulluvi-handwoven-gift-item/p/j2njj2',
+    variants: [
+      {
+        id: 'var-cream-freesize',
+        label: 'Cream · Free Size',
+        color: 'Cream',
+        size: 'Free Size',
+        material: 'Wool',
+        priceDeltaPaise: 0,
+        available: true,
+      },
+    ],
+    targetStockQty: 10,
+    returnWindowDays: 7,
+    supplierReturnPolicyNote: 'Meesho shows 7-day Returns; Kullu handloom supplier.',
     internalNotes:
-      'Checked 2026-11-28 via Chrome session: Meesho listing returned "This product is out of stock" (HTTP 410). No price, specs, or images available; kept in draft.',
+      'Re-sourced 2026-12-01 from the live Meesho catalogue: in stock at ₹144, Free Size 2 m, Wool handloom. Selling price ₹244 (₹144 + ₹100 fixed markup). Exact supplier photo imported locally.',
   },
   {
     sku: 'DH-SEL-WJK-08',
-    available: false,
-    supplierCatalogCode: 'ajfzza',
-    sourceUrl: 'https://www.meesho.com/himachali-woolen-women-jacket/p/ajfzza',
+    available: true,
+    displayName: "Dear Hills Select Hooded Women's Winter Jacket",
+    supplierPricePaise: 71400,
+    supplierShippingPaise: 0,
+    otherSourcingCostPaise: 0,
+    weightG: 700,
+    materials: 'Wool (Hooded Winter Jacket with Faux Fur Trim)',
+    dimensions: 'Sizes M / L / XL',
+    careInstructions: 'Dry clean or gentle cold hand wash separately; dry flat in shade.',
+    shortDescription:
+      "Warm hooded women's winter jacket in deep green wool with a soft faux-fur trimmed hood and button-and-zip front.",
+    description:
+      "Selected for the Dear Hills Select women's winter clothing line, this deep green hooded jacket is made in wool with a soft faux-fur trim around the hood, a button-and-zip front and practical side pockets. Available in M, L and XL, it layers easily over everyday winter outfits for valley mornings, campus wear and travel. Dispatched on order in neutral Dear Hills packaging with tracked delivery and 7-day return support.",
+    originPlace: 'India',
+    region: null,
+    regionSlug: null,
+    internalSupplierName: 'Meesho Winterwear Supplier',
+    supplierCatalogCode: 'ghbuk0',
+    sourceUrl: 'https://www.meesho.com/women-jacket-button-green/p/ghbuk0',
+    variants: [
+      {
+        id: 'var-green-m',
+        label: 'Green · M',
+        color: 'Green',
+        size: 'M',
+        material: 'Wool',
+        priceDeltaPaise: 0,
+        available: true,
+      },
+      {
+        id: 'var-green-l',
+        label: 'Green · L',
+        color: 'Green',
+        size: 'L',
+        material: 'Wool',
+        priceDeltaPaise: 0,
+        available: true,
+      },
+      {
+        id: 'var-green-xl',
+        label: 'Green · XL',
+        color: 'Green',
+        size: 'XL',
+        material: 'Wool',
+        priceDeltaPaise: 0,
+        available: true,
+      },
+    ],
+    targetStockQty: 10,
+    returnWindowDays: 7,
+    supplierReturnPolicyNote: 'Meesho shows 7-day Returns; verified winterwear supplier.',
     internalNotes:
-      'Checked 2026-11-28 via Chrome session: Meesho listing returned "This product is out of stock" (HTTP 410). No price, sizes, specs, or images available; kept in draft.',
+      'Re-sourced 2026-12-01 from the live Meesho catalogue: in stock at ₹714, Wool, sizes M / L / XL. Selling price ₹814 (₹714 + ₹100 fixed markup). Exact supplier photo imported locally.',
   },
 ];
 
@@ -452,6 +532,8 @@ export interface CompletePookiOptions {
   publishVerified?: boolean;
   /** Only reconcile catalogue images; never touch stock, status, pricing or sourcing. */
   imagesOnly?: boolean;
+  /** Restrict the pass to specific SKUs so production fixes stay scoped. */
+  onlySkus?: string[];
 }
 
 /**
@@ -478,6 +560,7 @@ export function completePookiSelectCatalogue(
 
   const attachStudioImages = options.attachStudioImages ?? true;
   const publishVerified = options.publishVerified ?? true;
+  const onlySkus = options.onlySkus ? new Set(options.onlySkus) : null;
   const now = new Date().toISOString();
   const reviewReadySkus: string[] = [];
   const publishedSkus: string[] = [];
@@ -487,6 +570,7 @@ export function completePookiSelectCatalogue(
 
   tx(db, () => {
     for (const spec of POOKI_VERIFIED_UPDATES) {
+      if (onlySkus && !onlySkus.has(spec.sku)) continue;
       const existing = queryOne<{ id: string; status: string; submitted_at: string | null }>(
         db,
         'SELECT id, status, submitted_at FROM products WHERE seller_id = ? AND sku = ?',
@@ -525,6 +609,7 @@ export function completePookiSelectCatalogue(
           `UPDATE products
               SET short_description = ?,
                   description = ?,
+                  name = COALESCE(?, name),
                   price_paise = ?,
                   weight_g = ?,
                   dimensions = ?,
@@ -551,6 +636,7 @@ export function completePookiSelectCatalogue(
             WHERE id = ? AND seller_id = ?`,
           spec.shortDescription,
           spec.description,
+          spec.displayName ?? null,
           pricing.recommendedSellingPricePaise,
           spec.weightG,
           spec.dimensions,
@@ -711,11 +797,20 @@ if (isCliRun) {
   const db = openDatabase(env.databasePath);
   const reviewOnly = process.argv.includes('--review-only');
   const imagesOnly = process.argv.includes('--images-only');
+  const skusArg = process.argv.find((arg) => arg.startsWith('--skus='));
+  const onlySkus = skusArg
+    ? skusArg
+        .slice('--skus='.length)
+        .split(',')
+        .map((sku) => sku.trim())
+        .filter(Boolean)
+    : undefined;
   try {
     const result = completePookiSelectCatalogue(db, {
       attachStudioImages: !reviewOnly,
       publishVerified: !reviewOnly,
       imagesOnly,
+      onlySkus,
     });
     console.log(JSON.stringify({ ok: true, imagesOnly, ...result }, null, 2));
   } finally {

@@ -236,7 +236,7 @@ describe('removeDemoProducts cleanup script & storefront behavior', () => {
     expect(result.preservedOrderItemCount).toBe(1);
     expect(result.hiddenDemoSellerIds).toHaveLength(5);
     expect(result.remainingProductsTotal).toBe(9);
-    expect(result.remainingApprovedProducts).toBe(7);
+    expect(result.remainingApprovedProducts).toBe(9);
     expect(result.remainingDemoFlagProducts).toBe(0);
 
     // Foreign key check must be completely clean
@@ -266,13 +266,13 @@ describe('removeDemoProducts cleanup script & storefront behavior', () => {
     // 4. Verify live HTTP APIs reflect zero demo products & zero demo makers while historical order loads cleanly
     const homeRes = await request(app).get('/api/home');
     expect(homeRes.status).toBe(200);
-    expect(homeRes.body.counts.products).toBe(7);
+    expect(homeRes.body.counts.products).toBe(9);
     expect(homeRes.body.counts.sellers).toBe(1);
     expect(homeRes.body.campaign).toBeNull();
 
     const shopRes = await request(app).get('/api/products?pageSize=48');
     expect(shopRes.status).toBe(200);
-    expect(shopRes.body.total).toBe(7);
+    expect(shopRes.body.total).toBe(9);
     expect(shopRes.body.items.some((item: { isDemo: boolean }) => item.isDemo)).toBe(false);
     expect(shopRes.body.items.some((item: { slug: string }) => item.slug === 'fresh-banana')).toBe(false);
 

@@ -298,7 +298,7 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(calls).toHaveLength(0);
   });
 
-  it('TEST 6: completes existing 6 verified in-stock Pooki listings into review and publishes them cleanly with brand-owned photos, ₹100 markup & zero Shiprocket while keeping 2 HTTP 410 items in draft', async () => {
+  it('TEST 6: completes all 8 verified in-stock Pooki listings into review and publishes them cleanly with real supplier photos, ₹100 markup & zero Shiprocket', async () => {
     const calls: string[] = [];
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
       calls.push(String(input));
@@ -317,6 +317,8 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
       'DH-SEL-HMC-04',
       'DH-SEL-GMK-05',
       'DH-SEL-PHT-06',
+      'DH-SEL-MFL-07',
+      'DH-SEL-WJK-08',
     ]);
     expect(reviewPass.publishedSkus).toHaveLength(0);
     for (const sku of reviewPass.reviewReadySkus) {
@@ -331,12 +333,12 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     // Stage B: attaching authorized Dear Hills studio photos passes 100% readiness and publishes live (idempotent on re-run)
     const publishedPass = completePookiSelectCatalogue(db, { attachStudioImages: true, publishVerified: true });
     expect(publishedPass.publishedSkus).toEqual(reviewPass.reviewReadySkus);
-    expect(publishedPass.outOfStockDraftSkus).toEqual(['DH-SEL-MFL-07', 'DH-SEL-WJK-08']);
+    expect(publishedPass.outOfStockDraftSkus).toEqual([]);
 
     const secondPass = completePookiSelectCatalogue(db, { attachStudioImages: true, publishVerified: true });
     expect(secondPass.publishedSkus).toEqual(reviewPass.reviewReadySkus);
     expect(queryAll(db, 'SELECT id FROM products WHERE seller_id = ?', POOKI_SELLER_ID)).toHaveLength(8);
-    expect(queryAll(db, 'SELECT id FROM inventory_movements')).toHaveLength(6);
+    expect(queryAll(db, 'SELECT id FROM inventory_movements')).toHaveLength(8);
     expect(queryAll(db, "SELECT id FROM product_images WHERE url LIKE '/images/select/%'")).toHaveLength(19);
 
     // Admin panel product list receives private source_url (Meesho links), while public API hides it
@@ -401,6 +403,8 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(bySku['DH-SEL-HMC-04']?.price_paise).toBe(28600);
     expect(bySku['DH-SEL-GMK-05']?.price_paise).toBe(61900);
     expect(bySku['DH-SEL-PHT-06']?.price_paise).toBe(27400);
+    expect(bySku['DH-SEL-MFL-07']?.price_paise).toBe(24400);
+    expect(bySku['DH-SEL-WJK-08']?.price_paise).toBe(81400);
     for (const sku of publishedPass.publishedSkus) {
       expect(bySku[sku]?.status).toBe('approved');
       expect(bySku[sku]?.price_paise).toBe((bySku[sku]?.landed_cost_paise ?? 0) + 10000);
@@ -409,31 +413,42 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
       expect(bySku[sku]?.supplier_available).toBe(1);
       expect(bySku[sku]?.fulfilment_method).toBe('EXTERNAL_SUPPLIER');
     }
-    expect(bySku['DH-SEL-MFL-07']?.status).toBe('draft');
-    expect(bySku['DH-SEL-MFL-07']?.supplier_available).toBe(0);
-    expect(bySku['DH-SEL-WJK-08']?.status).toBe('draft');
-    expect(bySku['DH-SEL-WJK-08']?.supplier_available).toBe(0);
+    expect(bySku['DH-SEL-MFL-07']?.status).toBe('approved');
+    expect(bySku['DH-SEL-WJK-08']?.status).toBe('approved');
 
-    // Out-of-stock drafts still carry their sourced reference photo so the
-    // catalogue has no image-less products, but stay out of the public feed.
-    const draftImages = queryAll<{ sku: string; url: string }>(
+    // Both re-sourced listings point at live supplier products and carry real photos.
+    const reSourced = queryAll<{
+      sku: string;
+      url: string;
+      alt: string | null;
+      source_url: string;
+      image_authorization_status: string;
+    }>(
       db,
-      `SELECT p.sku, pi.url
-         FROM products p JOIN product_images pi ON pi.product_id = p.id
+      `SELECT p.sku, pi.url, pi.alt, ps.source_url, ps.image_authorization_status
+         FROM products p
+         JOIN product_images pi ON pi.product_id = p.id
+         JOIN product_sourcing ps ON ps.product_id = p.id
         WHERE p.sku IN ('DH-SEL-MFL-07', 'DH-SEL-WJK-08')
         ORDER BY p.sku, pi.sort_order`,
     );
-    expect(draftImages).toEqual([
-      { sku: 'DH-SEL-MFL-07', url: '/images/select/dh-sel-mfl-07-1.jpg' },
-      { sku: 'DH-SEL-WJK-08', url: '/images/select/dh-sel-wjk-08-1.jpg' },
-    ]);
+    expect(reSourced.map((row) => row.sku)).toEqual(['DH-SEL-MFL-07', 'DH-SEL-WJK-08']);
+    expect(reSourced[0]?.url).toBe('/images/select/dh-sel-mfl-07-1.jpg');
+    expect(reSourced[0]?.source_url).toContain('/p/j2njj2');
+    expect(reSourced[0]?.alt).toContain('Kullu');
+    expect(reSourced[1]?.url).toBe('/images/select/dh-sel-wjk-08-1.jpg');
+    expect(reSourced[1]?.source_url).toContain('/p/ghbuk0');
+    expect(reSourced[1]?.alt).toContain('hooded');
+    for (const row of reSourced) {
+      expect(row.image_authorization_status).toBe('authorized');
+    }
 
     // Public storefront shows all 6 published items with photos and ZERO Meesho / supplier leaks
     const publicRes = await request(app).get('/api/products?pageSize=48');
     const publishedItems = (publicRes.body.items as Array<{ slug: string; imageUrl: string | null; isSelectCurated: boolean }>).filter(
       (item) => item.slug.includes('dear-hills-select'),
     );
-    expect(publishedItems).toHaveLength(6);
+    expect(publishedItems).toHaveLength(8);
     expect(publishedItems.every((i) => Boolean(i.imageUrl?.startsWith('/images/select/')))).toBe(true);
     expect(publishedItems.every((i) => i.isSelectCurated)).toBe(true);
     expect(JSON.stringify(publicRes.body).toLowerCase()).not.toContain('meesho');
@@ -446,7 +461,41 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(calls).toHaveLength(0);
   });
 
-  it('images-only mode restores draft photos without changing stock, status or pricing', async () => {
+  it('onlySkus scopes production repair passes to the re-sourced listings', async () => {
+    seedPookiSelectCatalogue(db, { createExtraCategories: true });
+
+    const before = queryAll<{ sku: string; status: string; price_paise: number }>(
+      db,
+      'SELECT sku, status, price_paise FROM products WHERE seller_id = ? ORDER BY sku',
+      POOKI_SELLER_ID,
+    );
+
+    const result = completePookiSelectCatalogue(db, {
+      attachStudioImages: true,
+      publishVerified: true,
+      onlySkus: ['DH-SEL-MFL-07'],
+    });
+
+    expect(result.publishedSkus).toEqual(['DH-SEL-MFL-07']);
+    expect(result.missingSkus).toHaveLength(0);
+
+    const after = queryAll<{ sku: string; status: string; price_paise: number }>(
+      db,
+      'SELECT sku, status, price_paise FROM products WHERE seller_id = ? ORDER BY sku',
+      POOKI_SELLER_ID,
+    );
+    for (const row of before) {
+      const updated = after.find((candidate) => candidate.sku === row.sku)!;
+      if (row.sku === 'DH-SEL-MFL-07') {
+        expect(updated.price_paise).toBe(24400);
+        expect(updated.status).toBe('approved');
+      } else {
+        expect(updated).toEqual(row);
+      }
+    }
+  });
+
+  it('images-only mode restores supplier photos without changing stock, status or pricing', async () => {
     seedPookiSelectCatalogue(db, { createExtraCategories: true });
     completePookiSelectCatalogue(db, { attachStudioImages: true, publishVerified: true });
 
