@@ -1,8 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-  <rect width="600" height="600" fill="#FCBF49" opacity="0.15"/>
-  <rect x="1" y="1" width="598" height="598" fill="none" stroke="#FCBF49" stroke-width="2" rx="4"/>
-  <text x="300" y="260" font-size="140" text-anchor="middle" dominant-baseline="middle">🌻</text>
-  <text x="300" y="380" font-size="22" text-anchor="middle" fill="#444" font-family="Georgia,serif">Crochet Sunflower Pot</text>
-  <text x="300" y="420" font-size="14" text-anchor="middle" fill="#888" font-family="Arial,sans-serif">Dear Hills — Affiliated Product</text>
-  <text x="300" y="445" font-size="11" text-anchor="middle" fill="#bbb" font-family="Arial,sans-serif">Image placeholder — real photo coming soon</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="100%" stop-color="#FBF2D5"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D98A6C"/>
+      <stop offset="100%" stop-color="#B86446"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="295" r="205" fill="#FDE68A" opacity="0.35"/>
+  <!-- Stem & leaves -->
+  <path d="M300,260 Q292,330 300,385" fill="none" stroke="#4D7C0F" stroke-width="14" stroke-linecap="round"/>
+  <path d="M298,335 Q235,305 215,335 Q245,375 298,350 Z" fill="#65A30D" stroke="#3F6212" stroke-width="3"/>
+  <path d="M302,320 Q365,290 385,320 Q355,360 302,335 Z" fill="#65A30D" stroke="#3F6212" stroke-width="3"/>
+  <!-- Crochet Sunflower petals -->
+  <g transform="translate(300,210)">
+    <g fill="#FBBF24" stroke="#D97706" stroke-width="2.5">
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(30)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(150)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(210)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(300)"/>
+      <ellipse cx="0" cy="-78" rx="18" ry="42" transform="rotate(330)"/>
+    </g>
+    <!-- Crochet brown center with stitched texture -->
+    <circle cx="0" cy="0" r="46" fill="#78350F" stroke="#451A03" stroke-width="3"/>
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#92400E" stroke-width="3" stroke-dasharray="5 5"/>
+    <circle cx="0" cy="0" r="18" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="4 4"/>
+  </g>
+  <!-- Pot -->
+  <ellipse cx="300" cy="382" rx="74" ry="14" fill="#5C3A21"/>
+  <path d="M225,382 L245,495 Q300,512 355,495 L375,382 Z" fill="url(#pot)" stroke="#9A4C32" stroke-width="3"/>
+  <rect x="218" y="375" width="164" height="22" rx="8" fill="#E29578" stroke="#9A4C32" stroke-width="2.5"/>
+  <path d="M242,430 Q300,445 358,430" fill="none" stroke="#F8D8C8" stroke-width="3" stroke-dasharray="6 6"/>
+  <text x="300" y="555" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#5A4632" letter-spacing="1">CROCHET SUNFLOWER POT</text>
 </svg>

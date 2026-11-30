@@ -133,6 +133,13 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+export const CURATED_GIFT_SKUS = [
+  'DH-HMD-CFB-05',
+  'DH-HMD-CEP-03',
+  'DH-HMD-CTP-04',
+  'DH-HMD-CSP-02',
+] as const;
+
 export function categoryIdsFor(db: Db, slug: string): string[] {
   const category = queryOne<{ id: string }>(db, 'SELECT id FROM categories WHERE slug = ? AND is_active = 1', slug);
   if (!category) return [];
@@ -160,8 +167,15 @@ export function listProducts(db: Db, query: ProductQuery): Paged<ProductSummary>
     if (ids.length === 0) {
       return { items: [], page, pageSize, total: 0, totalPages: 0 };
     }
-    conditions.push(`p.category_id IN (${ids.map(() => '?').join(',')})`);
-    params.push(...ids);
+    const catPlaceholders = ids.map(() => '?').join(',');
+    if (query.category === 'gifting') {
+      const giftPlaceholders = CURATED_GIFT_SKUS.map(() => '?').join(',');
+      conditions.push(`(p.category_id IN (${catPlaceholders}) OR p.sku IN (${giftPlaceholders}))`);
+      params.push(...ids, ...CURATED_GIFT_SKUS);
+    } else {
+      conditions.push(`p.category_id IN (${catPlaceholders})`);
+      params.push(...ids);
+    }
   }
   if (query.seller) {
     conditions.push('s.slug = ?');

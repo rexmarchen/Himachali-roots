@@ -64,7 +64,7 @@ export function publicRouter(db: Db): Router {
         ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 4 })
         : { items: [] };
 
-    const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 4, sort: 'newest' });
+    const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 8, sort: 'newest' });
     const bestsellers = listBestsellerProducts(db, 90, 4);
 
     const reviews = queryAll<{

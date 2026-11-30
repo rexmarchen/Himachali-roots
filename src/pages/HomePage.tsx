@@ -769,81 +769,90 @@ function MountainInterludeSection() {
   );
 }
 
-/* Section F: Gifting & Curated Edits */
+/* Section F: Gifting & Curated Gift Banner */
 function GiftingSection({ gifting, content }: { gifting: ProductSummary[]; content: SiteContent['homepage'] }) {
   if (!gifting.length) return null;
+  const picks = gifting.slice(0, 4);
   return (
-    <section className="mx-3 my-3 rounded-2xl border border-amber-200/80 mobile-deals-gradient p-4 md:mx-0 md:my-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-none md:bg-[#efe7d9] md:py-20 lg:py-24">
+    <section
+      aria-label="Curated Gift Banner"
+      className="mx-3 my-3 overflow-hidden rounded-2xl border border-amber-200/80 mobile-deals-gradient p-4 md:mx-0 md:my-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-none md:bg-gradient-to-br md:from-[#f3eadb] md:via-[#efe7d9] md:to-[#e9dec9] md:py-16 lg:py-20"
+    >
       <div className="mx-auto max-w-[88rem] md:px-8 lg:px-10 xl:px-12">
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div>
+        <div className="flex flex-col gap-4 rounded-xl border border-amber-900/10 bg-white/55 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
             <p className="eyebrow flex items-center gap-2">
               <span className="h-px w-6 bg-terra" aria-hidden />
-              Curated Gift Sets
+              Curated Gift Banner · Selective Picks
             </p>
-            <h2 className="mt-3 font-serif text-2xl sm:text-4xl text-forest">{content.gifting.title}</h2>
-            <p className="mt-3 text-[14px] sm:text-[15px] leading-relaxed text-ink/75">{content.gifting.body}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <LinkButton
-                to={`/categories/${encodeURIComponent(content.gifting.categorySlug)}`}
-                variant="secondary"
-                size="md"
-              >
-                See All Gift Boxes
-              </LinkButton>
-              <Link to="/contact" className="text-xs uppercase tracking-wider text-forest font-semibold hover:text-terra">
-                Custom corporate gifts →
-              </Link>
-            </div>
+            <h2 className="mt-2.5 font-serif text-2xl sm:text-4xl text-forest">{content.gifting.title}</h2>
+            <p className="mt-2.5 text-[14px] sm:text-[15px] leading-relaxed text-ink/75">
+              {content.gifting.body} Selective gift-ready crochet bouquets, keepsake flower pots, and festive hampers crafted to last without wilting.
+            </p>
           </div>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <LinkButton
+              to={`/categories/${encodeURIComponent(content.gifting.categorySlug || 'gifting')}`}
+              variant="secondary"
+              size="md"
+            >
+              Shop Selective Gifts
+            </LinkButton>
+            <Link to="/contact" className="text-xs uppercase tracking-wider text-forest font-semibold hover:text-terra">
+              Bulk &amp; corporate gifts →
+            </Link>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:gap-6 sm:grid-cols-3">
-            {gifting.slice(0, 4).map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 sm:gap-5">
+          {picks.map((item) => (
+            <ProductCard key={item.id} product={item} showAddToCart />
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* Section H: Handmade Crafts & Handicrafts */
+/* Section H: Handmade Products & Crafts */
 function HandmadeSection({ products }: { products: ProductSummary[] }) {
   if (!products.length) return null;
   return (
-    <section className="mx-3 my-3 rounded-2xl border border-purple-100 bg-purple-50/40 p-4 md:mx-0 md:my-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-gradient-to-br md:from-violet-50 md:to-fuchsia-50/60 md:py-20">
+    <section
+      aria-label="Handmade Products"
+      className="mx-3 my-3 rounded-2xl border border-purple-200/70 bg-purple-50/40 p-4 md:mx-0 md:my-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-gradient-to-br md:from-violet-50/80 md:to-fuchsia-50/50 md:py-16 lg:py-20"
+    >
       <div className="mx-auto max-w-[88rem] md:px-8 lg:px-10 xl:px-12">
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div>
-            <p className="eyebrow flex items-center gap-2">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="eyebrow flex items-center gap-2 text-purple-800">
               <span className="h-px w-6 bg-purple-400" aria-hidden />
-              Handmade with Heart
+              Handmade Collection
             </p>
-            <h2 className="mt-3 font-serif text-2xl sm:text-4xl text-purple-900">
-              Artisan Crafts &amp; Handmade Decor
+            <h2 className="mt-2 font-serif text-2xl sm:text-4xl text-purple-950">
+              Handmade Crochet &amp; Macrame Products
             </h2>
-            <p className="mt-3 text-[14px] sm:text-[15px] leading-relaxed text-ink/75">
-              Carefully handcrafted home décor, crochet flowers, macrame bags and gifting pieces by skilled artisans across India. Each piece is made by hand — no two are exactly alike.
+            <p className="mt-2.5 text-[14px] sm:text-[15px] leading-relaxed text-ink/75">
+              Handcrafted yarn flower pots, gift bouquets, and macrame bags curated via our affiliated artisan network. Flat ₹19 delivery across India and COD available on orders over ₹400.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <LinkButton
-                to="/categories/crafts-and-handicrafts"
-                variant="secondary"
-                size="md"
-              >
-                Shop Handmade
-              </LinkButton>
-              <Link to="/categories/gifting" className="text-xs uppercase tracking-wider text-purple-700 font-semibold hover:text-purple-900">
-                View Gift Sets →
-              </Link>
-            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:gap-6 sm:grid-cols-3">
-            {products.slice(0, 4).map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <LinkButton
+              to="/categories/crafts-and-handicrafts"
+              variant="secondary"
+              size="md"
+            >
+              View All Handmade ({products.length})
+            </LinkButton>
+            <Link to="/categories/gifting" className="text-xs uppercase tracking-wider text-purple-800 font-semibold hover:text-purple-950">
+              Shop Gift Picks →
+            </Link>
           </div>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-5">
+          {products.map((item) => (
+            <ProductCard key={item.id} product={item} showAddToCart />
+          ))}
         </div>
       </div>
     </section>
@@ -1697,6 +1706,7 @@ export function HomePage() {
     for (const p of homeData.featured) map.set(p.id, p);
     for (const p of homeData.newArrivals) map.set(p.id, p);
     for (const p of homeData.gifting) map.set(p.id, p);
+    for (const p of homeData.handmade ?? []) map.set(p.id, p);
     return Array.from(map.values());
   }, [homeData]);
 

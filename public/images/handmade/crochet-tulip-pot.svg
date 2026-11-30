@@ -1,8 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-  <rect width="600" height="600" fill="#E76F9D" opacity="0.15"/>
-  <rect x="1" y="1" width="598" height="598" fill="none" stroke="#E76F9D" stroke-width="2" rx="4"/>
-  <text x="300" y="260" font-size="140" text-anchor="middle" dominant-baseline="middle">🌷</text>
-  <text x="300" y="380" font-size="22" text-anchor="middle" fill="#444" font-family="Georgia,serif">Crochet Tulip Plant</text>
-  <text x="300" y="420" font-size="14" text-anchor="middle" fill="#888" font-family="Arial,sans-serif">Dear Hills — Affiliated Product</text>
-  <text x="300" y="445" font-size="11" text-anchor="middle" fill="#bbb" font-family="Arial,sans-serif">Image placeholder — real photo coming soon</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF5F8"/>
+      <stop offset="100%" stop-color="#FCE4EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="295" r="205" fill="#FBCFE8" opacity="0.4"/>
+  <!-- Tulip stems and long leaves -->
+  <path d="M295,380 Q255,295 235,215" fill="none" stroke="#15803D" stroke-width="11" stroke-linecap="round"/>
+  <path d="M300,380 L300,185" fill="none" stroke="#166534" stroke-width="12" stroke-linecap="round"/>
+  <path d="M305,380 Q345,295 365,215" fill="none" stroke="#15803D" stroke-width="11" stroke-linecap="round"/>
+  <path d="M292,375 Q210,320 205,255 Q245,305 292,355 Z" fill="#22C55E" stroke="#15803D" stroke-width="2.5"/>
+  <path d="M308,375 Q390,320 395,255 Q355,305 308,355 Z" fill="#22C55E" stroke="#15803D" stroke-width="2.5"/>
+  <!-- Left Pink Tulip -->
+  <g transform="translate(232,195) rotate(-14)">
+    <path d="M-28,-25 C-28,25 28,25 28,-25 C15,-8 8,-25 0,-36 C-8,-25 -15,-8 -28,-25 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
+    <path d="M-12,-28 C-12,18 12,18 12,-28 C5,-12 -5,-12 -12,-28 Z" fill="#FB7185"/>
+  </g>
+  <!-- Center Coral/Red Tulip -->
+  <g transform="translate(300,165)">
+    <path d="M-32,-30 C-32,30 32,30 32,-30 C16,-10 9,-28 0,-42 C-9,-28 -16,-10 -32,-30 Z" fill="#E11D48" stroke="#9F1239" stroke-width="2.5"/>
+    <path d="M-14,-32 C-14,22 14,22 14,-32 C6,-14 -6,-14 -14,-32 Z" fill="#FB7185"/>
+  </g>
+  <!-- Right Peach/Yellow Tulip -->
+  <g transform="translate(368,195) rotate(14)">
+    <path d="M-28,-25 C-28,25 28,25 28,-25 C15,-8 8,-25 0,-36 C-8,-25 -15,-8 -28,-25 Z" fill="#FBBF24" stroke="#D97706" stroke-width="2.5"/>
+    <path d="M-12,-28 C-12,18 12,18 12,-28 C5,-12 -5,-12 -12,-28 Z" fill="#FDE68A"/>
+  </g>
+  <!-- Pot -->
+  <ellipse cx="300" cy="380" rx="76" ry="14" fill="#6D4C41"/>
+  <path d="M224,380 L246,495 Q300,512 354,495 L376,380 Z" fill="#F5E6D3" stroke="#C4A484" stroke-width="3"/>
+  <rect x="216" y="372" width="168" height="22" rx="9" fill="#E8D2B8" stroke="#C4A484" stroke-width="2.5"/>
+  <path d="M242,435 Q300,450 358,435" fill="none" stroke="#F472B6" stroke-width="4" stroke-dasharray="6 6"/>
+  <text x="300" y="555" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#831843" letter-spacing="1">CROCHET TULIP PLANT POT</text>
 </svg>

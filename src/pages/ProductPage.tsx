@@ -1258,7 +1258,22 @@ export function ProductPage() {
                   {product.categoryName}
                 </span>
               </div>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-ink/85">{product.description}</p>
+              {(() => {
+                const raw = product.description ?? '';
+                const markerMatch = raw.match(/\n{2,}(?=(?:⚠\s*Affiliated Product|This product is affiliated))/i);
+                const mainDesc = markerMatch ? raw.slice(0, markerMatch.index).trimEnd() : raw;
+                const affiliatedNote = markerMatch ? raw.slice((markerMatch.index ?? 0)).trim() : '';
+                return (
+                  <>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-ink/85">{mainDesc}</p>
+                    {affiliatedNote ? (
+                      <p className="mt-3 border-t border-line/60 pt-2.5 whitespace-pre-line text-[10px] leading-snug text-muted/75">
+                        {affiliatedNote}
+                      </p>
+                    ) : null}
+                  </>
+                );
+              })()}
 
               {attributeEntries.length ? (
                 <div className="border-t border-line pt-5">

@@ -92,8 +92,7 @@ Great for beach trips, weekend markets, college, festivals, and casual outings. 
 Care Instructions
 Spot clean with mild soap and damp cloth. Avoid soaking. Air dry in shade to preserve the natural cord texture.
 
-⚠ Affiliated Product
-This product is sourced and fulfilled via our affiliated supplier network. It is not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Final product may have minor variations from the image shown — as is standard for handmade items.`,
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Final product may have minor variations from the image shown — as is standard for handmade items.`,
     unit: 'piece',
     weightG: 150,
     dimensions: 'Approx. 9.7 inches (H)',
@@ -147,8 +146,7 @@ Gift it as a birthday, housewarming, or festive present. Doubles as desk décor,
 Care Instructions
 Dust gently with a soft dry cloth. Keep away from direct water. Store in a dry cool place.
 
-⚠ Affiliated Product
-This product is sourced and fulfilled via our affiliated supplier network. It is not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, minor colour/size variations are normal.`,
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, minor colour/size variations are normal.`,
     unit: 'piece',
     weightG: 100,
     dimensions: 'Small pot size — approx. 10–12 cm height',
@@ -204,8 +202,7 @@ Perfect as a protective-symbol home accent, office desk decor, housewarming gift
 Care Instructions
 Gently dust with a soft dry cloth. Do not soak in water. Keep in a dry place away from direct sunlight.
 
-⚠ Affiliated Product
-This product is sourced and fulfilled via our affiliated supplier network. It is not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
     unit: 'piece',
     weightG: 180,
     dimensions: 'Approx. 20 cm height',
@@ -262,8 +259,7 @@ An ideal birthday, anniversary, or housewarming gift. Perfect for children's roo
 Care Instructions
 Dust with a soft dry cloth. Keep away from water. Store in a cool dry place to maintain colour vibrancy.
 
-⚠ Affiliated Product
-This product is sourced and fulfilled via our affiliated supplier network. It is not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, colour shades may vary slightly from the image.`,
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, colour shades may vary slightly from the image.`,
     unit: 'piece',
     weightG: 120,
     dimensions: 'Small pot — approx. 15 cm height',
@@ -322,8 +318,7 @@ Why It Makes a Perfect Gift
 Care Instructions
 No special care needed. Dust gently with a soft dry cloth. Keep away from moisture. Store in a cool dry place to preserve colours.
 
-⚠ Affiliated Product
-This product is sourced and fulfilled via our affiliated supplier network. It is not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, slight colour variations are normal and reflect the artisanal nature of the product.`,
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. As a handmade item, slight colour variations are normal and reflect the artisanal nature of the product.`,
     unit: 'piece',
     weightG: 200,
     dimensions: 'Bouquet in gift box — approx. 20–25 cm assembled height',
