@@ -4,7 +4,7 @@ import { PublicLayout } from '@/components/PublicLayout';
 import { RequireAdmin, RequireAuth, RequireSellerAccount } from '@/components/guards';
 import { trackPageView } from '@/lib/analytics';
 
-const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })));
+import { HomePage } from '@/pages/HomePage';
 const ShopPage = lazy(() => import('@/pages/ShopPage').then((module) => ({ default: module.ShopPage })));
 const ProductPage = lazy(() => import('@/pages/ProductPage').then((module) => ({ default: module.ProductPage })));
 const OfferPage = lazy(() => import('@/pages/OfferPage').then((module) => ({ default: module.OfferPage })));

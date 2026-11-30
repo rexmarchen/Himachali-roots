@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ProductDetail } from '@shared/types';
@@ -487,7 +487,7 @@ export function ProductPage() {
 
   if (productQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-3.5 py-4 sm:py-8 sm:px-6 lg:px-8 lg:py-12 pb-28">
+      <div key="product-loading" className="mx-auto max-w-7xl px-3.5 py-4 sm:py-8 sm:px-6 lg:px-8 lg:py-12 pb-28">
         <div className="mb-4 h-4 w-48 animate-pulse rounded bg-sand/40" />
         <div className="grid gap-6 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
@@ -587,7 +587,7 @@ export function ProductPage() {
   );
 
   return (
-    <div className={`mx-auto max-w-7xl px-3.5 py-4 sm:py-8 sm:px-6 lg:px-8 lg:py-12 ${!soldOut ? 'pb-28' : 'pb-10'} ${showStickyBar ? 'md:pb-24' : 'md:pb-12'}`}>
+    <div key="product-loaded" className={`mx-auto max-w-7xl px-3.5 py-4 sm:py-8 sm:px-6 lg:px-8 lg:py-12 ${!soldOut ? 'pb-28' : 'pb-10'} ${showStickyBar ? 'md:pb-24' : 'md:pb-12'}`}>
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },

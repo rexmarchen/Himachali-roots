@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+﻿import crypto from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
@@ -64,6 +64,7 @@ export function publicRouter(db: Db): Router {
         ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 4 })
         : { items: [] };
 
+    const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 4, sort: 'newest' });
     const bestsellers = listBestsellerProducts(db, 90, 4);
 
     const reviews = queryAll<{
@@ -112,6 +113,7 @@ export function publicRouter(db: Db): Router {
       newArrivals: newArrivals.items,
       catalogPreview: catalogPreview.items,
       gifting: gifting.items,
+      handmade: handmade.items,
       regions: getRegions(db).slice(0, 6),
       himalayanRegions: listRegions(db),
       crafts: listCrafts(db),

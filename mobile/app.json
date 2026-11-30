@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Dear Hills",
+    "slug": "dearhills",
+    "version": "1.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "dearhills",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.dearhills.app",
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "package": "in.dearhills.app",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#0F4C3A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F4C3A",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e0c291b7-8134-4c68-95ce-318e5a03ae65"
+      }
+    },
+    "owner": "anshu_90",
+    "updates": {
+      "url": "https://u.expo.dev/e0c291b7-8134-4c68-95ce-318e5a03ae65"
+    }
+  }
+}

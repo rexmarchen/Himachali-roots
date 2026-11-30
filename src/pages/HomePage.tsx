@@ -38,6 +38,7 @@ interface HomeResponse {
   newArrivals: ProductSummary[];
   catalogPreview?: ProductSummary[];
   gifting: ProductSummary[];
+  handmade: ProductSummary[];
   regions: { region: string; productCount: number }[];
   reviews: {
     id: string;
@@ -798,6 +799,48 @@ function GiftingSection({ gifting, content }: { gifting: ProductSummary[]; conte
 
           <div className="grid grid-cols-2 gap-2 sm:gap-6 sm:grid-cols-3">
             {gifting.slice(0, 4).map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Section H: Handmade Crafts & Handicrafts */
+function HandmadeSection({ products }: { products: ProductSummary[] }) {
+  if (!products.length) return null;
+  return (
+    <section className="mx-3 my-3 rounded-2xl border border-purple-100 bg-purple-50/40 p-4 md:mx-0 md:my-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-gradient-to-br md:from-violet-50 md:to-fuchsia-50/60 md:py-20">
+      <div className="mx-auto max-w-[88rem] md:px-8 lg:px-10 xl:px-12">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div>
+            <p className="eyebrow flex items-center gap-2">
+              <span className="h-px w-6 bg-purple-400" aria-hidden />
+              Handmade with Heart
+            </p>
+            <h2 className="mt-3 font-serif text-2xl sm:text-4xl text-purple-900">
+              Artisan Crafts &amp; Handmade Decor
+            </h2>
+            <p className="mt-3 text-[14px] sm:text-[15px] leading-relaxed text-ink/75">
+              Carefully handcrafted home décor, crochet flowers, macrame bags and gifting pieces by skilled artisans across India. Each piece is made by hand — no two are exactly alike.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <LinkButton
+                to="/categories/crafts-and-handicrafts"
+                variant="secondary"
+                size="md"
+              >
+                Shop Handmade
+              </LinkButton>
+              <Link to="/categories/gifting" className="text-xs uppercase tracking-wider text-purple-700 font-semibold hover:text-purple-900">
+                View Gift Sets →
+              </Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:gap-6 sm:grid-cols-3">
+            {products.slice(0, 4).map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
           </div>
@@ -1799,7 +1842,10 @@ export function HomePage() {
       {/* 9. Gifting & seasonal collections */}
       <GiftingSection gifting={data.gifting} content={content} />
 
-      {/* 10. Our promise & verification principles (Desktop essay; compact trust link on mobile) */}
+      {/* 10. Handmade Crafts section */}
+      <HandmadeSection products={data.handmade ?? []} />
+
+      {/* 11. Our promise & verification principles (Desktop essay; compact trust link on mobile) */}
       <div className="hidden md:block">
         <SourcingStandardSection />
       </div>

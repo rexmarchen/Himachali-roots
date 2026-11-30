@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Category, Paged, ProductSummary } from '@shared/types';
@@ -252,11 +252,10 @@ export function ShopPage() {
         </p>
       </div>
       <PageHeader
-        className="hidden md:flex pb-4 sm:pb-8 pt-1 sm:pt-0"
+        className="hidden md:flex pb-4 sm:pb-8 pt-1 sm:pt-0 md:min-h-[156px]"
         eyebrow={q ? `Search results for “${q}”` : activeCategory ? 'Category Collection' : 'The Catalogue'}
         title={q ? 'Search the shelves' : activeCategory ? activeCategory.name : 'All Products'}
         lede={
-          activeCategory?.seoIntroCopy ||
           activeCategory?.description ||
           'Reviewed listings with transparent materials, regional origin disclosures, and calculated delivery rates before checkout.'
         }
@@ -604,7 +603,9 @@ export function ShopPage() {
           ) : null}
 
           {products.isLoading ? (
-            <LoadingBlock rows={4} />
+            <div className="min-h-[760px]">
+              <LoadingBlock rows={6} />
+            </div>
           ) : products.isError ? (
             <ErrorState onRetry={() => void products.refetch()} />
           ) : products.data && products.data.items.length ? (
