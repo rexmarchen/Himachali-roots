@@ -450,6 +450,8 @@ export interface CompletePookiOptions {
   sellerId?: string;
   attachStudioImages?: boolean;
   publishVerified?: boolean;
+  /** Only reconcile catalogue images; never touch stock, status, pricing or sourcing. */
+  imagesOnly?: boolean;
 }
 
 /**
@@ -493,6 +495,11 @@ export function completePookiSelectCatalogue(
       );
       if (!existing) {
         missingSkus.push(spec.sku);
+        continue;
+      }
+
+      if (options.imagesOnly) {
+        syncSupplierGallery(db, existing.id, spec.sku, now, attachStudioImages);
         continue;
       }
 
@@ -703,12 +710,14 @@ const isCliRun = /completePookiSelectCatalogue\.(ts|js)$/.test(process.argv[1] ?
 if (isCliRun) {
   const db = openDatabase(env.databasePath);
   const reviewOnly = process.argv.includes('--review-only');
+  const imagesOnly = process.argv.includes('--images-only');
   try {
     const result = completePookiSelectCatalogue(db, {
       attachStudioImages: !reviewOnly,
       publishVerified: !reviewOnly,
+      imagesOnly,
     });
-    console.log(JSON.stringify({ ok: true, ...result }, null, 2));
+    console.log(JSON.stringify({ ok: true, imagesOnly, ...result }, null, 2));
   } finally {
     db.close();
   }

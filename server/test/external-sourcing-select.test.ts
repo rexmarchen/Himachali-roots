@@ -445,4 +445,57 @@ describe('Dear Hills Select: External Sourcing, ₹100 Markup, Brand Isolation &
     expect(feedRes.text.toLowerCase()).not.toContain('meesho');
     expect(calls).toHaveLength(0);
   });
+
+  it('images-only mode restores draft photos without changing stock, status or pricing', async () => {
+    seedPookiSelectCatalogue(db, { createExtraCategories: true });
+    completePookiSelectCatalogue(db, { attachStudioImages: true, publishVerified: true });
+
+    const statusBefore = queryAll<{ sku: string; status: string; price_paise: number }>(
+      db,
+      'SELECT sku, status, price_paise FROM products WHERE seller_id = ? ORDER BY sku',
+      POOKI_SELLER_ID,
+    );
+    const stockBefore = queryAll<{ product_id: string; quantity: number }>(
+      db,
+      `SELECT i.product_id, i.quantity
+         FROM inventory i JOIN products p ON p.id = i.product_id
+        WHERE p.seller_id = ? ORDER BY i.product_id`,
+      POOKI_SELLER_ID,
+    );
+
+    // Simulate a production DB seeded before the sourced draft photos existed.
+    execute(
+      db,
+      "DELETE FROM product_images WHERE url IN ('/images/select/dh-sel-mfl-07-1.jpg', '/images/select/dh-sel-wjk-08-1.jpg')",
+    );
+
+    const result = completePookiSelectCatalogue(db, { attachStudioImages: true, imagesOnly: true });
+    expect(result.publishedSkus).toHaveLength(0);
+    expect(result.missingSkus).toHaveLength(0);
+
+    expect(
+      queryAll<{ sku: string }>(
+        db,
+        `SELECT p.sku FROM products p JOIN product_images pi ON pi.product_id = p.id
+          WHERE p.sku IN ('DH-SEL-MFL-07', 'DH-SEL-WJK-08')
+          ORDER BY p.sku`,
+      ),
+    ).toEqual([{ sku: 'DH-SEL-MFL-07' }, { sku: 'DH-SEL-WJK-08' }]);
+    expect(
+      queryAll<{ sku: string; status: string; price_paise: number }>(
+        db,
+        'SELECT sku, status, price_paise FROM products WHERE seller_id = ? ORDER BY sku',
+        POOKI_SELLER_ID,
+      ),
+    ).toEqual(statusBefore);
+    expect(
+      queryAll<{ product_id: string; quantity: number }>(
+        db,
+        `SELECT i.product_id, i.quantity
+           FROM inventory i JOIN products p ON p.id = i.product_id
+          WHERE p.seller_id = ? ORDER BY i.product_id`,
+        POOKI_SELLER_ID,
+      ),
+    ).toEqual(stockBefore);
+  });
 });
