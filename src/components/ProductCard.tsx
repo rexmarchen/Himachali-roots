@@ -197,7 +197,7 @@ export function ProductCard({
               {formatINR(product.pricePaise)}
             </span>
             {strikePrice ? (
-              <span className="text-[10.5px] sm:text-xs text-[#8C9490] line-through tabular-nums">
+              <span className="text-[10.5px] sm:text-xs text-[#5C6663] line-through tabular-nums">
                 {formatINR(strikePrice)}
               </span>
             ) : null}
@@ -229,7 +229,13 @@ export function ProductCard({
           } ${
             showAddToCart ? '' : 'sm:hidden'
           }`}
-          aria-label={`Add ${product.name} to bag`}
+          aria-label={
+            soldOut
+              ? `Out of stock: ${product.name}`
+              : qtyInCart > 0
+                ? `In Bag (${qtyInCart}) · +1 ${product.name}`
+                : `Add to Cart: ${product.name}`
+          }
         >
           {soldOut
             ? 'Out of stock'

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Category, Paged, ProductSummary } from '@shared/types';
@@ -718,6 +718,9 @@ export function ShopPage() {
             <ErrorState onRetry={() => void products.refetch()} />
           ) : products.data && products.data.items.length ? (
             <>
+              <h2 className="sr-only">
+                {activeCategory ? `${activeCategory.name} products` : q ? `Search results for ${q}` : 'All products catalogue'}
+              </h2>
               <ProductGrid products={products.data.items} showAddToCart />
               <Pagination page={page} totalPages={products.data.totalPages} onChange={(next) => update('page', String(next))} />
             </>
