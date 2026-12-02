@@ -57,6 +57,11 @@ export interface SeoMetadata {
   ssrHtml?: string;
 }
 
+export interface HtmlPreloadHints {
+  fontPreloads?: string[];
+  modulePreloads?: string[];
+}
+
 const DEFAULT_ORIGIN = MARKETPLACE_DEFAULT_ORIGIN;
 const DEFAULT_TITLE = MARKETPLACE_HOME_TITLE;
 const DEFAULT_DESCRIPTION = MARKETPLACE_HOME_DESCRIPTION;
@@ -1910,7 +1915,7 @@ function replaceMetaContent(html: string, attr: 'name' | 'property', key: string
   return html.replace('</head>', () => `    ${tag}\n  </head>`);
 }
 
-export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
+export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: HtmlPreloadHints = {}): string {
   let result = html;
 
   const titleTag = `<title>${escapeHtml(seo.title)}</title>`;
@@ -1954,6 +1959,15 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
     } catch {
       // Ignore malformed canonicalUrl in tests.
     }
+  }
+
+  for (const fontHref of preloadHints.fontPreloads ?? []) {
+    extraHeadTags.push(
+      `<link rel="preload" as="font" type="font/woff2" href="${escapeHtml(fontHref)}" crossorigin="anonymous" />`,
+    );
+  }
+  for (const modHref of preloadHints.modulePreloads ?? []) {
+    extraHeadTags.push(`<link rel="modulepreload" href="${escapeHtml(modHref)}" />`);
   }
 
   if (env.seo.googleSiteVerification) {

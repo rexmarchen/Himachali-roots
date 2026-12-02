@@ -315,15 +315,16 @@ function CartLink({ count, compact = false, light = false }: { count: number; co
                 : 'border-line bg-surface text-ink hover:border-forest/40'
             }`
       }
-      aria-label={`Shopping bag with ${count} item${count === 1 ? '' : 's'}`}
+      aria-label={`Bag (${count} ${count === 1 ? 'item' : 'items'})`}
     >
       <Icon name="bag" className={compact ? 'h-5 w-5 lg:h-[18px] lg:w-[18px]' : 'h-4 w-4 lg:h-5 lg:w-5'} />
       {!compact ? <span className="hidden sm:inline">Bag</span> : null}
       <span
+        aria-hidden="true"
         className={
           compact
-            ? 'absolute right-1 top-1 lg:right-1.5 lg:top-1.5 flex h-4 min-w-4 lg:h-4.5 lg:min-w-4.5 items-center justify-center rounded-full bg-terra px-1 text-[9px] lg:text-[10px] font-bold text-white'
-            : 'flex h-4 min-w-4 lg:h-4.5 lg:min-w-4.5 items-center justify-center rounded-full bg-terra px-1 text-[9px] lg:text-[10px] font-bold text-white'
+            ? 'absolute right-1 top-1 lg:right-1.5 lg:top-1.5 flex h-4 min-w-4 lg:h-4.5 lg:min-w-4.5 items-center justify-center rounded-full bg-[#A64D30] px-1 text-[9px] lg:text-[10px] font-bold text-white'
+            : 'flex h-4 min-w-4 lg:h-4.5 lg:min-w-4.5 items-center justify-center rounded-full bg-[#A64D30] px-1 text-[9px] lg:text-[10px] font-bold text-white'
         }
       >
         {count}
@@ -518,12 +519,12 @@ function Header() {
 
             <Link
               to="/cart"
-              aria-label={`Shopping bag (${cartCount} items)`}
+              aria-label={`Bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
             >
               <Icon name="bag" className="h-[19px] w-[19px]" />
               {cartCount > 0 ? (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF9F00] px-1 text-[10px] font-extrabold text-slate-950 shadow-xs tabular-nums">
+                <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF9F00] px-1 text-[10px] font-extrabold text-slate-950 shadow-xs tabular-nums">
                   {cartCount}
                 </span>
               ) : null}
@@ -993,8 +994,8 @@ function Newsletter() {
 function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boolean; extraBottomPad?: boolean }) {
   const { config } = useAuth();
   const navMeta = useQuery({
-    queryKey: ['public-regions-nav'],
-    queryFn: () => api<{ himalayanRegions?: RegionEntity[]; crafts?: CraftEntity[] }>('/regions'),
+    queryKey: ['public-regions-nav-summary'],
+    queryFn: () => api<{ himalayanRegions?: RegionEntity[]; crafts?: CraftEntity[] }>('/regions?summary=1'),
     staleTime: 5 * 60_000,
   });
   const indexableRegions = (navMeta.data?.himalayanRegions ?? []).filter((r) => (r.productCount ?? 0) > 0);

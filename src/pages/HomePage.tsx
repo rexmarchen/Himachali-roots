@@ -283,7 +283,7 @@ function CinematicHero() {
             <LinkButton
               to="/shop"
               size="lg"
-              className="w-full sm:w-auto !border-terra !bg-terra !text-white shadow-lg transition-all hover:!bg-[#C97253] rounded-md text-[13px] min-[375px]:text-sm sm:text-base font-semibold px-4 py-3 sm:px-8 sm:py-4"
+              className="w-full sm:w-auto !border-[#A64D30] !bg-[#A64D30] !text-white shadow-lg transition-all hover:!bg-[#8F3F25] rounded-md text-[13px] min-[375px]:text-sm sm:text-base font-semibold px-4 py-3 sm:px-8 sm:py-4"
             >
               Shop the Collection
               <span aria-hidden className="ml-1.5 sm:ml-2">
@@ -426,8 +426,8 @@ function MountainStorySection() {
     <section className="border-b border-line bg-surface py-20 lg:py-28">
       <div className="mx-auto grid max-w-[88rem] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-20 lg:px-10 xl:px-12">
         <div>
-          <p className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-terra">
-            <span className="h-px w-8 bg-terra" aria-hidden />
+          <p className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#9E472A]">
+            <span className="h-px w-8 bg-[#9E472A]" aria-hidden />
             The mountain way
           </p>
           <h2 className="mt-5 font-serif text-[2.1rem] leading-[1.07] text-forest sm:text-[2.6rem] lg:text-[3rem]">
@@ -483,15 +483,18 @@ function MountainStorySection() {
             </div>
 
             <div className="absolute -bottom-6 -left-3 hidden w-36 overflow-hidden rounded-lg border-4 border-paper bg-paper shadow-xl sm:block lg:-left-8 lg:w-44 group">
-              <img
-                src="/images/home/batheri-1100.jpg"
-                alt="Slate-roofed houses and terraces in Mandi district"
-                loading="lazy"
-                decoding="async"
-                width={1100}
-                height={1375}
-                className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              <picture>
+                <source type="image/webp" srcSet="/images/home/batheri-1100.webp" />
+                <img
+                  src="/images/home/batheri-1100.jpg"
+                  alt="Slate-roofed houses and terraces in Mandi district"
+                  loading="lazy"
+                  decoding="async"
+                  width={1100}
+                  height={1375}
+                  className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </picture>
             </div>
           </div>
 
@@ -513,9 +516,9 @@ function MobileQuickCategoryStrip() {
     { label: 'Mufflers', to: '/categories/winter-accessories', image: '/images/own/dh-own-cmm-04-1.jpg', ring: 'border-teal-400 bg-teal-50' },
     { label: 'Jackets', to: '/categories/womens-winter-clothing', image: withProductImageRevision('/images/select/dh-sel-wjk-08-1.jpg')!, ring: 'border-orange-400 bg-orange-50' },
     { label: 'Topis', to: '/categories/caps-and-headwear', image: '/images/select/dh-sel-gmk-05-1.jpg', ring: 'border-amber-500 bg-amber-50' },
-    { label: 'Orchards', to: '/categories/fruits-and-fresh-produce', image: '/images/home/apple-orchard-1100.jpg', ring: 'border-rose-400 bg-rose-50' },
+    { label: 'Orchards', to: '/categories/fruits-and-fresh-produce', image: '/images/home/apple-orchard-720.webp', ring: 'border-rose-400 bg-rose-50' },
     { label: 'Dry Fruits', to: '/categories/dry-fruit-and-nuts', image: '/images/produce/akhroat.jpg', ring: 'border-yellow-500 bg-yellow-50' },
-    { label: 'Makers', to: '/makers', image: '/images/weaving.jpg', ring: 'border-cyan-400 bg-cyan-50' },
+    { label: 'Makers', to: '/makers', image: '/images/weaving.webp', ring: 'border-cyan-400 bg-cyan-50' },
   ];
 
   return (
@@ -526,7 +529,7 @@ function MobileQuickCategoryStrip() {
             <div className={`relative h-14 w-14 overflow-hidden rounded-2xl border-2 p-0.5 shadow-2xs transition-transform active:scale-95 ${tile.ring}`}>
               <img src={tile.image} alt="" width={56} height={56} className="h-full w-full rounded-[11px] object-cover" loading="eager" />
               {tile.badge ? (
-                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-600 px-1.5 py-0.2 text-[8px] font-extrabold text-white shadow">
+                <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-800 px-1.5 py-0.2 text-[8px] font-extrabold text-white shadow">
                   {tile.badge}
                 </span>
               ) : null}
@@ -541,13 +544,13 @@ function MobileQuickCategoryStrip() {
 
 /* Section B: Shop by Category */
 const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
-  'fruits-and-fresh-produce': { image: '/images/home/apple-orchard-1100.jpg', tag: 'Orchard Fresh' },
+  'fruits-and-fresh-produce': { image: '/images/home/apple-orchard-720.webp', tag: 'Orchard Fresh' },
   'crafts-and-handicrafts': { image: '/images/handmade/pastel-crochet-bouquet.jpg', tag: 'Handcrafted' },
-  'traditional-goods-and-essentials': { image: '/images/editorial-terrace.jpg', tag: 'Himalayan' },
+  'traditional-goods-and-essentials': { image: '/images/editorial-terrace.webp', tag: 'Himalayan' },
   'shawls-and-weaves': { image: '/images/own/dh-own-ows-01-1.jpg', tag: 'Winter Wraps' },
   'winter-accessories': { image: '/images/own/dh-own-cmm-04-1.jpg', tag: 'Mufflers & Warmers' },
   'womens-winter-clothing': { image: '/images/select/dh-sel-wjk-08-1.jpg', tag: 'Winter Outerwear' },
-  knitwear: { image: '/images/product-socks.jpg', tag: 'Woollen Layers' },
+  knitwear: { image: '/images/product-socks.webp', tag: 'Woollen Layers' },
   'tea-and-infusions': { image: '/images/product-tea.jpg', tag: 'High Altitude' },
   'pantry-and-preserves': { image: '/images/product-honey.jpg', tag: 'Raw & Natural' },
   'dry-fruit-and-nuts': { image: '/images/produce/akhroat.jpg', tag: 'Mountain Harvest' },
@@ -567,8 +570,8 @@ function CategoryCollectionSection({ categories }: { categories: Category[] }) {
       <div className="mx-auto max-w-[88rem] md:px-6 lg:px-8 xl:px-10">
         <div className="mb-4 sm:mb-9 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.2em] text-emerald-700 md:text-terra">
-              <span className="h-px w-5 bg-emerald-600 md:bg-terra" aria-hidden />
+            <p className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.2em] text-emerald-800 md:text-[#9E472A]">
+              <span className="h-px w-5 bg-emerald-700 md:bg-[#9E472A]" aria-hidden />
               Curated shelves
             </p>
             <h2 className="mt-1.5 sm:mt-3 font-serif text-xl font-semibold md:font-normal text-forest sm:text-4xl">Shop by category</h2>
@@ -689,7 +692,7 @@ function MakersCelebrationSection({ makers, totalCount }: { makers: MakerSummary
 
                 <div className="mt-3 sm:mt-4 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-terra">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-[#9E472A]">
                       {maker.region ?? 'Himachal Pradesh'}
                     </span>
                     <h3 className="font-serif text-lg sm:text-2xl text-forest group-hover:text-terra transition-colors mt-0.5 truncate">
@@ -738,7 +741,9 @@ function MountainInterludeSection() {
   return (
     <section className="relative h-[62vh] min-h-[440px] w-full overflow-hidden bg-forest-deep text-paper">
       <img
-        src="/images/home/kinnaur-ridge-1800.jpg"
+        src="/images/home/kinnaur-ridge-1100.jpg"
+        srcSet="/images/home/kinnaur-ridge-720.jpg 720w, /images/home/kinnaur-ridge-1100.jpg 1100w, /images/home/kinnaur-ridge-1800.jpg 1800w"
+        sizes="100vw"
         alt="Deodar forest below snow-covered peaks above Kalpa, Kinnaur"
         loading="lazy"
         decoding="async"
@@ -924,7 +929,7 @@ function SourcingStandardSection() {
             <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {PRINCIPLES.map((principle) => (
                 <div key={principle.number} className="border-t border-line/80 pt-5">
-                  <span className="font-serif text-sm tabular-nums tracking-[0.14em] text-terra font-semibold">
+                  <span className="font-serif text-sm tabular-nums tracking-[0.14em] text-[#9E472A] font-semibold">
                     {principle.number}
                   </span>
                   <h3 className="mt-2 font-serif text-xl text-forest">{principle.title}</h3>
@@ -953,7 +958,7 @@ function SourcingStandardSection() {
                 </picture>
               </div>
               <div className="min-w-0">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-terra">Material Clarity</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E472A]">Material Clarity</p>
                 <p className="text-xs text-ink/80 mt-1 leading-relaxed">
                   Every listing discloses yarn, grade, net weight, and origin details plainly — no exaggerated certifications without evidence on file.
                 </p>
@@ -1089,7 +1094,7 @@ function ClosingMomentSection() {
           <LinkButton
             to="/shop"
             size="lg"
-            className="w-full sm:w-auto btn-editorial-primary !border-terra !bg-terra !text-white shadow-xl hover:!bg-[#C97253] rounded-md text-sm sm:text-base font-semibold px-8 py-4"
+            className="w-full sm:w-auto btn-editorial-primary !border-[#A64D30] !bg-[#A64D30] !text-white shadow-xl hover:!bg-[#8F3F25] rounded-md text-sm sm:text-base font-semibold px-8 py-4"
           >
             Explore The Shelves
             <span aria-hidden className="ml-2 font-serif text-lg">
@@ -1453,7 +1458,7 @@ function BestsellersSection({ bestsellers }: { bestsellers: HomeResponse['bestse
       }`}>
         <div className="mb-4 sm:mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1 rounded-full bg-rose-600 md:bg-transparent px-2.5 md:px-0 py-0.5 text-[10px] md:text-[10.5px] font-bold uppercase tracking-[0.18em] text-white md:text-terra">
+            <p className="inline-flex items-center gap-1 rounded-full bg-rose-700 md:bg-transparent px-2.5 md:px-0 py-0.5 text-[10px] md:text-[10.5px] font-bold uppercase tracking-[0.18em] text-white md:text-[#9E472A]">
               Trending Now
             </p>
             <h2 className="mt-1.5 md:mt-2 font-serif text-xl font-semibold md:font-normal sm:text-[2rem] text-forest">Bestsellers right now</h2>
@@ -1500,7 +1505,7 @@ function NewArrivalsSection({ products }: { products: ProductSummary[] }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-5 md:mb-8">
         <div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center rounded-full bg-indigo-600 md:bg-transparent px-2.5 md:px-0 py-0.5 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.18em] text-white md:text-terra">
+            <span className="inline-flex items-center rounded-full bg-indigo-700 md:bg-transparent px-2.5 md:px-0 py-0.5 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.18em] text-white md:text-[#9E472A]">
               Fresh Harvest &amp; Craft
             </span>
             <span className="hidden md:block h-px w-8 bg-line" aria-hidden />
@@ -1717,12 +1722,40 @@ export function HomePage() {
     return Array.from(map.values());
   }, [homeData]);
 
-  if (home.isLoading) {
-    return (
-      <div className="min-h-[70vh] bg-paper" aria-busy="true" aria-label="Loading storefront">
-        <span className="sr-only">Gathering Himalayan shelves…</span>
-        <div className="h-[42svh] sm:h-[58svh] w-full animate-pulse motion-reduce:animate-none bg-[#172321]/90" />
-        <div className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6 lg:px-8 xl:px-10 space-y-10">
+  const data = home.data;
+  const content = data?.content.homepage;
+
+  return (
+    <div className="w-full">
+      {/* Mobile-first Quick Category Icon Strip (Flipkart style) */}
+      <MobileQuickCategoryStrip />
+
+      {/* 1. Cinematic Hero section — mounts immediately without waiting on /api/home */}
+      <CinematicHero />
+
+      {/* Mobile Assurance Badges Bar */}
+      <section aria-label="Marketplace promises" className="md:hidden mx-3 mt-3 grid grid-cols-3 gap-2">
+        <Link to="/gi-tagged" className="flex flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2.5 text-center shadow-2xs">
+          <span className="text-xs font-bold text-emerald-900">✓ Origin Verified</span>
+          <span className="mt-0.5 text-[9.5px] text-emerald-800">GI &amp; Maker Proof</span>
+        </Link>
+        <Link to="/shop" className="flex flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-2 py-2.5 text-center shadow-2xs">
+          <span className="text-xs font-bold text-amber-950">🚚 Free Delivery</span>
+          <span className="mt-0.5 text-[9.5px] text-amber-900">Orders ₹699+</span>
+        </Link>
+        <Link to="/makers" className="flex flex-col items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-center shadow-2xs">
+          <span className="text-xs font-bold text-indigo-950">🏔️ Direct Craft</span>
+          <span className="mt-0.5 text-[9.5px] text-indigo-900">Zero Middlemen</span>
+        </Link>
+      </section>
+
+      {home.isLoading ? (
+        <div
+          className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6 lg:px-8 xl:px-10 space-y-10 min-h-[55vh]"
+          aria-busy="true"
+          aria-label="Loading storefront shelves"
+        >
+          <span className="sr-only">Gathering Himalayan shelves…</span>
           <div className="flex gap-3 overflow-hidden md:grid md:grid-cols-4 md:gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-32 w-[160px] min-[375px]:w-[178px] md:w-auto shrink-0 rounded-xl bg-sand/50 animate-pulse motion-reduce:animate-none" />
@@ -1739,50 +1772,18 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </div>
-    );
-  }
-
-  if (home.isError || !home.data) {
-    return (
-      <div className="mx-auto max-w-3xl px-5 py-24">
-        <ErrorState
-          title="The storefront could not load"
-          body="Please ensure the API server is active and reachable."
-          onRetry={() => void home.refetch()}
-          isRetrying={home.isFetching}
-          showReload
-        />
-      </div>
-    );
-  }
-
-  const data = home.data;
-  const content = data.content.homepage;
-
-  return (
-    <div className="w-full">
-      {/* Mobile-first Quick Category Icon Strip (Flipkart style) */}
-      <MobileQuickCategoryStrip />
-
-      {/* 1. Cinematic Hero section */}
-      <CinematicHero />
-
-      {/* Mobile Assurance Badges Bar */}
-      <section aria-label="Marketplace promises" className="md:hidden mx-3 mt-3 grid grid-cols-3 gap-2">
-        <Link to="/gi-tagged" className="flex flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2.5 text-center shadow-2xs">
-          <span className="text-xs font-bold text-emerald-900">✓ Origin Verified</span>
-          <span className="mt-0.5 text-[9.5px] text-emerald-700">GI &amp; Maker Proof</span>
-        </Link>
-        <Link to="/shop" className="flex flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-2 py-2.5 text-center shadow-2xs">
-          <span className="text-xs font-bold text-amber-950">🚚 Free Delivery</span>
-          <span className="mt-0.5 text-[9.5px] text-amber-800">Orders ₹699+</span>
-        </Link>
-        <Link to="/makers" className="flex flex-col items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2.5 text-center shadow-2xs">
-          <span className="text-xs font-bold text-indigo-950">🏔️ Direct Craft</span>
-          <span className="mt-0.5 text-[9.5px] text-indigo-800">Zero Middlemen</span>
-        </Link>
-      </section>
+      ) : home.isError || !data || !content ? (
+        <div className="mx-auto max-w-3xl px-5 py-16">
+          <ErrorState
+            title="The storefront could not load"
+            body="Please ensure the API server is active and reachable."
+            onRetry={() => void home.refetch()}
+            isRetrying={home.isFetching}
+            showReload
+          />
+        </div>
+      ) : (
+        <>
 
       {/* Mobile Compact Live Offer Strip (only when an active DB campaign exists; never displays seasonal fallback clutter) */}
       {data.campaign && data.campaign.status === 'active' ? (
@@ -1875,7 +1876,7 @@ export function HomePage() {
             <div className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">
               {data.reviews.map((review) => (
                 <blockquote key={review.id} className="w-[260px] shrink-0 snap-start rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 sm:w-auto sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:border-line/80 sm:bg-transparent sm:px-0 sm:pt-5 sm:pb-0">
-                  <p className="text-[12px] tracking-[0.16em] text-emerald-700 sm:text-terra" aria-label={`${review.rating} of 5 stars`}>
+                  <p className="text-[12px] tracking-[0.16em] text-emerald-800 sm:text-[#9E472A]" aria-label={`${review.rating} of 5 stars`}>
                     {'★'.repeat(review.rating)}
                     <span className="text-sand/70">{'★'.repeat(5 - review.rating)}</span>
                   </p>
@@ -1956,7 +1957,7 @@ export function HomePage() {
               <Link to="/himalayan-handmade-products" className="link-underline text-xs font-bold uppercase tracking-wider text-forest">
                 Himalayan Craft Index →
               </Link>
-              <Link to="/gi-tagged" className="link-underline text-xs font-bold uppercase tracking-wider text-terra">
+              <Link to="/gi-tagged" className="link-underline text-xs font-bold uppercase tracking-wider text-[#9E472A]">
                 Verified GI Hub →
               </Link>
             </div>
@@ -1987,6 +1988,8 @@ export function HomePage() {
       <div className="hidden md:block">
         <ClosingMomentSection />
       </div>
+        </>
+      )}
     </div>
   );
 }

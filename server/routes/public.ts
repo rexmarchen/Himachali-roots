@@ -38,6 +38,7 @@ import { buildProductFallbackDescription, withProductImageRevision } from '../..
 import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
 import { getMongoSyncStatus } from '../lib/mongoSync.js';
+import { getOrComputeCachedString, sendCachedPublicResponse } from '../lib/publicCache.js';
 
 function optInt(value: unknown): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
@@ -53,91 +54,108 @@ function str(value: unknown): string | undefined {
 export function publicRouter(db: Db): Router {
   const router = Router();
 
-  router.get('/home', (_req, res) => {
-    const content = getSiteContent(db);
-    const categories = listCategories(db).filter((category) => !category.parentId);
-    const makers = listPublicSellers(db).slice(0, 3);
-    const products = listProducts(db, { featured: true, pageSize: 8, sort: 'newest' });
-    const newArrivals = listProducts(db, { pageSize: 8, sort: 'newest' });
-    const catalogPreview = listProducts(db, { pageSize: 12, sort: 'popular' });
-    const gifting =
-      content.homepage.gifting.categorySlug
-        ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 4 })
-        : { items: [] };
-
-    const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 8, sort: 'newest' });
-    const bestsellers = listBestsellerProducts(db, 90, 4);
-
-    const reviews = queryAll<{
-      id: string;
-      rating: number;
-      body: string;
-      created_at: string;
-      full_name: string;
-      product_name: string;
-      product_slug: string;
-    }>(
+  router.get('/home', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
       db,
-      `SELECT r.id, r.rating, r.body, r.created_at, p.full_name, pr.name AS product_name, pr.slug AS product_slug
-         FROM reviews r
-         JOIN products pr ON pr.id = r.product_id AND pr.status = 'approved'
-         JOIN seller_profiles sr ON sr.id = pr.seller_id AND sr.status = 'approved' AND sr.store_status = 'active'
-         JOIN users u ON u.id = r.user_id
-         LEFT JOIN profiles p ON p.id = u.id
-        WHERE r.status = 'published'
-        ORDER BY r.created_at DESC LIMIT 3`,
+      'home:v2',
+      () => {
+        const content = getSiteContent(db);
+        const categories = listCategories(db).filter((category) => !category.parentId);
+        const makers = listPublicSellers(db).slice(0, 3);
+        const products = listProducts(db, { featured: true, pageSize: 8, sort: 'newest' });
+        const newArrivals = listProducts(db, { pageSize: 8, sort: 'newest' });
+        const catalogPreview = listProducts(db, { pageSize: 12, sort: 'popular' });
+        const gifting =
+          content.homepage.gifting.categorySlug
+            ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 4 })
+            : { items: [] };
+
+        const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 8, sort: 'newest' });
+        const bestsellers = listBestsellerProducts(db, 90, 4);
+
+        const reviews = queryAll<{
+          id: string;
+          rating: number;
+          body: string;
+          created_at: string;
+          full_name: string;
+          product_name: string;
+          product_slug: string;
+        }>(
+          db,
+          `SELECT r.id, r.rating, r.body, r.created_at, p.full_name, pr.name AS product_name, pr.slug AS product_slug
+             FROM reviews r
+             JOIN products pr ON pr.id = r.product_id AND pr.status = 'approved'
+             JOIN seller_profiles sr ON sr.id = pr.seller_id AND sr.status = 'approved' AND sr.store_status = 'active'
+             JOIN users u ON u.id = r.user_id
+             LEFT JOIN profiles p ON p.id = u.id
+            WHERE r.status = 'published'
+            ORDER BY r.created_at DESC LIMIT 3`,
+        );
+
+        const counts = queryOne<{ products: number; sellers: number; regions: number }>(
+          db,
+          `SELECT
+             (SELECT COUNT(*) FROM products p JOIN seller_profiles s ON s.id = p.seller_id
+               WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active') AS products,
+             (SELECT COUNT(*) FROM seller_profiles WHERE status = 'approved' AND store_status = 'active') AS sellers,
+             (SELECT COUNT(DISTINCT p.region) FROM products p JOIN seller_profiles s ON s.id = p.seller_id
+               WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'
+                 AND p.region IS NOT NULL) AS regions`,
+        );
+
+        const featuredCampaignRow = getFeaturedCampaign(db);
+        const featuredStats = featuredCampaignRow ? campaignStats(db, featuredCampaignRow.id) : null;
+
+        return {
+          // Policies are loaded lazily on /policies/:key; omit them from /api/home to save ~21 KB per request.
+          content: { ...content, policies: {} },
+          categories,
+          makers,
+          campaign: featuredCampaignRow
+            ? mapCampaign(featuredCampaignRow, featuredStats!.productCount, featuredStats!.maxDiscountPercent)
+            : null,
+          bestsellers,
+          featured: products.items,
+          newArrivals: newArrivals.items,
+          catalogPreview: catalogPreview.items,
+          gifting: gifting.items,
+          handmade: handmade.items,
+          regions: getRegions(db).slice(0, 6),
+          reviews: reviews.map((review) => ({
+            id: review.id,
+            rating: review.rating,
+            body: review.body,
+            createdAt: review.created_at,
+            authorName: (review.full_name || 'Verified customer').split(' ')[0],
+            productName: review.product_name,
+            productSlug: review.product_slug,
+          })),
+          counts: counts ?? { products: 0, sellers: 0, regions: 0 },
+          generatedAt: new Date().toISOString(),
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
     );
-
-    const counts = queryOne<{ products: number; sellers: number; regions: number }>(
-      db,
-      `SELECT
-         (SELECT COUNT(*) FROM products p JOIN seller_profiles s ON s.id = p.seller_id
-           WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active') AS products,
-         (SELECT COUNT(*) FROM seller_profiles WHERE status = 'approved' AND store_status = 'active') AS sellers,
-         (SELECT COUNT(DISTINCT p.region) FROM products p JOIN seller_profiles s ON s.id = p.seller_id
-           WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'
-             AND p.region IS NOT NULL) AS regions`,
-    );
-
-    const featuredCampaignRow = getFeaturedCampaign(db);
-    const featuredStats = featuredCampaignRow ? campaignStats(db, featuredCampaignRow.id) : null;
-
-    res.json({
-      content,
-      categories,
-      makers,
-      campaign: featuredCampaignRow
-        ? mapCampaign(featuredCampaignRow, featuredStats!.productCount, featuredStats!.maxDiscountPercent)
-        : null,
-      bestsellers,
-      featured: products.items,
-      newArrivals: newArrivals.items,
-      catalogPreview: catalogPreview.items,
-      gifting: gifting.items,
-      handmade: handmade.items,
-      regions: getRegions(db).slice(0, 6),
-      himalayanRegions: listRegions(db),
-      crafts: listCrafts(db),
-      reviews: reviews.map((review) => ({
-        id: review.id,
-        rating: review.rating,
-        body: review.body,
-        createdAt: review.created_at,
-        authorName: (review.full_name || 'Verified customer').split(' ')[0],
-        productName: review.product_name,
-        productSlug: review.product_slug,
-      })),
-      counts: counts ?? { products: 0, sellers: 0, regions: 0 },
-      generatedAt: new Date().toISOString(),
-    });
   });
 
-  router.get('/categories', (_req, res) => {
-    const categories = listCategories(db);
-    res.json({
-      categories: categories.filter((category) => !category.parentId),
-      subcategories: categories.filter((category) => category.parentId),
-    });
+  router.get('/categories', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'categories:v1',
+      () => {
+        const categories = listCategories(db);
+        return {
+          categories: categories.filter((category) => !category.parentId),
+          subcategories: categories.filter((category) => category.parentId),
+        };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   const searchLimiter = rateLimit({
@@ -155,7 +173,7 @@ export function publicRouter(db: Db): Router {
     )
       ? (sortRaw as 'newest' | 'price_asc' | 'price_desc' | 'popular' | 'relevance')
       : 'relevance';
-    const result = listProducts(db, {
+    const filterKey = {
       q: str(req.query.q),
       category: str(req.query.category),
       seller: str(req.query.seller),
@@ -171,28 +189,46 @@ export function publicRouter(db: Db): Router {
       sort,
       page: optInt(req.query.page) ?? 1,
       pageSize: optInt(req.query.pageSize) ?? 24,
-    });
-    res.json({
-      ...result,
-      filters: {
-        categories: listCategories(db),
-        sellers: listPublicSellers(db).map((seller) => ({ name: seller.name, slug: seller.slug })),
-        regions: getRegions(db),
-        himalayanRegions: listRegions(db),
-        crafts: listCrafts(db),
-        priceRangePaise: queryOne<{ min: number | null; max: number | null }>(
-          db,
-          `SELECT MIN(p.price_paise) AS min, MAX(p.price_paise) AS max
-             FROM products p
-             JOIN seller_profiles s ON s.id = p.seller_id
-            WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'`,
-        ),
+    };
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `products:${JSON.stringify(filterKey)}`,
+      () => {
+        const result = listProducts(db, filterKey);
+        return {
+          ...result,
+          filters: {
+            categories: listCategories(db),
+            sellers: listPublicSellers(db).map((seller) => ({ name: seller.name, slug: seller.slug })),
+            regions: getRegions(db),
+            himalayanRegions: listRegions(db),
+            crafts: listCrafts(db),
+            priceRangePaise: queryOne<{ min: number | null; max: number | null }>(
+              db,
+              `SELECT MIN(p.price_paise) AS min, MAX(p.price_paise) AS max
+                 FROM products p
+                 JOIN seller_profiles s ON s.id = p.seller_id
+                WHERE p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'`,
+            ),
+          },
+        };
       },
-    });
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
   router.get(['/products/:slug', '/shop/products/:slug'], (req, res) => {
-    res.json({ product: getProduct(db, String(req.params.slug)) });
+    const slug = String(req.params.slug);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `product:${slug}`,
+      () => ({ product: getProduct(db, slug) }),
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
   router.get('/campaigns/:slug', (req, res) => {
@@ -296,26 +332,45 @@ export function publicRouter(db: Db): Router {
       page: optInt(req.query.page),
       limit: optInt(req.query.limit) ?? optInt(req.query.pageSize),
     };
-    const result = listPublicMakers(db, query);
-    res.json({
-      success: true,
-      data: result,
-      makers: result.makers,
-      sellers: result.makers,
-      pagination: result.pagination,
-      filters: result.filters,
-    });
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `makers:${JSON.stringify(query)}`,
+      () => {
+        const result = listPublicMakers(db, query);
+        return {
+          success: true,
+          data: result,
+          makers: result.makers,
+          sellers: result.makers,
+          pagination: result.pagination,
+          filters: result.filters,
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
   router.get('/makers/:slug', (req, res) => {
-    const seller = getSellerStorefront(db, req.params.slug);
-    const products = listProducts(db, { seller: seller.slug, pageSize: 24, sort: 'newest' });
-    res.json({
-      success: true,
-      data: { seller, products },
-      seller,
-      products,
-    });
+    const slug = String(req.params.slug);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `maker:${slug}`,
+      () => {
+        const seller = getSellerStorefront(db, slug);
+        const products = listProducts(db, { seller: seller.slug, pageSize: 24, sort: 'newest' });
+        return {
+          success: true,
+          data: { seller, products },
+          seller,
+          products,
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
   router.get('/sellers', (req, res) => {
@@ -328,34 +383,80 @@ export function publicRouter(db: Db): Router {
       page: optInt(req.query.page),
       limit: optInt(req.query.limit) ?? optInt(req.query.pageSize) ?? 48,
     };
-    const result = listPublicMakers(db, query);
-    res.json({
-      success: true,
-      data: result,
-      sellers: result.makers,
-      makers: result.makers,
-      pagination: result.pagination,
-      filters: result.filters,
-    });
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `sellers:${JSON.stringify(query)}`,
+      () => {
+        const result = listPublicMakers(db, query);
+        return {
+          success: true,
+          data: result,
+          sellers: result.makers,
+          makers: result.makers,
+          pagination: result.pagination,
+          filters: result.filters,
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
   router.get('/sellers/:slug', (req, res) => {
-    const seller = getSellerStorefront(db, req.params.slug);
-    const products = listProducts(db, { seller: seller.slug, pageSize: 24, sort: 'newest' });
-    res.json({
-      success: true,
-      data: { seller, products },
-      seller,
-      products,
-    });
+    const slug = String(req.params.slug);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `seller:${slug}`,
+      () => {
+        const seller = getSellerStorefront(db, slug);
+        const products = listProducts(db, { seller: seller.slug, pageSize: 24, sort: 'newest' });
+        return {
+          success: true,
+          data: { seller, products },
+          seller,
+          products,
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
-  router.get('/regions', (_req, res) => {
-    res.json({
-      regions: getRegions(db),
-      himalayanRegions: listRegions(db),
-      crafts: listCrafts(db),
-    });
+  router.get('/regions', (req, res) => {
+    const isSummary = req.query.summary === '1' || req.query.summary === 'true';
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      isSummary ? 'regions:summary:v1' : 'regions:full:v1',
+      () => {
+        if (isSummary) {
+          return {
+            himalayanRegions: listRegions(db).map((r) => ({
+              id: r.id,
+              name: r.name,
+              slug: r.slug,
+              shortName: r.shortName,
+              productCount: r.productCount,
+            })),
+            crafts: listCrafts(db).map((c) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              productCount: c.productCount,
+            })),
+          };
+        }
+        return {
+          regions: getRegions(db),
+          himalayanRegions: listRegions(db),
+          crafts: listCrafts(db),
+        };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/regions/:slug', (req, res) => {
@@ -402,90 +503,161 @@ export function publicRouter(db: Db): Router {
     });
   });
 
-  router.get('/crafts', (_req, res) => {
-    res.json({ crafts: listCrafts(db), regions: listRegions(db) });
+  router.get('/crafts', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'crafts:v1',
+      () => ({ crafts: listCrafts(db), regions: listRegions(db) }),
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/crafts/:slug', (req, res) => {
-    const craft = getCraftBySlug(db, String(req.params.slug));
-    if (!craft) throw notFound('That Himalayan craft was not found.');
-    const products = listProducts(db, {
-      craft: craft.slug,
-      excludeDemo: true,
-      pageSize: 24,
-      sort: 'newest',
-    });
-    const combos = listIndexableRegionCraftCombos(db).filter((c) => c.craft?.slug === craft.slug);
-    res.json({
-      craft,
-      products,
-      regions: listRegions(db),
-      combos: combos.map((c) => ({
-        regionName: c.region.name,
-        regionSlug: c.region.slug,
-        productCount: c.productCount,
-      })),
-    });
+    const slug = String(req.params.slug);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `craft:${slug}`,
+      () => {
+        const craft = getCraftBySlug(db, slug);
+        if (!craft) throw notFound('That Himalayan craft was not found.');
+        const products = listProducts(db, {
+          craft: craft.slug,
+          excludeDemo: true,
+          pageSize: 24,
+          sort: 'newest',
+        });
+        const combos = listIndexableRegionCraftCombos(db).filter((c) => c.craft?.slug === craft.slug);
+        return {
+          craft,
+          products,
+          regions: listRegions(db),
+          combos: combos.map((c) => ({
+            regionName: c.region.name,
+            regionSlug: c.region.slug,
+            productCount: c.productCount,
+          })),
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
-  router.get('/gi-tagged', (_req, res) => {
-    const products = listProducts(db, {
-      giTagged: true,
-      excludeDemo: true,
-      pageSize: 48,
-      sort: 'newest',
-    });
-    res.json({
-      products,
-      regions: listRegions(db),
-      crafts: listCrafts(db),
-    });
+  router.get('/gi-tagged', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'gi-tagged:v1',
+      () => {
+        const products = listProducts(db, {
+          giTagged: true,
+          excludeDemo: true,
+          pageSize: 48,
+          sort: 'newest',
+        });
+        return {
+          products,
+          regions: listRegions(db),
+          crafts: listCrafts(db),
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
-  router.get('/himalayan-handmade-products', (_req, res) => {
-    const regions = listRegions(db);
-    const crafts = listCrafts(db);
-    const categories = listCategories(db);
-    const featured = listProducts(db, { excludeDemo: true, pageSize: 12, sort: 'popular' });
-    const combos = listIndexableRegionCraftCombos(db);
-    res.json({
-      regions,
-      crafts,
-      categories,
-      featured,
-      combos: combos.map((c) => ({
-        regionName: c.region.name,
-        regionSlug: c.region.slug,
-        subjectName: c.subjectName,
-        subjectSlug: c.subjectSlug,
-        productCount: c.productCount,
-      })),
-    });
+  router.get('/himalayan-handmade-products', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'himalayan-hub:v1',
+      () => {
+        const regions = listRegions(db);
+        const crafts = listCrafts(db);
+        const categories = listCategories(db);
+        const featured = listProducts(db, { excludeDemo: true, pageSize: 12, sort: 'popular' });
+        const combos = listIndexableRegionCraftCombos(db);
+        return {
+          regions,
+          crafts,
+          categories,
+          featured,
+          combos: combos.map((c) => ({
+            regionName: c.region.name,
+            regionSlug: c.region.slug,
+            subjectName: c.subjectName,
+            subjectSlug: c.subjectSlug,
+            productCount: c.productCount,
+          })),
+        };
+      },
+      { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
+    );
   });
 
-  router.get('/site', (_req, res) => {
-    res.json({ content: getSiteContent(db) });
+  router.get('/site', (req, res) => {
+    const includeFull = req.query.full === '1' || req.query.full === 'true';
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      includeFull ? 'site:full:v1' : 'site:public:v1',
+      () => {
+        const content = getSiteContent(db);
+        return { content: includeFull ? content : { ...content, policies: {} } };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/policies/:key', (req, res) => {
-    res.json({ policy: getPolicy(db, req.params.key) });
+    const key = String(req.params.key);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `policy:${key}`,
+      () => ({ policy: getPolicy(db, key) }),
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/blog', (req, res) => {
     const category = str(req.query.category);
     const search = str(req.query.q);
-    const posts = listBlogPosts(db, { category, search });
-    res.json({ posts });
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `blog:list:${category || ''}:${search || ''}`,
+      () => ({ posts: listBlogPosts(db, { category, search }) }),
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/blog/:slug', (req, res) => {
-    const post = getBlogPostBySlug(db, String(req.params.slug));
-    if (!post) throw notFound('Blog article not found.');
-    res.json({ post });
+    const slug = String(req.params.slug);
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `blog:post:${slug}`,
+      () => {
+        const post = getBlogPostBySlug(db, slug);
+        if (!post) throw notFound('Blog article not found.');
+        return { post };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
   });
 
   router.get('/config', (_req, res) => {
     const payments = paymentProviderStatus();
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     res.json({
       brand: env.brand,
       features: env.features,
@@ -740,7 +912,11 @@ export function sitemapRouter(db: Db): Router {
 
   router.get('/sitemap.xml', (req, res) => {
     const base = resolveSitemapBase(req);
-    const staticEntries = [
+    const { payload: xmlPayload } = getOrComputeCachedString(
+      db,
+      `sitemap:${base}`,
+      () => {
+        const staticEntries = [
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/himalayan-handmade-products', priority: '0.95', changefreq: 'daily' },
       { path: '/shop', priority: '0.9', changefreq: 'daily' },
@@ -922,14 +1098,23 @@ export function sitemapRouter(db: Db): Router {
       ),
     ].join('');
 
+        return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`;
+      },
+      60_000,
+    );
+
     res
       .type('application/xml')
       .set('Cache-Control', 'public, max-age=300, s-maxage=3600')
-      .send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`);
+      .send(xmlPayload);
   });
 
   router.get('/feeds/google-merchant.xml', (req, res) => {
     const base = resolveSitemapBase(req);
+    const { payload: feedXml } = getOrComputeCachedString(
+      db,
+      `merchant-feed:${base}`,
+      () => {
 
     const rows = queryAll<{
       id: string;
@@ -1098,12 +1283,65 @@ export function sitemapRouter(db: Db): Router {
       })
       .join('');
 
-    const feedXml = `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>DEAR HILLS — Himalayan Harvests, Winter Wear &amp; Handmade Goods Feed</title><link>${escapeXml(base)}</link><description>Curated marketplace for Himachali regional produce, winter woollens, and Indian handmade crafts and gifts.</description>${itemsXml}</channel></rss>`;
+        const feedXml = `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>DEAR HILLS — Himalayan Harvests, Winter Wear &amp; Handmade Goods Feed</title><link>${escapeXml(base)}</link><description>Curated marketplace for Himachali regional produce, winter woollens, and Indian handmade crafts and gifts.</description>${itemsXml}</channel></rss>`;
+        return feedXml;
+      },
+      60_000,
+    );
 
     res
       .type('application/xml')
       .set('Cache-Control', 'public, max-age=900, s-maxage=3600')
       .send(feedXml);
+  });
+
+  router.get('/rss.xml', (req, res) => {
+    const base = resolveSitemapBase(req);
+    const { payload: rssXml } = getOrComputeCachedString(
+      db,
+      `rss:${base}`,
+      () => {
+        const items = [
+          ...listBlogPosts(db)
+            .filter((post) => !post.seoNoindex)
+            .map((post) => ({
+              title: post.title,
+              link: `${base}/blog/${post.slug}`,
+              guid: `${base}/blog/${post.slug}`,
+              description: post.summary,
+              category: post.category,
+              pubDate: new Date(post.publishedAt).toUTCString(),
+              ts: Date.parse(post.publishedAt) || 0,
+              image: toAbsolute(base, post.coverImage),
+            })),
+          ...HIMALAYAN_GUIDES.map((guide) => ({
+            title: guide.title,
+            link: `${base}/guides/${guide.slug}`,
+            guid: `${base}/guides/${guide.slug}`,
+            description: guide.summary,
+            category: guide.category,
+            pubDate: new Date(guide.publishedAt).toUTCString(),
+            ts: Date.parse(guide.publishedAt) || 0,
+            image: toAbsolute(base, guide.coverImage),
+          })),
+        ].sort((a, b) => b.ts - a.ts);
+
+        const itemsXml = items
+          .map(
+            (item) =>
+              `<item><title>${escapeXml(item.title)}</title><link>${escapeXml(item.link)}</link><guid isPermaLink="true">${escapeXml(item.guid)}</guid><pubDate>${escapeXml(item.pubDate)}</pubDate><category>${escapeXml(item.category)}</category><description>${escapeXml(item.description)}</description><enclosure url="${escapeXml(item.image)}" type="image/jpeg" /></item>`,
+          )
+          .join('');
+
+        return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DEAR HILLS Mountain Journal &amp; Buying Guides</title><link>${escapeXml(base)}/blog</link><atom:link href="${escapeXml(base)}/rss.xml" rel="self" type="application/rss+xml" /><description>Evergreen buying guides, gifting inspiration, winter care notes, and authentic harvest dispatches from Himachal Pradesh.</description><language>en-in</language>${itemsXml}</channel></rss>`;
+      },
+      60_000,
+    );
+
+    res
+      .type('application/rss+xml; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=600, s-maxage=3600')
+      .send(rssXml);
   });
 
   router.get('/robots.txt', (req, res) => {
@@ -1113,6 +1351,7 @@ export function sitemapRouter(db: Db): Router {
       .set('Cache-Control', 'public, max-age=86400')
       .send(`User-agent: *
 Allow: /
+Allow: /rss.xml
 Allow: /regions/
 Allow: /crafts/
 Allow: /categories/

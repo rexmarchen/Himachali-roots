@@ -940,7 +940,7 @@ export function PolicyPage() {
       : undefined,
   });
 
-  if (policy.isLoading) return <div className="mx-auto max-w-4xl px-4 py-20"><LoadingBlock rows={4} /></div>;
+  if (policy.isLoading) return <div className="mx-auto max-w-4xl min-h-[70vh] px-4 py-12 sm:py-16"><LoadingBlock rows={8} /></div>;
   if (policy.isError || !policy.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">

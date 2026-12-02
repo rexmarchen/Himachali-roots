@@ -38,17 +38,38 @@ export default defineConfig({
         target: 'http://localhost:8787',
         changeOrigin: true,
       },
+      '/rss.xml': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+      },
     },
   },
   build: {
     outDir: 'dist',
+    // Emit manifest so SSR can preload route chunks and primary Latin fonts.
+    manifest: true,
     // Do not publish source maps in the production bundle.
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-query': ['@tanstack/react-query'],
+        manualChunks(id) {
+          if (
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/scheduler/') ||
+            id.includes('/node_modules/react-router') ||
+            id.includes('/node_modules/@remix-run/') ||
+            id.includes('\\node_modules\\react\\') ||
+            id.includes('\\node_modules\\react-dom\\') ||
+            id.includes('\\node_modules\\scheduler\\') ||
+            id.includes('\\node_modules\\react-router') ||
+            id.includes('\\node_modules\\@remix-run\\')
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('@tanstack/react-query') || id.includes('@tanstack\\react-query')) {
+            return 'vendor-query';
+          }
         },
       },
     },

@@ -699,7 +699,7 @@ Once an outer jacket buttons up cleanly to the collarbone, heavy full-width shaw
 
 ## 3. Indoor & Evening Backup: Full 400 g Wool Shawls & Topis
 
-Keep a rectangular shawl—such as our [Cream Wool Geometric Border Shawl](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) (₹308), [Classic Black Paisley Border Shawl](/shop/classic-black-wool-winter-shawl-beige-paisley-border) (₹352), or lightweight [Cream Acrylic Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216)—draped across your desk chair or folded inside cabin bags for chilly tiled floors, terrace teas, and evening family gatherings. For windy evening walks, top off any wool outfit with a handcrafted [Green Velvet Band Kinnauri Himachali Cap](/shop/dear-hills-select-green-velvet-band-himachali-cap) (₹189) from Chamba Valley.
+Keep a rectangular shawl—such as our [Cream Wool Geometric Border Shawl](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) (₹308), [Classic Black Paisley Border Shawl](/shop/classic-black-wool-winter-shawl-beige-paisley-border) (₹352), or lightweight [Cream Acrylic Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216)—draped across your desk chair or folded inside cabin bags for chilly tiled floors, terrace teas, and evening family gatherings. For windy evening walks, top off any wool outfit with an [Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (₹619) or [Himalayan Border Topi](/shop/dear-hills-select-himalayan-border-topi) (₹274).
 
 ## 4. Quick Cold-Weather Maintenance & Fit Checklist
 
@@ -724,6 +724,284 @@ Select M, L, or XL based on whether you layer only over a thermal base or over c
         question: 'How do I prevent lint and shrinkage on wool winter mufflers?',
         answer:
           'Hand-soak gently in cold water using mild wool detergent without twisting or wringing, and always dry flat in shade away from direct sunlight.',
+      },
+    ],
+  },
+  {
+    id: 'post_9',
+    slug: 'handmade-return-gifts-under-300-500-india',
+    title: 'Thoughtful Handmade Birthday & Return Gifts Under ₹300 and ₹500 in India',
+    metaTitle: 'Handmade Return Gifts Under ₹300 & ₹500 | Dear Hills',
+    metaDescription:
+      'Shop crochet flower pots, gift-box bouquets & macrame sling bags under ₹300 across India. Thoughtful handmade birthday & festive gifting at Dear Hills.',
+    category: 'Gifting & Festivals',
+    author: {
+      name: 'Riya Sharma',
+      role: 'Gifting & Craft Desk',
+      avatar: '/images/handmade/pastel-crochet-bouquet.jpg',
+    },
+    publishedAt: '2026-12-03',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/crochet-sunflower-pot.jpg',
+    coverAlt: 'Handmade yellow crochet sunflower plant in knitted terracotta pot on wooden table',
+    summary:
+      'A practical budget-first buyer guide to everlasting crochet flower bouquets, cheerful desk pots, macrame sling bags, and warm wool stoles under ₹300 and ₹500 for birthdays and return favours.',
+    relatedProductSlugs: [
+      'pastel-crochet-flower-bouquet-gift-box-handmade',
+      'crochet-sunflower-pot-handmade-home-decor',
+      'crochet-tulip-plant-pot-handmade-yarn',
+      'macrame-crossbody-bag-women-handmade',
+      'crochet-evil-eye-flower-pot-blue-white-handmade',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting', 'shawls-and-weaves'],
+    tags: [
+      'handmade gifts under 300 india',
+      'crochet flower gift india',
+      'return gifts under 500 india',
+      'macrame crossbody bag gift',
+    ],
+    content: `Finding memorable birthday gifts, housewarming tokens, or bulk return favours under ₹300 or ₹500 in India often means choosing between generic mass-produced keychains and perishable fresh flowers that droop within forty-eight hours. Hand-knotted crochet keepsakes, macrame bags, and light woven stoles bridge that gap: they look personal out of the box, require zero maintenance on a study desk or bookshelf, and travel securely via parcel anywhere in the country.
+
+Explore live ready-to-ship options across [Handmade Crafts](/categories/crafts-and-handicrafts), [Curated Gifting](/categories/gifting), and [Shawls & Handlooms](/categories/shawls-and-weaves).
+
+## Why Everlasting Yarn & Craft Gifts Outperform Disposable Hampers
+
+When shoppers search for handmade birthday gifts or secret Santa ideas online, three qualities drive repeat smiles long after unboxing:
+
+- **Zero watering or wilting:** Yarn blooms preserve bright yellow petals, pastel tulip hues, and crisp leaf ribbing all year in air-conditioned bedrooms or office cubicles.
+- **Ready for flat parcel shipping:** Unlike glass frames or baked hampers, yarn pots and macrame cords survive multi-city courier transit without fragile breakage risk.
+- **Easy multi-piece bundling for free shipping:** Standard courier shipping on Dear Hills becomes free once cart totals reach ₹699—making three ₹224–₹290 craft pieces an effortless bundled gift cart.
+
+## Top Handmade Gift Picks Under ₹300 (Verified Live Pricing)
+
+| Gift Pick | Craft Type | Best Occasion | Current Price |
+| :--- | :--- | :--- | :--- |
+| [Pastel Crochet Flower Bouquet Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) | Boxed crochet floral bundle | Birthdays, graduation, thank-you notes | ₹202 |
+| [Crochet Sunflower Pot Decor](/shop/crochet-sunflower-pot-handmade-home-decor) | Potted knitted sunflower | Study desks, work-from-home tables | ₹224 |
+| [Crocheted Tulip Plant in Pot](/shop/crochet-tulip-plant-pot-handmade-yarn) | Knitted pink & coral tulips | Sister gifts, hostel rooms, anniversaries | ₹238 |
+| [Macrame Crossbody Bag](/shop/macrame-crossbody-bag-women-handmade) | Hand-knotted berry-crimson bag | Brunch outfits, college gifts, bridesmaids | ₹253 |
+| [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) | Blue & white nazar floral pot | Housewarming desks, new-car dashboards | ₹290 |
+
+### 1. Best Keepsake Bouquet Under ₹250: Pastel Crochet Bouquet (₹202) & Sunflower Pot (₹224)
+
+If your recipient loves pastel floral wraps, the [Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) (₹202) arrives neatly framed as a boxed bouquet—eliminating separate gift wrapping costs. For sunlit bedside tables or laptop corners, the [Crochet Sunflower Pot](/shop/crochet-sunflower-pot-handmade-home-decor) (₹224) and five-stem [Crocheted Tulip Plant in Pot](/shop/crochet-tulip-plant-pot-handmade-yarn) (₹238) offer rich stitch texture that stays upright inside ribbed yarn pots.
+
+### 2. Fashion-Forward Accessory Under ₹300: Berry Macrame Crossbody Bag (₹253)
+
+Wearable gifts stretch gift budgets twice as far when recipients carry them weekly. The [Craft Plus Macrame Crossbody Bag](/shop/macrame-crossbody-bag-women-handmade) (₹253) pairs deep berry-red cord texture with a silver-tone chain strap—sized neatly for phones, keys, lip balm, and slim wallets during weekend markets or evening outings.
+
+### 3. Housewarming & Desk Charm Under ₹300: Crochet Evil Eye Pot (₹290)
+
+Blue-and-white striped yarn paired with traditional concentric eye motifs makes the [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) (₹290) a thoughtful pick for office desks, bookshelf corners, and housewarming gift baskets.
+
+## Scaling Up to ₹500 or ₹699+ Multi-Gift Carts
+
+When putting together milestone birthday hampers, bridesmaid hampers, or corporate appreciation sets:
+
+- **Cozy Winter Desk Duo (~₹440):** Pair a [Pastel Crochet Bouquet](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) (₹202) with our [Cream Acrylic Woven Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216) for students heading into their first winter away from home.
+- **Trio Desk Garden Pack (₹752 — Qualifies for Free Shipping):** Combine Sunflower Pot (₹224) + Tulip Plant Pot (₹238) + Evil Eye Pot (₹290) in one bag to automatically cross the ₹699 free courier delivery threshold across India, with Cash on Delivery supported on orders above ₹400 (₹9 COD fee applies).
+- **Artisan Note & Transparency:** Every listing on Dear Hills clearly indicates material, seller workshop, or curated external partner details (as detailed on our [Authenticity & Sourcing Policy](/policies/authenticity)) so buyers know exactly what arrives in the box.`,
+    faqs: [
+      {
+        question: 'What are the most popular handmade gifts under ₹300 on Dear Hills?',
+        answer:
+          'Top picks under ₹300 include the Pastel Crochet Flower Bouquet in Gift Box (₹202), Crochet Sunflower Pot (₹224), Crocheted Tulip Plant in Pot (₹238), Craft Plus Macrame Crossbody Bag (₹253), and Crochet Evil Eye Flower Pot (₹290).',
+      },
+      {
+        question: 'How can I unlock free shipping when buying small handmade gifts?',
+        answer:
+          'Standard shipping becomes free once your bag reaches ₹699+. Bundling two or three crochet pots, a macrame bag, or a winter muffler easily qualifies your order for free courier delivery.',
+      },
+      {
+        question: 'Are crochet flower pots durable enough to survive courier shipping across India?',
+        answer:
+          'Yes. Because petals, leaves, stems, and pots are crafted from durable yarn rather than ceramic or glass, they travel safely across pan-India courier routes with minimal risk of breakage.',
+      },
+      {
+        question: 'Is Cash on Delivery available on handmade craft gift orders?',
+        answer:
+          'Orders strictly above ₹400 qualify for Cash on Delivery (with a ₹9 COD fee) across serviceable courier PIN codes.',
+      },
+    ],
+  },
+  {
+    id: 'post_10',
+    slug: 'chamba-kagzi-walnuts-kinnaur-apples-nutrition-buying-guide',
+    title: 'Chamba Kagzi Akhroat, Kinnaur Royal Gala Apples & Kangra Oranges: Buying Guide',
+    metaTitle: 'Chamba Kagzi Walnuts & Kinnaur Apples Guide | Dear Hills',
+    metaDescription:
+      'Learn how to choose thin-shell Chamba Kagzi Akhroat walnuts (₹649/kg), crisp Kinnaur Royal Gala apples & Kangra Santra oranges with smart storage tips.',
+    category: 'Orchard Harvests',
+    author: {
+      name: 'Vikram Negi',
+      role: 'Orchard & Pantry Desk',
+      avatar: '/images/produce/akhroat.jpg',
+    },
+    publishedAt: '2026-12-03',
+    readTime: '6 min read',
+    coverImage: '/images/produce/akhroat.jpg',
+    coverAlt: 'Bowl of Chamba thin-shell Kagzi Akhroat whole walnuts alongside fresh walnut halves',
+    summary:
+      'Everything buyers in India need to know before ordering Chamba thin-shell Kagzi walnuts, high-altitude Kinnaur Royal Gala apples, and juicy Kangra Santra mandarins online.',
+    relatedProductSlugs: [
+      'chamba-thin-shell-kagzi-akhroat-walnuts-1kg',
+      'kinnaur-royal-gala-apples-2kg-orchard-box',
+      'kangra-fresh-santra-mandarin-oranges-2kg',
+    ],
+    relatedCategorySlugs: ['dry-fruit-and-nuts', 'fruits-and-fresh-produce'],
+    tags: [
+      'chamba kagzi akhroat online',
+      'thin shell himalayan walnuts',
+      'kinnaur royal gala apples',
+      'kangra santra oranges',
+    ],
+    content: `Not all mountain produce behaves alike once it leaves the valley. Fresh tree fruits like Royal Gala apples and Santra mandarins shine during crisp harvest weeks when eaten chilled or packed into lunchboxes, whereas paper-shell Kagzi walnuts from Chamba remain pantry staples across an entire winter season for breakfast porridge, roasted chutneys, and festive baking.
+
+Browse current availability directly inside [Dry Fruit & Nuts](/categories/dry-fruit-and-nuts) and [Fruits & Fresh Produce](/categories/fruits-and-fresh-produce).
+
+## What Makes Chamba Kagzi Akhroat Easy to Crack at Home?
+
+Many grocery buyers avoid whole inshell walnuts because ultra-hard commercial shells shatter kernel halves under nutcrackers, leaving tiny shell splinters behind. **Kagzi** (literally "paper-like") walnut varieties grown across Chamba are prized precisely for their thinner outer shell:
+
+- **Hand-crackable shells:** Pressing two whole walnuts against each other in your palm—or applying light pressure with a basic kitchen nutcracker—often separates clean whole halves without powdering the nutmeat.
+- **Natural light-to-amber kernels:** Leaving walnuts inside their intact protective shell preserves natural oil freshness far better than pre-shelled pouches exposed to warehouse heat and air.
+- **Transparent weight & pricing:** Our [Chamba Thin-Shell Kagzi Akhroat — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) pack is listed at ₹649, giving home kitchens generous whole halves for winter snacking, halwa, and morning soaking.
+
+## Comparing Himachali Pantry & Orchard Boxes Side by Side
+
+| Harvest Item | Origin Note | Pack Format | Live Price | Best Everyday Use |
+| :--- | :--- | :--- | :--- | :--- |
+| [Chamba Kagzi Akhroat](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) | Chamba District | 1 kg whole inshell bag | ₹649 | Soaked morning walnuts, chutney, walnut halwa |
+| [Kinnaur Royal Gala Apples](/shop/kinnaur-royal-gala-apples-2kg-orchard-box) | Kinnaur Orchard | 2 kg orchard box | ₹499 | Crisp desk fruit, salads, tiffin slices |
+| [Kangra Fresh Santra Oranges](/shop/kangra-fresh-santra-mandarin-oranges-2kg) | Kangra Orchards | 2 kg fresh harvest | ₹429 | Fresh citrus juice, post-lunch fruit bowls |
+
+## Fresh Kinnaur Apples vs. Kangra Santra Mandarins: How to Store Each Box
+
+### 1. Kinnaur Royal Gala Apples (2 kg Box — ₹499)
+
+High-altitude diurnal swings—warm daytime mountain sun followed by chilly nights—develop firm flesh density and natural sweetness in our [Kinnaur Royal Gala Apples 2 kg Box](/shop/kinnaur-royal-gala-apples-2kg-orchard-box) (₹499). Upon delivery, lift apples gently from protective packing, wipe off surface condensation if chilled in transit, and keep one week's eating portion inside your refrigerator crisper drawer rather than near warm gas stoves so crispness lasts longer.
+
+### 2. Kangra Fresh Santra Mandarin Oranges (2 kg — ₹429)
+
+Sun-ripened winter citrus like [Kangra Fresh Santra Oranges 2 kg](/shop/kangra-fresh-santra-mandarin-oranges-2kg) (₹429) peels easily by hand without bitter pith tearing. Store oranges in an airy woven fruit basket away from damp corners, or place inside a cool perforated bag in the fridge for refreshing mid-afternoon snacking.
+
+### 3. Maximizing Shelf Life of Thin-Shell Kagzi Walnuts
+
+Store uncracked inshell walnuts in a cool, dry cotton bag or ventilated glass jar away from kitchen steam. If cracking a week's worth of halves ahead for salads or kids' tiffins, store shelled kernels in an airtight glass jar inside your refrigerator—preventing natural walnut oils from turning bitter over weeks.
+
+## Smart Pantry Cart Combo for Free Delivery Across India
+
+Adding [Chamba Kagzi Akhroat 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) plus [Kangra Santra Oranges](/shop/kangra-fresh-santra-mandarin-oranges-2kg) (₹429) or a single handmade crochet gift item (>₹50 difference to ₹699) unlocks free courier shipping across India—and orders strictly above ₹400 also qualify for Cash on Delivery (₹9 COD fee).`,
+    faqs: [
+      {
+        question: 'Why buy whole inshell Chamba Kagzi Akhroat instead of shelled walnut kernels?',
+        answer:
+          'Whole inshell Kagzi walnuts crack cleanly with light hand or nutcracker pressure while keeping natural kernel oils sealed away from oxygen until the moment you eat them.',
+      },
+      {
+        question: 'How many kilograms are in the Kinnaur Royal Gala and Kangra Santra boxes?',
+        answer:
+          'Both the Kinnaur Royal Gala Apple Orchard Box (₹499) and Kangra Fresh Santra Mandarin Oranges (₹429) are listed in 2 kg harvest packs.',
+      },
+      {
+        question: 'How long do uncracked Kagzi walnuts stay fresh in Indian winters?',
+        answer:
+          'When stored dry and cool away from humidity, whole inshell walnuts stay crisp for several months; once shelled, keep kernels inside an airtight jar in your fridge.',
+      },
+      {
+        question: 'Does Dear Hills charge shipping on dry fruit or orchard orders?',
+        answer:
+          'Orders reaching ₹699+ unlock free standard shipping across India. Adding another dry fruit, produce pack, or winter accessory to ₹649 Kagzi Akhroat easily crosses ₹699.',
+      },
+    ],
+  },
+  {
+    id: 'post_11',
+    slug: 'winter-shawls-mufflers-himachali-caps-under-500-guide',
+    title: 'Budget Winter Wardrobe Guide: Wool Mufflers, Ethnic Shawls & Topis Under ₹500',
+    metaTitle: 'Winter Shawls, Mufflers & Caps Under ₹500 | Dear Hills',
+    metaDescription:
+      'Compare woven winter shawls (from ₹216), wool mufflers (from ₹225) & Himachali topis (from ₹274) under ₹500. Transparent fabrics & styling tips.',
+    category: 'Winter Styling & Guides',
+    author: {
+      name: 'Meera Thakur',
+      role: 'Apparel & Textile Curation Desk',
+      avatar: '/images/select/dh-sel-ksh-01-1.jpg',
+    },
+    publishedAt: '2026-12-03',
+    readTime: '6 min read',
+    coverImage: '/images/select/dh-sel-ksh-01-1.jpg',
+    coverAlt: 'Woven beige winter shawl with colorful Kullu-style geometric border patterns',
+    summary:
+      'A no-nonsense price and fabric comparison for shopping warm wool mufflers, everyday ethnic shawls, and traditional Himachali topis under ₹500 (plus upgrades up to ₹814).',
+    relatedProductSlugs: [
+      'cream-acrylic-woven-ethnic-border-winter-shawl',
+      'mens-cream-wool-winter-muffler-geometric-tassel-border',
+      'dear-hills-select-himalayan-pattern-winter-muffler',
+      'dear-hills-select-himalayan-border-topi',
+      'cream-wool-winter-shawl-woven-geometric-border-tassels',
+      'dear-hills-select-multicolor-woven-winter-shawl',
+    ],
+    relatedCategorySlugs: ['shawls-and-weaves', 'winter-accessories', 'caps-and-headwear'],
+    tags: [
+      'winter shawl under 500 india',
+      'mens wool muffler under 300',
+      'himachali cap online price',
+      'kullu pattern shawl price',
+    ],
+    content: `Winter shopping often swings between flimsy street scarves that lose shape after one wash and overpriced heritage boutiques starting above ₹3,000. Yet everyday office commutes, early morning walks, temple visits, and family gifting rarely require fragile heirloom weights—what most households want is warm drape, clean geometric woven borders, honest material clarity, and accessible pricing.
+
+Compare every piece transparently across [Shawls & Handlooms](/categories/shawls-and-weaves), [Winter Accessories](/categories/winter-accessories), and [Himachali Caps](/categories/caps-and-headwear).
+
+## Complete Under-₹500 Winter Essentials Comparison
+
+| Item | Category | Weight / Spec Note | Live Price | Best Setting |
+| :--- | :--- | :--- | :--- | :--- |
+| [Cream Acrylic Ethnic Border Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) | Shawls & Stoles | Lightweight soft acrylic drape | ₹216 | Daily home wear, train travel, mild evenings |
+| [Men's Cream Wool Geometric Muffler](/shop/mens-cream-wool-winter-muffler-geometric-tassel-border) | Winter Accessories | Geometric end border + tassels | ₹225 | Office blazers, Nehru jackets, morning walks |
+| [Unisex Beige Wool Neck Muffler](/shop/unisex-beige-wool-winter-neck-muffler-embroidered-border) | Winter Accessories | Textured cream-beige knit/weave | ₹236 | Unisex gift packs, college commutes |
+| [Himalayan Pattern Winter Muffler](/shop/dear-hills-select-himalayan-pattern-winter-muffler) | Winter Accessories | Rich multi-band heritage border | ₹244 | Over solid coats, winter tourism trips |
+| [Himalayan Border Topi](/shop/dear-hills-select-himalayan-border-topi) | Himachali Caps | Maroon crown with woven band | ₹274 | Weddings, cultural programs, cold mornings |
+| [Himachali-Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) | Himachali Caps | Full diamond-motif woven topi | ₹286 | Ceremonial wear, travel gifting |
+| [Cream Wool Geometric Tassel Shawl](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) | Shawls & Stoles | Full winter drape & fringes | ₹308 | Kurtas, family gatherings, elderly gifting |
+| [Classic Black Paisley Winter Shawl](/shop/classic-black-wool-winter-shawl-beige-paisley-border) | Shawls & Stoles | Contrast beige paisley borders | ₹352 | Formal sarees, office coats |
+| [Multicolor Woven Winter Shawl](/shop/dear-hills-select-multicolor-woven-winter-shawl) | Shawls & Stoles | Warm mountain-strip weaves | ₹390 | Festive layering, colorful wraps |
+| [Classic Black Woven Winter Stole](/shop/dear-hills-select-classic-black-woven-winter-stole) | Shawls & Stoles | Slim dark woollen stole profile | ₹471 | Blazers, cocktail shawls, monochrome coats |
+
+### Looking Beyond ₹500? Three Step-Up Hero Pieces
+
+For milestone gifts or deep January chills in North India, explore our [Dear Hills Select Woven Kullu-Style Winter Shawl](/shop/dear-hills-select-woven-kullu-style-winter-shawl) (₹625), plush [Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (₹619), or full outerwear [Hooded Women's Winter Jacket](/shop/dear-hills-select-heritage-trim-women-s-winter-jacket) (₹814).
+
+## How to Pick Between Acrylic Blends, Full Shawls & Slim Mufflers
+
+- **Choose acrylic or lighter weaves (₹216)** if you live in milder cities like Pune, Bengaluru, or Mumbai and want soft shawl warmth indoors without itching or heavy wool weight.
+- **Choose 165 cm–200 cm mufflers (₹225–₹244)** when commuting by metro, two-wheeler, or car—tucking snugly under collarbones while pairing effortlessly with coats or hoodies.
+- **Choose full woollen shawls (₹308–₹625)** when gifting parents, draping gracefully over sarees and silk kurtas, or relaxing on sunny winter terraces.
+- **Pair a Topi + Muffler Combo (from ₹499)** for thoughtful elders' gifts or cultural celebrations, adding an extra cap or shawl to unlock ₹699+ free pan-India shipping.
+
+## Care Habits That Double Winter Fabric Lifespan
+
+Wash dark black stoles separately in cool water with mild neutral soap—never bleach or soak in hot water—and press gently inside a cotton towel rather than twisting fringed edges. Dry every cap, muffler, and shawl flat away from blazing noon sunlight so cream yarns stay bright and geometric motifs stay crisp season after season.`,
+    faqs: [
+      {
+        question: 'Which winter shawls are available under ₹500 on Dear Hills?',
+        answer:
+          'You can choose from Cream Acrylic Ethnic Border Shawl (₹216), Cream Wool Geometric Border Shawl (₹308), Classic Black Paisley Shawl (₹352), Multicolor Woven Shawl (₹390), and Classic Black Woven Stole (₹471).',
+      },
+      {
+        question: 'What is the starting price for wool winter mufflers and Himachali topis?',
+        answer:
+          'Winter mufflers start at ₹225 (Men’s Cream Wool Geometric Muffler), while patterned Himachali caps and topis start at ₹274 (Dear Hills Select Himalayan Border Topi).',
+      },
+      {
+        question: 'Are all products in this price range authentic pure Pashmina handlooms?',
+        answer:
+          'No—each listing transparently states its material and curation tier (including curated wool/acrylic blends and Dear Hills Select affiliated partner goods). We never label blends as pure GI-tagged Pashmina.',
+      },
+      {
+        question: 'Can I order a shawl + topi combo with Cash on Delivery?',
+        answer:
+          'Yes! Any order strictly above ₹400 qualifies for Cash on Delivery (₹9 COD fee), and combining items to ₹699+ qualifies for free standard courier shipping.',
       },
     ],
   },

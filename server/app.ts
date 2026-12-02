@@ -16,7 +16,8 @@ import { shopRouter, type ShopRouterDeps } from './routes/shop.js';
 import { accountRouter } from './routes/account.js';
 import { sellerRouter } from './routes/seller.js';
 import { adminRouter } from './routes/admin.js';
-import { getSeoMetadata, injectSeoIntoHtml } from './lib/seo.js';
+import { getSeoMetadata, injectSeoIntoHtml, type HtmlPreloadHints } from './lib/seo.js';
+import { getOrComputeCachedValue } from './lib/publicCache.js';
 import { resolveSlugRedirect } from './lib/himalayan.js';
 
 import { MetricsRegistry } from './core/telemetry/metrics.js';
@@ -240,14 +241,14 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         },
       }),
     );
-    // Public images: 1 day cache with revalidation (paths are not content-hashed)
+    // Public images: 7 days cache with SWR (product images include revision query params)
     app.use(
       '/images',
       express.static(path.join(dist, 'images'), {
         index: false,
-        maxAge: '1d',
+        maxAge: '7d',
         setHeaders: (res) => {
-          res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+          res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
         },
       }),
     );
@@ -265,6 +266,43 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
     app.use(express.static(dist, { index: false, maxAge: '1h' }));
     let cachedRawIndexHtml: string | null = null;
     let cachedRawIndexMtime = 0;
+    let cachedFontPreloads: string[] = [];
+    let cachedRouteChunks: Record<string, string> = {};
+
+    const resolvePreloadHints = (reqPath: string): HtmlPreloadHints => {
+      const normalized = reqPath === '/' ? '/' : reqPath.replace(/\/+$/, '');
+      let chunkKey: string | null = null;
+      if (normalized === '/') {
+        chunkKey = 'src/pages/HomePage.tsx';
+      } else if (
+        normalized === '/shop' ||
+        normalized.startsWith('/categories/')
+      ) {
+        chunkKey = 'src/pages/ShopPage.tsx';
+      } else if (normalized.startsWith('/shop/')) {
+        chunkKey = 'src/pages/ProductPage.tsx';
+      } else if (
+        normalized === '/blog' ||
+        normalized.startsWith('/blog/') ||
+        normalized === '/guides' ||
+        normalized.startsWith('/guides/')
+      ) {
+        chunkKey = 'src/pages/BlogPage.tsx';
+      } else if (
+        normalized.startsWith('/policies/') ||
+        normalized === '/about' ||
+        normalized === '/sourcing' ||
+        normalized === '/faq' ||
+        normalized === '/contact'
+      ) {
+        chunkKey = 'src/pages/PublicPages.tsx';
+      }
+      const chunkFile = chunkKey ? cachedRouteChunks[chunkKey] : undefined;
+      return {
+        fontPreloads: cachedFontPreloads,
+        modulePreloads: chunkFile ? [`/${chunkFile.replace(/^\/+/, '')}`] : [],
+      };
+    };
 
     app.use((req, res, next) => {
       if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
@@ -316,11 +354,40 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         if (!cachedRawIndexHtml || stats.mtimeMs > cachedRawIndexMtime) {
           cachedRawIndexHtml = fs.readFileSync(indexPath, 'utf8');
           cachedRawIndexMtime = stats.mtimeMs;
+          try {
+            const assetsDir = path.join(dist, 'assets');
+            if (fs.existsSync(assetsDir)) {
+              const files = fs.readdirSync(assetsDir);
+              cachedFontPreloads = files
+                .filter((f) => /^(manrope-latin-wght-normal|cormorant-garamond-latin-wght-normal)-.*\.woff2$/.test(f))
+                .map((f) => `/assets/${f}`);
+            }
+            const manifestPath = path.join(dist, '.vite', 'manifest.json');
+            if (fs.existsSync(manifestPath)) {
+              const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Record<string, { file?: string }>;
+              const map: Record<string, string> = {};
+              for (const [k, v] of Object.entries(manifest)) {
+                if (k.startsWith('src/pages/') && v?.file) {
+                  map[k] = v.file;
+                }
+              }
+              cachedRouteChunks = map;
+            }
+          } catch {
+            // Preloads are an optimization only; never fail HTML serving.
+          }
         }
 
         const host = req.get('x-forwarded-host') || req.get('host') || undefined;
-        const seo = getSeoMetadata(db, req.path, host, req.query as Record<string, string | string[] | undefined>);
-        const transformedHtml = injectSeoIntoHtml(cachedRawIndexHtml, seo);
+        const cacheKey = `seo:${host ?? ''}:${req.originalUrl}`;
+        const seo = getOrComputeCachedValue(
+          db,
+          cacheKey,
+          () => getSeoMetadata(db, req.path, host, req.query as Record<string, string | string[] | undefined>),
+          30_000,
+        );
+        const preloadHints = seo.noindex ? {} : resolvePreloadHints(req.path);
+        const transformedHtml = injectSeoIntoHtml(cachedRawIndexHtml, seo, preloadHints);
 
         if (seo.noindex) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');

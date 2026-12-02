@@ -21,7 +21,7 @@ const buttonVariants: Record<Variant, string> = {
   primary: 'bg-forest text-paper hover:bg-forest-deep border border-forest',
   secondary: 'bg-transparent text-forest border border-forest/30 hover:border-forest hover:bg-forest/[0.04]',
   ghost: 'bg-transparent text-ink border border-transparent hover:bg-ink/[0.05]',
-  terra: 'bg-terra text-white border border-terra hover:bg-[#b9694c]',
+  terra: 'bg-[#A64D30] text-white border border-[#A64D30] hover:bg-[#8F3F25]',
   danger: 'bg-[#8e3b2b] text-white border border-[#8e3b2b] hover:bg-[#772f22]',
 };
 

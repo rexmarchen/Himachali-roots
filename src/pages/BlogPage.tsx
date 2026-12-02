@@ -197,12 +197,27 @@ export function BlogIndexPage() {
       </div>
 
       <header className="mt-4 pb-8 border-b border-line">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-terra">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9E472A]">
           The Dear Hills Journal
         </span>
-        <h1 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-forest">
-          Stories, Craft Heritage &amp; Mountain Guides
-        </h1>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-forest">
+            Stories, Craft Heritage &amp; Mountain Guides
+          </h1>
+          <a
+            href="/rss.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E4DACE] bg-white px-3.5 py-1.5 text-xs font-semibold text-forest hover:border-[#9E472A] hover:text-[#9E472A] transition-colors"
+            title="Subscribe to Dear Hills Mountain Journal RSS Feed"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 text-[#9E472A]" aria-hidden>
+              <circle cx="6.18" cy="17.82" r="2.18" />
+              <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z" />
+            </svg>
+            RSS Feed
+          </a>
+        </div>
         <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-ink/75 font-sans">
           Deep dives into authentic Himalayan handlooms, generational foraging, orthodox tea harvests,
           and how to choose genuine mountain goods with verified provenance.
@@ -692,14 +707,14 @@ export function BlogPostDetailPage() {
         <section className="mt-12 max-w-3xl mx-auto border-t border-line pt-10" aria-labelledby="blog-related-products">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-terra">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#9E472A]">
                 Featured in This Guide
               </p>
               <h2 id="blog-related-products" className="mt-1 font-serif text-2xl text-forest">
                 Shop Authentic Goods Mentioned Above
               </h2>
             </div>
-            <Link to="/shop" className="text-xs font-semibold text-terra hover:underline">
+            <Link to="/shop" className="text-xs font-semibold text-[#9E472A] hover:underline">
               Explore full catalogue →
             </Link>
           </div>
@@ -763,14 +778,14 @@ export function BlogPostDetailPage() {
       <div className="mt-14 max-w-3xl mx-auto overflow-hidden rounded-2xl border border-sand/40 bg-gradient-to-br from-[#FAF6F0] via-surface to-[#F3EDE2] p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-terra">
-              Verified Mountain Provenance
+            <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#9E472A]">
+              Transparent Curation &amp; Sourcing
             </span>
             <h3 className="mt-1 font-serif text-2xl font-medium text-forest">
-              Shop Authentic Himachali Goods
+              Shop Curated Himalayan &amp; Handmade Goods
             </h3>
             <p className="mt-2 text-xs sm:text-sm text-ink/75 max-w-lg leading-relaxed font-sans">
-              Support traditional pit loom weavers, orchardists, and forest beekeepers directly. 88% of your order value goes to local mountain creators.
+              Discover handmade crochet gifts, winter wool wraps, Himachali caps, and valley harvests with clear material and sourcing notes on every product page.
             </p>
           </div>
 
