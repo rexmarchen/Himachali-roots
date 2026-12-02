@@ -507,15 +507,15 @@ function MountainStorySection() {
 function MobileQuickCategoryStrip() {
   const tiles = [
     { label: 'GI Tagged', to: '/gi-tagged', image: '/images/home/himalayan-textile-craftsmanship.webp', ring: 'border-emerald-400 bg-emerald-50', badge: '✓ GI' },
-    { label: 'Shawls', to: '/categories/shawls-and-weaves', image: '/images/product-shawl.jpg', ring: 'border-amber-400 bg-amber-50' },
-    { label: 'Kangra Tea', to: '/categories/tea-and-infusions', image: '/images/product-tea.jpg', ring: 'border-teal-400 bg-teal-50' },
-    { label: 'Honey', to: '/categories/pantry-and-preserves', image: '/images/product-honey.jpg', ring: 'border-orange-400 bg-orange-50' },
-    { label: 'Dry Fruits', to: '/categories/dry-fruit-and-nuts', image: '/images/home/himalayan-harvest-lifestyle.webp', ring: 'border-yellow-500 bg-yellow-50' },
+    { label: 'Handmade', to: '/categories/crafts-and-handicrafts', image: withProductImageRevision('/images/handmade/pastel-crochet-bouquet.jpg')!, ring: 'border-pink-400 bg-pink-50' },
+    { label: 'Gifts', to: '/categories/gifting', image: withProductImageRevision('/images/handmade/crochet-sunflower-pot.jpg')!, ring: 'border-rose-400 bg-rose-50' },
+    { label: 'Shawls', to: '/categories/shawls-and-weaves', image: '/images/own/dh-own-ows-01-1.jpg', ring: 'border-amber-400 bg-amber-50' },
+    { label: 'Mufflers', to: '/categories/winter-accessories', image: '/images/own/dh-own-cmm-04-1.jpg', ring: 'border-teal-400 bg-teal-50' },
+    { label: 'Jackets', to: '/categories/womens-winter-clothing', image: withProductImageRevision('/images/select/dh-sel-wjk-08-1.jpg')!, ring: 'border-orange-400 bg-orange-50' },
+    { label: 'Topis', to: '/categories/caps-and-headwear', image: '/images/select/dh-sel-gmk-05-1.jpg', ring: 'border-amber-500 bg-amber-50' },
     { label: 'Orchards', to: '/categories/fruits-and-fresh-produce', image: '/images/home/apple-orchard-1100.jpg', ring: 'border-rose-400 bg-rose-50' },
-    { label: 'Cold Oils', to: '/categories/cold-pressed-oils', image: '/images/product-oil.jpg', ring: 'border-amber-500 bg-amber-50' },
-    { label: 'Regions', to: '/himalayan-handmade-products', image: '/images/home/kalpa-dawn-720.jpg', ring: 'border-indigo-400 bg-indigo-50' },
+    { label: 'Dry Fruits', to: '/categories/dry-fruit-and-nuts', image: '/images/produce/akhroat.jpg', ring: 'border-yellow-500 bg-yellow-50' },
     { label: 'Makers', to: '/makers', image: '/images/weaving.jpg', ring: 'border-cyan-400 bg-cyan-50' },
-    { label: 'Gifts', to: '/categories/gifting', image: '/images/maker-food.jpg', ring: 'border-pink-400 bg-pink-50' },
   ];
 
   return (
@@ -573,7 +573,7 @@ function CategoryCollectionSection({ categories }: { categories: Category[] }) {
             </p>
             <h2 className="mt-1.5 sm:mt-3 font-serif text-xl font-semibold md:font-normal text-forest sm:text-4xl">Shop by category</h2>
             <p className="mt-1 hidden sm:block text-sm text-muted">
-              Winter shawls, stoles, mufflers, traditional Himachali caps, fresh mountain fruit &amp; Chamba walnuts.
+              Handmade crochet gifts, winter shawls, mufflers, traditional Himachali caps, fresh mountain fruit &amp; Chamba walnuts.
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 sm:block">

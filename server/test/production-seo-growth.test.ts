@@ -6,6 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, execute, queryOne, type Db } from '../db.js';
 import { getSeoMetadata, injectSeoIntoHtml } from '../lib/seo.js';
 import { buildProductImageAlt, evaluateProductSeo, fitSeoTitle } from '../../shared/seo.js';
+import { BLOG_POSTS } from '../../shared/blog.js';
+import { getCategoryGuide } from '../../shared/categoryGuides.js';
 import { applyProductionSeoOptimizations } from '../scripts/applyProductionSeo.js';
 import { seedHandmadeAffiliatedProducts } from '../scripts/seedHandmadeAffiliatedProducts.js';
 import { IDS, login, mutate, resetDb, seedFixtures, setupTestApp } from './helpers.js';
@@ -243,5 +245,63 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
     expect(sitemap.text).toContain('/categories/gifting');
     expect(sitemap.text).toContain('/categories/crafts-and-handicrafts');
     expect(sitemap.text).toContain('/blog/handmade-crochet-flowers-macrame-bags-gift-decor-guide');
+    expect(sitemap.text).toContain('/blog/handmade-birthday-gift-ideas-crochet-flowers-bags-india');
+    expect(sitemap.text).toContain('/blog/indian-winter-layering-womens-jacket-mufflers-shawls-guide');
+  });
+
+  it('renders rich first-byte SSR HTML, category FAQPage schemas, weight>=20g guard & 8 verified guides', async () => {
+    seedHandmadeAffiliatedProducts(db, { sellerId: IDS.seller });
+    applyProductionSeoOptimizations(db);
+
+    const shell =
+      '<!doctype html><html><head><title>Dear Hills</title><meta name="description" content="" /><link rel="canonical" href="" /></head><body><div id="root"></div></body></html>';
+
+    // Product SSR HTML includes price, product heading, and link back to category (with single H1)
+    const bagSeo = getSeoMetadata(db, '/shop/macrame-crossbody-bag-women-handmade', 'www.dearhills.in');
+    const bagHtml = injectSeoIntoHtml(shell, bagSeo);
+    expect(bagHtml.match(/<h1[\s>]/g)?.length).toBe(1);
+    expect(bagHtml).toContain('₹253');
+    expect(bagHtml).toContain('/categories/crafts-and-handicrafts');
+    expect(bagHtml).toContain('"@type":"Product"');
+    expect(bagHtml).toContain('"price":"253.00"');
+
+    // Category SSR HTML includes product links, H2 highlights, FAQPage JSON-LD, and Related Collections
+    const craftSeo = getSeoMetadata(db, '/categories/crafts-and-handicrafts', 'www.dearhills.in');
+    const craftHtml = injectSeoIntoHtml(shell, craftSeo);
+    expect(craftHtml.match(/<h1[\s>]/g)?.length).toBe(1);
+    expect(craftHtml).toContain('"@type":"FAQPage"');
+    expect(craftHtml).toContain('/shop/macrame-crossbody-bag-women-handmade');
+    expect(craftHtml).toContain('/categories/gifting');
+    expect(getCategoryGuide('crafts-and-handicrafts')?.faqs.length).toBeGreaterThanOrEqual(2);
+
+    // Blog SSR HTML includes full article prose and FAQPage schema
+    const birthdayBlogSlug = 'handmade-birthday-gift-ideas-crochet-flowers-bags-india';
+    const blogSeo = getSeoMetadata(db, `/blog/${birthdayBlogSlug}`, 'www.dearhills.in');
+    const blogHtml = injectSeoIntoHtml(shell, blogSeo);
+    expect(blogHtml.match(/<h1[\s>]/g)?.length).toBe(1);
+    expect(blogHtml).toContain('"@type":"BlogPosting"');
+    expect(blogHtml).toContain('"@type":"FAQPage"');
+    expect(blogHtml).toContain('Crochet Sunflower Pot');
+
+    expect(BLOG_POSTS.length).toBeGreaterThanOrEqual(8);
+    const giftPost = BLOG_POSTS.find((p) => p.slug === birthdayBlogSlug);
+    const winterPost = BLOG_POSTS.find(
+      (p) => p.slug === 'indian-winter-layering-womens-jacket-mufflers-shawls-guide',
+    );
+    expect(giftPost?.content.trim().split(/\s+/).length ?? 0).toBeGreaterThanOrEqual(500);
+    expect(winterPost?.content.trim().split(/\s+/).length ?? 0).toBeGreaterThanOrEqual(500);
+
+    // Sub-20g weight placeholder guard in JSON-LD and Google Merchant XML feed
+    execute(db, "UPDATE products SET weight_g = 1 WHERE sku = 'DH-HMD-CSP-02'");
+    const potSeo = getSeoMetadata(db, '/shop/crochet-sunflower-pot-handmade-home-decor', 'www.dearhills.in');
+    const potGraph = (potSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'];
+    const potEntity = potGraph.find((n) => n['@type'] === 'Product') as { weight?: unknown };
+    expect(potEntity.weight).toBeUndefined();
+
+    const feedRes = await request(app).get('/feeds/google-merchant.xml').set('Host', 'www.dearhills.in');
+    expect(feedRes.status).toBe(200);
+    expect(feedRes.text).toContain('<g:shipping_weight>');
+    expect(feedRes.text).not.toContain('<g:shipping_weight>1 g</g:shipping_weight>');
+    expect(feedRes.text).not.toContain('<g:shipping_weight>10 g</g:shipping_weight>');
   });
 });

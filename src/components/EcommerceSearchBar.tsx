@@ -4,16 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import type { Category, Paged, ProductSummary } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { api } from '@/lib/api';
+import { withProductImageRevision } from '@shared/seo';
 
 const RECENT_KEY = 'dear-hills-recent-searches';
 
 const TRENDING_SEARCHES = [
-  'Kangra Orthodox Tea',
-  'Kullu Handwoven Shawl',
-  'Lahaul Wildflower Honey',
-  'Wild Apricot Kernel Oil',
-  'Kinnaur Walnut Kernels',
-  'Chamba Red Rajma',
+  'Crochet Flower Bouquet',
+  'Kullu Winter Shawl',
+  'Macrame Crossbody Bag',
+  'Kinnaur Royal Gala Apples',
+  'Chamba Kagzi Akhroat',
+  'Himachali Topi',
 ];
 
 function readRecentSearches(): string[] {
@@ -241,7 +242,7 @@ export function EcommerceSearchBar({
               setIsOpen(true);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search shawls, tea, honey…"
+            placeholder="Search shawls, crochet gifts, apples…"
             autoComplete="off"
             enterKeyHint="search"
             role="combobox"
@@ -340,7 +341,7 @@ export function EcommerceSearchBar({
                     >
                       {product.imageUrl ? (
                         <img
-                          src={product.imageUrl}
+                          src={withProductImageRevision(product.imageUrl) ?? product.imageUrl}
                           alt=""
                           loading="lazy"
                           className="h-11 w-11 shrink-0 rounded-md border border-line bg-sand/30 object-cover"

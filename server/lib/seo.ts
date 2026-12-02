@@ -1,8 +1,9 @@
 import { queryAll, queryOne, type Db } from '../db.js';
 import { CURATED_GIFT_SKUS } from './catalog.js';
 import { env } from '../env.js';
+import { getCategoryGuide } from '../../shared/categoryGuides.js';
 import { findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
-import { getBlogPostBySlug } from './blogStore.js';
+import { getBlogPostBySlug, listBlogPosts } from './blogStore.js';
 import { POLICY_KEYS } from '../../shared/content.js';
 import {
   BECOME_MAKER_SEO_DESCRIPTION,
@@ -53,6 +54,7 @@ export interface SeoMetadata {
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   noindex?: boolean;
   statusCode?: number;
+  ssrHtml?: string;
 }
 
 const DEFAULT_ORIGIN = MARKETPLACE_DEFAULT_ORIGIN;
@@ -464,7 +466,7 @@ export function getSeoMetadata(
       sku: product.sku || product.id,
       category: product.category_name,
       ...(product.materials ? { material: product.materials } : {}),
-      ...(product.weight_g && product.weight_g > 0
+      ...(product.weight_g && product.weight_g >= 20
         ? {
             weight: {
               '@type': 'QuantitativeValue',
@@ -540,6 +542,17 @@ export function getSeoMetadata(
       ? [{ name: product.craft_type, path: `/crafts/${product.craft_slug}` }]
       : [{ name: product.category_name, path: `/categories/${product.category_slug}` }];
 
+    const productSsrHtml = `<article>
+      <p><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></p>
+      <h1>${escapeHtml(product.name)}</h1>
+      <p><strong>Price: ₹${(effectivePricePaise / 100).toFixed(2)}</strong> · ${product.stock > 0 ? 'In Stock' : 'Out of Stock'} · Sold by <a href="/makers/${escapeHtml(product.seller_slug)}">${escapeHtml(product.business_name)}</a></p>
+      <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(product.name)}" width="800" height="800" />
+      <p>${escapeHtml(cleanSeoText(product.short_description, 260) || description)}</p>
+      ${product.materials ? `<p>Material: ${escapeHtml(product.materials)}</p>` : ''}
+      ${product.origin_place ? `<p>Origin: ${escapeHtml(product.origin_place)}</p>` : ''}
+      ${product.description ? `<div>${escapeHtml(cleanSeoText(product.description, 1500))}</div>` : ''}
+    </article>`;
+
     return {
       title,
       description,
@@ -547,6 +560,7 @@ export function getSeoMetadata(
       imageUrl: imageUrls[0],
       ogType: 'product',
       noindex: isDemo || product.seo_noindex === 1,
+      ssrHtml: productSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1042,6 +1056,53 @@ export function getSeoMetadata(
       ...categoryFilterParams,
     );
 
+    const categoryGuide = getCategoryGuide(category.slug);
+    const categoryGraph: Array<Record<string, unknown>> = [
+      {
+        '@type': 'CollectionPage',
+        name: `${category.name} | Dear Hills`,
+        url: canonicalUrl,
+        description,
+      },
+      ...(categoryItems.length > 0
+        ? [
+            {
+              '@type': 'ItemList',
+              itemListElement: categoryItems.map((item, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: item.name,
+                url: `${origin}/shop/${item.slug}`,
+              })),
+            },
+          ]
+        : []),
+      breadcrumbList(origin, [
+        { name: 'Home', path: '' },
+        { name: 'Shop', path: '/shop' },
+        { name: category.name, path: `/categories/${category.slug}` },
+      ]),
+    ];
+
+    if (categoryGuide && categoryGuide.faqs.length > 0) {
+      categoryGraph.push({
+        '@type': 'FAQPage',
+        mainEntity: categoryGuide.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      });
+    }
+
+    const categorySsrHtml = `<section>
+      <p><a href="/">Home</a> / <a href="/shop">Shop</a> / ${escapeHtml(category.name)}</p>
+      <h1>${escapeHtml(category.name)}</h1>
+      <p>${escapeHtml(cleanSeoText(category.seo_intro_copy || category.description, 400) || description)}</p>
+      ${categoryItems.length > 0 ? `<ul>${categoryItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>` : ''}
+      ${categoryGuide ? `<h2>${escapeHtml(categoryGuide.sectionHeading)}</h2><ul>${categoryGuide.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul><h3>Frequently Asked Questions</h3><dl>${categoryGuide.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+    </section>`;
+
     return {
       title,
       description,
@@ -1049,34 +1110,10 @@ export function getSeoMetadata(
       imageUrl,
       ogType: 'website',
       noindex: realProductCount === 0 || hasFilteredQuery,
+      ssrHtml: categorySsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'CollectionPage',
-            name: `${category.name} | Dear Hills`,
-            url: canonicalUrl,
-            description,
-          },
-          ...(categoryItems.length > 0
-            ? [
-                {
-                  '@type': 'ItemList',
-                  itemListElement: categoryItems.map((item, idx) => ({
-                    '@type': 'ListItem',
-                    position: idx + 1,
-                    name: item.name,
-                    url: `${origin}/shop/${item.slug}`,
-                  })),
-                },
-              ]
-            : []),
-          breadcrumbList(origin, [
-            { name: 'Home', path: '' },
-            { name: 'Shop', path: '/shop' },
-            { name: category.name, path: `/categories/${category.slug}` },
-          ]),
-        ],
+        '@graph': categoryGraph,
       },
     };
   }
@@ -1115,6 +1152,12 @@ export function getSeoMetadata(
         LIMIT 16`,
     );
 
+    const shopSsrHtml = `<section>
+      <h1>${escapeHtml(SHOP_SEO_COLLECTION_NAME)}</h1>
+      <p>${escapeHtml(SHOP_SEO_DESCRIPTION)}</p>
+      ${shopItems.length > 0 ? `<ul>${shopItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>` : ''}
+    </section>`;
+
     return {
       title: q ? fitSeoTitle(`Search “${q}” | ${BRAND_NAME}`, 60, BRAND_NAME) : SHOP_SEO_TITLE,
       description: SHOP_SEO_DESCRIPTION,
@@ -1122,6 +1165,7 @@ export function getSeoMetadata(
       imageUrl: `${origin}/images/product-shawl.jpg`,
       ogType: 'website',
       noindex: hasSearchOrFilters,
+      ssrHtml: shopSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1326,6 +1370,16 @@ export function getSeoMetadata(
       });
     }
 
+    const blogSsrHtml = `<article>
+      <p><a href="/">Home</a> / <a href="/${canonicalPrefix}">${useGuideCanonical ? 'Himalayan Guides' : 'Mountain Journal'}</a></p>
+      <h1>${escapeHtml(post.title)}</h1>
+      <p>By ${escapeHtml(post.author.name)} (${escapeHtml(post.author.role)}) · Published ${escapeHtml(post.publishedAt)}</p>
+      <p>${escapeHtml(post.summary)}</p>
+      <div>${escapeHtml(cleanSeoText(post.content, 2400))}</div>
+      ${post.relatedCategorySlugs.length > 0 ? `<p>Related Categories: ${post.relatedCategorySlugs.map((s) => `<a href="/categories/${escapeHtml(s)}">${escapeHtml(s)}</a>`).join(' · ')}</p>` : ''}
+      ${post.relatedProductSlugs.length > 0 ? `<p>Featured Products: ${post.relatedProductSlugs.map((s) => `<a href="/shop/${escapeHtml(s)}">${escapeHtml(s)}</a>`).join(' · ')}</p>` : ''}
+    </article>`;
+
     return {
       title: fitSeoTitle(post.metaTitle, 60, BRAND_NAME),
       description: fitSeoDescription(post.metaDescription, 158),
@@ -1333,6 +1387,7 @@ export function getSeoMetadata(
       imageUrl,
       ogType: 'article',
       noindex: postNoindex,
+      ssrHtml: blogSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': graph,
@@ -1766,12 +1821,35 @@ export function getSeoMetadata(
       };
     }
 
+    const homeProducts = queryAll<{ name: string; slug: string }>(
+      db,
+      `SELECT p.name, p.slug
+         FROM products p
+         JOIN seller_profiles s ON s.id = p.seller_id
+         LEFT JOIN users u ON u.id = s.user_id
+        WHERE p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
+          AND s.status = 'approved'
+          AND s.store_status = 'active'
+          AND NOT ${DEMO_PRODUCT_SQL}
+        ORDER BY p.is_featured DESC, p.updated_at DESC
+        LIMIT 12`,
+    );
+    const homeBlogs = listBlogPosts(db).filter((post) => !post.seoNoindex).slice(0, 6);
+    const homeSsrHtml = `<section>
+      <h1>${escapeHtml(DEFAULT_TITLE)}</h1>
+      <p>${escapeHtml(DEFAULT_DESCRIPTION)}</p>
+      ${homeProducts.length > 0 ? `<h2>Featured &amp; Handmade Selections</h2><ul>${homeProducts.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a></li>`).join('')}</ul>` : ''}
+      ${homeBlogs.length > 0 ? `<h2>Mountain Journal &amp; Buying Guides</h2><ul>${homeBlogs.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
+    </section>`;
+
     return {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: homeSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1883,7 +1961,8 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
   result = result.replace('</head>', () => `${tagsBlock}</head>`);
 
   if (!seo.noindex && result.includes('<div id="root"></div>')) {
-    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321"><h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/womens-winter-clothing">Winter Jackets</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/crafts-and-handicrafts">Handmade Crafts</a><a href="/categories/gifting">Gift Picks</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
+    const bodyLead = seo.ssrHtml ?? `<h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p>`;
+    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321">${bodyLead}<nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/womens-winter-clothing">Winter Jackets</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/crafts-and-handicrafts">Handmade Crafts</a><a href="/categories/gifting">Gift Picks</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
     result = result.replace('<div id="root"></div>', () => ssrFallback);
   }
 

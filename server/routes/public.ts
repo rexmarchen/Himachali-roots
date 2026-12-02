@@ -1085,7 +1085,7 @@ export function sitemapRouter(db: Db): Router {
           `<g:product_type>${escapeXml(row.category_name)}</g:product_type>`,
           ...(googleCat ? [`<g:google_product_category>${escapeXml(googleCat)}</g:google_product_category>`] : []),
           `<g:shipping><g:country>IN</g:country><g:service>Standard Shipping</g:service><g:price>${(shippingPaise / 100).toFixed(2)} INR</g:price></g:shipping>`,
-          ...(row.weight_g && row.weight_g > 0 ? [`<g:shipping_weight>${row.weight_g} g</g:shipping_weight>`] : []),
+          ...(row.weight_g && row.weight_g >= 20 ? [`<g:shipping_weight>${row.weight_g} g</g:shipping_weight>`] : []),
           ...(row.region ? [`<g:custom_label_0>${escapeXml(row.region)}</g:custom_label_0>`] : []),
           `<g:custom_label_1>${escapeXml(row.craft_type || row.category_name)}</g:custom_label_1>`,
           `<g:custom_label_2>${escapeXml(row.seller_name)}</g:custom_label_2>`,
@@ -1095,7 +1095,7 @@ export function sitemapRouter(db: Db): Router {
       })
       .join('');
 
-    const feedXml = `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>DEAR HILLS — Authentic Himachali Marketplace Product Feed</title><link>${escapeXml(base)}</link><description>Curated marketplace for authentic products made and grown in Himachal Pradesh.</description>${itemsXml}</channel></rss>`;
+    const feedXml = `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>DEAR HILLS — Himalayan Harvests, Winter Wear &amp; Handmade Goods Feed</title><link>${escapeXml(base)}</link><description>Curated marketplace for Himachali regional produce, winter woollens, and Indian handmade crafts and gifts.</description>${itemsXml}</channel></rss>`;
 
     res
       .type('application/xml')

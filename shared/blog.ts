@@ -559,4 +559,172 @@ Ready to explore more? Browse the complete selection in [Dear Hills Handmade Cra
       },
     ],
   },
+  {
+    id: 'post_7',
+    slug: 'handmade-birthday-gift-ideas-crochet-flowers-bags-india',
+    title: 'Unique Handmade Birthday Gift Ideas in India: Crochet Flowers, Bags & Keepsakes Under ₹350',
+    metaTitle: 'Handmade Birthday Gift Ideas Online India | Dear Hills',
+    metaDescription:
+      'Find unique handmade birthday gifts under ₹350 in India—boxed crochet flower bouquets, sunflower desk pots, macrame sling bags & shawls at Dear Hills.',
+    category: 'Birthday & Occasion Gifts',
+    author: {
+      name: 'Riya Chauhan',
+      role: 'Handicrafts & Gift Curation Desk',
+      avatar: '/images/editorial-terrace.jpg',
+    },
+    publishedAt: '2026-12-02',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/crochet-sunflower-pot.jpg',
+    coverAlt: 'Handmade yellow crochet sunflower plant in knitted desk pot gift idea',
+    summary:
+      'Skip generic gift cards with lasting handmade birthday gifts in India—from pastel yarn bouquets in gift boxes to boho cotton macrame sling bags and wool shawls.',
+    relatedProductSlugs: [
+      'pastel-crochet-flower-bouquet-gift-box-handmade',
+      'crochet-sunflower-pot-handmade-home-decor',
+      'crochet-tulip-plant-pot-handmade-yarn',
+      'crochet-evil-eye-flower-pot-blue-white-handmade',
+      'macrame-crossbody-bag-women-handmade',
+    ],
+    relatedCategorySlugs: ['gifting', 'crafts-and-handicrafts', 'shawls-and-weaves'],
+    tags: [
+      'unique birthday gifts India',
+      'handmade birthday gifts',
+      'handmade gifts for girls',
+      'birthday crochet flower bouquet',
+      'gifts under 300 India',
+    ],
+    content: `Shopping for memorable birthday gifts in India often feels repetitive when every online storefront surfaces the exact same mugs, perfumes, or mass-packed chocolates. Handmade yarn florals, knotted cotton accessories, and classic winter wraps stand out immediately because they blend personal warmth with years of everyday usability rather than sitting forgotten in a drawer.
+
+Explore our ready-to-gift collection on [Dear Hills Curated Gifting](/categories/gifting) or browse every handcrafted item under [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts). Whether you are sending a college friend's birthday parcel across states or picking an anniversary surprise, below is a practical guide matched strictly to items in stock.
+
+## 1. Ready-Boxed Pastel Crochet Flower Bouquets (₹202)
+
+Real bouquets droop before the weekend ends, whereas our [Premium Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) stays bright on dressing tables, hostel shelves, and office desks indefinitely. Packaged inside a clean pink cylinder box finished with a ribbon bow and wrapping tissue, it saves you from hunting for separate wrapping supplies before a birthday dinner or surprise courier delivery.
+
+## 2. Cheerful Desk & Study-Table Crochet Pots (₹224–₹290)
+
+For coworkers, sisters, roommates, and students who spend hours at a desk or bedside table, potted crochet flowers add colour without risking soil spills or needing daily watering:
+
+- **Warm Sunshine Gift (₹224):** The compact 10–12 cm [Crochet Sunflower Pot](/shop/crochet-sunflower-pot-handmade-home-decor) fits comfortably right beside laptops, monitors, and study notebooks.
+- **Minimalist Red Yarn Bloom (₹238):** The [Artsty Crocheted Tulip Plant in Pot](/shop/crochet-tulip-plant-pot-handmade-yarn) pairs a vibrant crimson yarn tulip with a beige knitted base—clean enough for minimal workspaces and thoughtful thank-you packages.
+- **Housewarming & Birthday Protection Motif (₹290):** Standing approx. 20 cm tall, the [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) blends navy, sky-blue, and white crochet rings for friends moving into a new flat or buying their first car.
+
+## 3. Boho Cotton Cord Bags for Everyday Styling (₹253)
+
+When shopping for birthday gifts for girls who enjoy effortless daytime fashion, practical accessories always win. Hand-knotted from cream cotton cord in a handy 9.7-inch sling format, the [Craft Plus Macrame Crossbody Bag](/shop/macrame-crossbody-bag-women-handmade) carries a smartphone, card wallet, keys, and lip balm smoothly across markets, campus days, and weekend cafe visits.
+
+## 4. Wardrobe & Winter Birthday Combos Under ₹700
+
+If the birthday falls during crisp autumn or winter months, pairing a yarn keepsake with a wearable wrap builds a memorable box while qualifying effortlessly for Cash on Delivery (>₹400 + COD fee):
+
+- **Bouquet + Wrap Under ₹560:** Combine the [Pastel Crochet Bouquet](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) (₹202) with the [Cream Acrylic Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216) or [Classic Black Wool Paisley Shawl](/shop/classic-black-wool-winter-shawl-beige-paisley-border) (₹352).
+- **Orchard Box for Health-Focused Families:** Send fresh un-waxed [Kinnaur Royal Gala Apples — 2 kg Box](/shop/kinnaur-royal-gala-apples-2kg-orchard-box) (₹499) or sun-dried [Chamba Thin-Shell Kagzi Walnuts — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) for elders and fitness enthusiasts.
+
+## 5. Transparent Dispatch & Pre-Order Checklist
+
+Always verify the recipient's PIN code directly on the product page before checkout. Handmade affiliated craft items ship at flat ₹19 delivery across India, and paying online via UPI or card keeps surprise birthday deliveries completely cash-free at your friend's door. Browse all shelves anytime at the [Dear Hills Shop](/shop).`,
+    faqs: [
+      {
+        question: 'What are the best handmade birthday gifts under ₹300 in India on Dear Hills?',
+        answer:
+          'Top gifts under ₹300 include the Pastel Crochet Flower Bouquet in Gift Box (₹202), Crochet Sunflower Pot (₹224), Crocheted Tulip Plant (₹238), Craft Plus Macrame Crossbody Bag (₹253), and Crochet Evil Eye Flower Pot (₹290).',
+      },
+      {
+        question: 'Do crochet birthday bouquets arrive packaged for gifting?',
+        answer:
+          'Yes. The Pastel Crochet Flower Bouquet comes inside a cylindrical gift box with tissue wrap and a ribbon tie, ready to present or ship directly.',
+      },
+      {
+        question: 'How much do handmade crochet gifts cost to deliver across India?',
+        answer:
+          'Affiliated handmade craft products carry a flat ₹19 India-wide delivery fee, with Cash on Delivery supported on cart totals above ₹400 (+₹9 COD fee on COD orders).',
+      },
+      {
+        question: 'Can I combine crochet gifts and winter shawls in the same Dear Hills order?',
+        answer:
+          'Yes. Add items from Handmade Crafts, Curated Gifting, and Shawls & Handlooms into one bag and review exact item-level delivery charges before payment.',
+      },
+    ],
+  },
+  {
+    id: 'post_8',
+    slug: 'indian-winter-layering-womens-jacket-mufflers-shawls-guide',
+    title: 'How to Layer for Indian Winters: Women’s Hooded Jackets, Kullu Mufflers & Wool Shawls',
+    metaTitle: 'Indian Winter Layering & Jacket Guide | Dear Hills',
+    metaDescription:
+      'Build smart cold-weather outfits for Indian cities & hill stations with women’s hooded winter jackets, Kullu wool mufflers & warm winter shawls.',
+    category: 'Winter Styling & Guides',
+    author: {
+      name: 'Meera Thakur',
+      role: 'Apparel & Textile Curation Desk',
+      avatar: '/images/editorial-terrace.jpg',
+    },
+    publishedAt: '2026-12-02',
+    readTime: '5 min read',
+    coverImage: '/images/select/dh-sel-wjk-08-1.jpg',
+    coverAlt: "Olive green women's hooded wool winter jacket with soft faux fur hood trim",
+    summary:
+      'Practical three-step winter layering formulas for crisp city mornings, campus commutes, and hill station trips using wool jackets, 2-metre mufflers, and full shawls.',
+    relatedProductSlugs: [
+      'dear-hills-select-heritage-trim-women-s-winter-jacket',
+      'dear-hills-select-himalayan-pattern-winter-muffler',
+      'mens-cream-wool-winter-muffler-geometric-tassel-border',
+      'cream-wool-winter-shawl-woven-geometric-border-tassels',
+    ],
+    relatedCategorySlugs: ['womens-winter-clothing', 'winter-accessories', 'shawls-and-weaves'],
+    tags: [
+      'women winter jacket layering',
+      'Kullu wool muffler guide',
+      'winter wear India guide',
+      'hooded green wool jacket',
+    ],
+    content: `Indian winters swing sharply between chilly pre-dawn commutes, sunlit afternoons, and frosty indoor evenings—so relying on a single oversized sweater often leaves you either freezing at 8 AM or overheating by noon. Smart multi-piece layering lets you shed or add insulation in seconds while keeping silhouettes polished across jeans, office trousers, and ethnic kurtas.
+
+Browse our winter layers across [Women's Winter Clothing](/categories/womens-winter-clothing), [Winter Accessories](/categories/winter-accessories), [Himachali Caps](/categories/caps-and-headwear), and [Shawls & Handlooms](/categories/shawls-and-weaves).
+
+## 1. Anchor Outerwear: Deep Green Hooded Women's Jacket (₹814)
+
+A structured outer layer blocks cold morning breezes while framing your torso cleanly. Our [Dear Hills Select Hooded Women's Winter Jacket](/shop/dear-hills-select-heritage-trim-women-s-winter-jacket) (₹814) combines a substantial 700 g deep forest green wool-blend build with a soft faux-fur trimmed hood, zip-and-button front placket, and deep side pockets across sizes M, L, and XL. Priced above ₹699, it also qualifies for **free standard courier shipping** and Cash on Delivery (>₹400 + ₹9 COD fee) on Dear Hills.
+
+- **Over Campus & Daily Denim:** Wear zipped over a cotton thermal and crewneck knit for breezy morning commutes, early classes, or evening walks in Delhi, Chandigarh, or Dehradun.
+- **Over Kurtas & Palazzo Sets:** Leave the front zipper partially open over cream, beige, mustard, or black kurtas so the vertical forest-green silhouette pairs neatly with festive and office ethnic wear.
+- **Hill Travel Readiness:** Flip up the plush faux-fur hood whenever valley shade drops temperatures sharply in Shimla, Manali, Dharamshala, or Dalhousie.
+
+## 2. Targeted Neck Warmth Without Coat Bulk: 2m & 165 cm Mufflers
+
+Once an outer jacket buttons up cleanly to the collarbone, heavy full-width shawls around the neck often bunch up awkwardly at the zipper. Stepping down to a slim rectangular wool muffler seals cold drafts instantly while lying flat under lapels:
+
+- **Handloom Heritage Trim (₹244):** The 2-metre Free Size [Cream Kullu Handloom Wool Muffler](/shop/dear-hills-select-himalayan-pattern-winter-muffler) adds crisp red-and-black Kullu geometric border texture cleanly around dark olive or black jackets.
+- **Compact 165 × 30 cm Cut (₹225–₹236):** Try the [Men's Cream Wool Winter Muffler](/shop/mens-cream-wool-winter-muffler-geometric-tassel-border) (192 g) or [Unisex Beige Wool Embroidered Muffler](/shop/unisex-beige-wool-winter-neck-muffler-embroidered-border) when you want lighter indoor collar wrapping without bulk.
+
+## 3. Indoor & Evening Backup: Full 400 g Wool Shawls & Topis
+
+Keep a rectangular shawl—such as our [Cream Wool Geometric Border Shawl](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) (₹308), [Classic Black Paisley Border Shawl](/shop/classic-black-wool-winter-shawl-beige-paisley-border) (₹352), or lightweight [Cream Acrylic Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216)—draped across your desk chair or folded inside cabin bags for chilly tiled floors, terrace teas, and evening family gatherings. For windy evening walks, top off any wool outfit with a handcrafted [Green Velvet Band Kinnauri Himachali Cap](/shop/dear-hills-select-green-velvet-band-himachali-cap) (₹189) from Chamba Valley.
+
+## 4. Quick Cold-Weather Maintenance & Fit Checklist
+
+Select M, L, or XL based on whether you layer only over a thermal base or over chunky knitwear underneath. Dry clean or hand-soak structured wool jackets, handloom mufflers, and fringed shawls gently in cool water using mild detergent without twisting or wringing. Reshape collars and borders while damp and air-dry flat away from harsh direct sunlight or open heaters so faux-fur hood trims, wool fibres, and tassels stay soft across multiple winter seasons.`,
+    faqs: [
+      {
+        question: 'What sizes are available for the Dear Hills Select Hooded Women’s Winter Jacket?',
+        answer:
+          'The deep forest green hooded winter jacket is available in M, L, and XL sizes with an approx. 700 g wool shell and faux-fur trimmed hood.',
+      },
+      {
+        question: 'Does the olive green winter jacket qualify for free delivery and COD?',
+        answer:
+          'Yes! At ₹814, the jacket exceeds the ₹699 free standard courier shipping threshold and qualifies for Cash on Delivery (>₹400 + COD fee).',
+      },
+      {
+        question: 'Should I wear a scarf/muffler or a full shawl under a winter jacket?',
+        answer:
+          'A rectangular 165 cm or 2-metre muffler sits comfortably inside buttoned jacket collars during commutes, while a full 200 × 100 cm shawl works better over indoor kurtas, blazers, and sarees.',
+      },
+      {
+        question: 'How do I prevent lint and shrinkage on wool winter mufflers?',
+        answer:
+          'Hand-soak gently in cold water using mild wool detergent without twisting or wringing, and always dry flat in shade away from direct sunlight.',
+      },
+    ],
+  },
 ];

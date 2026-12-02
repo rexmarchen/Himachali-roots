@@ -12,7 +12,7 @@ import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
 const NAV = [
   { label: 'Shop by Region', to: '/himalayan-handmade-products' },
   { label: 'Shop by Craft', to: '/crafts/pashmina-shawls' },
-  { label: 'Food & Organic', to: '/categories/pantry-and-preserves' },
+  { label: 'Fresh Fruits', to: '/categories/fruits-and-fresh-produce' },
   { label: 'GI Tagged', to: '/gi-tagged' },
   { label: 'Gifts', to: '/categories/gifting' },
   { label: 'Makers', to: '/makers' },
@@ -564,14 +564,13 @@ function Header() {
                 |
               </span>
               {[
-                { label: 'Fruits & produce', slug: 'fruits-and-fresh-produce' },
+                { label: 'Handmade crafts', slug: 'crafts-and-handicrafts' },
                 { label: 'Shawls & handlooms', slug: 'shawls-and-weaves' },
-                { label: 'Kangra tea', slug: 'tea-and-infusions' },
-                { label: 'Dry fruit & nuts', slug: 'dry-fruit-and-nuts' },
-                { label: 'Honey & preserves', slug: 'pantry-and-preserves' },
-                { label: 'Cold-pressed oils', slug: 'cold-pressed-oils' },
-                { label: 'Knitwear', slug: 'knitwear' },
+                { label: 'Winter mufflers', slug: 'winter-accessories' },
+                { label: "Women's jackets", slug: 'womens-winter-clothing' },
                 { label: 'Himachali caps', slug: 'caps-and-headwear' },
+                { label: 'Fruits & produce', slug: 'fruits-and-fresh-produce' },
+                { label: 'Dry fruit & nuts', slug: 'dry-fruit-and-nuts' },
               ].map((item) => (
                 <Link
                   key={item.slug}
@@ -605,8 +604,8 @@ function Header() {
                 {moreOpen ? (
                   <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-60 border border-line bg-surface py-1.5 text-ink shadow-xl">
                     {[
-                      { label: 'Handmade crafts', to: '/categories/crafts-and-handicrafts' },
-                      { label: 'Mountain pulses & staples', to: '/categories/pulses-and-staples' },
+                      { label: 'Mountain Journal (Blog)', to: '/blog' },
+                      { label: 'Himalayan Craft Guides', to: '/guides' },
                       { label: 'Meet the makers', to: '/makers' },
                       { label: 'The sourcing standard', to: '/sourcing' },
                       { label: 'Our story & heritage', to: '/about' },
@@ -724,11 +723,12 @@ function Header() {
               <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-emerald-800">Browse by shelf</p>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { label: 'Fruits & Produce', to: '/categories/fruits-and-fresh-produce' },
+                  { label: 'Handmade Crafts', to: '/categories/crafts-and-handicrafts' },
                   { label: 'Shawls & Handlooms', to: '/categories/shawls-and-weaves' },
-                  { label: 'Kangra Tea', to: '/categories/tea-and-infusions' },
-                  { label: 'Honey & Preserves', to: '/categories/pantry-and-preserves' },
-                  { label: 'Cold-Pressed Oils', to: '/categories/cold-pressed-oils' },
+                  { label: 'Winter Mufflers', to: '/categories/winter-accessories' },
+                  { label: 'Himachali Caps', to: '/categories/caps-and-headwear' },
+                  { label: 'Fruits & Produce', to: '/categories/fruits-and-fresh-produce' },
+                  { label: 'Dry Fruit & Nuts', to: '/categories/dry-fruit-and-nuts' },
                   { label: 'Curated Gifting', to: '/categories/gifting' },
                 ].map((cat) => (
                   <Link
@@ -1035,7 +1035,10 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand/80">Explore the shelves</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
               <li><Link to="/shop" className="hover:text-sand transition-colors">All products</Link></li>
+              <li><Link to="/categories/crafts-and-handicrafts" className="hover:text-sand transition-colors">Handmade Crochet &amp; Crafts</Link></li>
+              <li><Link to="/categories/gifting" className="hover:text-sand transition-colors">Curated Gift Boxes</Link></li>
               <li><Link to="/categories/shawls-and-weaves" className="hover:text-sand transition-colors">Winter Shawls &amp; Stoles</Link></li>
+              <li><Link to="/categories/womens-winter-clothing" className="hover:text-sand transition-colors">Women&apos;s Winter Jackets</Link></li>
               <li><Link to="/categories/winter-accessories" className="hover:text-sand transition-colors">Wool Mufflers &amp; Warmers</Link></li>
               <li><Link to="/categories/caps-and-headwear" className="hover:text-sand transition-colors">Himachali Topis &amp; Caps</Link></li>
               <li><Link to="/categories/fruits-and-fresh-produce" className="hover:text-sand transition-colors">Kinnaur Apples &amp; Oranges</Link></li>
@@ -1091,7 +1094,7 @@ function CheckoutFooter() {
   return (
     <footer className="border-t border-[#E3D9C9] bg-[#F6F0E6]">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-[10.5px] leading-relaxed text-[#7A8179] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p>© {new Date().getFullYear()} DEAR HILLS. Handcrafted across the Indian Himalayas.</p>
+        <p>© {new Date().getFullYear()} DEAR HILLS. Curated regional harvests, winter wraps &amp; handmade goods across India.</p>
         <nav aria-label="Checkout help" className="flex flex-wrap gap-x-5 gap-y-2">
           <Link to="/policies/shipping" className="transition-colors hover:text-[#234638]">
             Shipping

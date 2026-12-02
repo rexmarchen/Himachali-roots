@@ -41,6 +41,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   'caps-and-headwear': 'Himachali Caps',
   'crafts-and-handicrafts': 'Handmade Crafts & Handicrafts',
   'traditional-goods-and-essentials': 'Traditional Himachali Products',
+  'womens-winter-clothing': "Women's Winter Clothing",
   gifting: 'Curated Gifting',
 };
 

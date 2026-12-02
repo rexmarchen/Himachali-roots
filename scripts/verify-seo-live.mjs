@@ -90,6 +90,19 @@ async function runTests() {
   assert.ok(handmadeHtml.includes('"@type":"Product"'), 'Handmade product has Product schema');
   assert.ok(handmadeHtml.includes('"@type":"BreadcrumbList"'), 'Handmade product has BreadcrumbList');
   assert.ok(handmadeHtml.includes('Pastel Crochet Flower Bouquet Gift Box | Dear Hills'), 'Handmade product has clean SEO title');
+  assert.ok(handmadeHtml.includes('₹') && handmadeHtml.includes('/categories/crafts-and-handicrafts'), 'Handmade product SSR HTML renders price and category internal link');
+
+  const craftCatRes = await fetch(`${BASE}/categories/crafts-and-handicrafts`, {
+    headers: { 'x-forwarded-host': 'www.dearhills.in' },
+  });
+  assert.strictEqual(craftCatRes.status, 200, 'Handmade crafts category page status 200');
+  const craftCatHtml = await craftCatRes.text();
+  assert.ok(craftCatHtml.includes('"@type":"ItemList"'), 'Handmade crafts category has ItemList schema');
+  assert.ok(craftCatHtml.includes('"@type":"FAQPage"'), 'Handmade crafts category has FAQPage schema');
+  assert.ok(
+    craftCatHtml.includes('/shop/pastel-crochet-flower-bouquet-gift-box'),
+    'Handmade crafts category SSR HTML exposes crawlable product links',
+  );
 
   const giftingCatRes = await fetch(`${BASE}/categories/gifting`, {
     headers: { 'x-forwarded-host': 'www.dearhills.in' },
@@ -128,7 +141,30 @@ async function runTests() {
   const blogHtml = await blogRes.text();
   assert.ok(blogHtml.includes('"@type":"BlogPosting"'), 'Blog post has BlogPosting schema');
   assert.ok(blogHtml.includes('"@type":"FAQPage"'), 'Blog post has FAQPage schema');
-  console.log('✓ Blog Post BlogPosting & FAQPage Schema verified');
+  for (const newGuideSlug of [
+    'handmade-birthday-gift-ideas-crochet-flowers-bags-india',
+    'indian-winter-layering-womens-jacket-mufflers-shawls-guide',
+  ]) {
+    const newBlogRes = await fetch(`${BASE}/blog/${newGuideSlug}`, {
+      headers: { 'x-forwarded-host': 'www.dearhills.in' },
+    });
+    assert.strictEqual(newBlogRes.status, 200, `Blog guide /blog/${newGuideSlug} returns HTTP 200`);
+    const newBlogHtml = await newBlogRes.text();
+    assert.ok(newBlogHtml.includes('"@type":"BlogPosting"'), `${newGuideSlug} has BlogPosting schema`);
+    assert.ok(newBlogHtml.includes('"@type":"FAQPage"'), `${newGuideSlug} has FAQPage schema`);
+    assert.ok(sitemapXml.includes(`/blog/${newGuideSlug}`), `${newGuideSlug} appears in sitemap.xml`);
+  }
+  console.log('✓ Blog Post BlogPosting & FAQPage Schema verified (all guides)');
+
+  // Google Merchant XML feed guard against bogus < 20g placeholder weights
+  const merchantRes = await fetch(`${BASE}/feeds/google-merchant.xml`, {
+    headers: { 'x-forwarded-host': 'www.dearhills.in' },
+  });
+  assert.strictEqual(merchantRes.status, 200, 'Google Merchant feed returns HTTP 200');
+  const merchantXml = await merchantRes.text();
+  assert.ok(!merchantXml.includes('<g:shipping_weight>1 g</g:shipping_weight>'), 'Merchant feed omits 1g placeholder weight');
+  assert.ok(!merchantXml.includes('<g:shipping_weight>10 g</g:shipping_weight>'), 'Merchant feed omits 10g placeholder weight');
+  console.log('✓ Google Merchant XML feed verified');
 
   // 9. Private Route Noindex
   const accountRes = await fetch(`${BASE}/account`, { headers: { 'x-forwarded-host': 'www.dearhills.in' } });

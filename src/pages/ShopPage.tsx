@@ -12,8 +12,10 @@ import {
   SHOP_SEO_DESCRIPTION,
   SHOP_SEO_TITLE,
 } from '@shared/seo';
+import { BLOG_POSTS } from '@shared/blog';
+import { getCategoryGuide } from '@shared/categoryGuides';
 import { ApiError, api } from '@/lib/api';
-import { trackViewItemList } from '@/lib/analytics';
+import { trackSearch, trackViewItemList } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { ProductGrid } from '@/components/ProductCard';
@@ -144,6 +146,10 @@ export function ShopPage() {
 
   const isUnknownCategory = Boolean(category && !products.isLoading && products.data && !activeCategory);
   const canonicalCategorySlug = activeCategory?.slug ?? category;
+  const activeGuide = activeCategory ? getCategoryGuide(activeCategory.slug) : null;
+  const matchingBlogGuides = activeCategory
+    ? BLOG_POSTS.filter((post) => post.relatedCategorySlugs.includes(activeCategory.slug)).slice(0, 3)
+    : [];
 
   const shopPageDescription = isUnknownCategory
     ? SHOP_SEO_DESCRIPTION
@@ -159,7 +165,10 @@ export function ShopPage() {
     if (products.data?.items?.length) {
       trackViewItemList(activeCategory ? activeCategory.name : q ? `Search: ${q}` : 'All Products', products.data.items);
     }
-  }, [activeCategory, products.data?.items, q]);
+    if (q && products.data) {
+      trackSearch(q, products.data.total);
+    }
+  }, [activeCategory, products.data, q]);
 
   usePageMeta({
     enabled: !products.isLoading && (!products.isError || isShopNotFound),
@@ -218,6 +227,18 @@ export function ShopPage() {
                   : []),
               ],
             },
+            ...(activeGuide?.faqs.length
+              ? [
+                  {
+                    '@type': 'FAQPage',
+                    mainEntity: activeGuide.faqs.map((faq) => ({
+                      '@type': 'Question',
+                      name: faq.question,
+                      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                    })),
+                  },
+                ]
+              : []),
           ],
         },
   });
@@ -626,10 +647,84 @@ export function ShopPage() {
             />
           )}
 
-          <div className="mt-10 border-t border-line pt-5 text-[11px] leading-relaxed text-muted space-y-2">
+          <div className="mt-10 border-t border-line pt-6 text-[11px] leading-relaxed text-muted space-y-6">
             {activeCategory?.seoIntroCopy ? (
-              <p className="text-xs leading-relaxed text-ink/75">{activeCategory.seoIntroCopy}</p>
+              <p className="text-xs sm:text-sm leading-relaxed text-ink/80">{activeCategory.seoIntroCopy}</p>
             ) : null}
+
+            {activeGuide ? (
+              <section aria-labelledby="category-guide-heading" className="grid gap-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
+                <div>
+                  <h2 id="category-guide-heading" className="font-serif text-xl sm:text-2xl text-forest">
+                    {activeGuide.sectionHeading}
+                  </h2>
+                  <ul className="mt-3 space-y-2 text-xs sm:text-[13px] leading-relaxed text-ink/80 list-disc pl-5">
+                    {activeGuide.highlights.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {activeGuide.relatedCategories.length > 0 ? (
+                  <div>
+                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                      Explore Related Collections
+                    </h2>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {activeGuide.relatedCategories.map((rel) => (
+                        <Link
+                          key={rel.slug}
+                          to={`/categories/${rel.slug}`}
+                          className="inline-flex min-h-9 items-center rounded-full border border-line bg-paper px-3.5 text-xs font-medium text-forest transition-colors hover:border-forest"
+                        >
+                          {rel.label} →
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {matchingBlogGuides.length > 0 ? (
+                  <div>
+                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                      Helpful Buying &amp; Gift Guides
+                    </h2>
+                    <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
+                      {matchingBlogGuides.map((post) => (
+                        <Link
+                          key={post.id}
+                          to={`/blog/${post.slug}`}
+                          className="rounded-lg border border-line bg-paper/60 p-3.5 transition-colors hover:border-forest/40"
+                        >
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-terra">{post.category}</p>
+                          <p className="mt-1 font-serif text-sm font-medium text-forest line-clamp-2">{post.title}</p>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {activeGuide.faqs.length > 0 ? (
+                  <div>
+                    <h2 className="font-serif text-lg sm:text-xl text-forest">
+                      Frequently Asked Questions
+                    </h2>
+                    <div className="mt-3 space-y-2.5">
+                      {activeGuide.faqs.map((faq) => (
+                        <details key={faq.question} className="group rounded-lg border border-line bg-paper/50 px-4 py-3">
+                          <summary className="cursor-pointer list-none font-medium text-xs sm:text-[13px] text-forest flex items-center justify-between gap-2">
+                            <span>{faq.question}</span>
+                            <span aria-hidden className="text-muted group-open:rotate-180 transition-transform">▾</span>
+                          </summary>
+                          <p className="mt-2 text-xs leading-relaxed text-ink/75">{faq.answer}</p>
+                        </details>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
             {config?.devMode ? (
               <p className="mb-1">
                 Listings marked <Badge tone="terra">Demo data</Badge> are seeded development records, not live commerce.

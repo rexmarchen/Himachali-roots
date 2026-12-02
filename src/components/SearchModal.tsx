@@ -4,25 +4,26 @@ import { useQuery } from '@tanstack/react-query';
 import type { Paged, ProductSummary } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { api } from '@/lib/api';
+import { withProductImageRevision } from '@shared/seo';
 
 const POPULAR_TAGS = [
+  { label: 'Crochet Flower Bouquet', q: 'bouquet' },
   { label: 'Kullu Wool Shawls', q: 'shawl' },
-  { label: 'Kangra Orthodox Tea', q: 'tea' },
-  { label: 'Wild Forest Honey', q: 'honey' },
-  { label: 'Kinnaur Walnuts', q: 'walnut' },
-  { label: 'Wild Apricot Oil', q: 'oil' },
-  { label: 'Chamba Red Rajma', q: 'rajma' },
+  { label: 'Macrame Crossbody Bag', q: 'macrame' },
+  { label: 'Kinnaur Apples', q: 'apple' },
+  { label: 'Chamba Walnuts', q: 'walnut' },
+  { label: 'Himachali Caps', q: 'cap' },
 ];
 
 const CATEGORIES = [
+  { name: 'Handmade Crafts', slug: 'crafts-and-handicrafts' },
+  { name: 'Curated Gifting', slug: 'gifting' },
   { name: 'Shawls & Handlooms', slug: 'shawls-and-weaves' },
-  { name: 'Kangra Tea', slug: 'tea-and-infusions' },
-  { name: 'Dry Fruit & Nuts', slug: 'dry-fruit-and-nuts' },
-  { name: 'Honey & Preserves', slug: 'pantry-and-preserves' },
-  { name: 'Cold-Pressed Oils', slug: 'cold-pressed-oils' },
-  { name: 'Mountain Pulses', slug: 'pulses-and-staples' },
-  { name: 'Warm Knitwear', slug: 'knitwear' },
+  { name: 'Winter Accessories', slug: 'winter-accessories' },
+  { name: "Women's Winter Clothing", slug: 'womens-winter-clothing' },
   { name: 'Himachali Caps', slug: 'caps-and-headwear' },
+  { name: 'Fruits & Fresh Produce', slug: 'fruits-and-fresh-produce' },
+  { name: 'Dry Fruit & Nuts', slug: 'dry-fruit-and-nuts' },
 ];
 
 export function SearchModal({
@@ -146,7 +147,7 @@ export function SearchModal({
             enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search shawls, Kangra tea, raw honey…"
+            placeholder="Search shawls, crochet gifts, apples…"
             className="w-full min-w-0 bg-transparent font-sans text-base sm:text-lg text-ink placeholder-[#998F80] outline-none [&::-webkit-search-cancel-button]:hidden"
             aria-label="Search term"
           />
@@ -192,7 +193,7 @@ export function SearchModal({
                       className="group flex w-full items-center gap-4 py-3 px-2 text-left rounded-lg hover:bg-[#F2ECE1]/70 transition-colors"
                     >
                       <img
-                        src={p.imageUrl ?? undefined}
+                        src={withProductImageRevision(p.imageUrl) ?? undefined}
                         alt={p.name}
                         className="h-12 w-12 rounded-lg object-cover bg-sand/40 shrink-0 border border-line/60"
                       />

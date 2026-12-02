@@ -30,6 +30,7 @@ export function initAnalytics(measurementId?: string | null): void {
   };
   window.gtag('js', new Date());
   window.gtag('config', candidate, { send_page_view: false, anonymize_ip: true });
+  trackPageView(`${window.location.pathname}${window.location.search}`);
 
   const scriptId = 'dearhills-ga4-script';
   if (!document.getElementById(scriptId)) {
@@ -52,6 +53,15 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
     page_path: pagePath,
     page_location: window.location.href,
     page_title: pageTitle ?? document.title,
+  });
+}
+
+export function trackSearch(searchTerm: string, resultCount?: number): void {
+  const clean = searchTerm.trim();
+  if (!clean) return;
+  emitEvent('search', {
+    search_term: clean,
+    ...(typeof resultCount === 'number' ? { result_count: resultCount } : {}),
   });
 }
 
