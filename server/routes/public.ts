@@ -34,7 +34,7 @@ import {
   DEMO_PRODUCT_SQL,
   DEMO_SELLER_SQL,
 } from '../lib/seo.js';
-import { buildProductFallbackDescription } from '../../shared/seo.js';
+import { buildProductFallbackDescription, withProductImageRevision } from '../../shared/seo.js';
 import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
 
@@ -730,8 +730,10 @@ export function sitemapRouter(db: Db): Router {
 
   const formatIsoNoMs = (iso: string) => iso.replace(/\.\d{3}Z$/, 'Z');
 
-  const toAbsolute = (base: string, url: string) =>
-    url.startsWith('http') ? url : `${base}${url.startsWith('/') ? '' : '/'}${url}`;
+  const toAbsolute = (base: string, url: string) => {
+    const versioned = withProductImageRevision(url);
+    return versioned.startsWith('http') ? versioned : `${base}${versioned.startsWith('/') ? '' : '/'}${versioned}`;
+  };
 
   router.get('/sitemap.xml', (req, res) => {
     const base = resolveSitemapBase(req);

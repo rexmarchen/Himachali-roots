@@ -27,6 +27,7 @@ import {
 } from '../lib/orders.js';
 import { cleanupUploadedFile, imageUpload, hasValidFileSignature, resolvePrivateDocPath, sendPrivateDocument } from '../lib/uploads.js';
 import { decryptPayoutDetails } from '../lib/payoutCrypto.js';
+import { withProductImageRevision } from '../../shared/seo.js';
 import { isSafeHttpUrl } from '../../shared/urls.js';
 import { safeTrackingUrlSchema } from '../lib/http.js';
 import {
@@ -733,7 +734,13 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       pageSize,
       offset,
     );
-    res.json({ products: rows, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+    res.json({
+      products: rows.map((r) => ({ ...r, image_url: withProductImageRevision(r.image_url) })),
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+    });
   });
 
   router.get('/products/:id', (req, res) => {
@@ -752,7 +759,10 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       db,
       'SELECT id, url, alt, credit FROM product_images WHERE product_id = ? ORDER BY sort_order',
       product.id,
-    );
+    ).map((img) => ({
+      ...img,
+      url: withProductImageRevision(img.url),
+    }));
     res.json({
       product: {
         ...product,

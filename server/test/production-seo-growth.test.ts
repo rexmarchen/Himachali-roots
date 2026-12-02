@@ -232,10 +232,12 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
     const bagSeo = getSeoMetadata(db, '/shop/macrame-crossbody-bag-women-handmade', 'www.dearhills.in');
     const bagGraph = (bagSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'];
     const bagEntity = bagGraph.find((n) => n['@type'] === 'Product') as {
+      image?: string[];
       weight?: { '@type': string; value: number; unitCode: string };
     };
     expect(bagEntity.weight?.unitCode).toBe('GRM');
     expect(bagEntity.weight?.value).toBeGreaterThan(0);
+    expect(bagEntity.image?.[0]).toContain('/images/handmade/macrame-crossbody-bag.jpg?v=');
 
     const sitemap = await request(app).get('/sitemap.xml').set('Host', 'www.dearhills.in');
     expect(sitemap.text).toContain('/categories/gifting');

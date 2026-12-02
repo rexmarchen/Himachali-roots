@@ -10,6 +10,7 @@ import {
   buildProductSeoTitle,
   cleanSeoText,
   isDemoProductInput,
+  withProductImageRevision,
 } from '@shared/seo';
 import { BLOG_POSTS } from '@shared/blog';
 import { ApiError, api, errorMessage } from '@/lib/api';
@@ -623,7 +624,7 @@ export function ProductPage() {
                 className="block h-full w-full cursor-zoom-in focus-visible:outline-none"
               >
                 <img
-                  src={image.url}
+                  src={withProductImageRevision(image.url)}
                   alt={
                     image.alt && image.alt.trim().length > 10 && !/photograph$/i.test(image.alt.trim())
                       ? image.alt
@@ -737,7 +738,7 @@ export function ProductPage() {
                   }`}
                 >
                   <img
-                    src={item.url}
+                    src={withProductImageRevision(item.url)}
                     alt={item.alt?.trim() || `${product.name} — view ${index + 1}`}
                     width={64}
                     height={64}
@@ -1603,7 +1604,7 @@ export function ProductPage() {
             <div className="flex min-w-0 items-center gap-2.5">
               {image && (
                 <img
-                  src={image.url}
+                  src={withProductImageRevision(image.url)}
                   alt={image.alt?.trim() || `${product.name} thumbnail`}
                   width={40}
                   height={40}
@@ -1684,7 +1685,7 @@ export function ProductPage() {
           <div className="space-y-4">
             <div className="relative flex max-h-[68vh] items-center justify-center overflow-hidden rounded-lg border border-line bg-[#FAF7F2]">
               <img
-                src={image.url}
+                src={withProductImageRevision(image.url)}
                 alt={image.alt}
                 className="max-h-[66vh] w-auto max-w-full object-contain"
               />
@@ -1725,7 +1726,7 @@ export function ProductPage() {
                     }`}
                   >
                     <img
-                      src={item.url}
+                      src={withProductImageRevision(item.url)}
                       alt={item.alt?.trim() || `${product.name} — fullscreen thumbnail ${index + 1}`}
                       width={56}
                       height={56}

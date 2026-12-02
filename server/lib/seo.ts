@@ -20,6 +20,7 @@ import {
   fitSeoDescription,
   fitSeoTitle,
   isDemoProductInput,
+  withProductImageRevision,
   isDemoSellerInput,
   MAKERS_SEO_DESCRIPTION,
   MAKERS_SEO_TITLE,
@@ -120,8 +121,9 @@ function resolveOrigin(hostHeader?: string): string {
 }
 
 function toAbsoluteUrl(origin: string, url: string | null | undefined, fallback?: string): string {
-  if (!url) return fallback ?? `${origin}/images/home/kalpa-dawn-1100.jpg`;
-  return url.startsWith('http') ? url : `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+  const versioned = withProductImageRevision(url);
+  if (!versioned) return fallback ?? `${origin}/images/home/kalpa-dawn-1100.jpg`;
+  return versioned.startsWith('http') ? versioned : `${origin}${versioned.startsWith('/') ? '' : '/'}${versioned}`;
 }
 
 function queryStr(

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ProductSummary } from '@shared/types';
 import { formatINR } from '@shared/types';
+import { withProductImageRevision } from '@shared/seo';
 import { api, errorMessage } from '@/lib/api';
 import { trackAddToCart } from '@/lib/analytics';
 import { useAuth, useCartQuery } from '@/lib/session';
@@ -87,7 +88,7 @@ export function ProductCard({
           <Link to={`/shop/${product.slug}`} className="block h-full w-full" aria-label={`View ${product.name}`}>
             {product.imageUrl && !imageError ? (
               <img
-                src={product.imageUrl}
+                src={withProductImageRevision(product.imageUrl) ?? product.imageUrl}
                 alt={product.imageAlt?.trim() || `${product.name} — Dear Hills`}
                 width={400}
                 height={500}

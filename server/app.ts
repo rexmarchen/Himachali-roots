@@ -240,14 +240,14 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         },
       }),
     );
-    // Public images: 30 days cache with stale-while-revalidate
+    // Public images: 1 day cache with revalidation (paths are not content-hashed)
     app.use(
       '/images',
       express.static(path.join(dist, 'images'), {
         index: false,
-        maxAge: '30d',
+        maxAge: '1d',
         setHeaders: (res) => {
-          res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
+          res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
         },
       }),
     );

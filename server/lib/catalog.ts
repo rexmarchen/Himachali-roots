@@ -1,6 +1,7 @@
 import { queryAll, queryOne, type Db } from '../db.js';
 import type { Category, Paged, ProductDetail, ProductSummary, Review } from '../../shared/types.js';
 import { countDescriptionWords } from '../../shared/productCompliance.js';
+import { withProductImageRevision } from '../../shared/seo.js';
 import { notFound } from './http.js';
 import { attachCampaignMeta } from './campaigns.js';
 import { regionMatchSql } from './himalayan.js';
@@ -61,7 +62,7 @@ function mapSummary(row: SummaryRow): ProductSummary {
         : Math.round(((row.price_paise - campaignPrice) / row.price_paise) * 100),
     campaignSlug: null,
     campaignName: null,
-    imageUrl: row.image_url,
+    imageUrl: withProductImageRevision(row.image_url),
     imageAlt: row.image_alt,
     sellerName: row.seller_name,
     sellerSlug: row.seller_slug,
@@ -324,7 +325,10 @@ export function getProduct(db: Db, slug: string): ProductDetail {
     db,
     'SELECT id, url, alt, credit FROM product_images WHERE product_id = ? ORDER BY sort_order',
     row.id,
-  );
+  ).map((img) => ({
+    ...img,
+    url: withProductImageRevision(img.url),
+  }));
   const reviews = queryAll<{
     id: string;
     rating: number;

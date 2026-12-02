@@ -13,6 +13,30 @@ function readEnvBrand(): string {
 
 export const MARKETPLACE_DEFAULT_ORIGIN = 'https://www.dearhills.in';
 export const BRAND_NAME = readEnvBrand();
+
+const VERSIONED_PRODUCT_IMAGES: Record<string, string> = {
+  '/images/handmade/macrame-crossbody-bag.jpg': '20261202',
+  '/images/handmade/crochet-sunflower-pot.jpg': '20261202',
+  '/images/handmade/crochet-evil-eye-pot.jpg': '20261202',
+  '/images/handmade/crochet-tulip-pot.jpg': '20261202',
+  '/images/handmade/pastel-crochet-bouquet.jpg': '20261202',
+  '/images/select/dh-sel-mfl-07-1.jpg': '20261202',
+  '/images/select/dh-sel-wjk-08-1.jpg': '20261202',
+};
+
+/**
+ * Appends a deterministic revision query string to product images whose file bytes
+ * were replaced in-place so browsers/CDNs fetch the latest supplier photo
+ * instead of serving a stale cached placeholder.
+ */
+export function withProductImageRevision(url: string): string;
+export function withProductImageRevision(url: string | null | undefined): string | null;
+export function withProductImageRevision(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const cleanPath = url.split('?')[0];
+  const rev = VERSIONED_PRODUCT_IMAGES[cleanPath];
+  return rev ? `${cleanPath}?v=${rev}` : url;
+}
 export const BRAND_DOMAIN = 'dearhills.in';
 export const BRAND_ALTERNATE_NAMES = ['DEAR HILLS', 'DearHills', 'dearhills', 'dearhills.in'] as const;
 export const BRAND_LOGO_URL = `${MARKETPLACE_DEFAULT_ORIGIN}/favicon-192x192.png`;

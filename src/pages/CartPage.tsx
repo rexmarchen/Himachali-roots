@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatINR } from '@shared/types';
+import { withProductImageRevision } from '@shared/seo';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
@@ -136,7 +137,7 @@ export function CartPage() {
                 <li key={`${line.productId}::${line.variantId ?? ''}`} className="flex gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-transparent md:px-0 md:py-5 md:shadow-none sm:gap-5">
                   <Link to={`/shop/${line.slug}`} className="h-24 w-24 md:h-28 md:w-24 shrink-0 overflow-hidden rounded-xl md:rounded-none bg-sand/40">
                     {line.imageUrl ? (
-                      <img src={line.imageUrl} alt={line.imageAlt ?? line.name} className="h-full w-full object-cover" />
+                      <img src={withProductImageRevision(line.imageUrl) ?? line.imageUrl} alt={line.imageAlt ?? line.name} className="h-full w-full object-cover" />
                     ) : null}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 sm:flex-row">

@@ -4,7 +4,13 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Category, CampaignSummary, ProductSummary } from '@shared/types';
 import type { SiteContent } from '@shared/content';
-import { BRAND_ALTERNATE_NAMES, BRAND_NAME, MARKETPLACE_HOME_DESCRIPTION, MARKETPLACE_HOME_TITLE } from '@shared/seo';
+import {
+  BRAND_ALTERNATE_NAMES,
+  BRAND_NAME,
+  MARKETPLACE_HOME_DESCRIPTION,
+  MARKETPLACE_HOME_TITLE,
+  withProductImageRevision,
+} from '@shared/seo';
 import { api } from '@/lib/api';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useInView } from '@/lib/useInView';
@@ -598,7 +604,7 @@ function CategoryCollectionSection({ categories }: { categories: Category[] }) {
                   style={{ transitionDelay: isInView ? `${(index % 4) * 60}ms` : '0ms' }}
                 >
                   <img
-                    src={visual.image}
+                    src={withProductImageRevision(visual.image) ?? visual.image}
                     alt={`${category.name} collection on Dear Hills`}
                     width={480}
                     height={360}
