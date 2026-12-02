@@ -304,4 +304,34 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
     expect(feedRes.text).not.toContain('<g:shipping_weight>1 g</g:shipping_weight>');
     expect(feedRes.text).not.toContain('<g:shipping_weight>10 g</g:shipping_weight>');
   });
+
+  it('serves updated published Privacy Policy and Authenticity & Affiliated Sourcing disclosure across API & SSR', async () => {
+    const privacyApi = await request(app).get('/api/policies/privacy');
+    expect(privacyApi.status).toBe(200);
+    expect(privacyApi.body.policy.status).toBe('published');
+    expect(privacyApi.body.policy.lastUpdated).toBe('2 December 2026');
+    const privacyBody = JSON.stringify(privacyApi.body.policy);
+    expect(privacyBody).toContain('Digital Personal Data Protection Act, 2023');
+    expect(privacyBody).toContain('8 financial years');
+    expect(privacyBody).toContain('MongoDB Atlas');
+
+    const authApi = await request(app).get('/api/policies/authenticity');
+    expect(authApi.status).toBe(200);
+    expect(authApi.body.policy.status).toBe('published');
+    expect(authApi.body.policy.lastUpdated).toBe('2 December 2026');
+    const authBody = JSON.stringify(authApi.body.policy);
+    expect(authBody).toContain('not all products sold on DEAR HILLS are original');
+    expect(authBody).toContain('Affiliated');
+
+    const shell =
+      '<!doctype html><html><head><title>Dear Hills</title><meta name="description" content="" /><link rel="canonical" href="" /></head><body><div id="root"></div></body></html>';
+    const privacyHtml = injectSeoIntoHtml(shell, getSeoMetadata(db, '/policies/privacy', 'www.dearhills.in'));
+    expect(privacyHtml.match(/<h1[\s>]/g)?.length).toBe(1);
+    expect(privacyHtml).toContain('2 December 2026');
+    expect(privacyHtml).toContain('Personal data we collect');
+
+    const authHtml = injectSeoIntoHtml(shell, getSeoMetadata(db, '/policies/authenticity', 'www.dearhills.in'));
+    expect(authHtml.match(/<h1[\s>]/g)?.length).toBe(1);
+    expect(authHtml).toContain('not every product is original');
+  });
 });

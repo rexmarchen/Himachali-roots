@@ -966,7 +966,7 @@ export function PolicyPage() {
           ) : undefined
         }
       />
-      <p className="mt-3 text-[11px] text-muted">Last updated: {document.lastUpdated}</p>
+      <p className="mt-3 text-[11px] font-medium text-muted">Last updated: {document.lastUpdated}</p>
       {document.status === 'draft' && config?.devMode ? (
         <div className="mt-6">
           <Alert tone="warning" title="Draft document">
@@ -975,23 +975,80 @@ export function PolicyPage() {
           </Alert>
         </div>
       ) : null}
-      <article className="prose-editorial mt-10">
-        {document.sections.map((section) => (
-          <section key={section.heading}>
-            <h2>{section.heading}</h2>
-            {section.body.split('\n').map((paragraph) => (
-              <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-            ))}
-          </section>
-        ))}
+      {key === 'authenticity' ? (
+        <div className="mt-6 rounded-2xl border border-[#D98263]/40 bg-gradient-to-r from-[#FFF7F2] via-[#FAF4EC] to-[#F3EDE2] p-5 shadow-2xs">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B95D3E]">
+            Important Transparency Notice
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#172321]">
+            Not all products sold on DEAR HILLS are original in-house creations. Our store curates both{' '}
+            <strong className="font-semibold">direct Himalayan harvests/maker goods</strong> and{' '}
+            <strong className="font-semibold">affiliated partner-sourced products</strong> (clearly disclosed in each listing&apos;s description, material specification, and sourcing note).
+          </p>
+        </div>
+      ) : null}
+      {key === 'privacy' ? (
+        <div className="mt-6 rounded-2xl border border-[#173630]/20 bg-gradient-to-r from-[#EFF6F3] via-[#F6F9F7] to-[#FAF7F2] p-5 shadow-2xs">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#173630]">
+            Current Data Protection &amp; Retention Summary
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#172321]">
+            Updated through <strong className="font-semibold">{document.lastUpdated}</strong>. We never sell personal data or store raw card/UPI credentials, and you can manage or request account deletion anytime via{' '}
+            <Link to="/account" className="font-semibold text-[#0F766E] underline underline-offset-2 hover:text-[#172321]">
+              Account Settings
+            </Link>{' '}
+            or our{' '}
+            <Link to="/contact" className="font-semibold text-[#0F766E] underline underline-offset-2 hover:text-[#172321]">
+              Contact Support desk
+            </Link>.
+          </p>
+        </div>
+      ) : null}
+      <article className="mt-8 space-y-5">
+        {document.sections.map((section) => {
+          const lines = section.body.split('\n').map((line) => line.trim()).filter(Boolean);
+          const blocks: Array<{ type: 'p'; text: string } | { type: 'ul'; items: string[] }> = [];
+          for (const line of lines) {
+            if (line.startsWith('- ')) {
+              const prev = blocks[blocks.length - 1];
+              if (prev && prev.type === 'ul') prev.items.push(line.slice(2).trim());
+              else blocks.push({ type: 'ul', items: [line.slice(2).trim()] });
+            } else {
+              blocks.push({ type: 'p', text: line });
+            }
+          }
+          return (
+            <section
+              key={section.heading}
+              className="rounded-2xl border border-[#E4DACE]/90 bg-white/95 p-5 sm:p-6 shadow-[0_2px_10px_rgba(23,35,33,0.03)]"
+            >
+              <h2 className="font-serif text-xl sm:text-2xl font-medium text-forest">{section.heading}</h2>
+              <div className="mt-3 space-y-2.5 text-sm leading-[1.75] text-ink/85">
+                {blocks.map((block, bIdx) =>
+                  block.type === 'ul' ? (
+                    <ul key={bIdx} className="space-y-2 pl-5 list-disc marker:text-[#C85A3B]">
+                      {block.items.map((item) => (
+                        <li key={item.slice(0, 48)}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p key={bIdx}>{block.text}</p>
+                  ),
+                )}
+              </div>
+            </section>
+          );
+        })}
       </article>
       <div className="mt-12 flex flex-wrap gap-4 border-t border-line pt-6 text-xs">
-        <Link to="/policies/shipping" className="link-underline text-muted">Shipping</Link>
-        <Link to="/policies/returns" className="link-underline text-muted">Returns</Link>
-        <Link to="/policies/privacy" className="link-underline text-muted">Privacy</Link>
-        <Link to="/policies/terms" className="link-underline text-muted">Terms</Link>
-        <Link to="/policies/seller-terms" className="link-underline text-muted">Seller terms</Link>
-        <Link to="/contact" className="link-underline text-muted">Contact</Link>
+        <Link to="/policies/shipping" className="link-underline text-muted hover:text-forest">Shipping</Link>
+        <Link to="/policies/returns" className="link-underline text-muted hover:text-forest">Returns</Link>
+        <Link to="/policies/privacy" className="link-underline text-muted hover:text-forest">Privacy</Link>
+        <Link to="/policies/authenticity" className="link-underline text-muted hover:text-forest">Authenticity &amp; sourcing</Link>
+        <Link to="/policies/cookies" className="link-underline text-muted hover:text-forest">Cookies</Link>
+        <Link to="/policies/terms" className="link-underline text-muted hover:text-forest">Terms</Link>
+        <Link to="/policies/seller-terms" className="link-underline text-muted hover:text-forest">Seller terms</Link>
+        <Link to="/contact" className="link-underline text-muted hover:text-forest">Contact</Link>
       </div>
     </div>
   );

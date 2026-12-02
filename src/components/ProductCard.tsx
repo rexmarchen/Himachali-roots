@@ -82,9 +82,9 @@ export function ProductCard({
   });
 
   return (
-    <article className="group relative flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-forest/5 hover:border-terra/40 bg-white rounded-2xl sm:rounded-lg border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-2 sm:p-2.5 sm:border-[#E4DACE]/60 sm:bg-white/95 sm:shadow-[0_1px_4px_rgba(23,35,33,0.03)] h-full w-full min-w-0">
+    <article className="group relative flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(23,35,33,0.09)] hover:border-[#D98263]/65 bg-white rounded-2xl border border-[#E4DACE]/90 shadow-[0_2px_10px_rgba(23,35,33,0.04)] p-2 sm:p-3 h-full w-full min-w-0">
       <div>
-        <div className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-xl sm:rounded-sm bg-gradient-to-b from-[#FAF7F2] to-[#F1E9DE] border border-slate-100 sm:border-line/60">
+        <div className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-xl bg-gradient-to-b from-[#FAF6EE] to-[#EFE6D8] border border-[#E4DACE]/60">
           <Link to={`/shop/${product.slug}`} className="block h-full w-full" aria-label={`View ${product.name}`}>
             {product.imageUrl && !imageError ? (
               <img
@@ -96,10 +96,10 @@ export function ProductCard({
                 fetchPriority={priority ? 'high' : 'auto'}
                 decoding={priority ? 'sync' : 'async'}
                 onError={() => setImageError(true)}
-                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
               />
             ) : (
-              <div className="flex h-full flex-col items-center justify-center p-2.5 text-center text-xs text-muted bg-sand/20">
+              <div className="flex h-full flex-col items-center justify-center p-2.5 text-center text-xs text-muted bg-[#F4ECE0]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-5 w-5 text-muted/70 mb-1" aria-hidden>
                   <rect width="18" height="18" x="3" y="3" rx="2" strokeWidth="1.5" />
                   <circle cx="8.5" cy="8.5" r="1.5" strokeWidth="1.5" />
@@ -110,31 +110,31 @@ export function ProductCard({
             )}
           </Link>
 
-          {/* Badges */}
-          <div className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1 pointer-events-none">
+          {/* Top-left cohesive status badges */}
+          <div className="absolute left-2 top-2 flex flex-col items-start gap-1 pointer-events-none">
             {product.isSelectCurated ? (
-              <span className="rounded-md border border-[#D4AF37]/40 bg-[#172321]/92 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F7EEDB] shadow-xs">
+              <span className="rounded-md border border-[#D4AF37]/45 bg-[#172321]/92 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F7E9CA] shadow-xs backdrop-blur-xs">
                 Dear Hills Select
               </span>
             ) : null}
             {discountPercent ? (
-              <span className="rounded-md bg-gradient-to-r from-[#E11D48] to-[#F97316] sm:bg-none sm:bg-[#C96B4B] px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+              <span className="rounded-md bg-gradient-to-r from-[#C85A3B] to-[#E07A55] px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
                 {discountPercent}% OFF
               </span>
             ) : null}
             {product.giTagged ? (
-              <span className="sm:hidden rounded-md bg-emerald-600/95 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-xs">
-                ✓ GI
+              <span className="rounded-md bg-[#1B5E46]/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-xs">
+                ✓ GI Tagged
               </span>
             ) : null}
             {soldOut ? (
-              <span className="rounded-md border border-ink/20 bg-paper/95 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider text-ink shadow-xs">
+              <span className="rounded-md border border-[#172321]/20 bg-[#F7F1E7]/95 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider text-[#172321] shadow-xs">
                 Sold out
               </span>
             ) : null}
           </div>
 
-          {/* Wishlist button (44px Android touch target) */}
+          {/* Wishlist button (44px accessible touch target) */}
           <button
             type="button"
             onClick={(e) => {
@@ -143,10 +143,10 @@ export function ProductCard({
               toggleWishlist.mutate(isSaved);
             }}
             aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-            className={`absolute right-1.5 top-1.5 sm:right-2 sm:top-2 flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-90 ${
+            className={`absolute right-2 top-2 flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-90 ${
               isSaved
-                ? 'animate-heart-pop border-rose-500 bg-rose-500 sm:border-terra sm:bg-terra text-white shadow-sm'
-                : 'border-slate-200/90 sm:border-[#E4DACE]/80 bg-white/95 backdrop-blur-sm sm:bg-paper/90 text-slate-600 sm:text-ink/75 hover:bg-paper hover:text-terra shadow-xs'
+                ? 'animate-heart-pop border-[#C85A3B] bg-gradient-to-br from-[#C85A3B] to-[#B04528] text-white shadow-sm'
+                : 'border-[#E4DACE]/90 bg-white/92 backdrop-blur-md text-[#47534F] hover:border-[#D98263] hover:bg-[#FFF9F4] hover:text-[#C85A3B] shadow-xs'
             }`}
           >
             <svg viewBox="0 0 20 20" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" className={`h-[18px] w-[18px] transition-transform ${isSaved ? 'animate-heart-pop' : ''}`}>
@@ -160,29 +160,29 @@ export function ProductCard({
         </div>
 
         {/* Content */}
-        <div className="mt-2 sm:mt-3 flex flex-col">
+        <div className="mt-2.5 sm:mt-3 flex flex-col px-0.5">
           <div className="flex items-center justify-between gap-1.5 text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.1em] text-muted">
-            <span className="min-w-0 truncate font-bold text-[#0F766E] sm:text-[#B96243]">{product.sellerName}</span>
+            <span className="min-w-0 truncate font-bold text-[#145848]">{product.sellerName}</span>
             {product.region ? (
-              <span className="shrink-0 truncate max-w-[44%] rounded-full bg-amber-50 sm:bg-transparent px-1.5 py-0.5 sm:p-0 text-right text-[9px] sm:text-[10px] font-semibold sm:font-normal text-amber-800 sm:text-muted">
+              <span className="shrink-0 truncate max-w-[48%] rounded-full border border-[#E6D4B8]/80 bg-[#FBF4E8] px-2 py-0.5 text-[9px] sm:text-[9.5px] font-semibold text-[#8A5A2B]">
                 {product.region}
               </span>
             ) : null}
           </div>
 
-          <h3 className="mt-1 line-clamp-2 text-[13px] sm:text-[17px] font-semibold sm:font-normal leading-snug text-slate-900 sm:text-[#172321] group-hover:text-terra transition-colors min-h-[34px] sm:min-h-[44px]">
-            <Link to={`/shop/${product.slug}`} className="hover:text-terra transition-colors duration-150">
+          <h3 className="mt-1.5 line-clamp-2 text-[13.5px] sm:font-serif sm:text-[17px] font-semibold sm:font-medium leading-snug text-[#172321] group-hover:text-[#B95D3E] transition-colors min-h-[36px] sm:min-h-[44px]">
+            <Link to={`/shop/${product.slug}`} className="hover:text-[#B95D3E] transition-colors duration-150">
               {product.name}
             </Link>
           </h3>
 
-          <div className="mt-1 flex items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px] text-muted">
-            <span className="min-w-0 truncate text-slate-500 sm:text-muted/85">
+          <div className="mt-1 flex items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px] text-[#5C6663]">
+            <span className="min-w-0 truncate">
               {product.categoryName}
-              {product.campaignName ? <span className="text-rose-600 sm:text-terra font-medium"> · {product.campaignName}</span> : null}
+              {product.campaignName ? <span className="text-[#C85A3B] font-semibold"> · {product.campaignName}</span> : null}
             </span>
             {product.ratingCount > 0 && product.ratingAverage ? (
-              <span className="sm:hidden inline-flex items-center gap-0.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[9.5px] font-bold text-white shrink-0 tabular-nums shadow-2xs">
+              <span className="sm:hidden inline-flex items-center gap-0.5 rounded bg-[#1B684C] px-1.5 py-0.5 text-[9.5px] font-bold text-white shrink-0 tabular-nums shadow-2xs">
                 {product.ratingAverage.toFixed(1)} ★ <span className="font-normal text-white/90">({product.ratingCount})</span>
               </span>
             ) : null}
@@ -190,14 +190,14 @@ export function ProductCard({
         </div>
       </div>
 
-      <div className="mt-auto">
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-t border-slate-100 pt-2 sm:mt-2.5 sm:border-line/50 sm:pt-2.5">
+      <div className="mt-auto px-0.5">
+        <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-t border-[#ECE4D8] pt-2.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="text-[15px] sm:text-[15px] font-extrabold sm:font-semibold text-slate-950 sm:text-[#172321] tabular-nums">
+            <span className="text-[15.5px] sm:text-[16px] font-extrabold sm:font-bold text-[#172321] tabular-nums">
               {formatINR(product.pricePaise)}
             </span>
             {strikePrice ? (
-              <span className="text-[10.5px] sm:text-xs text-slate-400 sm:text-muted/75 line-through tabular-nums">
+              <span className="text-[10.5px] sm:text-xs text-[#8C9490] line-through tabular-nums">
                 {formatINR(strikePrice)}
               </span>
             ) : null}
@@ -206,14 +206,14 @@ export function ProductCard({
           <div className="shrink-0">
             {product.ratingCount > 0 && product.ratingAverage ? (
               <div className="hidden sm:flex items-center gap-1 text-[11px] text-muted tabular-nums">
-                <span className="text-terra">★</span>
-                <span className="font-medium text-ink">{product.ratingAverage.toFixed(1)}</span>
-                <span className="text-muted/60">({product.ratingCount})</span>
+                <span className="text-[#C85A3B]">★</span>
+                <span className="font-semibold text-[#172321]">{product.ratingAverage.toFixed(1)}</span>
+                <span className="text-muted/70">({product.ratingCount})</span>
               </div>
             ) : !soldOut && product.stock <= 3 ? (
-              <span className="text-[10px] sm:text-[10.5px] font-semibold text-orange-600 sm:text-warning">Only {product.stock} left</span>
+              <span className="rounded-full bg-[#FFF3E6] px-2 py-0.5 text-[9.5px] font-semibold text-[#B45309]">Only {product.stock} left</span>
             ) : freeDeliveryEligible && !soldOut ? (
-              <span className="sm:hidden text-[9.5px] font-bold text-emerald-700">Free Delivery</span>
+              <span className="rounded-full bg-[#EAF5F0] px-2 py-0.5 text-[9.5px] font-semibold text-[#1B684C]">Free Delivery</span>
             ) : null}
           </div>
         </div>
@@ -222,10 +222,10 @@ export function ProductCard({
           type="button"
           onClick={() => addToCart.mutate()}
           disabled={soldOut || addToCart.isPending}
-          className={`mt-2 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-xl sm:rounded-sm border px-3 py-2 text-[11.5px] sm:text-[11px] font-bold sm:font-semibold tracking-wide sm:uppercase sm:tracking-[0.14em] transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 sm:disabled:border-line sm:disabled:bg-sand/40 disabled:text-muted ${
+          className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-[#E4DACE] disabled:bg-[#F3ECE2] disabled:text-[#7D8581] ${
             qtyInCart > 0
-              ? 'border-emerald-700 bg-emerald-700 text-white sm:border-forest sm:bg-forest sm:text-paper'
-              : 'border-[#F59E0B] bg-gradient-to-r from-[#FF9F00] to-[#F59E0B] text-slate-950 shadow-2xs sm:shadow-none sm:bg-none sm:border-forest sm:bg-forest sm:text-paper hover:brightness-95 sm:hover:bg-forest/90'
+              ? 'border-[#19644A] bg-gradient-to-r from-[#19644A] to-[#237B5C] text-white shadow-xs hover:brightness-105'
+              : 'border-[#172321] bg-gradient-to-r from-[#172321] via-[#1C3831] to-[#214B40] text-[#FAF6EE] shadow-xs hover:from-[#1E3B33] hover:to-[#275A4C]'
           } ${
             showAddToCart ? '' : 'sm:hidden'
           }`}

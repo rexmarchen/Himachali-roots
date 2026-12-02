@@ -1736,12 +1736,24 @@ export function getSeoMetadata(
     }
     const policy = getPolicy(db, key);
     const canonicalUrl = `${origin}/policies/${key}`;
+    const policySsrHtml = `<article>
+      <h1>${escapeHtml(policy.title)}</h1>
+      <p>${escapeHtml(cleanSeoText(policy.summary))}</p>
+      <p><small>Last updated: ${escapeHtml(policy.lastUpdated)}</small></p>
+      ${policy.sections
+        .map(
+          (sec) =>
+            `<section><h2>${escapeHtml(sec.heading)}</h2><p>${escapeHtml(sec.body)}</p></section>`,
+        )
+        .join('')}
+    </article>`;
     return {
       title: `${policy.title} | Dear Hills`,
       description: cleanSeoText(policy.summary) || 'Shipping, returns, privacy and marketplace policy documents for Dear Hills.',
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'article',
+      ssrHtml: policySsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [

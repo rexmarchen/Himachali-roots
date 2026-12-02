@@ -212,38 +212,38 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     privacy: {
       title: 'Privacy policy',
-      status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
+      status: 'published',
+      lastUpdated: '2 December 2026',
       summary:
-        'What personal data the marketplace collects, why, how long it is kept, and how to exercise your rights. This draft requires review under applicable Indian data-protection law.',
+        'How DEAR HILLS collects, uses, secures, mirrors, and retains personal data up to 2 December 2026 under India’s Digital Personal Data Protection Act, 2023 (DPDPA) and applicable e-commerce rules.',
       sections: [
         {
-          heading: 'Data we collect',
-          body: 'Account name, email, phone number, delivery addresses, order history, communications with support, seller application and verification details, and technical logs needed to operate and secure the service. Payments are processed by the payment provider; we do not store card numbers or CVV.',
+          heading: '1. Scope & effective date (current up to 2 December 2026)',
+          body: 'This Privacy Policy applies to all visitors, shoppers, registered account holders, and independent sellers using DEAR HILLS (https://www.dearhills.in) across India, effective and updated through 2 December 2026.\nBy creating an account, browsing the catalogue, placing an order, or applying as a maker or partner seller, you acknowledge the practices described on this page.',
         },
         {
-          heading: 'Why we use it',
-          body: 'To create and secure accounts, process and deliver orders, handle returns and refunds, meet accounting and tax obligations, prevent fraud, and send transactional messages. Marketing email is sent only where you have opted in, and you can withdraw consent at any time.',
+          heading: '2. Personal data we collect & when we collect it',
+          body: '- Account registration & sign-in: Collected when you register or sign in via email/password or Google Sign-In. Includes your name, email address, email-verification status, salted Argon2/Scrypt password hash, or verified Google OAuth ID token identity.\n- Checkout, delivery & returns: Collected when saving an address, placing an order, or raising a return. Includes recipient full name, phone number, street address, landmark, city, state, PIN code, optional customer note, item selections, and return photographs/reasons.\n- Payments & COD verification: Collected during Razorpay payment verification or Cash on Delivery (COD) confirmation (Razorpay order ID, payment ID, cryptographic signature status, and COD fee confirmation). We never collect or store raw credit/debit card numbers, CVVs, net-banking passwords, or UPI PINs.\n- Seller applications & payouts: Collected when applying to sell on DEAR HILLS. Includes business profile details, KYC identity/compliance documents, pickup/operating addresses, and encrypted/access-restricted bank or UPI payout details.\n- Cookies, logs & storefront analytics: Essential HTTP-only session and guest-cart cookies set during login or shopping; server security logs (masked IP hint, request ID, append-only security audit trail); and, when storefront analytics measurement is enabled, pseudonymous commerce events (page views, searches, product views, cart additions, checkout starts, and completed purchases).',
         },
         {
-          heading: 'Who we share it with',
-          body: 'Sellers receive the minimum information needed to fulfil their part of an order: name, delivery address, phone number, and order contents. Payment and shipping providers receive what is necessary to process a payment or delivery. We do not sell personal data.',
+          heading: '3. How & why we use your data',
+          body: '- Order fulfilment & customer care: Validating live stock reservations, splitting multi-seller shipments, routing tracking updates, and managing cancellations, returns, and refunds.\n- Account & platform security: Enforcing HTTP-only session expiry, CSRF protection, rate limiting, brute-force lockouts, TOTP multi-factor authentication (MFA) for admin operations, and webhook signature verification.\n- Transactional messaging: Sending order confirmations, verification links, password-reset links, refund confirmations, and support ticket replies.\n- Legal, tax & ledger accounting: Recording GST-ready invoices, marketplace platform fees, commission settlements, and payout references.',
         },
         {
-          heading: 'Retention',
-          body: 'Account and order records are retained for as long as needed to provide the service and to meet statutory accounting and consumer-protection obligations. Retention periods should be confirmed with a qualified Indian CA and lawyer. Verification documents are stored privately and access is restricted.',
+          heading: '4. Who receives your data & operational mirroring',
+          body: '- Sellers & logistics providers: Receive only the minimum recipient details (name, delivery address, reachable mobile number, and shipment items) required to pack and deliver your order via Shiprocket, Direct Local Delivery, or affiliated partner dispatch.\n- Payment processors: Online payments are processed securely by Razorpay under server-verified signatures and webhooks.\n- Primary store & MongoDB Atlas operational mirror: Primary transactional records reside in our access-controlled production database volume with verified encrypted backups. Non-secret operational snapshots (catalog listings, categories, public seller profiles, blog guides, campaigns, and sanitized order totals/city/pincode records—excluding passwords, MFA secrets, session tokens, private KYC documents, and payout keys) are mirrored to the dearhills MongoDB Atlas database for operational analytics and resilience.\n- Zero sale of personal data: DEAR HILLS does not sell, rent, or trade customer personal data to data brokers or third-party ad networks.',
         },
         {
-          heading: 'Your rights',
-          body: 'You may request access, correction, or deletion of your account data, and withdraw marketing consent. Deletion requests are reviewed against record-retention obligations; some order and tax records cannot be erased immediately. Write to the contact address below.',
+          heading: '5. How long data is retained (retention schedules till date)',
+          body: '- Accounts, profiles & wishlists: Retained while your account remains active or until you request deletion in Account Settings.\n- Login sessions & reset tokens: Standard sessions expire automatically after configurable idle/absolute windows (7 days idle / 30 days maximum; shorter idle/step-up windows apply to admin sessions). Verification and password-reset tokens expire immediately upon use or timeout.\n- Orders, invoices & tax/refund records: Retained for statutory Indian tax, GST, and accounting compliance (up to 8 financial years from the end of the relevant financial year, or longer if subject to an active dispute or legal hold).\n- Seller KYC & payout records: Stored privately with restricted access for active seller compliance and post-termination statutory retention periods.\n- Security & support audit trails: Retained strictly as needed for fraud prevention, chargeback resolution, and ticket history.',
         },
         {
-          heading: 'Security',
-          body: 'Passwords are stored as salted scrypt hashes. Sessions use HTTP-only cookies. Payment signatures and webhooks are verified server-side. No method of transmission or storage is completely secure; report a suspected issue promptly.',
+          heading: '6. Your privacy rights & choices',
+          body: '- Access & correction: View and update your profile, saved addresses, and active device sessions directly inside Account Settings.\n- Account erasure / deletion: Request account deletion from Account Settings or via our support desk. Completed order, invoice, commission, and tax ledger records cannot be erased early where Indian law requires retention.\n- Cookie & analytics control: Clear or restrict browser cookies anytime; note that disabling essential session or cart cookies prevents login and checkout from functioning.\n- Consent withdrawal: You can withdraw consent from any optional promotional communication at any time.',
         },
         {
-          heading: 'Contact',
-          body: 'Privacy contact: [NAME / EMAIL]. Registered entity and address: [TO BE COMPLETED]. Grievance officer details: [TO BE COMPLETED]. This policy must be reviewed before launch.',
+          heading: '7. Security controls & privacy contact',
+          body: 'DEAR HILLS protects data using HTTPS/TLS transport with HSTS, Helmet Content Security Policy headers, Argon2/Scrypt password hashing, HTTP-only SameSite cookies, CSRF origin validation, TOTP MFA for administrative controls, private server-side file sandboxing for KYC documents, and append-only audit logs.\nFor data access, correction, deletion follow-ups, or privacy grievances, submit a tracked ticket anytime through the Contact page (/contact) or write directly to the published Storefront Support Email shown on /contact.',
         },
       ],
     },
@@ -325,46 +325,55 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     authenticity: {
-      title: 'Authenticity and product claims',
-      status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
-      summary: 'What our verification actually covers, and what it does not.',
+      title: 'Authenticity, sourcing & product claims',
+      status: 'published',
+      lastUpdated: '2 December 2026',
+      summary:
+        'Not all products on DEAR HILLS are original in-house creations—our catalogue clearly separates direct regional harvests and workshop goods from affiliated and partner-sourced products.',
       sections: [
         {
-          heading: 'What we check',
-          body: 'Seller identity and business details, the operating location, category suitability, listing photographs, descriptions, materials, dimensions, price, stock, and shipping information. Food listings are reviewed for ingredients, allergens, shelf life, and storage information. Claims that need evidence are flagged during moderation.',
+          heading: '1. Honest catalog disclosure: not every product is original',
+          body: 'DEAR HILLS is transparent about how our catalogue is sourced: not all products sold on DEAR HILLS are original in-house creations handcrafted by DEAR HILLS or exclusively made in Himachal Pradesh.\n- Direct Himalayan Harvests & Maker Listings: Seasonal mountain orchard produce (such as Kinnaur Royal Gala apples, Kangra Santra mandarin oranges, and Chamba thin-shell Kagzi walnuts) and workshop listings sold with verified regional sourcing details.\n- Affiliated & Partner-Sourced Products (Select & Partner Lines): Selected winter woollens, acrylic/wool shawls, neck mufflers, cultural topis, women’s winter jackets, cotton macrame bags, and handmade crochet flower gifts are curated from affiliated Indian suppliers and wholesale/partner hubs (including Ludhiana, Panipat, Delhi, and independent Indian craft clusters). These affiliated items are NOT original in-house creations of DEAR HILLS and are never marketed as handmade in Himachal Pradesh unless explicitly backed by verified origin evidence.',
         },
         {
-          heading: 'Origin information',
-          body: 'A place is shown where the seller supplies it and the listing is approved. The “origin verified” label is only used where our team has recorded supporting evidence. It does not mean a product has a Geographical Indication registration.',
+          heading: '2. How to identify product origin & affiliation on every listing',
+          body: '- Origin Verified badge: Displayed only where our team has reviewed supporting regional provenance records on file (for example direct Kinnaur/Kangra/Chamba harvest boxes).\n- Affiliated & Select sourcing notes: Product descriptions clearly disclose when an item is fulfilled via an affiliated supplier network or curated partner catalogue, alongside true Country of Origin (India) and sourcing hub details.\n- Material & weave clarity: Every textile, craft, or produce SKU discloses exact verified fabric or composition (e.g., wool vs. acrylic yarn, woven floral design, hand-crocheted acrylic/cotton cord, dimensions, and weight) instead of blanket "handmade" or "pure wool" buzzwords.',
         },
         {
-          heading: 'Certification claims',
-          body: 'We do not display organic, GI, FSSAI, or government certification badges in this build. Any future certification display requires a certificate number, issuer, validity, and a copy on file. The absence of a badge is not proof that a product lacks a licence.',
+          heading: '3. What our verification process covers',
+          body: 'Before any seller or product goes live on DEAR HILLS, our moderation team reviews seller identity, operating location, authentic product imagery, accurate material composition, dimensions, net weight, price fairness, live inventory counts, and fulfilment method (Shiprocket, Direct Local Delivery, or Affiliated Supplier). Food and orchard produce listings are checked for honest storage instructions, net weight, and absence of unverified medical or therapeutic claims.',
         },
         {
-          heading: 'If something is not as described',
-          body: 'Contact support with your order number and photographs. Listings that misrepresent origin, material, certification, or safety are removed pending review, and repeat issues can result in suspension. This process is operated manually by the founding team.',
+          heading: '4. Geographical Indication (GI), organic & certification rules',
+          body: 'DEAR HILLS does not place blanket "GI Certified", "100% Organic", or government certification badges across the storefront. Any GI tag or certification reference is permitted only when backed by verifiable certificate records reviewed by our admin team. Where a listing carries no certification badge, buyers should evaluate the exact verified materials, origin, and specifications shown on that product page.',
+        },
+        {
+          heading: '5. Product photography & realistic batch expectations',
+          body: 'Catalogue images represent the actual SKU from our growers, makers, or affiliated supplier partners. Minor natural variations in colour shade, apple/fruit sizing, stitch tension in handmade crochet flowers/macrame cords, or weaving texture can occur due to natural harvest batches, manual handcraft finishes, and screen brightness differences.',
+        },
+        {
+          heading: '6. Reporting misdescribed or damaged items',
+          body: 'If an order arrives damaged, spoiled, or materially different from its published description, material, weight, or origin claims, notify us within 48 hours via the Contact page (/contact) with photos or open a return within our 7-day return window from your Orders page. Confirmed misdescriptions or seller/partner faults are resolved via replacement or refund, and non-compliant listings are immediately suspended for audit.',
         },
       ],
     },
     cookies: {
       title: 'Cookie notice',
-      status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
-      summary: 'This build uses only essential cookies. No advertising or analytics cookies are set by default.',
+      status: 'published',
+      lastUpdated: '2 December 2026',
+      summary: 'Essential cookies keep login sessions and your shopping bag working; optional analytics events run only when storefront analytics measurement is enabled.',
       sections: [
         {
-          heading: 'Cookies we set',
-          body: 'A secure session cookie keeps you signed in. A cart cookie lets a guest bag survive a page refresh. Both are HTTP-only where appropriate and are not used for advertising.',
+          heading: 'Essential cookies we set',
+          body: 'A secure HTTP-only session cookie keeps you signed in safely across refreshes. A cart token cookie preserves guest shopping bag items until checkout. These essential cookies are never sold or shared with external advertising brokers.',
         },
         {
-          heading: 'Analytics and advertising',
-          body: 'No third-party analytics, advertising, or social tracking scripts are included in this build. If they are added, this notice and a consent mechanism must be updated before they are enabled.',
+          heading: 'Storefront analytics & telemetry',
+          body: 'When GA4 analytics measurement is configured on the storefront, DEAR HILLS records aggregated e-commerce events (page views, search queries, product views, add-to-cart, checkout starts, and purchases) to monitor storefront health and search discoverability.',
         },
         {
           heading: 'Managing cookies',
-          body: 'You can clear or block cookies in your browser. Blocking the session and cart cookies will prevent sign-in and checkout from working.',
+          body: 'You can clear or block cookies in your browser settings at any time. Please note that blocking essential session or cart cookies will prevent sign-in, wishlist saving, and checkout from working.',
         },
       ],
     },
