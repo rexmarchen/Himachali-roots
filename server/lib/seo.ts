@@ -1,4 +1,5 @@
 import { queryAll, queryOne, type Db } from '../db.js';
+import { CURATED_GIFT_SKUS } from './catalog.js';
 import { env } from '../env.js';
 import { findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
 import { getBlogPostBySlug } from './blogStore.js';
@@ -260,6 +261,7 @@ export function getSeoMetadata(
       price_paise: number;
       promo_price_paise: number | null;
       sku: string | null;
+      weight_g: number | null;
       origin_place: string | null;
       materials: string | null;
       is_demo: number;
@@ -289,7 +291,7 @@ export function getSeoMetadata(
       rating_count: number;
     }>(
       db,
-      `SELECT p.id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku,
+      `SELECT p.id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku, p.weight_g,
               p.origin_place, p.materials, p.is_demo, p.region_slug, p.district_village,
               p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref,
               p.fulfilment_method, p.shipping_config_json,
@@ -460,6 +462,15 @@ export function getSeoMetadata(
       sku: product.sku || product.id,
       category: product.category_name,
       ...(product.materials ? { material: product.materials } : {}),
+      ...(product.weight_g && product.weight_g > 0
+        ? {
+            weight: {
+              '@type': 'QuantitativeValue',
+              value: product.weight_g,
+              unitCode: 'GRM',
+            },
+          }
+        : {}),
       additionalProperty: additionalProperties,
       brand: {
         '@type': 'Brand',
@@ -965,6 +976,12 @@ export function getSeoMetadata(
     ).map((child) => child.id);
     const categoryIds = [category.id, ...childIds];
     const placeholders = categoryIds.map(() => '?').join(',');
+    const isCuratedGifting = category.slug === 'gifting';
+    const giftPlaceholders = CURATED_GIFT_SKUS.map(() => '?').join(',');
+    const categoryFilterSql = isCuratedGifting
+      ? `(p.category_id IN (${placeholders}) OR p.sku IN (${giftPlaceholders}))`
+      : `p.category_id IN (${placeholders})`;
+    const categoryFilterParams = isCuratedGifting ? [...categoryIds, ...CURATED_GIFT_SKUS] : categoryIds;
 
     const counts = queryOne<{ real_count: number; total_count: number }>(
       db,
@@ -974,11 +991,11 @@ export function getSeoMetadata(
        FROM products p
        JOIN seller_profiles s ON s.id = p.seller_id
        LEFT JOIN users u ON u.id = s.user_id
-       WHERE p.category_id IN (${placeholders})
+       WHERE ${categoryFilterSql}
          AND p.status = 'approved'
          AND s.status = 'approved'
          AND s.store_status = 'active'`,
-      ...categoryIds,
+      ...categoryFilterParams,
     );
 
     const pageNum = Number(queryStr(queryParams, 'page')) || 1;
@@ -1012,7 +1029,7 @@ export function getSeoMetadata(
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
-        WHERE p.category_id IN (${placeholders})
+        WHERE ${categoryFilterSql}
           AND p.status = 'approved'
           AND COALESCE(p.seo_noindex, 0) = 0
           AND s.status = 'approved'
@@ -1020,7 +1037,7 @@ export function getSeoMetadata(
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC
         LIMIT 24`,
-      ...categoryIds,
+      ...categoryFilterParams,
     );
 
     return {
@@ -1864,7 +1881,7 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata): string {
   result = result.replace('</head>', () => `${tagsBlock}</head>`);
 
   if (!seo.noindex && result.includes('<div id="root"></div>')) {
-    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321"><h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
+    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321"><h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p><nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/womens-winter-clothing">Winter Jackets</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/crafts-and-handicrafts">Handmade Crafts</a><a href="/categories/gifting">Gift Picks</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
     result = result.replace('<div id="root"></div>', () => ssrFallback);
   }
 

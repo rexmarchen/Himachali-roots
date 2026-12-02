@@ -7,6 +7,7 @@ import { closeDb, execute, queryOne, type Db } from '../db.js';
 import { getSeoMetadata, injectSeoIntoHtml } from '../lib/seo.js';
 import { buildProductImageAlt, evaluateProductSeo, fitSeoTitle } from '../../shared/seo.js';
 import { applyProductionSeoOptimizations } from '../scripts/applyProductionSeo.js';
+import { seedHandmadeAffiliatedProducts } from '../scripts/seedHandmadeAffiliatedProducts.js';
 import { IDS, login, mutate, resetDb, seedFixtures, setupTestApp } from './helpers.js';
 
 let app: Express;
@@ -176,5 +177,69 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
     const firstRun = applyProductionSeoOptimizations(db);
     const secondRun = applyProductionSeoOptimizations(db);
     expect(firstRun.productsUpdated).toBe(secondRun.productsUpdated);
+  });
+
+  it('optimizes handmade products, gifting category indexability, weight schema & craft blog post to 100/100 SEO score', async () => {
+    seedHandmadeAffiliatedProducts(db, { sellerId: IDS.seller });
+    applyProductionSeoOptimizations(db);
+
+    const hmdProducts = db
+      .prepare(
+        `SELECT p.sku, p.name, p.seo_title, p.seo_meta_description, p.short_description, p.description, p.primary_keyword, p.seo_noindex
+           FROM products p WHERE p.sku LIKE 'DH-HMD-%' ORDER BY p.sku`,
+      )
+      .all() as Array<{
+      sku: string;
+      name: string;
+      seo_title: string | null;
+      seo_meta_description: string | null;
+      short_description: string | null;
+      description: string;
+      primary_keyword: string | null;
+      seo_noindex: number;
+    }>;
+
+    expect(hmdProducts).toHaveLength(5);
+    for (const prod of hmdProducts) {
+      const alts = (
+        db
+          .prepare('SELECT alt FROM product_images WHERE product_id = (SELECT id FROM products WHERE sku = ?)')
+          .all(prod.sku) as Array<{ alt: string }>
+      ).map((r) => r.alt);
+      const result = evaluateProductSeo({
+        name: prod.name,
+        seoTitle: prod.seo_title,
+        seoMetaDescription: prod.seo_meta_description,
+        shortDescription: prod.short_description,
+        description: prod.description,
+        primaryKeyword: prod.primary_keyword,
+        imageAlts: alts,
+        seoNoindex: prod.seo_noindex === 1,
+      });
+      expect(result.warnings, `${prod.sku} warnings: ${result.warnings.join('; ')}`).toEqual([]);
+      expect(result.score).toBe(100);
+    }
+
+    // Curated gifting category must be indexable with ItemList JSON-LD and present in /sitemap.xml
+    const giftingSeo = getSeoMetadata(db, '/categories/gifting', 'www.dearhills.in');
+    expect(giftingSeo.noindex).toBe(false);
+    expect(giftingSeo.title).toContain('Dear Hills');
+    const giftingGraph = (giftingSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'];
+    const itemList = giftingGraph.find((n) => n['@type'] === 'ItemList') as { itemListElement: unknown[] };
+    expect(itemList.itemListElement.length).toBeGreaterThanOrEqual(4);
+
+    // Product JSON-LD emits QuantitativeValue weight when weight_g > 0
+    const bagSeo = getSeoMetadata(db, '/shop/macrame-crossbody-bag-women-handmade', 'www.dearhills.in');
+    const bagGraph = (bagSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'];
+    const bagEntity = bagGraph.find((n) => n['@type'] === 'Product') as {
+      weight?: { '@type': string; value: number; unitCode: string };
+    };
+    expect(bagEntity.weight?.unitCode).toBe('GRM');
+    expect(bagEntity.weight?.value).toBeGreaterThan(0);
+
+    const sitemap = await request(app).get('/sitemap.xml').set('Host', 'www.dearhills.in');
+    expect(sitemap.text).toContain('/categories/gifting');
+    expect(sitemap.text).toContain('/categories/crafts-and-handicrafts');
+    expect(sitemap.text).toContain('/blog/handmade-crochet-flowers-macrame-bags-gift-decor-guide');
   });
 });

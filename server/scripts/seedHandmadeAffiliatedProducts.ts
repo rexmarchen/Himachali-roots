@@ -14,6 +14,7 @@ import { execute, openDatabase, queryAll, queryOne, tx, type Db } from '../db.js
 import { env } from '../env.js';
 import { newId, uniqueSlug } from '../lib/ids.js';
 import { upsertProductSourcing } from '../lib/externalSourcing.js';
+import { fitSeoDescription, fitSeoTitle } from '../../shared/seo.js';
 import type { OwnDeliveryProductConfig } from '../../shared/types.js';
 
 // --- Configuration ---
@@ -579,8 +580,11 @@ export function seedHandmadeAffiliatedProducts(
         queryOne(db, `SELECT 1 FROM pragma_table_info('products') WHERE name='seo_title'`),
       );
 
-      const seoTitle = `${spec.name} | Dear Hills`;
-      const seoMeta = `Buy handmade ${spec.name.toLowerCase()} on Dear Hills. Affiliated artisan craft with ₹19 delivery across India. ${spec.shortDescription.slice(0, 80)}.`;
+      const seoTitle = fitSeoTitle(`${spec.name} | Dear Hills`, 60);
+      const seoMeta = fitSeoDescription(
+        `Buy handmade ${spec.name.toLowerCase()} on Dear Hills. Affiliated artisan craft with ₹19 delivery across India. ${spec.shortDescription}`,
+        158,
+      );
 
       execute(
         db,
@@ -620,8 +624,8 @@ export function seedHandmadeAffiliatedProducts(
         now,
         ...(hasSeoTitle
           ? [
-              seoTitle.slice(0, 60),
-              seoMeta.slice(0, 160),
+              seoTitle,
+              seoMeta,
               `handmade ${spec.attributes.Material?.toLowerCase() ?? 'craft'} India`,
             ]
           : []),

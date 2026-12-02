@@ -536,10 +536,11 @@ function MobileQuickCategoryStrip() {
 /* Section B: Shop by Category */
 const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
   'fruits-and-fresh-produce': { image: '/images/home/apple-orchard-1100.jpg', tag: 'Orchard Fresh' },
-  'crafts-and-handicrafts': { image: '/images/home/himalayan-artisan-workshop.jpg', tag: 'Handcrafted' },
+  'crafts-and-handicrafts': { image: '/images/handmade/pastel-crochet-bouquet.jpg', tag: 'Handcrafted' },
   'traditional-goods-and-essentials': { image: '/images/editorial-terrace.jpg', tag: 'Himalayan' },
   'shawls-and-weaves': { image: '/images/own/dh-own-ows-01-1.jpg', tag: 'Winter Wraps' },
   'winter-accessories': { image: '/images/own/dh-own-cmm-04-1.jpg', tag: 'Mufflers & Warmers' },
+  'womens-winter-clothing': { image: '/images/select/dh-sel-wjk-08-1.jpg', tag: 'Winter Outerwear' },
   knitwear: { image: '/images/product-socks.jpg', tag: 'Woollen Layers' },
   'tea-and-infusions': { image: '/images/product-tea.jpg', tag: 'High Altitude' },
   'pantry-and-preserves': { image: '/images/product-honey.jpg', tag: 'Raw & Natural' },
@@ -547,7 +548,7 @@ const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
   'pulses-and-staples': { image: '/images/product-rajma.jpg', tag: 'Natural Farming' },
   'caps-and-headwear': { image: '/images/select/dh-sel-gmk-05-1.jpg', tag: 'Himachali Topis' },
   'cold-pressed-oils': { image: '/images/product-oil.jpg', tag: 'Wood-Pressed' },
-  gifting: { image: '/images/maker-food.jpg', tag: 'Curated' },
+  gifting: { image: '/images/handmade/crochet-sunflower-pot.jpg', tag: 'Curated' },
 };
 
 function CategoryCollectionSection({ categories }: { categories: Category[] }) {

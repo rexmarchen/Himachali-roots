@@ -35,8 +35,8 @@ const PRODUCT_SEO_UPDATES: ProductSeoPatch[] = [
     sku: 'HR-APPL-2682',
     seoTitle: 'Fresh Himalayan Red Apples Box Online | Dear Hills',
     seoMetaDescription:
-      'Order fresh crisp Himalayan red apples direct on Dear Hills. Juicy natural mountain harvest packed safely for home delivery across India.',
-    primaryKeyword: 'fresh Himalayan apples online',
+      'Order crisp fresh Himalayan apples direct on Dear Hills. Juicy natural mountain harvest packed safely for home delivery across India.',
+    primaryKeyword: 'fresh Himalayan apples',
     shortDescription:
       'Crisp, juicy fresh Himalayan red apples packed directly for everyday fruit bowls, juicing, and healthy snacking across India.',
     description: `Fresh Harvest Overview
@@ -72,7 +72,7 @@ Store unwashed in a cool ventilated place or inside your refrigerator crisper dr
     seoTitle: 'Woven Kullu-Style Winter Wool Shawl | Dear Hills',
     seoMetaDescription:
       'Shop Dear Hills Select Woven Kullu-Style Winter Wool Shawl (250g, black & crimson borders). Free Size winter layering with India-wide delivery.',
-    primaryKeyword: 'Kullu style winter wool shawl',
+    primaryKeyword: 'Kullu-style winter wool shawl',
     description: `Product Overview
 Selected for the Dear Hills Select winter collection, this woven wool winter shawl pairs a versatile black body with crimson geometric Kullu-style border patterns and classic fringe tassels along both hems.
 
@@ -93,7 +93,7 @@ Dry clean or gently soak in cold water without wringing; dry flat in shade. Disp
     seoTitle: 'Multicolor Floral Winter Wool Shawl | Dear Hills',
     seoMetaDescription:
       'Buy Dear Hills Select Multicolor Woven Winter Wool Shawl (400g). Vibrant crimson floral border wrap in Free Size for winter wear & gifting.',
-    primaryKeyword: 'multicolor winter wool shawl',
+    primaryKeyword: 'multicolor winter shawl',
     description: `Product Overview
 Part of our curated Dear Hills Select seasonal edit, this multicolor winter shawl combines an all-over crimson and jewelled floral weave with a rich patterned border across a cozy 400g wool body.
 
@@ -134,8 +134,8 @@ Dry clean recommended or gentle cold soak separately without twisting. Ships in 
     sku: 'DH-SEL-HMC-04',
     seoTitle: 'Himachali Style Ethnic Wool Cap (Topi) | Dear Hills',
     seoMetaDescription:
-      'Buy Dear Hills Select Himachali-Style Ethnic Pattern Wool Cap (150g, Free Size). Warm geometric border winter topi for travel & cultural wear.',
-    primaryKeyword: 'Himachali style wool cap',
+      'Buy this Himachali ethnic wool cap (150g, Free Size) with warm geometric border for winter travel, walks & cultural wear on Dear Hills.',
+    primaryKeyword: 'Himachali ethnic wool cap',
     description: `Product Overview
 This traditional winter cap in the Dear Hills Select headwear lineup pairs an insulating wool crown with a bright crimson, mustard, and forest ethnic patterned band along the front rim.
 
@@ -155,8 +155,8 @@ Spot clean gently with a soft damp cloth and air dry away from direct heat. Disp
     sku: 'DH-SEL-GMK-05',
     seoTitle: 'Emerald Makhmal Velvet-Band Winter Cap | Dear Hills',
     seoMetaDescription:
-      'Order Dear Hills Select Emerald Makhmal Band Winter Cap (22.5" circular wool topi). Classic Bushahri-style green velvet band headwear in India.',
-    primaryKeyword: 'emerald makhmal velvet winter cap',
+      'Order this Emerald makhmal velvet winter cap (22.5" circular wool topi). Classic Bushahri-style green velvet band headwear in India on Dear Hills.',
+    primaryKeyword: 'makhmal velvet winter cap',
     description: `Product Overview
 Curated under Dear Hills Select, this emerald makhmal-band winter cap features a structured circular wool body accented cleanly by a rich solid green velvet front band reminiscent of classic Rampur Bushahr and Kinnaur styling.
 
@@ -188,24 +188,68 @@ Design, Fit & Specifications
 - Origin: Chamba / Himachal style selection
 
 Styling Suggestions & Occasions
-An affordable, versatile cold-weather gift or everyday cap for mountain drives, morning walks, casual ethnic outfits, and cultural programs.
+An affordable, versatile cold-weather gift or everyday cap for mountain drives, chilly morning walks, casual ethnic outfits, wool gilets, and regional cultural programs.
 
 Care & Dispatch Notes
-Brush off dust gently or spot clean lightly with mild soap and cold water; reshape and air dry flat away from sunlight.`,
+Brush off surface dust gently or spot clean lightly with mild cold soapy water; reshape the circular crown and air dry flat away from direct heat or sunlight. Dispatched on order in neutral Dear Hills packaging with tracked nationwide delivery and 7-day return support.`,
+  },
+  {
+    sku: 'DH-SEL-MFL-07',
+    seoTitle: 'Kullu Handloom Wool Winter Muffler (2m) | Dear Hills',
+    seoMetaDescription:
+      'Shop Cream Kullu handloom wool muffler (2m Free Size, 250g) with red & black geometric border and tassels at ₹244 on Dear Hills.',
+    primaryKeyword: 'Kullu handloom wool muffler',
+    description: `Product Overview
+Selected for the Dear Hills Select winter accessories edit, this cream Kullu handloom wool muffler combines soft insulating neck warmth with a traditional red-and-black geometric woven border and neat tasselled ends.
+
+Design, Fit & Specifications
+- Material: Wool (Handloom Woven texture)
+- Length & Fit: Free Size (Length approx. 2 metres) for comfortable collar loops
+- Weight: 250g everyday cold-weather layer
+- Colour & Border: Cream base with classic red and black Kullu geometric motif border
+- Origin: Kullu, Himachal Pradesh
+
+Styling Suggestions & Occasions
+Wraps cleanly around coats, sweaters, denim jackets, and ethnic kurtas without adding collar bulk during brisk morning commutes, valley travel, and winter walks.
+
+Care & Dispatch Notes
+Gentle cold hand wash separately without wringing; dry flat in shade. Dispatched on order in neutral Dear Hills packaging with tracked nationwide delivery and 7-day return support.`,
+  },
+  {
+    sku: 'DH-SEL-WJK-08',
+    seoTitle: "Women's Hooded Green Wool Winter Jacket | Dear Hills",
+    seoMetaDescription:
+      "Buy deep green hooded women's wool winter jacket with soft faux-fur hood trim in M, L & XL at ₹814 on Dear Hills with 7-day returns.",
+    primaryKeyword: "women's wool winter jacket",
+    description: `Product Overview
+Curated for the Dear Hills Select women's winter clothing line, this deep green hooded women's wool winter jacket pairs everyday wind protection with a soft faux-fur trimmed hood, button-and-zip front closure, and deep side pockets.
+
+Design, Sizing & Specifications
+- Material: Warm wool jacket shell with soft faux-fur hood trim
+- Colour: Deep forest olive green
+- Sizes Available: M, L, and XL
+- Weight: 700g substantial cold-weather outerwear
+- Closure & Utility: Full front zip with snap button placket and side pockets
+
+Styling Suggestions & Occasions
+Tailored to layer smoothly over thermals, sweaters, kurtas, and jeans for chilly valley mornings, daily campus wear, weekend getaways, and winter evening outings.
+
+Care & Dispatch Notes
+Dry clean or gentle cold hand wash separately; air dry flat in shade away from direct heat. Dispatched on order in neutral Dear Hills packaging with tracked delivery and 7-day return support.`,
   },
   {
     sku: 'DH-OWN-OWS-01',
     seoTitle: 'Cream Wool Shawl Geometric Border (₹308) | Dear Hills',
     seoMetaDescription:
-      'Buy Cream Wool Winter Shawl (200×100 cm, 350g) with charcoal & terracotta diamond border & fringe tassels. ₹12 Own Delivery & COD available.',
-    primaryKeyword: 'cream wool winter shawl geometric border',
+      'Buy Cream Wool Winter Shawl (400g, Free Size) with charcoal & terracotta woven geometric border & fringe tassels at ₹308 on Dear Hills.',
+    primaryKeyword: 'cream wool winter shawl',
   },
   {
     sku: 'DH-OWN-BWS-02',
     seoTitle: 'Classic Black Wool Shawl Paisley Border | Dear Hills',
     seoMetaDescription:
       'Shop Classic Black Wool Winter Shawl with beige paisley border & fringe finish. Elegant black winter wrap at ₹352 on Dear Hills.',
-    primaryKeyword: 'black wool winter shawl paisley border',
+    primaryKeyword: 'black wool winter shawl',
   },
   {
     sku: 'DH-OWN-CKS-03',
@@ -233,21 +277,56 @@ Brush off dust gently or spot clean lightly with mild soap and cold water; resha
     seoTitle: 'Kinnaur Royal Gala Apples 2 kg Box Online | Dear Hills',
     seoMetaDescription:
       'Buy crisp high-altitude Kinnaur Royal Gala Apples (2 kg box) with zero artificial wax coating. Safely packed orchard delivery on Dear Hills.',
-    primaryKeyword: 'Kinnaur Royal Gala apples online',
+    primaryKeyword: 'Kinnaur Royal Gala apples',
   },
   {
     sku: 'DH-PRD-ORG-01',
     seoTitle: 'Kangra Fresh Santra Oranges 2 kg Box | Dear Hills',
     seoMetaDescription:
       'Order fresh Kangra Santra Mandarin Oranges (2 kg ventilated box) with thin easy-peel skin & sweet juicy segments. Buy online at Dear Hills.',
-    primaryKeyword: 'Kangra Santra mandarin oranges online',
+    primaryKeyword: 'Kangra Santra mandarin oranges',
   },
   {
     sku: 'DH-PRD-AKR-01',
     seoTitle: 'Chamba Thin-Shell Kagzi Walnuts 1 kg | Dear Hills',
     seoMetaDescription:
-      'Buy sun-dried Chamba Thin-Shell Kagzi Akhroat (1 kg whole in-shell walnuts) for effortless cracking & oil-rich kernels at ₹649 on Dear Hills.',
-    primaryKeyword: 'Chamba Kagzi akhroat walnuts online',
+      'Buy sun-dried Chamba Kagzi Akhroat (1 kg thin-shell in-shell walnuts) for effortless cracking & oil-rich kernels at ₹649 on Dear Hills.',
+    primaryKeyword: 'Chamba Kagzi Akhroat',
+  },
+  {
+    sku: 'DH-HMD-MCR-01',
+    seoTitle: 'Macrame Crossbody Bag for Women (9.7") | Dear Hills',
+    seoMetaDescription:
+      'Buy handmade cream cotton cord macrame crossbody bag (9.7 in) for phone & essentials at ₹253 on Dear Hills. ₹19 delivery & COD over ₹400.',
+    primaryKeyword: 'macrame crossbody bag',
+  },
+  {
+    sku: 'DH-HMD-CSP-02',
+    seoTitle: 'Crochet Sunflower Pot Mini Desk Decor | Dear Hills',
+    seoMetaDescription:
+      'Shop handmade yellow crochet sunflower pot (10–12 cm) in knitted yarn base for desk, shelf & gifting at ₹224 on Dear Hills. ₹19 delivery.',
+    primaryKeyword: 'crochet sunflower pot',
+  },
+  {
+    sku: 'DH-HMD-CEP-03',
+    seoTitle: 'Crochet Evil Eye Flower Pot (20 cm) | Dear Hills',
+    seoMetaDescription:
+      'Buy blue & white handmade crochet evil eye flower pot (20 cm) knitted yarn home & desk decor at ₹290 on Dear Hills with ₹19 India delivery.',
+    primaryKeyword: 'crochet evil eye flower pot',
+  },
+  {
+    sku: 'DH-HMD-CTP-04',
+    seoTitle: 'Crocheted Tulip Plant in Pot Decor | Dear Hills',
+    seoMetaDescription:
+      'Order handmade crocheted tulip plant in knitted yarn pot for zero-care desk decor & gifting at ₹238 on Dear Hills. ₹19 India delivery.',
+    primaryKeyword: 'crocheted tulip plant',
+  },
+  {
+    sku: 'DH-HMD-CFB-05',
+    seoTitle: 'Pastel Crochet Flower Bouquet Gift Box | Dear Hills',
+    seoMetaDescription:
+      'Gift a handmade pastel crochet flower bouquet in luxury box (everlasting floral keepsake) at ₹202 on Dear Hills. ₹19 shipping & COD > ₹400.',
+    primaryKeyword: 'pastel crochet flower bouquet',
   },
 ];
 
@@ -296,6 +375,33 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
     primaryKeyword: 'Himachali topi caps online India',
     seoIntroCopy:
       'Traditional mountain headwear styles combining warm structured wool crowns, emerald green makhmal velvet bands, and colorful patterned ethnic front borders.',
+  },
+  {
+    slug: 'crafts-and-handicrafts',
+    seoTitle: 'Handmade Crochet Decor & Macrame Bags | Dear Hills',
+    seoMetaDescription:
+      'Shop handmade crochet flower pots, pastel gift bouquets, evil eye desk plants & cotton macrame crossbody bags starting ₹202 on Dear Hills.',
+    primaryKeyword: 'handmade crochet decor and macrame bags India',
+    seoIntroCopy:
+      'Explore low-maintenance handmade crochet flower pots, gift-boxed pastel bouquets, and natural cotton macrame sling bags curated across India with transparent ₹19 delivery and Cash on Delivery above ₹400.',
+  },
+  {
+    slug: 'womens-winter-clothing',
+    seoTitle: "Women's Winter Jackets & Cold Layers | Dear Hills",
+    seoMetaDescription:
+      "Buy warm women's hooded green wool winter jackets in M, L & XL with faux-fur trim, side pockets, and 7-day returns on Dear Hills.",
+    primaryKeyword: "women's winter jackets online India",
+    seoIntroCopy:
+      'Structured winter outerwear for cold valley mornings, campus wear, and daily commuting—featuring warm wool blends, hooded coverage, and clear sizing.',
+  },
+  {
+    slug: 'gifting',
+    seoTitle: 'Handmade Floral Gifts & Keepsake Boxes | Dear Hills',
+    seoMetaDescription:
+      'Send lasting handmade crochet flower bouquets, evil eye planters & sunflower desk gifts under ₹300 across India on Dear Hills.',
+    primaryKeyword: 'handmade crochet gift boxes India',
+    seoIntroCopy:
+      'Selective everlasting floral keepsakes, desk-ready crochet pots, and thoughtful handmade gift picks curated for birthdays, anniversaries, and housewarmings across India.',
   },
 ];
 

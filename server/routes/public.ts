@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { execute, queryAll, queryOne, type Db } from '../db.js';
-import { getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
+import { CURATED_GIFT_SKUS, getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
 import {
   getCraftBySlug,
   getRegionBySlug,
@@ -680,6 +680,8 @@ function auditSupport(db: Db, id: string, email: string, ip: string): void {
 
 const GOOGLE_PRODUCT_CATEGORIES: Record<string, string> = {
   'shawls-and-weaves': 'Apparel & Accessories > Clothing Accessories > Scarves & Shawls',
+  'winter-accessories': 'Apparel & Accessories > Clothing Accessories > Scarves & Shawls',
+  'womens-winter-clothing': 'Apparel & Accessories > Clothing > Outerwear > Coats & Jackets',
   knitwear: 'Apparel & Accessories > Clothing',
   'caps-and-headwear': 'Apparel & Accessories > Clothing Accessories > Hats',
   'tea-and-infusions': 'Food, Beverages & Tobacco > Beverages > Tea & Infusions',
@@ -752,6 +754,7 @@ export function sitemapRouter(db: Db): Router {
       (key) => `/policies/${key}`,
     );
 
+    const giftSkuPlaceholders = CURATED_GIFT_SKUS.map(() => '?').join(',');
     const categories = queryAll<{ slug: string; last_updated: string | null }>(
       db,
       `SELECT c.slug,
@@ -759,7 +762,11 @@ export function sitemapRouter(db: Db): Router {
                  FROM products p
                  JOIN seller_profiles s ON s.id = p.seller_id
                  LEFT JOIN users u ON u.id = s.user_id
-                WHERE (p.category_id = c.id OR p.category_id IN (SELECT ch.id FROM categories ch WHERE ch.parent_id = c.id AND ch.is_active = 1))
+                WHERE (
+                        p.category_id = c.id
+                        OR p.category_id IN (SELECT ch.id FROM categories ch WHERE ch.parent_id = c.id AND ch.is_active = 1)
+                        OR (c.slug = 'gifting' AND p.sku IN (${giftSkuPlaceholders}))
+                      )
                   AND p.status = 'approved'
                   AND s.status = 'approved'
                   AND s.store_status = 'active'
@@ -771,13 +778,19 @@ export function sitemapRouter(db: Db): Router {
               FROM products p
               JOIN seller_profiles s ON s.id = p.seller_id
               LEFT JOIN users u ON u.id = s.user_id
-             WHERE (p.category_id = c.id OR p.category_id IN (SELECT ch.id FROM categories ch WHERE ch.parent_id = c.id AND ch.is_active = 1))
+             WHERE (
+                     p.category_id = c.id
+                     OR p.category_id IN (SELECT ch.id FROM categories ch WHERE ch.parent_id = c.id AND ch.is_active = 1)
+                     OR (c.slug = 'gifting' AND p.sku IN (${giftSkuPlaceholders}))
+                   )
                AND p.status = 'approved'
                AND s.status = 'approved'
                AND s.store_status = 'active'
                AND NOT ${DEMO_PRODUCT_SQL}
           )
         ORDER BY c.sort_order ASC`,
+      ...CURATED_GIFT_SKUS,
+      ...CURATED_GIFT_SKUS,
     );
 
     const products = queryAll<{ id: string; slug: string; name: string; updated_at: string }>(

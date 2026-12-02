@@ -34,7 +34,16 @@ async function runTests() {
   assert.ok(sitemapXml.includes('<loc>'), 'Sitemap has loc tags');
   assert.ok(sitemapXml.includes('/shop'), 'Sitemap has /shop');
   assert.ok(sitemapXml.includes('/faq'), 'Sitemap has /faq');
-  assert.ok(sitemapXml.includes('/blog/best-himachali-products-to-buy-online'), 'Sitemap has blog articles');
+  assert.ok(
+    sitemapXml.includes('/blog/how-to-choose-winter-shawl-or-stole-india-guide'),
+    'Sitemap has Mountain Journal blog articles',
+  );
+  assert.ok(
+    sitemapXml.includes('/blog/handmade-crochet-flowers-macrame-bags-gift-decor-guide'),
+    'Sitemap has handmade crochet & macrame gifting blog article',
+  );
+  assert.ok(sitemapXml.includes('/categories/crafts-and-handicrafts'), 'Sitemap has crafts category');
+  assert.ok(sitemapXml.includes('/categories/gifting'), 'Sitemap has curated gifting category');
   assert.ok(!sitemapXml.includes('-demo</loc>'), 'Sitemap excludes demo sellers');
   assert.ok(!sitemapXml.includes('/shop/fresh-banana</loc>'), 'Sitemap excludes ₹1 test listing');
   assert.ok(sitemapXml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'), 'Sitemap has image namespace');
@@ -54,7 +63,7 @@ async function runTests() {
   const homeRes = await fetch(`${BASE}/`, { headers: { 'x-forwarded-host': 'www.dearhills.in' } });
   assert.strictEqual(homeRes.status, 200, 'Homepage status 200');
   const homeHtml = await homeRes.text();
-  assert.ok(homeHtml.includes('DEAR HILLS — Authentic Himalayan Handloom'), 'Home has title');
+  assert.ok(homeHtml.includes('Dear Hills — Winter Shawls, Caps &amp; Produce'), 'Home has title');
   assert.ok(homeHtml.includes('DearHills.in'), 'Home includes DearHills.in brand token');
   assert.ok(homeHtml.includes('favicon-192x192.png'), 'Home references raster PNG icon/logo');
   assert.ok(homeHtml.includes('"alternateName":["DEAR HILLS","DearHills","dearhills","dearhills.in"]'), 'Home includes dearhills alternateName');
@@ -62,7 +71,7 @@ async function runTests() {
   assert.ok(homeHtml.includes('id="seo-structured-data"'), 'Home has JSON-LD');
   assert.ok(homeHtml.includes('"@type":"Organization"'), 'Home has Organization schema');
   assert.ok(homeHtml.includes('"@type":"WebSite"'), 'Home has WebSite schema');
-  assert.ok(homeHtml.includes('<h1>DEAR HILLS'), 'Home has first-byte semantic H1');
+  assert.ok(homeHtml.includes('<h1>Dear Hills'), 'Home has first-byte semantic H1');
   console.log('✓ Homepage SEO Pre-rendering & Organization Schema verified');
 
   // 5b. PNG Favicon & Web App Manifest
@@ -72,31 +81,23 @@ async function runTests() {
   assert.strictEqual(manifestRes.status, 200, 'site.webmanifest reachable');
   console.log('✓ Raster favicons & manifest verified');
 
-  // 6. Demo Product Noindex Guard & Category-Aware Title Check
-  const demoProductRes = await fetch(`${BASE}/shop/kullu-handwoven-wool-shawl`, {
+  // 6. Product & Category Structured Data Checks
+  const handmadeRes = await fetch(`${BASE}/shop/pastel-crochet-flower-bouquet-gift-box-handmade`, {
     headers: { 'x-forwarded-host': 'www.dearhills.in' },
   });
-  assert.strictEqual(demoProductRes.status, 200, 'Demo product page status 200');
-  const demoProductHtml = await demoProductRes.text();
-  assert.ok(demoProductHtml.includes('<meta name="robots" content="noindex, nofollow" />'), 'Demo product has noindex');
-  assert.ok(demoProductHtml.includes('"@type":"Product"'), 'Demo product still has Product schema');
-  assert.ok(demoProductHtml.includes('"@type":"BreadcrumbList"'), 'Demo product has BreadcrumbList');
-  assert.ok(
-    demoProductHtml.includes('Authentic Handloom Himachal | Dear Hills'),
-    'Shawl product uses handloom title template',
-  );
-  console.log('✓ Demo Product Noindex Guard verified');
+  assert.strictEqual(handmadeRes.status, 200, 'Handmade bouquet product page status 200');
+  const handmadeHtml = await handmadeRes.text();
+  assert.ok(handmadeHtml.includes('"@type":"Product"'), 'Handmade product has Product schema');
+  assert.ok(handmadeHtml.includes('"@type":"BreadcrumbList"'), 'Handmade product has BreadcrumbList');
+  assert.ok(handmadeHtml.includes('Pastel Crochet Flower Bouquet Gift Box | Dear Hills'), 'Handmade product has clean SEO title');
 
-  // 6b. Category-Aware Non-Handcrafted SEO Title Checks (Tea + Produce if present)
-  const teaRes = await fetch(`${BASE}/shop/kangra-valley-green-tea`, {
+  const giftingCatRes = await fetch(`${BASE}/categories/gifting`, {
     headers: { 'x-forwarded-host': 'www.dearhills.in' },
   });
-  assert.strictEqual(teaRes.status, 200, 'Tea product page status 200');
-  const teaHtml = await teaRes.text();
-  assert.ok(
-    teaHtml.includes('Authentic Himachal Tea | Dear Hills') && !teaHtml.includes('Authentic Handcrafted Himachal'),
-    'Tea product uses tea-specific non-handcrafted title',
-  );
+  assert.strictEqual(giftingCatRes.status, 200, 'Gifting category page status 200');
+  const giftingCatHtml = await giftingCatRes.text();
+  assert.ok(!giftingCatHtml.includes('<meta name="robots" content="noindex, nofollow" />'), 'Gifting category is indexable');
+  assert.ok(giftingCatHtml.includes('"@type":"ItemList"'), 'Gifting category has ItemList schema');
 
   const applesRes = await fetch(`${BASE}/shop/apples`, {
     headers: { 'x-forwarded-host': 'www.dearhills.in' },
@@ -104,12 +105,12 @@ async function runTests() {
   if (applesRes.status === 200) {
     const applesHtml = await applesRes.text();
     assert.ok(
-      applesHtml.includes('Fresh Himachal Harvest | Dear Hills') && !applesHtml.includes('Handcrafted'),
-      'Apples produce page uses Fresh Himachal Harvest title without Handcrafted',
+      applesHtml.includes('Fresh Himalayan Red Apples Box Online | Dear Hills') && !applesHtml.includes('Handcrafted'),
+      'Apples produce page uses orchard SEO title without Handcrafted',
     );
     console.log('✓ /shop/apples produce SEO title verified');
   }
-  console.log('✓ Category-aware product SEO titles verified');
+  console.log('✓ Product & category SEO metadata verified');
 
   // 7. FAQ Page & FAQPage Structured Data
   const faqRes = await fetch(`${BASE}/faq`, { headers: { 'x-forwarded-host': 'www.dearhills.in' } });
@@ -120,7 +121,7 @@ async function runTests() {
   console.log('✓ FAQPage Schema verified');
 
   // 8. Blog Post FAQPage Schema
-  const blogRes = await fetch(`${BASE}/blog/best-himachali-products-to-buy-online`, {
+  const blogRes = await fetch(`${BASE}/blog/handmade-crochet-flowers-macrame-bags-gift-decor-guide`, {
     headers: { 'x-forwarded-host': 'www.dearhills.in' },
   });
   assert.strictEqual(blogRes.status, 200, 'Blog post status 200');

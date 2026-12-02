@@ -402,8 +402,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
       'classic-black-wool-winter-shawl-beige-paisley-border',
       'dear-hills-select-emerald-makhmal-band-winter-cap',
       'cream-wool-winter-shawl-woven-geometric-border-tassels',
+      'pastel-crochet-flower-bouquet-gift-box-handmade',
     ],
-    relatedCategorySlugs: ['shawls-and-weaves', 'dry-fruit-and-nuts', 'caps-and-headwear'],
+    relatedCategorySlugs: ['gifting', 'shawls-and-weaves', 'dry-fruit-and-nuts', 'caps-and-headwear', 'crafts-and-handicrafts'],
     tags: [
       'winter gift ideas under 700',
       'walnut gift pack India',
@@ -461,6 +462,100 @@ Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
         question: 'What are the best giftable products under ₹500 on Dear Hills?',
         answer:
           'Top picks under ₹500 include the Classic Black Wool Winter Shawl (₹352), Cream Wool Geometric Border Shawl (₹308), Dear Hills Select Multicolor Woven Shawl (₹390), Kangra Fresh Santra Oranges 2 kg (₹429), and Kinnaur Royal Gala Apples 2 kg (₹499).',
+      },
+    ],
+  },
+  {
+    id: 'post_6',
+    slug: 'handmade-crochet-flowers-macrame-bags-gift-decor-guide',
+    title: 'Handmade Crochet Flowers, Evil Eye Pots & Macrame Bags: Gifting & Desk Decor Guide',
+    metaTitle: 'Handmade Crochet Flowers & Macrame Gifts Guide | Dear Hills',
+    metaDescription:
+      'Explore everlasting crochet flower bouquets, sunflower and evil eye desk pots, tulip planters, and cotton macrame sling bags curated on Dear Hills.',
+    category: 'Handmade Crafts & Gifting',
+    author: {
+      name: 'Riya Chauhan',
+      role: 'Handicrafts & Gift Curation Desk',
+      avatar: '/images/editorial-terrace.jpg',
+    },
+    publishedAt: '2026-12-01',
+    readTime: '5 min read',
+    coverImage: '/images/handmade/pastel-crochet-bouquet.jpg',
+    coverAlt: 'Handmade pastel crochet flower bouquet in a pink gift box with eucalyptus leaves',
+    summary:
+      'Why zero-maintenance yarn florals, crochet desk pots, and knotted cotton macrame sling bags make practical, long-lasting gifts and room accents across India.',
+    relatedProductSlugs: [
+      'pastel-crochet-flower-bouquet-gift-box-handmade',
+      'crochet-sunflower-pot-handmade-home-decor',
+      'crochet-evil-eye-flower-pot-blue-white-handmade',
+      'crochet-tulip-plant-pot-handmade-yarn',
+      'macrame-crossbody-bag-women-handmade',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
+    tags: [
+      'handmade crochet flowers India',
+      'crochet flower bouquet gift box',
+      'crochet sunflower pot desk decor',
+      'macrame crossbody bag',
+      'everlasting floral gifts',
+    ],
+    content: `Fresh cut flowers fade within three days, whereas hand-knitted yarn florals and knotted cotton accessories keep their colour and texture on bedside tables, study desks, and travel outfits for years. Across India, shoppers increasingly turn to handmade crochet pots, boxed floral keepsakes, and boho macrame bags when they want thoughtful, clutter-free gifts under ₹300.
+
+Browse the full curated range on our [Handmade Crafts & Handicrafts shelf](/categories/crafts-and-handicrafts) or jump directly to gift-boxed favourites on [Curated Gifting](/categories/gifting). All items in this affiliated craft collection carry transparent ₹19 delivery across India, with Cash on Delivery available on cart totals above ₹400 (+₹9 COD fee on COD orders).
+
+## 1. Boxed Everlasting Flowers for Birthdays & Anniversaries
+
+When you want an instant gift-ready reveal without hunting for extra wrapping paper, our [Premium Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) (₹202) arrives arranged inside a pink cylindrical gift box tied with ribbon. Soft pink and cream crochet blooms paired with sage foliage require zero watering or sunlight and fit easily on dressing tables or bookshelves.
+
+## 2. Cheerful Desk & Study Table Crochet Pots
+
+Small yarn pots brighten workspaces, hostel desks, and bookshelves without spills or soil mess:
+
+- **Everyday Sunshine Accent (₹224):** The [Crochet Sunflower Pot — Handmade Home Decor](/shop/crochet-sunflower-pot-handmade-home-decor) (approx. 10–12 cm) pairs golden-yellow petals with a sturdy cream crocheted pot base that sits neatly beside laptops and pen holders.
+- **Symbolic Blue & White Statement (₹290):** Standing approx. 20 cm tall, the [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) blends concentric navy, sky-blue, and white yarn rings over a matching blue pot—popular for housewarmings, car dashboards, and office tables.
+- **Compact Red Yarn Bloom (₹238):** The [Artsty Crocheted Tulip Plant in Pot](/shop/crochet-tulip-plant-pot-handmade-yarn) offers a neat single tulip bud in a natural-toned knitted pot for minimalist desks and thoughtful thank-you gifts.
+
+## 3. Lightweight Cotton Macrame Bags for Travel & Daily Outings
+
+Hand-knotted macrame brings organic craft texture to everyday casual wear. Crafted from cream cotton cord at a convenient 9.7-inch sling size, the [Craft Plus Macrame Crossbody Bag for Women & Girls](/shop/macrame-crossbody-bag-women-handmade) (₹253) fits your smartphone, keys, cards, and lip balm comfortably for college errands, markets, weekend strolls, and festive fairs. Its neutral cream hue pairs effortlessly with denim jackets, cotton kurtis, pastel dresses, and winter sweaters without feeling heavy on the shoulder.
+
+## 4. Matching the Right Handmade Piece to the Occasion
+
+Choosing between a boxed bouquet, a yarn pot, or a macrame sling becomes simple once you consider where the recipient spends their day:
+
+1. **Hostel Rooms & Remote Work Desks:** Compact planters like the 10–12 cm [Crochet Sunflower Pot](/shop/crochet-sunflower-pot-handmade-home-decor) or minimalist [Crocheted Tulip Plant](/shop/crochet-tulip-plant-pot-handmade-yarn) tuck cleanly beside monitors, study lamps, and planners without risking spilled water near electronics.
+2. **Housewarmings, First Cars & New Apartments:** The taller 20 cm [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) draws immediate attention on entryway consoles, TV cabinets, and living-room shelves as a cheerful decorative keepsake.
+3. **Birthdays, Thank-You Surprises & Secret Santa:** Because the [Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) arrives ready inside a ribbon-tied cylinder box, you can ship it directly to a friend's PIN code without buying extra wrapping paper.
+4. **College Fests & Daily Hands-Free Carry:** The 9.7-inch [Macrame Crossbody Bag](/shop/macrame-crossbody-bag-women-handmade) gives younger shoppers and travellers an earthy, boho pouch sized specifically for phone-and-card outings.
+
+## 5. Simple Care & Dusting Tips for Yarn & Cotton Crafts
+
+- **Light Dusting:** Shake crochet flower pots gently or sweep petals with a clean soft makeup brush or dry microfibre cloth every few weeks to keep fibres bright and free from settle-in dust.
+- **Keep Away from Open Flames & Damp Corners:** Yarn and cotton craft items stay sharpest on dry indoor shelves away from kitchen steam, candle flames, or damp window condensation.
+- **Spot Cleaning Macrame Cord:** Dab minor marks on natural cotton cord using a slightly damp cloth and mild soap, then air-dry flat away from harsh midday sun rather than soaking or machine-washing.
+- **Smart Gift Pairing Over ₹400:** Combine any two crochet keepsakes—such as a Pastel Bouquet (₹202) and Sunflower Pot (₹224)—or pair a handmade item with our [winter wool shawls](/categories/shawls-and-weaves) or [Kagzi walnuts](/categories/dry-fruit-and-nuts) to cross ₹400 smoothly if ordering with Cash on Delivery (+₹9 COD fee on COD orders).
+
+Ready to explore more? Browse the complete selection in [Dear Hills Handmade Crafts](/categories/crafts-and-handicrafts) or view all curated products in our [Online Store](/shop).`,
+    faqs: [
+      {
+        question: 'Do crochet flower pots and bouquets require any watering or sunlight?',
+        answer:
+          'No. Crochet sunflower, tulip, evil eye pots, and pastel gift-box bouquets are made completely from yarn and wool-blend craft fibres with zero real soil or live petals, so they stay bright indoors indefinitely with simple dry dusting.',
+      },
+      {
+        question: 'What can fit inside the 9.7-inch Craft Plus Macrame Crossbody Bag?',
+        answer:
+          'The 9.7-inch macrame sling pouch comfortably holds a standard smartphone, small card wallet, keys, earphones, and lip balm for hands-free daily errands and casual outings.',
+      },
+      {
+        question: 'Are handmade craft items covered by Dear Hills Cash on Delivery and shipping?',
+        answer:
+          'Yes. These affiliated craft items ship at ₹19 delivery across India, and cart totals above ₹400 support Cash on Delivery (+₹9 COD handling fee on COD orders) alongside instant online payments.',
+      },
+      {
+        question: 'Can I pair handmade crochet items with shawls or winter gifts in one cart?',
+        answer:
+          'Yes! Browse Handmade Crafts & Handicrafts alongside Shawls & Handlooms or Curated Gifting to build a custom gift box in a single Dear Hills order.',
       },
     ],
   },
