@@ -87,7 +87,7 @@ const HERO_SLIDES = [
     id: 'himachali-cottage-sunrise',
     src: '/images/home/himalayan-cottage-sunrise-closing.jpg',
     srcSet:
-      '/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w, /images/home/himalayan-cottage-sunrise-closing.webp 2048w',
+      '/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w',
     alt: 'Traditional Himachali stone-and-timber cottage with slate roof overlooking terraced mountain valleys and snow-capped Himalayan peaks at golden dawn',
     place: 'Tirthan & Kullu Valleys',
     caption: 'Sunlit mountain homes preserving generations of Himalayan craft',
@@ -508,6 +508,19 @@ function MountainStorySection() {
 }
 
 function MobileQuickCategoryStrip() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  if (!isMobile) return null;
+
   const tiles = [
     { label: 'GI Tagged', to: '/gi-tagged', image: '/images/home/himalayan-textile-craftsmanship.webp', ring: 'border-emerald-400 bg-emerald-50', badge: '✓ GI' },
     { label: 'Handmade', to: '/categories/crafts-and-handicrafts', image: withProductImageRevision('/images/handmade/pastel-crochet-bouquet.jpg')!, ring: 'border-pink-400 bg-pink-50' },
@@ -524,10 +537,10 @@ function MobileQuickCategoryStrip() {
   return (
     <section aria-label="Quick categories" className="md:hidden border-b border-slate-200/80 bg-white py-2.5 shadow-2xs">
       <div className="no-scrollbar flex items-start gap-3 overflow-x-auto px-3">
-        {tiles.map((tile) => (
+        {tiles.map((tile, index) => (
           <Link key={tile.to} to={tile.to} className="group flex w-[62px] shrink-0 flex-col items-center gap-1.5 text-center">
             <div className={`relative h-14 w-14 overflow-hidden rounded-2xl border-2 p-0.5 shadow-2xs transition-transform active:scale-95 ${tile.ring}`}>
-              <img src={tile.image} alt="" width={56} height={56} className="h-full w-full rounded-[11px] object-cover" loading="eager" />
+              <img src={tile.image} alt="" width={56} height={56} className="h-full w-full rounded-[11px] object-cover" loading={index < 5 ? 'eager' : 'lazy'} decoding="async" />
               {tile.badge ? (
                 <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-800 px-1.5 py-0.2 text-[8px] font-extrabold text-white shadow">
                   {tile.badge}
@@ -1582,14 +1595,14 @@ function CatalogShowcaseSection({
             onClick={() => setSelectedCategory('all')}
             className={`inline-flex min-h-10 sm:min-h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-all ${
               selectedCategory === 'all'
-                ? 'border-[#0F766E] md:border-forest bg-[#0F766E] md:bg-forest text-white md:text-paper shadow-xs'
+                ? 'border-[#0A4D47] md:border-forest bg-[#0A4D47] md:bg-forest text-white md:text-paper shadow-xs'
                 : 'border-slate-200 md:border-line bg-slate-50 md:bg-surface text-ink/80 hover:border-forest/40 hover:bg-paper'
             }`}
           >
             <span>All Goods</span>
             <span
               className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-forest/[0.06] text-muted'
+                selectedCategory === 'all' ? 'bg-black/25 text-white' : 'bg-forest/[0.06] text-muted'
               }`}
             >
               {products.length}

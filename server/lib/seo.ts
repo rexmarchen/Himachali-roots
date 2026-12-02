@@ -1,5 +1,5 @@
 import { queryAll, queryOne, type Db } from '../db.js';
-import { CURATED_GIFT_SKUS } from './catalog.js';
+import { CURATED_GIFT_SKUS, listProducts } from './catalog.js';
 import { env } from '../env.js';
 import { getCategoryGuide } from '../../shared/categoryGuides.js';
 import { findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
@@ -55,6 +55,7 @@ export interface SeoMetadata {
   noindex?: boolean;
   statusCode?: number;
   ssrHtml?: string;
+  preloadImage?: string;
 }
 
 export interface HtmlPreloadHints {
@@ -563,6 +564,7 @@ export function getSeoMetadata(
       description,
       canonicalUrl,
       imageUrl: imageUrls[0],
+      preloadImage: imageUrls[0],
       ogType: 'product',
       noindex: isDemo || product.seo_noindex === 1,
       ssrHtml: productSsrHtml,
@@ -1108,11 +1110,16 @@ export function getSeoMetadata(
       ${categoryGuide ? `<h2>${escapeHtml(categoryGuide.sectionHeading)}</h2><ul>${categoryGuide.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul><h3>Frequently Asked Questions</h3><dl>${categoryGuide.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
     </section>`;
 
+    const leadCategoryProduct = !hasFilteredQuery
+      ? listProducts(db, { category: category.slug, pageSize: 1, sort: 'relevance' }).items[0]
+      : undefined;
+
     return {
       title,
       description,
       canonicalUrl,
       imageUrl,
+      preloadImage: leadCategoryProduct?.imageUrl ?? undefined,
       ogType: 'website',
       noindex: realProductCount === 0 || hasFilteredQuery,
       ssrHtml: categorySsrHtml,
@@ -1163,11 +1170,16 @@ export function getSeoMetadata(
       ${shopItems.length > 0 ? `<ul>${shopItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>` : ''}
     </section>`;
 
+    const leadShopProduct = !hasSearchOrFilters
+      ? listProducts(db, { pageSize: 1, sort: 'relevance' }).items[0]
+      : undefined;
+
     return {
       title: q ? fitSeoTitle(`Search “${q}” | ${BRAND_NAME}`, 60, BRAND_NAME) : SHOP_SEO_TITLE,
       description: SHOP_SEO_DESCRIPTION,
       canonicalUrl,
       imageUrl: `${origin}/images/product-shawl.jpg`,
+      preloadImage: leadShopProduct?.imageUrl ?? undefined,
       ogType: 'website',
       noindex: hasSearchOrFilters,
       ssrHtml: shopSsrHtml,
@@ -1949,16 +1961,23 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: 
       : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />',
   ];
 
+  let preloadedHomeHero = false;
   if (seo.canonicalUrl) {
     try {
       if (new URL(seo.canonicalUrl).pathname === '/') {
+        preloadedHomeHero = true;
         extraHeadTags.push(
-          '<link rel="preload" as="image" href="/images/home/himalayan-cottage-sunrise-closing-1024.webp" imagesrcset="/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w, /images/home/himalayan-cottage-sunrise-closing.webp 2048w" imagesizes="100vw" type="image/webp" fetchpriority="high" />',
+          '<link rel="preload" as="image" href="/images/home/himalayan-cottage-sunrise-closing-1024.webp" imagesrcset="/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w" imagesizes="100vw" type="image/webp" fetchpriority="high" />',
         );
       }
     } catch {
       // Ignore malformed canonicalUrl in tests.
     }
+  }
+  if (!preloadedHomeHero && seo.preloadImage && !seo.noindex) {
+    extraHeadTags.push(
+      `<link rel="preload" as="image" href="${escapeHtml(seo.preloadImage)}" fetchpriority="high" />`,
+    );
   }
 
   for (const fontHref of preloadHints.fontPreloads ?? []) {

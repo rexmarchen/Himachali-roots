@@ -583,7 +583,7 @@ function Header() {
               ))}
               <Link
                 to="/categories/gifting"
-                className="shrink-0 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 font-semibold text-terra hover:bg-forest/10 transition-colors"
+                className="shrink-0 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 font-semibold text-[#9E472A] hover:bg-forest/10 transition-colors"
               >
                 Curated gifting
               </Link>
@@ -890,7 +890,7 @@ function MobileTabBar({ onOpenSearch: _onOpenSearch }: { onOpenSearch: () => voi
                   <Icon name={tab.icon} className="h-5 w-5" />
                 )}
                 {'count' in tab && typeof tab.count === 'number' && tab.count > 0 ? (
-                  <span className="absolute right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F97316] px-1 text-[10px] font-extrabold leading-none text-white shadow-2xs tabular-nums">
+                  <span aria-hidden="true" className="absolute right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C2410C] px-1 text-[10px] font-extrabold leading-none text-white shadow-2xs tabular-nums">
                     {tab.count}
                   </span>
                 ) : null}
@@ -905,7 +905,12 @@ function MobileTabBar({ onOpenSearch: _onOpenSearch }: { onOpenSearch: () => voi
           }`;
           return (
             <li key={tab.label}>
-              <Link to={tab.to} className={classes} aria-current={tab.active ? 'page' : undefined} aria-label={tab.label}>
+              <Link
+                to={tab.to}
+                className={classes}
+                aria-current={tab.active ? 'page' : undefined}
+                aria-label={'count' in tab && typeof tab.count === 'number' && tab.count > 0 ? `${tab.label} (${tab.count})` : tab.label}
+              >
                 {content}
               </Link>
             </li>

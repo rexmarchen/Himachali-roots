@@ -96,7 +96,7 @@ describe('public caching, payload slimming, preloads & RSS growth feed', () => {
     expect(regionsSummary.body.himalayanRegions[0].faqs).toBeUndefined();
   });
 
-  it('injects font preloads and route modulepreload hints cleanly without breaking HTML SEO tags', () => {
+  it('injects font preloads, image preload, and route modulepreload hints cleanly without breaking HTML SEO tags', () => {
     const baseHtml = '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>';
     const out = injectSeoIntoHtml(
       baseHtml,
@@ -104,12 +104,14 @@ describe('public caching, payload slimming, preloads & RSS growth feed', () => {
         title: 'Dear Hills',
         description: 'Himalayan crafts and harvests',
         canonicalUrl: 'https://www.dearhills.in/shop',
+        preloadImage: '/images/produce/apples.jpg',
       },
       {
         fontPreloads: ['/assets/manrope-latin-wght-normal-abc.woff2'],
         modulePreloads: ['/assets/ShopPage-xyz.js'],
       },
     );
+    expect(out).toContain('<link rel="preload" as="image" href="/images/produce/apples.jpg" fetchpriority="high" />');
     expect(out).toContain('<link rel="preload" as="font" type="font/woff2" href="/assets/manrope-latin-wght-normal-abc.woff2" crossorigin="anonymous" />');
     expect(out).toContain('<link rel="modulepreload" href="/assets/ShopPage-xyz.js" />');
     expect(out).toContain('<link rel="canonical" href="https://www.dearhills.in/shop" />');
