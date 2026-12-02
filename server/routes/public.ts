@@ -37,6 +37,7 @@ import {
 import { buildProductFallbackDescription, withProductImageRevision } from '../../shared/seo.js';
 import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
+import { getMongoSyncStatus } from '../lib/mongoSync.js';
 
 function optInt(value: unknown): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
@@ -648,12 +649,14 @@ export function publicRouter(db: Db): Router {
       authOk = false;
     }
     const ready = databaseOk && authOk && migration >= 13;
+    const mongo = getMongoSyncStatus();
     res.status(ready ? 200 : 503).json({
       status: ready ? 'ok' : 'degraded',
       ready,
       database: databaseOk ? 'up' : 'down',
       schema: migration >= 13 && authOk ? 'current' : 'outdated',
       auth: authOk ? 'ok' : 'mismatch',
+      mongodb: !mongo.configured ? 'unconfigured' : mongo.connected ? 'connected' : mongo.lastError ? 'error' : 'initializing',
       timestamp: new Date().toISOString(),
     });
   };

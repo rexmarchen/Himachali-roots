@@ -75,6 +75,7 @@ import { firstComplianceError, findProtectedClaimViolations, sellerAcceptedProof
 import { listCrafts, listRegions, recordSlugRedirect, slugifyValue } from '../lib/himalayan.js';
 import { estimateReadTime, listBlogPosts, seedDefaultBlogPosts } from '../lib/blogStore.js';
 import { evaluateProductSeo } from '../../shared/seo.js';
+import { getMongoSyncStatus, syncAllToMongo } from '../lib/mongoSync.js';
 import {
   applySellerDecision,
   checkDocumentRequirements,
@@ -4740,6 +4741,15 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       };
     });
     res.json({ products: productAudits });
+  });
+
+  router.get('/integrations/mongodb/status', (_req, res) => {
+    res.json(getMongoSyncStatus());
+  });
+
+  router.post('/integrations/mongodb/sync', async (_req, res) => {
+    const status = await syncAllToMongo(db, { force: true, reason: 'admin_manual' });
+    res.status(status.configured && !status.lastError ? 200 : status.configured ? 502 : 400).json(status);
   });
 
   return router;

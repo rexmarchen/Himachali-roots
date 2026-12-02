@@ -4,6 +4,7 @@ import { EventBus } from '../core/outbox/index.js';
 import { appLogger } from '../core/telemetry/logger.js';
 import { notify, escapeHtml } from '../lib/email.js';
 import { notifyOrderPaid } from '../lib/orders.js';
+import { scheduleMongoSync } from '../lib/mongoSync.js';
 
 /**
  * Register durable outbox EventBus handlers for the process.
@@ -15,10 +16,12 @@ export function registerOutboxSubscribers(db: Db): EventBus {
 
   eventBus.subscribe('order.placed', async (event) => {
     appLogger.info(`[Outbox] Dispatching order.placed event: ${event.aggregateId}`);
+    scheduleMongoSync(db, 'order.placed');
   });
 
   eventBus.subscribe('order.paid', async (event) => {
     appLogger.info(`[Outbox] Handling order.paid event: ${event.aggregateId}`);
+    scheduleMongoSync(db, 'order.paid');
     const payload = event.payload as { orderId?: string; email?: string; orderNumber?: string; totalPaise?: number };
     const orderId = payload.orderId ?? event.aggregateId;
     if (orderId) {
@@ -41,6 +44,7 @@ export function registerOutboxSubscribers(db: Db): EventBus {
 
   eventBus.subscribe('seller.approved', async (event) => {
     appLogger.info(`[Outbox] Handling seller.approved event: ${event.aggregateId}`);
+    scheduleMongoSync(db, 'seller.approved');
     const payload = event.payload as { email?: string; shopName?: string };
     if (payload.email) {
       await notify(db, {
@@ -55,6 +59,7 @@ export function registerOutboxSubscribers(db: Db): EventBus {
 
   eventBus.subscribe('order.cancelled', async (event) => {
     appLogger.info(`[Outbox] Handling order.cancelled event: ${event.aggregateId}`);
+    scheduleMongoSync(db, 'order.cancelled');
     const payload = event.payload as { email?: string; orderNumber?: string; reason?: string };
     let email = payload.email;
     let orderNumber = payload.orderNumber;
@@ -80,6 +85,7 @@ export function registerOutboxSubscribers(db: Db): EventBus {
 
   eventBus.subscribe('refund.completed', async (event) => {
     appLogger.info(`[Outbox] Handling refund.completed event: ${event.aggregateId}`);
+    scheduleMongoSync(db, 'refund.completed');
     const payload = event.payload as { email?: string; orderNumber?: string; amountPaise?: number; reference?: string };
     if (payload.email && payload.orderNumber && payload.amountPaise) {
       await notify(db, {

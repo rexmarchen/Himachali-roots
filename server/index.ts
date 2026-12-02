@@ -5,6 +5,7 @@ import { releaseExpiredOrders } from './lib/orders.js';
 import { OutboxWorker } from './core/outbox/index.js';
 import { registerOutboxSubscribers } from './workers/subscribers.js';
 import { processPendingShippingOutboxBatch } from './lib/fulfilmentRouter.js';
+import { startMongoSyncWorker, stopMongoSyncWorker } from './lib/mongoSync.js';
 
 
 async function main(): Promise<void> {
@@ -63,6 +64,7 @@ async function main(): Promise<void> {
   registerOutboxSubscribers(db);
   const outboxWorker = new OutboxWorker(db, 3000, 25);
   outboxWorker.start();
+  startMongoSyncWorker(db);
 
   const shippingSyncTimer = setInterval(() => {
     void processPendingShippingOutboxBatch(db, 10).catch((err) => {
@@ -81,6 +83,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify({ level: 'info', msg: 'shutting_down', signal }));
     outboxWorker.stop();
     clearInterval(shippingSyncTimer);
+    void stopMongoSyncWorker();
     server.close(() => {
       try {
         getDb().close();

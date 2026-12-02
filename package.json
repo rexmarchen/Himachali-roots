@@ -34,6 +34,7 @@
     "admin:create": "tsx server/scripts/create-admin.ts",
     "mfa:reset": "tsx server/scripts/reset-mfa.ts",
     "email:retry": "tsx server/scripts/retry-emails.ts",
+    "mongo:sync": "tsx server/scripts/syncMongo.ts",
     "mobile:preview": "node scripts/mobile-preview-server.mjs"
   },
   "dependencies": {
@@ -47,6 +48,7 @@
     "express-rate-limit": "^8.1.0",
     "google-auth-library": "^11.3.1",
     "helmet": "^8.1.0",
+    "mongodb": "^7.9.1",
     "multer": "^2.0.2",
     "nodemailer": "^10.2.1",
     "razorpay": "^2.9.8",

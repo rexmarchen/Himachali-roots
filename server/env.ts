@@ -177,6 +177,14 @@ export const env = {
     sameAs: list(process.env.ORGANIZATION_SAME_AS),
     gaMeasurementId: (process.env.GA_MEASUREMENT_ID ?? process.env.VITE_GA_MEASUREMENT_ID ?? '').trim(),
   },
+  mongodb: {
+    uri: (process.env.MONGODB_URI ?? '').trim(),
+    dbName: (process.env.MONGODB_DB_NAME ?? 'dearhills').trim() || 'dearhills',
+    syncIntervalMs: Math.max(15_000, int(process.env.MONGODB_SYNC_INTERVAL_MS, 60_000)),
+    get configured() {
+      return Boolean(this.uri);
+    },
+  },
   logLevel: process.env.LOG_LEVEL ?? 'info',
 } as const;
 
