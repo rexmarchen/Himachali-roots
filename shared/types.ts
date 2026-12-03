@@ -1083,3 +1083,31 @@ export interface RecentlyViewedProduct {
   viewedAt: string;
 }
 
+export interface PincodeDeliveryCheckResult {
+  pincode: string;
+  validPincode: boolean;
+  serviceable: boolean;
+  fulfilmentMethod: 'SHIPROCKET' | 'OWN_DELIVERY' | 'EXTERNAL_SUPPLIER';
+  verificationSource:
+    | 'shiprocket_live'
+    | 'india_post_and_seller_rules'
+    | 'seller_rules_fallback'
+    | 'india_post_invalid';
+  location: {
+    city: string;
+    district: string;
+    state: string;
+    postOffice: string | null;
+    country: 'India';
+  } | null;
+  courierName: string | null;
+  availableCouriersCount: number | null;
+  estimatedDaysMin: number | null;
+  estimatedDaysMax: number | null;
+  etaText: string;
+  shippingFeePaise: number;
+  shippingFeeLabel: string;
+  pickupPincode: string | null;
+  message: string;
+}
+

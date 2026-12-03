@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ProductDetail } from '@shared/types';
+import type { PincodeDeliveryCheckResult, ProductDetail } from '@shared/types';
 import { formatINR } from '@shared/types';
 import {
   BRAND_NAME,
@@ -100,26 +100,31 @@ type DetailTab = 'story' | 'ingredients' | 'maker' | 'care' | 'shipping';
 
 const PINCODE_STORAGE_KEY = 'dear-hills-pincode';
 
+const INDIAN_PIN_RE = /^[1-9]\d{5}$/;
+
 function readSavedPincode(): string {
   try {
     const val = window.localStorage.getItem(PINCODE_STORAGE_KEY) ?? '';
-    return /^\d{6}$/.test(val) ? val : '';
+    return INDIAN_PIN_RE.test(val) ? val : '';
   } catch {
     return '';
   }
 }
 
-function estimateDeliveryForPincode(pincode: string, baseEstimate: string | null | undefined) {
-  const firstTwo = Number(pincode.slice(0, 2));
-  const label =
-    firstTwo === 17
-      ? 'Himachal Express · Expected in 2–4 business days'
-      : firstTwo >= 11 && firstTwo <= 26
-        ? 'North India Priority · Expected in 3–5 business days'
-        : firstTwo >= 70 && firstTwo <= 79
-          ? 'Himalayan / East Route · Expected in 4–6 business days'
-          : 'Standard Insured Courier · Expected in 5–7 business days';
-  return `${label}${baseEstimate ? ` (${baseEstimate})` : ''}`;
+function formatVerificationFootnote(delivery: PincodeDeliveryCheckResult): string {
+  if (delivery.verificationSource === 'shiprocket_live') {
+    const courierCount = delivery.availableCouriersCount ?? 1;
+    return `Verified via India Post & Shiprocket (${courierCount} courier${courierCount === 1 ? '' : 's'} available${delivery.pickupPincode ? ` from pickup PIN ${delivery.pickupPincode}` : ''}).`;
+  }
+  if (delivery.verificationSource === 'india_post_and_seller_rules') {
+    const postOffice = delivery.location?.postOffice ? `${delivery.location.postOffice} PO` : 'India Post';
+    return delivery.fulfilmentMethod === 'OWN_DELIVERY'
+      ? `PIN verified via ${postOffice} · Direct Seller Own Delivery.`
+      : delivery.fulfilmentMethod === 'EXTERNAL_SUPPLIER'
+        ? `PIN verified via ${postOffice} · Affiliated Dispatch Partner.`
+        : `PIN verified via ${postOffice} · Estimated courier transit.`;
+  }
+  return 'Estimated schedule (live postal/courier verification temporarily unavailable).';
 }
 
 export function ProductPage() {
@@ -151,6 +156,23 @@ export function ProductPage() {
     queryKey: ['wishlist'],
     queryFn: () => api<{ items: { productId: string }[] }>('/account/wishlist'),
     enabled: Boolean(user),
+    retry: false,
+  });
+
+  const deliveryCheckQuery = useQuery({
+    queryKey: ['pincode-delivery', slug, checkedPincode, quantity, selectedVariantId],
+    queryFn: () => {
+      const qs = new URLSearchParams({
+        pincode: checkedPincode,
+        quantity: String(quantity),
+      });
+      if (selectedVariantId) qs.set('variantId', selectedVariantId);
+      return api<{ delivery: PincodeDeliveryCheckResult }>(
+        `/products/${encodeURIComponent(slug)}/delivery-check?${qs.toString()}`,
+      );
+    },
+    enabled: Boolean(slug) && INDIAN_PIN_RE.test(checkedPincode),
+    staleTime: 5 * 60_000,
     retry: false,
   });
 
@@ -964,20 +986,29 @@ export function ProductPage() {
                 <label htmlFor="pdp-pincode-check" className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   Check Delivery to PIN Code
                 </label>
-                {checkedPincode ? (
-                  <span className="text-[11px] font-semibold text-emerald-700">✓ {checkedPincode}</span>
+                {deliveryCheckQuery.data?.delivery.serviceable ? (
+                  <span className="text-[11px] font-semibold text-emerald-700">
+                    ✓ {deliveryCheckQuery.data.delivery.pincode}
+                    {deliveryCheckQuery.data.delivery.location
+                      ? ` · ${deliveryCheckQuery.data.delivery.location.district}, ${deliveryCheckQuery.data.delivery.location.state}`
+                      : ''}
+                  </span>
                 ) : null}
               </div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   const clean = pincodeInput.replace(/\D/g, '').slice(0, 6);
-                  if (!/^\d{6}$/.test(clean)) {
-                    setPincodeError('Enter a valid 6-digit Indian PIN code.');
+                  if (!INDIAN_PIN_RE.test(clean)) {
+                    setPincodeError('Enter a valid 6-digit Indian PIN code (cannot start with 0).');
                     return;
                   }
                   setPincodeError(null);
-                  setCheckedPincode(clean);
+                  if (clean === checkedPincode) {
+                    void deliveryCheckQuery.refetch();
+                  } else {
+                    setCheckedPincode(clean);
+                  }
                   try {
                     window.localStorage.setItem(PINCODE_STORAGE_KEY, clean);
                   } catch {
@@ -996,38 +1027,44 @@ export function ProductPage() {
                     setPincodeInput(e.target.value.replace(/\D/g, '').slice(0, 6));
                     if (pincodeError) setPincodeError(null);
                   }}
-                  placeholder="Enter 6-digit PIN (e.g. 175125)"
+                  placeholder="Enter 6-digit PIN (e.g. 176095)"
                   className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="h-10 shrink-0 rounded-lg bg-[#0F766E] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0D5C55]"
+                  disabled={deliveryCheckQuery.isFetching}
+                  className="h-10 shrink-0 rounded-lg bg-[#0F766E] px-4 text-xs font-bold text-white transition-colors hover:bg-[#0D5C55] disabled:opacity-60"
                 >
-                  Check
+                  {deliveryCheckQuery.isFetching ? 'Checking…' : 'Check'}
                 </button>
               </form>
               {pincodeError ? (
                 <p className="mt-1.5 text-[11px] font-medium text-rose-600">{pincodeError}</p>
               ) : checkedPincode ? (
-                product.shippingSummary?.fulfilmentMethod === 'OWN_DELIVERY' &&
-                product.shippingSummary.serviceablePincodes &&
-                product.shippingSummary.serviceablePincodes.length > 0 &&
-                !product.shippingSummary.serviceablePincodes.includes(checkedPincode) ? (
+                deliveryCheckQuery.isFetching ? (
+                  <p className="mt-2 text-[11.5px] font-medium text-slate-600">
+                    Checking PIN code and serviceability for {checkedPincode}…
+                  </p>
+                ) : deliveryCheckQuery.isError ? (
                   <p className="mt-2 text-[11.5px] font-medium text-rose-600">
-                    Seller direct delivery covers: {product.shippingSummary.serviceablePincodes.slice(0, 6).join(', ')}. PIN {checkedPincode} is outside that local zone.
+                    {errorMessage(deliveryCheckQuery.error)}
                   </p>
-                ) : (
-                  <p className="mt-2 text-[11.5px] font-medium text-emerald-800">
-                    🚚 {estimateDeliveryForPincode(checkedPincode, product.shippingEstimate)} ·{' '}
-                    {isCustomOwnDelivery
-                      ? customOwnDeliveryFeePaise! > 0
-                        ? `${formatINR(customOwnDeliveryFeePaise!)} Own Delivery fee`
-                        : 'Free Own Delivery'
-                      : amountToFreeShipping === 0
-                        ? 'Free Shipping'
-                        : `${formatINR(flatShipping)} flat shipping`}
-                  </p>
-                )
+                ) : deliveryCheckQuery.data?.delivery ? (
+                  deliveryCheckQuery.data.delivery.serviceable ? (
+                    <div className="mt-2 space-y-0.5">
+                      <p className="text-[11.5px] font-medium text-emerald-800">
+                        🚚 {deliveryCheckQuery.data.delivery.message} · {deliveryCheckQuery.data.delivery.shippingFeeLabel}
+                      </p>
+                      <p className="text-[10.5px] text-slate-500">
+                        {formatVerificationFootnote(deliveryCheckQuery.data.delivery)}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-[11.5px] font-medium text-rose-600">
+                      {deliveryCheckQuery.data.delivery.message}
+                    </p>
+                  )
+                ) : null
               ) : (
                 <p className="mt-1.5 text-[11px] text-slate-500">
                   {product.shippingSummary

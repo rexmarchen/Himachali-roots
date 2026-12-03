@@ -38,6 +38,7 @@ import { buildProductFallbackDescription, withProductImageRevision } from '../..
 import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
 import { getMongoSyncStatus } from '../lib/mongoSync.js';
+import { checkProductPincodeDelivery, isValidIndianPinShape } from '../lib/pincodeService.js';
 import { getOrComputeCachedString, sendCachedPublicResponse } from '../lib/publicCache.js';
 
 function optInt(value: unknown): number | undefined {
@@ -229,6 +230,45 @@ export function publicRouter(db: Db): Router {
       () => ({ product: getProduct(db, slug) }),
       { ttlMs: 30_000, cacheControl: 'public, max-age=60, stale-while-revalidate=300' },
     );
+  });
+
+  const pincodeLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: env.isTest ? 10_000 : 60,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'Too many PIN checks. Please wait a moment.' } },
+  });
+
+  router.get(['/products/:slug/delivery-check', '/shop/products/:slug/delivery-check'], pincodeLimiter, async (req, res) => {
+    const query = parse(
+      z.object({
+        pincode: z
+          .string()
+          .trim()
+          .refine((val) => isValidIndianPinShape(val), 'Enter a valid 6-digit Indian PIN code.'),
+        quantity: z.coerce.number().int().min(1).max(20).optional(),
+        variantId: z.string().trim().max(80).optional(),
+      }),
+      {
+        pincode: str(req.query.pincode) ?? '',
+        quantity: req.query.quantity,
+        variantId: str(req.query.variantId),
+      },
+    );
+    const delivery = await checkProductPincodeDelivery(db, {
+      productSlugOrId: String(req.params.slug),
+      pincode: query.pincode,
+      quantity: query.quantity,
+      variantId: query.variantId ?? null,
+    });
+    res.setHeader(
+      'Cache-Control',
+      delivery.verificationSource === 'seller_rules_fallback'
+        ? 'no-store'
+        : 'public, max-age=120, stale-while-revalidate=300',
+    );
+    res.json({ delivery });
   });
 
   router.get('/campaigns/:slug', (req, res) => {

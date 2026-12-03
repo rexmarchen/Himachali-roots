@@ -449,6 +449,16 @@ export function getProduct(db: Db, slug: string): ProductDetail {
       const s = buildPublicProductShippingSummary(
         row as { fulfilment_method?: string | null; handling_days?: number | null; shipping_config_json?: string | null },
       );
+      if (s.fulfilmentMethod === 'OWN_DELIVERY') {
+        return s.estimatedDeliveryText
+          ? `Estimated delivery in ${s.estimatedDeliveryText}.`
+          : 'Direct local delivery across serviceable zones.';
+      }
+      if (s.fulfilmentMethod === 'EXTERNAL_SUPPLIER') {
+        return s.estimatedDeliveryText
+          ? `Estimated delivery in ${s.estimatedDeliveryText} via affiliated dispatch.`
+          : 'Dispatched via affiliated partner within 2–3 working days.';
+      }
       return s.estimatedDeliveryText
         ? `${s.estimatedDeliveryText}. Delivery usually takes 3–7 working days after dispatch.`
         : 'Dispatched within 2 working days. Delivery usually takes 3–7 working days after dispatch.';
