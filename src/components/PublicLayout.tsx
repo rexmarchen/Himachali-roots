@@ -294,22 +294,24 @@ function HeritageAnnouncementBar({ customText }: { customText?: string }) {
           ))}
         </div>
 
-        <div className="animate-marquee py-1 select-none flex items-center lg:hidden">
-          {[0, 1].map((dup) => (
-            <div
-              key={dup}
-              aria-hidden={dup === 1 ? true : undefined}
-              className="flex items-center gap-5 shrink-0 pr-5 text-[10.5px] sm:text-[11px] font-medium tracking-[0.03em]"
-            >
-              {items.map((item) => (
-                <span key={`${dup}-${item.label}`} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FFF9F0]/95">
-                  <AnnouncementIcon kind={item.icon} />
-                  <span>{item.label}</span>
-                  <span className="ml-3 text-[#EBD6B8]/45" aria-hidden>·</span>
-                </span>
-              ))}
-            </div>
-          ))}
+        <div className="lg:hidden overflow-hidden w-full">
+          <div className="animate-marquee py-1 select-none flex items-center">
+            {[0, 1].map((dup) => (
+              <div
+                key={dup}
+                aria-hidden={dup === 1 ? true : undefined}
+                className="flex items-center gap-5 shrink-0 pr-5 text-[10.5px] sm:text-[11px] font-medium tracking-[0.03em]"
+              >
+                {items.map((item) => (
+                  <span key={`${dup}-${item.label}`} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FFF9F0]/95">
+                    <AnnouncementIcon kind={item.icon} />
+                    <span>{item.label}</span>
+                    <span className="ml-3 text-[#EBD6B8]/45" aria-hidden>·</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

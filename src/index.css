@@ -491,17 +491,6 @@
   }
 }
 
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: marquee 30s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
 /* Hardware-accelerated pulse animation for promotional & discount badges */
 @keyframes badgePulse {
   0%, 100% {
@@ -668,6 +657,17 @@
 }
 
 @layer components {
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: marquee 30s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
   .mobile-header-gradient {
     background: linear-gradient(135deg, #092a20 0%, #103c2f 100%);
   }

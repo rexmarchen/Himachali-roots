@@ -165,11 +165,11 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       toast.push(errorMessage(error), 'error');
     },
     onSuccess: async (_data, { preview, currentlySaved }) => {
+      toast.push(currentlySaved ? `Removed ${preview.name} from wishlist.` : `Saved ${preview.name} to your wishlist.`);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['wishlist'] }),
         queryClient.invalidateQueries({ queryKey: ['account'] }),
       ]);
-      toast.push(currentlySaved ? `Removed ${preview.name} from wishlist.` : `Saved ${preview.name} to your wishlist.`);
     },
   });
 

@@ -88,7 +88,7 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
                 'https://cdn.razorpay.com',
                 ...(env.seo.gaMeasurementId ? ['https://www.googletagmanager.com'] : []),
               ],
-              'style-src': ["'self'", "'unsafe-inline'"],
+              'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com'],
               'img-src': ["'self'", 'data:', 'https:'],
               'font-src': ["'self'", 'data:'],
               'connect-src': [
