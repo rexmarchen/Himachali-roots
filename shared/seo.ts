@@ -20,6 +20,13 @@ const VERSIONED_PRODUCT_IMAGES: Record<string, string> = {
   '/images/handmade/crochet-evil-eye-pot.jpg': '20261202',
   '/images/handmade/crochet-tulip-pot.jpg': '20261202',
   '/images/handmade/pastel-crochet-bouquet.jpg': '20261202',
+  '/images/handmade/crochet-potli-blue-pink.jpg': '20261203',
+  '/images/handmade/crochet-potli-pink-brown-flower.jpg': '20261203',
+  '/images/handmade/crochet-daisy-flower-pot.jpg': '20261203',
+  '/images/handmade/crochet-evil-eye-keychain.jpg': '20261203',
+  '/images/handmade/crochet-strawberry-curtain-tieback.jpg': '20261203',
+  '/images/handmade/crochet-sunflower-curtain-tiebacks.jpg': '20261203',
+  '/images/handmade/handmade-sunflower-storage-box.jpg': '20261203',
   '/images/select/dh-sel-mfl-07-1.jpg': '20261202',
   '/images/select/dh-sel-wjk-08-1.jpg': '20261202',
 };

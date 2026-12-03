@@ -54,6 +54,9 @@ interface HandmadeSpec {
   stock: number;
   imageFile: string;           // relative path under /images/handmade/
   imageAlt: string;
+  seoTitle?: string;
+  seoMetaDescription?: string;
+  primaryKeyword?: string;
 }
 
 export const HANDMADE_PRODUCT_SPECS: HandmadeSpec[] = [
@@ -75,7 +78,7 @@ An artisan-crafted macrame crossbody bag made from natural cotton rope, blending
 
 Design & Appearance
 - Intricate macrame knotting in natural beige/cream cotton cord
-- Boho-chic style with handcrafted texture
+- Boho-chic style with hand-knotted texture
 - Adjustable shoulder strap for comfortable crossbody wear
 - Compact size (approx. 9.7 inches) — perfect for phone, cards, and small essentials
 
@@ -180,7 +183,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
     shortDescription:
       'Premium handmade crochet evil eye flower pot in blue and white yarn. 20 cm height. Brings positivity and style to your home or office desk.',
     description: `Product Overview
-A premium handcrafted crochet artificial flower pot featuring an iconic evil eye motif woven into blue and white yarn. At 20 cm height, it makes a striking accent piece for home and office.
+A premium handmade crochet artificial flower pot featuring an iconic evil eye motif woven into blue and white yarn. At 20 cm height, it makes a striking accent piece for home and office.
 
 Design & Appearance
 - Intricate evil eye (Nazar) motif in classic blue and white crochet
@@ -239,7 +242,7 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
     shortDescription:
       'Adorable handmade crocheted tulip flowers in a pot by Artsty. Vibrant yarn flowers that never wilt — perfect for desk, shelf, or gifting.',
     description: `Product Overview
-Colourful crocheted tulip flowers in a charming little pot, handcrafted by Artsty from soft acrylic yarn. These cheerful yarn tulips never wilt and always stay bright.
+Colourful crocheted tulip flowers in a charming little pot, hand-knitted by Artsty from soft acrylic yarn. These cheerful yarn tulips never wilt and always stay bright.
 
 Design & Appearance
 - Multiple hand-crocheted tulip flowers in vibrant colours (pink, red, yellow, mix)
@@ -338,6 +341,392 @@ This product is affiliated. Sourced and fulfilled via our affiliated supplier ne
     stock: 8,
     imageFile: '/images/handmade/pastel-crochet-bouquet.jpg',
     imageAlt: 'Premium handmade pastel crochet flower bouquet in gift box — elegant gifting',
+  },
+  {
+    sku: 'DH-HMD-BPP-06',
+    name: 'Handmade Blue & Pink Striped Crochet Drawstring Potli Bag',
+    slug: 'crochet-drawstring-potli-bag-blue-pink-handmade',
+    sourceUrl: 'https://www.meesho.com/handmade-crochet-drawstring-potli-bag-for-women-girls-pack-of-1/p/j4we3s',
+    supplierCatalogId: 'j4we3s',
+    supplierPid: '1157087080',
+    supplierName: 'VAISHALI WOOLS & TEXTILES (via Meesho)',
+    manufacturerInfo: 'VAISHALI WOOLS AND TEXTILES, Seohara 246746, India',
+    sourcePricePaise: 25300,
+    dearHillsPricePaise: 30300,
+    shortDescription:
+      'Handmade turquoise-blue and pink striped crochet drawstring potli bag with braided handle, ruffled rim & pearl-centered crochet flower charms. Pack of 1.',
+    description: `Product Overview
+This handmade blue and pink crochet drawstring potli bag combines soft wool-blend acrylic warmth with playful colour-block stripes, a sturdy braided carry handle, and delicate faux-pearl accents. Designed for women and girls who love lightweight crafted handbags, it transitions effortlessly from casual campus days to festive family gatherings.
+
+Design & Appearance
+- Alternating horizontal turquoise-blue and bubblegum-pink ribbed crochet stripes
+- Braided sky-blue crochet top arch handle paired with a scalloped crochet rim
+- Two-tone pink and blue twisted drawstring tied in a front bow
+- Asymmetric hanging blue crochet floral heart charms finished with glossy white faux-pearl centres
+
+Verified Specifications
+- Net Quantity: Pack of 1
+- Material: Soft wool-blend acrylic yarn
+- Dimensions: Approx. 25 cm (W) × 12 cm (L) × 13 cm (H)
+- Closure: Drawstring pouch with top carry handle
+- Pattern: Self-design colour stripes
+- Country of Origin: India
+
+Occasion & Care
+Ideal for festive evenings, parties, college outings, gift pouches, or carrying keys, coins, phone essentials, and cosmetics. Spot clean gently in cool water and dry flat in shade.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Slight handmade stitch or shade variation is normal.`,
+    unit: 'piece',
+    weightG: 120,
+    dimensions: '25 × 12 × 13 cm (Free Size)',
+    materials: 'Soft wool-blend acrylic yarn, faux pearl bead accents',
+    careInstructions: 'Spot clean gently in cold water; do not wring; dry flat in shade.',
+    attributes: {
+      Material: 'Acrylic / Wool-Blend Yarn',
+      Colour: 'Turquoise Blue & Pink Striped',
+      Pattern: 'Striped Crochet',
+      Closure: 'Drawstring with Braided Handle',
+      Occasion: 'Casual, Festive, Gifting',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 10,
+    imageFile: '/images/handmade/crochet-potli-blue-pink.jpg',
+    imageAlt: 'Handmade turquoise blue and pink striped crochet drawstring potli bag with braided handle and pearl charms',
+    seoTitle: 'Blue & Pink Crochet Drawstring Potli Bag | Dear Hills',
+    seoMetaDescription:
+      'Shop this handmade blue and pink striped crochet drawstring potli bag (25×12×13 cm) with pearl charms at ₹303 on Dear Hills. ₹19 pan-India shipping.',
+    primaryKeyword: 'crochet drawstring potli bag',
+  },
+  {
+    sku: 'DH-HMD-PKP-07',
+    name: 'Handmade Pink Crochet Potli Bag with Brown Flower & Tassels',
+    slug: 'pink-crochet-drawstring-potli-bag-brown-flower-handmade',
+    sourceUrl: 'https://www.meesho.com/handmade-pink-crochet-drawstring-potli-bag-with-brown-flower-design-cute-tassels-for-women-and-girls/p/j0y4e4',
+    supplierCatalogId: 'j0y4e4',
+    supplierPid: '1150449340',
+    supplierName: 'Fii Sabilillah Khidmat (via Meesho)',
+    manufacturerInfo: 'Affiliated Handcraft Workshop, India',
+    sourcePricePaise: 18900,
+    dearHillsPricePaise: 23900,
+    shortDescription:
+      'Compact rose-pink handmade crochet drawstring potli pouch featuring a chocolate-brown five-petal flower pearl motif and cute 3D brown bell tassels.',
+    description: `Product Overview
+This pink crochet potli bag is hand-knitted in dense rose-pink yarn rows and accented with a contrasting chocolate-brown crochet flower and scalloped drawstring trim. Lightweight and soft to the touch, it keeps small valuables neat inside everyday totes or serves as a charming standalone festive pouch.
+
+Design & Appearance
+- Bright rose-pink crochet body with an eyelet drawstring channel and ruffled cuff
+- Five-petal dark chocolate-brown flower appliqué finished with a white faux-pearl bead centre
+- Dual front pink drawstring cords ending in cute 3D bell-shaped brown crochet tassels
+- Flat rectangular-seated base that holds trinkets upright on dressing tables
+
+Verified Specifications
+- Net Quantity: Pack of 1
+- Size: Free Size compact pouch (approx. 6 × 6 × 6 in / 15 × 15 × 15 cm per supplier pack specs)
+- Colour: Rose Pink with Dark Brown Flower & Tassels
+- Closure: Drawstring cinch cord
+- Occasion: Casual outings, jewellery gifting, festive favours
+- Country of Origin: India
+
+Care & Sourcing Note
+Spot clean lightly with damp cloth and mild soap; air dry away from direct sunlight.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Minor handmade colour variations are normal.`,
+    unit: 'piece',
+    weightG: 80,
+    dimensions: 'Approx. 6 × 6 × 6 in (Compact Pouch)',
+    materials: 'Hand-crocheted acrylic/cotton yarn, faux pearl centre bead',
+    careInstructions: 'Spot clean gently with damp cloth; air dry in shade.',
+    attributes: {
+      Material: 'Hand-Crocheted Yarn',
+      Colour: 'Rose Pink & Chocolate Brown',
+      Closure: 'Drawstring with Bell Tassels',
+      Occasion: 'Casual, Wedding Favours, Gifting',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 10,
+    imageFile: '/images/handmade/crochet-potli-pink-brown-flower.jpg',
+    imageAlt: 'Rose pink handmade crochet drawstring potli pouch with brown 5-petal flower pearl motif and hanging bell tassels',
+    seoTitle: 'Pink Crochet Potli Bag with Brown Flower | Dear Hills',
+    seoMetaDescription:
+      'Buy a compact rose pink crochet drawstring potli pouch with chocolate-brown flower pearl motif & bell tassels at ₹239 on Dear Hills. ₹19 delivery.',
+    primaryKeyword: 'pink crochet potli bag',
+  },
+  {
+    sku: 'DH-HMD-CDP-08',
+    name: 'Handmade Crochet Daisy Flower Pot — Mini Knitted Desk Decor',
+    slug: 'crochet-daisy-flower-pot-handmade-decor',
+    sourceUrl: 'https://www.meesho.com/crochet-daisy-potflower-pot/p/j4z6gn',
+    supplierCatalogId: 'j4z6gn',
+    supplierPid: '1157217143',
+    supplierName: "Mother's made (via Meesho)",
+    manufacturerInfo: 'Affiliated Cotton Yarn Studio, India',
+    sourcePricePaise: 24000,
+    dearHillsPricePaise: 29000,
+    shortDescription:
+      'Adorable handmade cotton crochet daisy flower pot with puffy white petals, golden centre, and oatmeal-beige yarn pot for zero-care study desk & shelf decor.',
+    description: `Product Overview
+Bring cheerful, maintenance-free floral warmth to bedside tables and work desks with this handmade crochet daisy flower pot. Crafted from soft cotton yarn and lightly stuffed with soft fibre fill to hold its crisp silhouette upright, this miniature daisy keeps its cheerful bloom year-round without watering or sunlight.
+
+Design & Appearance
+- Rounded spiral-stitched golden-yellow centre framed by plump white puff-stitch daisy petals
+- Clean green yarn-wrapped upright stem anchored securely into soil filling
+- Miniature cylindrical oatmeal-beige ribbed cotton pot finished with a contrasting dark chocolate-brown rim and soil base
+- Inspired by cosy desk aesthetics for study rooms, cubicles, and car dashboards
+
+Verified Specifications
+- Net Quantity: Pack of 1 miniature potted daisy
+- Dimensions: Approx. 7 cm (L) × 7 cm (B) × 17 cm (H)
+- Weight: 100 g
+- Material: Cotton yarn with soft cotton-fibre stuffing
+- Colour: Crisp White petals, Yellow centre, Beige & Dark Brown pot
+- Country of Origin: India
+
+Occasion & Care
+Makes a joyful birthday present, Secret Santa token, or housewarming keepsake. Keep dry and dust lightly with a soft dry brush.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Slight handmade variations are natural.`,
+    unit: 'piece',
+    weightG: 100,
+    dimensions: 'Approx. 7 × 7 × 17 cm',
+    materials: 'Cotton crochet yarn, wire-supported stem, soft fibre stuffing',
+    careInstructions: 'Keep dry; dust lightly with a soft dry cloth or brush.',
+    attributes: {
+      Material: 'Cotton Yarn',
+      Type: 'Artificial Decorative Flower Pot',
+      Colour: 'White, Golden Yellow, Oatmeal Beige & Brown',
+      Dimensions: '7 × 7 × 17 cm',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 10,
+    imageFile: '/images/handmade/crochet-daisy-flower-pot.jpg',
+    imageAlt: 'Handmade white and yellow crochet daisy flower in oatmeal beige yarn pot with dark brown rim',
+    seoTitle: 'Crochet Daisy Flower Pot Mini Desk Decor | Dear Hills',
+    seoMetaDescription:
+      'Order a handmade cotton crochet daisy flower pot (7×7×17 cm) with oatmeal yarn pot & golden center at ₹290 on Dear Hills. Zero-care gift & desk decor.',
+    primaryKeyword: 'crochet daisy flower pot',
+  },
+  {
+    sku: 'DH-HMD-EEK-09',
+    name: 'Aesthetic Handmade Crochet Evil Eye Keychain for Gift',
+    slug: 'handmade-crochet-evil-eye-keychain-gift',
+    sourceUrl: 'https://www.meesho.com/aesthetic-handmade-crochet-evil-eye-keychain-for-gift/p/j58rat',
+    supplierCatalogId: 'j58rat',
+    supplierPid: '1157664053',
+    supplierName: 'SHIVNEST ENTERPRISES / Craft Corner (via Meesho)',
+    manufacturerInfo: 'Craft Corner / Shivnest Enterprises, India',
+    sourcePricePaise: 17900,
+    dearHillsPricePaise: 22900,
+    shortDescription:
+      'Lightweight round handmade crochet evil eye keychain in royal blue, white, sky blue & black yarn with stacked beads and polished silver split ring.',
+    description: `Product Overview
+Add an artisan touch to keys, college backpacks, totes, or car mirrors with this aesthetic handmade crochet evil eye keychain. Hand-stitched from durable polyester yarn in bold concentric Nazar rings and suspended from glossy accent beads, it offers an affordable, thoughtful everyday gift for friends and siblings.
+
+Design & Appearance
+- Concentric round crochet evil eye medallion featuring a black pupil, bright sky-blue iris, two crisp white rounds, and a thick royal-blue scalloped outer edge
+- Three stacked glossy round beads (royal blue, white, royal blue) mounted above the charm
+- Sturdy silver-tone jump ring and 4-link curb chain attached to a flat polished split keyring
+- Ultra-light flat silhouette slips smoothly into denim pockets without scratching phones
+
+Verified Specifications
+- Net Quantity: Pack of 1 keychain
+- Material: Polyester crochet yarn, acrylic beads, metal keyring
+- Dimensions: Approx. 3 × 3 × 0.5 inches (Free Size)
+- Colour: Royal Blue, Sky Blue, White & Black
+- Country of Origin: India
+
+Occasion & Care
+Ideal for return gifts, friendship favours, hostel keys, or handbag zipper pulls. Wipe beads gently with a dry cloth and spot clean yarn if needed.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
+    unit: 'piece',
+    weightG: 45,
+    dimensions: 'Approx. 3 × 3 × 0.5 in (Free Size)',
+    materials: 'Polyester crochet yarn, glossy beads, metal split keyring',
+    careInstructions: 'Keep metal ring dry; wipe beads and spot clean yarn lightly.',
+    attributes: {
+      Material: 'Polyester Yarn & Metal Keyring',
+      Shape: 'Round',
+      Colour: 'Royal Blue, Sky Blue, White, Black',
+      Type: 'Keychain / Bag Charm',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 15,
+    imageFile: '/images/handmade/crochet-evil-eye-keychain.jpg',
+    imageAlt: 'Round blue, white and black handmade crochet evil eye keychain with stacked beads and silver split ring',
+    seoTitle: 'Handmade Crochet Evil Eye Keychain Gift | Dear Hills',
+    seoMetaDescription:
+      'Buy a round handmade crochet evil eye keychain (blue, white & black nazar motif with beads & metal ring) at ₹229 on Dear Hills. ₹19 delivery across India.',
+    primaryKeyword: 'crochet evil eye keychain',
+  },
+  {
+    sku: 'DH-HMD-SCT-10',
+    name: 'Handmade Crochet Strawberry & Flower Curtain Tieback Rope',
+    slug: 'crochet-strawberry-flower-curtain-tieback-handmade',
+    sourceUrl: 'https://www.meesho.com/handmade-crochet-curtain-tie-back-with-flower-strawberry-design-decorative-curtain-tie-rope-holder-for-living-room-bedroom-balcony-cute-aesthetic-home-decor-accessory/p/cayqx6',
+    supplierCatalogId: 'cayqx6',
+    supplierPid: '744011466',
+    supplierName: 'Sasha Crafts (via Meesho)',
+    manufacturerInfo: 'Sasha Crafts, India',
+    sourcePricePaise: 14800,
+    dearHillsPricePaise: 19800,
+    shortDescription:
+      'Drill-free handmade lime-green crochet curtain tieback featuring a puffy cream daisy flower and 3D crimson strawberry motif for sheer and room curtains.',
+    description: `Product Overview
+Refresh bedroom, balcony, or living-room windows without drilling walls or installing metal hooks using this playful crochet curtain tieback. Hand-knitted from soft cotton yarn, the long lime-green rope ties easily into a gentle bow around sheer or medium drapes while showcasing a whimsical daisy and strawberry pair.
+
+Design & Appearance
+- Bright lime/chartreuse-green braided crochet tie rope adjustable to single or double curtain panels
+- Puffy cream-white crochet daisy flower with a soft butter-yellow stitched centre
+- Plump 3D crimson-red crochet strawberry finished with a 5-point lime calyx and tiny white seed stitches
+- Lightweight, soft yarn will never snag delicate net, chiffon, or cotton curtain fabric
+
+Verified Specifications
+- Net Quantity: Pack of 1 decorative curtain tie rope (buy 2 for curtain pairs)
+- Material: Soft cotton crochet yarn
+- Motif Dimensions: Approx. 7 × 6 × 7 cm with adjustable tie cord
+- Colour: Red, Cream White & Lime Green
+- Pattern: Floral & Strawberry
+- Country of Origin: India
+
+Use & Care
+Ideal for kids rooms, studio balconies, hostel windows, and cosy dining nooks. Dust lightly or hand wash gently in cool water and air dry flat.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
+    unit: 'piece',
+    weightG: 60,
+    dimensions: 'Motif approx. 7 × 6 × 7 cm + adjustable tie cord (Pack of 1)',
+    materials: 'Soft cotton crochet yarn',
+    careInstructions: 'Gentle cold hand wash if soiled; reshape strawberry and air dry flat.',
+    attributes: {
+      Material: 'Cotton Yarn',
+      Pattern: 'Strawberry & Daisy Floral',
+      Colour: 'Crimson Red, Cream White & Lime Green',
+      Type: 'Curtain Tie Rope Holder (1 Pc)',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 12,
+    imageFile: '/images/handmade/crochet-strawberry-curtain-tieback.jpg',
+    imageAlt: 'Lime green handmade crochet curtain tieback tied on sheer curtain with cream daisy and red strawberry',
+    seoTitle: 'Crochet Strawberry & Flower Curtain Tie | Dear Hills',
+    seoMetaDescription:
+      'Shop a lime-green handmade crochet curtain tieback featuring a cream daisy flower and 3D red strawberry at ₹198 on Dear Hills. Drill-free home decor.',
+    primaryKeyword: 'crochet curtain tieback',
+  },
+  {
+    sku: 'DH-HMD-SFT-11',
+    name: 'Handmade Crochet Sunflower Curtain Tiebacks (Set of 2)',
+    slug: 'crochet-sunflower-curtain-tiebacks-set-of-2',
+    sourceUrl: 'https://www.meesho.com/handcrafted-crochet-sunflower-curtain-tiebacks-2-pcs-cute-knitted-yellow-flower-curtain-holdbacks-floral-home-decoration-accessories-for-window-bedroom-living-room/p/jbh3nf',
+    supplierCatalogId: 'jbh3nf',
+    supplierPid: '1168131003',
+    supplierName: 'SPARK ASPIRE (via Meesho)',
+    manufacturerInfo: 'Spark Aspire Affiliated Suppliers, India',
+    sourcePricePaise: 29000,
+    dearHillsPricePaise: 34000,
+    shortDescription:
+      'Complete 2-piece pair of handmade cotton crochet sunflower curtain tiebacks with dark-brown flower centres, golden petals, and emerald leaf-tipped cords.',
+    description: `Product Overview
+Frame sunlit living-room and bedroom windows symmetrically with this complete 2-piece pair of crochet sunflower curtain tiebacks. Sold ready as two matching holdbacks, each unit combines warm golden-yellow petals and dark chocolate centres with strong emerald-green tie cords—keeping curtains neatly drawn back without wall screws or adhesive hooks.
+
+Design & Appearance
+- Set of 2 matching handmade crochet sunflowers with textured spiral-stitched dark-brown centres
+- Vibrant double-layered golden-yellow pointed petals that catch natural morning window light
+- Sturdy emerald-green crochet tie cords designed to knot into clean bows, ending in two ribbed crochet leaves
+- Safe and soft against sheer voile, linen, cotton, and blackout window drapes
+
+Verified Specifications
+- Net Quantity: Set of 2 pieces (1 pair)
+- Material: Cotton crochet yarn
+- Dimensions: Approx. 12 × 6 × 4 in (pack length 12 in)
+- Weight: 250 g
+- Colour: Golden Yellow, Dark Brown & Emerald Green
+- Country of Origin: India
+
+Occasion & Care
+Wonderful housewarming gift or effortless seasonal room refresh. Spot clean or hand wash gently in cool water and lay flat to dry.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
+    unit: 'set of 2',
+    weightG: 250,
+    dimensions: '12 × 6 × 4 in (Set of 2 Pcs)',
+    materials: 'Cotton crochet yarn',
+    careInstructions: 'Cold gentle hand wash when needed; reshape petals & leaves and dry flat.',
+    attributes: {
+      Material: 'Cotton Yarn',
+      Pattern: 'Sunflower & Leaves',
+      Colour: 'Yellow, Brown & Emerald Green',
+      Type: 'Curtain Tie Rope Pair (2 Pcs)',
+      'Net Quantity': '2',
+      'Country of Origin': 'India',
+    },
+    stock: 10,
+    imageFile: '/images/handmade/crochet-sunflower-curtain-tiebacks.jpg',
+    imageAlt: 'Pair of two handmade yellow crochet sunflower curtain tiebacks with emerald green bows and leaves',
+    seoTitle: 'Crochet Sunflower Curtain Tiebacks 2 Pcs | Dear Hills',
+    seoMetaDescription:
+      'Brighten curtains with a 2-piece set of handmade cotton crochet sunflower curtain tiebacks with emerald leaf cords at ₹340 on Dear Hills. ₹19 delivery.',
+    primaryKeyword: 'crochet sunflower curtain tiebacks',
+  },
+  {
+    sku: 'DH-HMD-SSB-12',
+    name: 'Handmade Coiled Rope Sunflower Storage Basket — Organizer',
+    slug: 'handmade-sunflower-storage-basket-organizer',
+    sourceUrl: 'https://www.meesho.com/handmade-storage-box-cute-and-beautiful-premium-quality/p/g4ypr6',
+    supplierCatalogId: 'g4ypr6',
+    supplierPid: '975796962',
+    supplierName: 'Uniqe items (via Meesho)',
+    manufacturerInfo: 'Chhabra traders, Panipat 132103, India',
+    sourcePricePaise: 15300,
+    dearHillsPricePaise: 20300,
+    shortDescription:
+      'Structured pastel blue and off-white coiled rope handmade storage basket with sunflower appliqué. Spacious open-top vanity, desk, and nursery organizer.',
+    description: `Product Overview
+Declutter dressing tables, study desks, and nursery shelves effortlessly with this cheerful handmade storage basket. Built from tightly coiled two-tone baby-blue and crisp off-white cord with a sturdy rolled top rim, it stands upright even when empty and finishes the room with a warm golden sunflower emblem on the front.
+
+Design & Appearance
+- Pastel sky-blue and off-white alternating marled coiled rope construction
+- Open-top, single-compartment cylindrical basket silhouette for fast everyday reach (no lid)
+- Cheerful sunflower appliqué featuring dark-brown circular centre and pointed golden-yellow petals
+- Soft woven base protects wooden desks, glass shelves, and marble countertops from scratches
+
+Verified Specifications
+- Net Quantity: Pack of 1 large organizer basket
+- Dimensions: Width 10 in × Length 5.5 in × Height 5 in
+- Weight: 250 g
+- Colour: Pastel Blue & Off-White with Yellow Sunflower
+- Type: Open-top beauty, desk & household storage box
+- Country of Origin: India
+
+Care & Sourcing Note
+Spot clean lightly with a damp cloth or soft brush and let air dry naturally away from soaking moisture.
+
+This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly.`,
+    unit: 'piece',
+    weightG: 250,
+    dimensions: '10 × 5.5 × 5 in (Open-Top Large Basket)',
+    materials: 'Braided coiled cotton/textile rope with fabric sunflower appliqué',
+    careInstructions: 'Wipe clean with a dry or slightly damp cloth; avoid soaking; air dry.',
+    attributes: {
+      Material: 'Braided Textile Rope',
+      Colour: 'Pastel Blue & Off-White',
+      Type: 'Open-Top Storage Basket (Without Lid)',
+      Compartments: '1',
+      Dimensions: '10 × 5.5 × 5 in',
+      'Net Quantity': '1',
+      'Country of Origin': 'India',
+    },
+    stock: 10,
+    imageFile: '/images/handmade/handmade-sunflower-storage-box.jpg',
+    imageAlt: 'Pastel blue and off-white coiled rope handmade storage basket with golden yellow sunflower appliqué',
+    seoTitle: 'Handmade Coiled Sunflower Storage Basket | Dear Hills',
+    seoMetaDescription:
+      'Organise cosmetics, stationery & baby essentials with this blue-white coiled rope sunflower storage basket (10×5.5×5 in) at ₹203 on Dear Hills.',
+    primaryKeyword: 'handmade storage basket',
   },
 ];
 
@@ -526,8 +915,16 @@ export function seedHandmadeAffiliatedProducts(
   const imageUpdatedSkus: string[] = [];
   const now = new Date().toISOString();
 
-  // Bouquet and evil eye pot are also added to gifting category (as featured gifts)
-  const giftEligibleSkus = new Set(['DH-HMD-CFB-05', 'DH-HMD-CEP-03', 'DH-HMD-CSP-02']);
+  // Gift-ready crochet pots, bouquets, bags, and keychains are also shown in /categories/gifting
+  const giftEligibleSkus = new Set([
+    'DH-HMD-CFB-05',
+    'DH-HMD-CEP-03',
+    'DH-HMD-CSP-02',
+    'DH-HMD-BPP-06',
+    'DH-HMD-PKP-07',
+    'DH-HMD-CDP-08',
+    'DH-HMD-EEK-09',
+  ]);
 
   tx(db, () => {
     for (const spec of HANDMADE_PRODUCT_SPECS) {
@@ -580,9 +977,10 @@ export function seedHandmadeAffiliatedProducts(
         queryOne(db, `SELECT 1 FROM pragma_table_info('products') WHERE name='seo_title'`),
       );
 
-      const seoTitle = fitSeoTitle(`${spec.name} | Dear Hills`, 60);
+      const seoTitle = fitSeoTitle(spec.seoTitle ?? `${spec.name} | Dear Hills`, 60);
       const seoMeta = fitSeoDescription(
-        `Buy handmade ${spec.name.toLowerCase()} on Dear Hills. Affiliated artisan craft with ₹19 delivery across India. ${spec.shortDescription}`,
+        spec.seoMetaDescription ??
+          `Buy handmade ${spec.name.toLowerCase()} on Dear Hills. Affiliated artisan craft with ₹19 delivery across India. ${spec.shortDescription}`,
         158,
       );
 
@@ -626,7 +1024,7 @@ export function seedHandmadeAffiliatedProducts(
           ? [
               seoTitle,
               seoMeta,
-              `handmade ${spec.attributes.Material?.toLowerCase() ?? 'craft'} India`,
+              spec.primaryKeyword ?? `handmade ${spec.attributes.Material?.toLowerCase() ?? 'craft'} India`,
             ]
           : []),
       );

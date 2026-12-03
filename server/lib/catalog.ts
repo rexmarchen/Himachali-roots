@@ -139,6 +139,10 @@ export const CURATED_GIFT_SKUS = [
   'DH-HMD-CEP-03',
   'DH-HMD-CTP-04',
   'DH-HMD-CSP-02',
+  'DH-HMD-BPP-06',
+  'DH-HMD-PKP-07',
+  'DH-HMD-CDP-08',
+  'DH-HMD-EEK-09',
 ] as const;
 
 export function categoryIdsFor(db: Db, slug: string): string[] {

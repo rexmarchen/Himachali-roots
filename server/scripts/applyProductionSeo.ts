@@ -328,6 +328,76 @@ Dry clean or gentle cold hand wash separately; air dry flat in shade away from d
       'Gift a handmade pastel crochet flower bouquet in luxury box (everlasting floral keepsake) at ₹202 on Dear Hills. ₹19 shipping & COD > ₹400.',
     primaryKeyword: 'pastel crochet flower bouquet',
   },
+  {
+    sku: 'DH-HMD-BPP-06',
+    seoTitle: 'Blue & Pink Crochet Drawstring Potli Bag | Dear Hills',
+    seoMetaDescription:
+      'Shop this handmade blue and pink striped crochet drawstring potli bag (25×12×13 cm) with pearl charms at ₹303 on Dear Hills. ₹19 pan-India shipping.',
+    primaryKeyword: 'crochet drawstring potli bag',
+    imageAlts: [
+      'Handmade turquoise blue and pink striped crochet drawstring potli bag with braided handle and pearl charms',
+    ],
+  },
+  {
+    sku: 'DH-HMD-PKP-07',
+    seoTitle: 'Pink Crochet Potli Bag with Brown Flower | Dear Hills',
+    seoMetaDescription:
+      'Buy a compact rose pink crochet drawstring potli pouch with chocolate-brown flower pearl motif & bell tassels at ₹239 on Dear Hills. ₹19 delivery.',
+    primaryKeyword: 'pink crochet potli bag',
+    imageAlts: [
+      'Rose pink handmade crochet drawstring potli pouch with brown 5-petal flower pearl motif and hanging bell tassels',
+    ],
+  },
+  {
+    sku: 'DH-HMD-CDP-08',
+    seoTitle: 'Crochet Daisy Flower Pot Mini Desk Decor | Dear Hills',
+    seoMetaDescription:
+      'Order a handmade cotton crochet daisy flower pot (7×7×17 cm) with oatmeal yarn pot & golden center at ₹290 on Dear Hills. Zero-care gift & desk decor.',
+    primaryKeyword: 'crochet daisy flower pot',
+    imageAlts: [
+      'Handmade white and yellow crochet daisy flower in oatmeal beige yarn pot with dark brown rim',
+    ],
+  },
+  {
+    sku: 'DH-HMD-EEK-09',
+    seoTitle: 'Handmade Crochet Evil Eye Keychain Gift | Dear Hills',
+    seoMetaDescription:
+      'Buy a round handmade crochet evil eye keychain (blue, white & black nazar motif with beads & metal ring) at ₹229 on Dear Hills. ₹19 delivery across India.',
+    primaryKeyword: 'crochet evil eye keychain',
+    imageAlts: [
+      'Round blue, white and black handmade crochet evil eye keychain with stacked beads and silver split ring',
+    ],
+  },
+  {
+    sku: 'DH-HMD-SCT-10',
+    seoTitle: 'Crochet Strawberry & Flower Curtain Tie | Dear Hills',
+    seoMetaDescription:
+      'Shop a lime-green handmade crochet curtain tieback featuring a cream daisy flower and 3D red strawberry at ₹198 on Dear Hills. Drill-free home decor.',
+    primaryKeyword: 'crochet curtain tieback',
+    imageAlts: [
+      'Lime green handmade crochet curtain tieback tied on sheer curtain with cream daisy and red strawberry',
+    ],
+  },
+  {
+    sku: 'DH-HMD-SFT-11',
+    seoTitle: 'Crochet Sunflower Curtain Tiebacks 2 Pcs | Dear Hills',
+    seoMetaDescription:
+      'Brighten curtains with a 2-piece set of handmade cotton crochet sunflower curtain tiebacks with emerald leaf cords at ₹340 on Dear Hills. ₹19 delivery.',
+    primaryKeyword: 'crochet sunflower curtain tiebacks',
+    imageAlts: [
+      'Pair of two handmade yellow crochet sunflower curtain tiebacks with emerald green bows and leaves',
+    ],
+  },
+  {
+    sku: 'DH-HMD-SSB-12',
+    seoTitle: 'Handmade Coiled Sunflower Storage Basket | Dear Hills',
+    seoMetaDescription:
+      'Organise cosmetics, stationery & baby essentials with this blue-white coiled rope sunflower storage basket (10×5.5×5 in) at ₹203 on Dear Hills.',
+    primaryKeyword: 'handmade storage basket',
+    imageAlts: [
+      'Pastel blue and off-white coiled rope handmade storage basket with golden yellow sunflower appliqué',
+    ],
+  },
 ];
 
 const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
@@ -378,12 +448,12 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   },
   {
     slug: 'crafts-and-handicrafts',
-    seoTitle: 'Handmade Crochet Decor & Macrame Bags | Dear Hills',
+    seoTitle: 'Handmade Crochet Decor & Potli Bags | Dear Hills',
     seoMetaDescription:
-      'Shop handmade crochet flower pots, pastel gift bouquets, evil eye desk plants & cotton macrame crossbody bags starting ₹202 on Dear Hills.',
+      'Shop handmade crochet flower pots, potli bags, evil eye keychains, curtain tiebacks & storage baskets starting ₹198 on Dear Hills.',
     primaryKeyword: 'handmade crochet decor and macrame bags India',
     seoIntroCopy:
-      'Explore low-maintenance handmade crochet flower pots, gift-boxed pastel bouquets, and natural cotton macrame sling bags curated across India with transparent ₹19 delivery and Cash on Delivery above ₹400.',
+      'Explore low-maintenance handmade crochet flower pots, drawstring potli pouches, evil eye keychains, floral curtain tiebacks, sunflower storage baskets, and natural cotton macrame sling bags curated across India with transparent ₹19 delivery and Cash on Delivery above ₹400.',
   },
   {
     slug: 'womens-winter-clothing',

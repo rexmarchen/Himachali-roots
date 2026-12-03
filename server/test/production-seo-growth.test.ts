@@ -201,7 +201,7 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
       seo_noindex: number;
     }>;
 
-    expect(hmdProducts).toHaveLength(5);
+    expect(hmdProducts).toHaveLength(12);
     for (const prod of hmdProducts) {
       const alts = (
         db

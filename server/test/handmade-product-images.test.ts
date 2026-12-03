@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, execute, queryAll, queryOne, type Db } from '../db.js';
+import { evaluateExternalProductReadiness } from '../lib/externalSourcing.js';
 import {
   HANDMADE_PRODUCT_SPECS,
   HANDMADE_SELLER_EMAIL,
@@ -145,5 +146,15 @@ describe('Handmade affiliated product images', () => {
     const secondRun = seedHandmadeAffiliatedProducts(db);
     expect(secondRun.imageUpdatedSkus).not.toContain('DH-HMD-MCR-01');
     expect(primaryImage('DH-HMD-MCR-01')).toBe('/uploads/custom-bag.jpg');
+  });
+
+  it('keeps all 12 handmade affiliated listings compliant with external sourcing and +₹50 pricing gates', () => {
+    const result = seedHandmadeAffiliatedProducts(db);
+    expect(HANDMADE_PRODUCT_SPECS).toHaveLength(12);
+    for (const id of result.createdIds) {
+      const check = evaluateExternalProductReadiness(db, id);
+      expect(check.blockers, `Product ${id} blockers: ${check.blockers.join('; ')}`).toEqual([]);
+      expect(check.ready).toBe(true);
+    }
   });
 });
