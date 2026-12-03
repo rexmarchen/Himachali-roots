@@ -3,26 +3,27 @@
 @import '@fontsource-variable/manrope';
 
 @theme {
-  --color-paper: #f7f1e7;
-  --color-surface: #ffffff;
-  --color-forest: #172321;
-  --color-forest-deep: #101918;
-  --color-ink: #172321;
-  --color-terra: #d98263;
-  --color-sand: #e4dace;
-  --color-sage: #66745a;
-  --color-line: #e4dace;
-  --color-muted: #5c6663;
-  --color-orchard: #172321;
-  --color-orchard-deep: #101918;
+  --color-paper: #f8f0e5;
+  --color-surface: #fff9f0;
+  --color-forest: #103c2f;
+  --color-forest-deep: #092a20;
+  --color-ink: #112820;
+  --color-terra: #c76b46;
+  --color-sand: #ebd6b8;
+  --color-champagne: #ebd6b8;
+  --color-sage: #5c705d;
+  --color-line: #e4d2ba;
+  --color-muted: #52635c;
+  --color-orchard: #103c2f;
+  --color-orchard-deep: #092a20;
   --color-apple-blossom: #cb8e8b;
-  --color-butter: #f4e8ce;
-  --color-bark: #172321;
-  --color-harvest: #d98263;
-  --color-warm-paper: #f7f1e7;
-  --color-olive: #66745a;
-  --color-success: #2f6b4f;
-  --color-success-soft: #e7f1ea;
+  --color-butter: #ebd6b8;
+  --color-bark: #103c2f;
+  --color-harvest: #c76b46;
+  --color-warm-paper: #f8f0e5;
+  --color-olive: #5c705d;
+  --color-success: #246146;
+  --color-success-soft: #e6f2ec;
   --color-warning: #9a6a1c;
   --color-warning-soft: #fbf3e0;
   --color-danger: #9b3d2d;
@@ -458,6 +459,14 @@
     opacity: 1 !important;
     transform: none !important;
   }
+  .animate-heart-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .animate-float-gentle {
+    animation: none !important;
+    transform: none !important;
+  }
   .reveal-opening,
   .reveal-opening.is-revealed {
     opacity: 1 !important;
@@ -611,40 +620,72 @@
   animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Mobile-first Flipkart-inspired vibrant storefront tokens & polish (< 768px) */
+/* Hand-drawn outline heart stroke animation for hero & gifting details */
+@keyframes heartDraw {
+  from {
+    stroke-dashoffset: 160;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-heart-draw {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: heartDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Warm cohesive luxury styling across mobile and desktop viewports */
 @media (max-width: 767px) {
   body {
-    background-color: #f4f6f8;
+    background-color: var(--color-paper);
     -webkit-tap-highlight-color: transparent;
   }
 
   .mobile-app-card {
-    background-color: #ffffff;
-    border-radius: 14px;
-    border: 1px solid #e6ebf0;
-    box-shadow: 0 2px 10px rgba(15, 76, 58, 0.05);
+    background-color: #fff9f0;
+    border-radius: 12px;
+    border: 1px solid #ebd6b8;
+    box-shadow: 0 2px 12px rgba(9, 42, 32, 0.06);
   }
 }
 
 @layer components {
   .mobile-header-gradient {
-    background: linear-gradient(135deg, #0d4a3a 0%, #14634e 55%, #19785d 100%);
+    background: linear-gradient(135deg, #092a20 0%, #103c2f 100%);
   }
 
   .mobile-deals-gradient {
-    background: linear-gradient(135deg, #fff4e5 0%, #ffe8cc 50%, #fffaf2 100%);
+    background: linear-gradient(135deg, #fff9f0 0%, #f8f0e5 65%, #f3e4cd 100%);
   }
 
   .mobile-emerald-wash {
-    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 55%, #ffffff 100%);
+    background: linear-gradient(135deg, #f8f0e5 0%, #fff9f0 100%);
   }
 
   .mobile-indigo-wash {
-    background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 55%, #ffffff 100%);
+    background: linear-gradient(135deg, #fff9f0 0%, #f8f0e5 100%);
   }
 
   .mobile-rose-wash {
-    background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 55%, #ffffff 100%);
+    background: linear-gradient(135deg, #fff9f0 0%, #f6e7d8 100%);
   }
 }
 

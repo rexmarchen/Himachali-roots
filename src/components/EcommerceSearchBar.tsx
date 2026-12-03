@@ -72,7 +72,7 @@ export function EcommerceSearchBar({
     const live = (categoriesQuery.data?.categories ?? [])
       .filter((category) => (category.productCount ?? 0) > 0)
       .map((category) => ({ label: category.name, value: category.slug }));
-    return [{ label: 'All Himachal', value: '' }, ...live];
+    return [{ label: 'All Categories', value: '' }, ...live];
   }, [categoriesQuery.data]);
 
   const trimmedQuery = query.trim();
@@ -173,7 +173,7 @@ export function EcommerceSearchBar({
   };
 
   const showQueryPanel = Boolean(trimmedQuery);
-  const categoryLabel = categoryOptions.find((category) => category.value === selectedCategory)?.label ?? 'All Himachal';
+  const categoryLabel = categoryOptions.find((category) => category.value === selectedCategory)?.label ?? 'All Categories';
 
   return (
     <div
@@ -186,18 +186,18 @@ export function EcommerceSearchBar({
       <form
         onSubmit={handleSubmit}
         role="search"
-        className={`group flex h-10 w-full items-center rounded-xl md:rounded-full border transition-all duration-200 ${
+        className={`group flex h-11 w-full items-center rounded-lg border transition-all duration-200 ${
           isOpen
-            ? 'border-amber-400 md:border-terra bg-white shadow-lg ring-2 ring-amber-400/30 md:ring-terra/25 text-ink'
+            ? 'border-[#C76B46] bg-white shadow-md ring-2 ring-[#C76B46]/20 text-ink'
             : light
               ? 'border-white/25 bg-white/15 text-white shadow-xs backdrop-blur-md hover:bg-white/25 hover:border-white/40'
-              : 'border-white/90 md:border-line bg-white md:bg-[#F2ECE1] text-ink shadow-sm md:shadow-xs hover:bg-white md:hover:bg-[#ECE4D7]'
+              : 'border-[#EBD6B8] bg-[#F8F0E5]/85 text-[#103C2F] shadow-2xs hover:bg-white hover:border-[#D9BE96]'
         }`}
       >
         <div
-          className={`relative hidden h-full shrink-0 items-center rounded-l-full border-r ${
-            light ? 'border-white/20 bg-white/10' : 'border-line bg-[#EAE2D5]'
-          } pl-3 pr-2 sm:flex lg:hidden xl:flex`}
+          className={`relative hidden h-full shrink-0 items-center rounded-l-lg border-r ${
+            light ? 'border-white/20 bg-white/10' : 'border-[#EBD6B8] bg-[#EFE3CF]/80'
+          } pl-3 pr-2 sm:flex`}
         >
           <select
             id={`${inputId}-category`}
@@ -242,7 +242,7 @@ export function EcommerceSearchBar({
               setIsOpen(true);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search shawls, crochet gifts, apples…"
+            placeholder="Search products, handmade crafts, Kullu shawls, gifts…"
             autoComplete="off"
             enterKeyHint="search"
             role="combobox"
@@ -282,14 +282,14 @@ export function EcommerceSearchBar({
 
         <button
           type="submit"
-          className="flex h-full min-w-11 sm:min-w-9 shrink-0 items-center justify-center rounded-r-xl md:rounded-r-full border-l border-amber-400/40 md:border-white/15 bg-[#FF9F00] md:bg-terra px-3 sm:px-3.5 font-semibold text-slate-950 md:text-white transition-colors hover:bg-amber-400 md:hover:bg-[#b9694c]"
+          className="flex h-full min-w-11 sm:min-w-24 shrink-0 items-center justify-center rounded-r-lg border-l border-[#103C2F]/15 bg-[#103C2F] px-3.5 sm:px-4 font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20]"
           aria-label="Submit search"
         >
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden>
             <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="2" />
             <path d="M12.5 12.5 17 17" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <span className="ml-1 hidden text-[11px] sm:text-[11px] lg:text-[11.5px] font-semibold tracking-wide sm:inline">Search</span>
+          <span className="ml-1.5 hidden text-[11.5px] font-semibold tracking-wide sm:inline">Search</span>
         </button>
       </form>
 

@@ -5,9 +5,22 @@ import { api, errorMessage } from '@/lib/api';
 import { formatINR, type CraftEntity, type RegionEntity } from '@shared/types';
 import { useAuth, useCartCount, useSiteContent } from '@/lib/session';
 import { useToast } from '@/lib/toast';
+import { useWishlist } from '@/lib/wishlist';
 import { EcommerceSearchBar } from './EcommerceSearchBar';
 import { SearchModal } from './SearchModal';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
+
+const CATEGORY_BAR_ITEMS = [
+  { label: 'All Categories', to: '/shop', isAll: true },
+  { label: 'Handmade Crafts', to: '/categories/crafts-and-handicrafts' },
+  { label: 'Shawls & Handlooms', to: '/categories/shawls-and-weaves' },
+  { label: 'Winter Mufflers', to: '/categories/winter-accessories' },
+  { label: "Women's Jackets", to: '/categories/womens-winter-clothing' },
+  { label: 'Himachali Caps', to: '/categories/caps-and-headwear' },
+  { label: 'Fruits & Produce', to: '/categories/fruits-and-fresh-produce' },
+  { label: 'Dry Fruits & Nuts', to: '/categories/dry-fruit-and-nuts' },
+  { label: 'Gifts', to: '/categories/gifting', isGifts: true },
+];
 
 const NAV = [
   { label: 'Shop by Region', to: '/himalayan-handmade-products' },
@@ -20,29 +33,29 @@ const NAV = [
 
 function Wordmark({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-2 sm:gap-3" aria-label="DEAR HILLS home">
+    <Link to="/" className="group flex items-center gap-2.5 sm:gap-3" aria-label="DEAR HILLS home">
       <svg
         viewBox="0 0 48 48"
-        className="h-7 w-7 min-[360px]:h-8 min-[360px]:w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-10 xl:w-10 shrink-0 drop-shadow-xs"
+        className="h-8 w-8 sm:h-9 sm:w-9 xl:h-10 xl:w-10 shrink-0"
         aria-hidden
       >
-        <rect width="48" height="48" rx="2" fill={light ? '#F7F3EB' : '#243D32'} />
-        <path d="M9 35 20 15l5 11 4-6 9 15H9Z" fill={light ? '#243D32' : '#F7F3EB'} />
-        <path d="M16 35 25 21l6 14H16Z" fill="#C77759" />
-        <circle cx="35" cy="14" r="3.4" fill={light ? '#879483' : '#DCD2C2'} />
+        <rect width="48" height="48" rx="4" fill={light ? '#FFF9F0' : '#103C2F'} />
+        <path d="M9 35 20 15l5 11 4-6 9 15H9Z" fill={light ? '#103C2F' : '#FFF9F0'} />
+        <path d="M16 35 25 21l6 14H16Z" fill="#C76B46" />
+        <circle cx="35" cy="14" r="3.4" fill={light ? '#5C705D' : '#EBD6B8'} />
       </svg>
       <span className="leading-none">
         <span
-          className={`block font-serif text-[15.5px] min-[360px]:text-[17px] sm:text-[18px] lg:text-[20px] xl:text-[22px] tracking-[0.02em] transition-colors duration-200 ${
-            light ? 'text-[#FFFEFA] group-hover:text-sand' : 'text-forest group-hover:text-terra'
+          className={`block font-serif text-[16px] min-[360px]:text-[17.5px] sm:text-[19px] lg:text-[21px] xl:text-[23px] tracking-[0.03em] transition-colors duration-200 ${
+            light ? 'text-[#FFF9F0] group-hover:text-[#EBD6B8]' : 'text-[#103C2F] group-hover:text-[#C76B46]'
           }`}
         >
           DEAR HILLS
         </span>
         {!compact ? (
           <span
-            className={`mt-0.5 sm:mt-1 block text-[6.5px] min-[360px]:text-[7.5px] sm:text-[8px] lg:text-[9px] xl:text-[9.5px] font-semibold uppercase tracking-[0.2em] min-[360px]:tracking-[0.28em] transition-colors duration-200 ${
-              light ? 'text-white/75' : 'text-muted'
+            className={`mt-0.5 sm:mt-1 block text-[7px] sm:text-[8px] lg:text-[8.5px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.28em] transition-colors duration-200 ${
+              light ? 'text-[#EBD6B8]/85' : 'text-[#52635C]'
             }`}
           >
             Himachal Pradesh
@@ -86,11 +99,15 @@ function AccountMenu({ light = false }: { light?: boolean }) {
     return (
       <Link
         to="/login"
-        className={`inline-flex min-h-11 lg:min-h-12 items-center px-2.5 sm:px-3 text-[12.5px] sm:text-xs lg:text-[13px] font-medium transition-colors ${
-          light ? 'text-white/90 hover:text-white' : 'text-ink hover:text-terra'
+        aria-label="Sign in to your account"
+        className={`inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-full px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium transition-colors ${
+          light
+            ? 'text-white/90 hover:bg-white/10 hover:text-white'
+            : 'text-[#103C2F] hover:bg-[#F8F0E5] hover:text-[#C76B46]'
         }`}
       >
-        Sign in
+        <Icon name="user" className="h-[19px] w-[19px] shrink-0" />
+        <span className="hidden sm:inline">Account</span>
       </Link>
     );
   }
@@ -197,46 +214,102 @@ function MenuLink({ to, children, onClick }: { to: string; children: ReactNode; 
   );
 }
 
-function HeritageAnnouncementBar({ customText, light = false }: { customText?: string; light?: boolean }) {
+function AnnouncementIcon({ kind }: { kind: 'mountain' | 'heart' | 'truck' | 'shield' | 'spark' }) {
+  const props = {
+    viewBox: '0 0 16 16',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    className: 'h-3.5 w-3.5 shrink-0 text-[#EBD6B8]',
+    'aria-hidden': true,
+  };
+  switch (kind) {
+    case 'mountain':
+      return (
+        <svg {...props}>
+          <path d="M1.5 13 6 4.5l3 5.5 2-3 3.5 6h-13Z" />
+        </svg>
+      );
+    case 'heart':
+      return (
+        <svg {...props}>
+          <path d="M8 13.4 2.7 8.4a3.2 3.2 0 0 1 4.6-4.5L8 4.6l.7-.7a3.2 3.2 0 0 1 4.6 4.5L8 13.4Z" />
+        </svg>
+      );
+    case 'truck':
+      return (
+        <svg {...props}>
+          <path d="M1.5 4h8v6.5h-8zM9.5 6h2.8l2.2 2.2v2.3h-5z" />
+          <circle cx="4.2" cy="12" r="1.2" />
+          <circle cx="12" cy="12" r="1.2" />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg {...props}>
+          <path d="M8 1.5 13.2 3.6v4.1c0 3.2-2.2 5.7-5.2 6.8-3-1.1-5.2-3.6-5.2-6.8V3.6L8 1.5Z" />
+          <path d="m5.8 8 1.5 1.5 3-3" />
+        </svg>
+      );
+    case 'spark':
+      return (
+        <svg {...props}>
+          <path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8l4.7-1.5Z" />
+        </svg>
+      );
+  }
+}
+
+function HeritageAnnouncementBar({ customText }: { customText?: string }) {
   const { config } = useAuth();
   const freeShippingThreshold = config?.shipping.freeThresholdPaise ?? 0;
 
-  const tickerItems = [
-    ...(customText ? [customText] : []),
-    ...(freeShippingThreshold > 0 ? [`Free shipping across India on orders over ${formatINR(freeShippingThreshold)}`] : []),
-    '100% Authentic Himachali Provenance Guaranteed',
-    'Direct from Registered Pahadi Artisans & Women Cooperatives',
-    'GI-Tagged Kangra Orthodox Tea & Handwoven Kullu Shawls',
-    'Pure Himalayan Wild Flora Honey & Cold-Pressed Chulli Oil',
-    'Ethical Mountain Sourcing · Lab-Verified Purity',
+  const items: Array<{ label: string; icon: 'mountain' | 'heart' | 'truck' | 'shield' | 'spark' }> = [
+    ...(customText ? [{ label: customText, icon: 'spark' as const }] : []),
+    { label: 'Authentic Himachali Products', icon: 'mountain' },
+    { label: 'Handmade with Love', icon: 'heart' },
+    { label: 'Pan India Delivery', icon: 'truck' },
+    { label: 'Trusted Shopping Experience', icon: 'shield' },
+    ...(freeShippingThreshold > 0
+      ? [{ label: `Free shipping on eligible orders over ${formatINR(freeShippingThreshold)}`, icon: 'spark' as const }]
+      : []),
   ];
 
   return (
     <div
-      className={`relative z-20 border-b overflow-hidden transition-colors duration-300 ${
-        light ? 'bg-black/50 text-white/90 border-white/10' : 'border-[#0A3B2E] bg-[#0D4A3A] text-[#FAF6EE]'
-      }`}
+      className="relative z-20 border-b border-[#092A20] bg-[#103C2F] text-[#F8F0E5] overflow-hidden"
       role="region"
-      aria-label="Dear Hills announcements"
+      aria-label="Dear Hills promises"
     >
-      <div className="mx-auto flex h-8 sm:h-9 max-w-[88rem] items-center overflow-hidden px-4 sm:px-6 lg:px-8">
-        <div className="animate-marquee py-1 select-none flex items-center">
-          <div className="flex items-center gap-6 sm:gap-10 shrink-0 pr-6 sm:pr-10 text-[11px] sm:text-xs font-medium tracking-[0.03em]">
-            {tickerItems.map((item, idx) => (
-              <span key={`ticker-a-${idx}`} className="flex items-center gap-2 whitespace-nowrap text-sand/90 hover:text-white transition-colors">
-                <span className="text-terra">✦</span>
-                <span>{item}</span>
-              </span>
-            ))}
-          </div>
-          <div className="flex items-center gap-6 sm:gap-10 shrink-0 pr-6 sm:pr-10 text-[11px] sm:text-xs font-medium tracking-[0.03em]" aria-hidden="true">
-            {tickerItems.map((item, idx) => (
-              <span key={`ticker-b-${idx}`} className="flex items-center gap-2 whitespace-nowrap text-sand/90 hover:text-white transition-colors">
-                <span className="text-terra">✦</span>
-                <span>{item}</span>
-              </span>
-            ))}
-          </div>
+      <div className="mx-auto flex h-8 sm:h-9 max-w-[88rem] items-center justify-between overflow-hidden px-3 sm:px-6 lg:px-8">
+        <div className="hidden lg:flex w-full items-center justify-center gap-6 xl:gap-8 text-[11px] font-medium tracking-[0.04em]">
+          {items.slice(0, customText ? 5 : 4).map((item, idx) => (
+            <span key={item.label} className="inline-flex items-center gap-2 whitespace-nowrap text-[#FFF9F0]/95">
+              {idx > 0 ? <span className="mr-4 text-[#EBD6B8]/40" aria-hidden>|</span> : null}
+              <AnnouncementIcon kind={item.icon} />
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+
+        <div className="animate-marquee py-1 select-none flex items-center lg:hidden">
+          {[0, 1].map((dup) => (
+            <div
+              key={dup}
+              aria-hidden={dup === 1 ? true : undefined}
+              className="flex items-center gap-5 shrink-0 pr-5 text-[10.5px] sm:text-[11px] font-medium tracking-[0.03em]"
+            >
+              {items.map((item) => (
+                <span key={`${dup}-${item.label}`} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#FFF9F0]/95">
+                  <AnnouncementIcon kind={item.icon} />
+                  <span>{item.label}</span>
+                  <span className="ml-3 text-[#EBD6B8]/45" aria-hidden>·</span>
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -335,17 +408,26 @@ function CartLink({ count, compact = false, light = false }: { count: number; co
 
 function Header() {
   const { user, signOut, config } = useAuth();
+  const { count: wishlistCount } = useWishlist();
   const location = useLocation();
   const isCheckout = location.pathname.startsWith('/checkout');
   const cartCount = useCartCount();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobilePanelRef = useRef<HTMLDivElement>(null);
   const content = useSiteContent();
   const announcement = content.data?.content.announcement;
   const [menuPath, setMenuPath] = useState(location.pathname);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Close any open menu as soon as the route changes, without an effect round-trip.
   if (menuPath !== location.pathname) {
@@ -442,101 +524,100 @@ function Header() {
 
   return (
     <>
-      <div className="hidden md:block">
-        <HeritageAnnouncementBar customText={announcement?.active && announcement.text ? announcement.text : undefined} />
-      </div>
+      <HeritageAnnouncementBar customText={announcement?.active && announcement.text ? announcement.text : undefined} />
       <header
-        className="sticky top-0 z-40 border-b border-emerald-900/30 md:border-[#DFD5C6] mobile-header-gradient md:bg-none md:bg-[#FAF6EE]/95 text-white md:text-[#172321] shadow-md md:shadow-[0_2px_12px_rgba(13,74,58,0.06)] md:backdrop-blur-md"
+        className={`sticky top-0 z-40 border-b border-[#EBD6B8] bg-[#FFF9F0]/95 text-[#103C2F] backdrop-blur-md transition-shadow duration-200 ${
+          scrolled ? 'shadow-[0_6px_24px_-8px_rgba(9,42,32,0.16)]' : 'shadow-[0_2px_10px_rgba(9,42,32,0.05)]'
+        }`}
       >
-
-        <div className="mx-auto flex h-12 sm:h-14 md:h-16 max-w-[88rem] items-center gap-2 sm:gap-2.5 lg:gap-3 px-3.5 sm:px-5 lg:px-6 xl:px-8">
-          <div className="shrink-0 hidden md:block">
+        <div className="mx-auto flex h-14 sm:h-16 md:h-[68px] max-w-[88rem] items-center gap-2 sm:gap-4 px-3.5 sm:px-6 lg:px-8">
+          <div className="shrink-0">
             <Wordmark />
           </div>
-          <div className="shrink-0 md:hidden flex items-center gap-2">
-            <Wordmark compact light />
-            <span className="rounded-full bg-amber-400/20 border border-amber-300/35 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-amber-200">
-              Himalayas
-            </span>
-          </div>
 
-          <div className="mx-1.5 hidden flex-1 min-w-0 md:flex lg:mx-2 max-w-[340px]">
+          <div className="mx-2 hidden flex-1 min-w-0 md:flex max-w-2xl">
             <EcommerceSearchBar inputId="site-search-desktop" />
           </div>
 
-          <nav className="hidden shrink-0 items-center gap-2 xl:gap-3 2xl:gap-4 lg:flex" aria-label="Primary">
-            {NAV.map((item) => {
-              const active = item.to === '/shop' ? location.pathname.startsWith('/shop') : location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`shrink-0 whitespace-nowrap border-b-2 py-1.5 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-medium transition-colors ${
-                    active
-                      ? 'border-[#D98263] text-[#0D4A3A] font-semibold'
-                      : 'border-transparent text-[#172321]/85 hover:border-[#C6E3D5] hover:text-[#0D4A3A]'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-2">
-            <Link
-              to="/account/wishlist"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white md:text-[#172321] transition-colors hover:bg-white/10 md:hover:bg-[#E7F4EE] md:hover:text-[#0D4A3A]"
-              aria-label="Saved items"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-[19px] w-[19px] lg:h-[18px] lg:w-[18px]" aria-hidden>
-                <path
-                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                  strokeWidth="1.8"
-                />
-              </svg>
-            </Link>
-
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             {user?.roles.includes('admin') ? (
               <Link
                 to="/admin"
-                className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#BFE2D1] bg-[#E7F4EE] px-2.5 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#0D4A3A] transition-colors hover:bg-[#0D4A3A] hover:text-white xl:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#103C2F]/25 bg-[#E6F2EC] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#103C2F] transition-colors hover:bg-[#103C2F] hover:text-[#FFF9F0] xl:inline-flex"
               >
                 Admin
               </Link>
             ) : user?.roles.includes('seller') ? (
               <Link
                 to="/seller"
-                className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#EBC3B4] bg-[#FDF0EB] px-2.5 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#9B3D2D] transition-colors hover:bg-[#9B3D2D] hover:text-white xl:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C76B46]/40 bg-[#F8F0E5] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9E472A] transition-colors hover:bg-[#C76B46] hover:text-white xl:inline-flex"
               >
                 Seller Studio
               </Link>
-            ) : null}
-
-            <div className="hidden sm:block">
-              <AccountMenu />
-            </div>
+            ) : (
+              <Link
+                to="/makers"
+                className="hidden whitespace-nowrap px-2.5 py-1.5 text-[12.5px] font-medium text-[#103C2F]/85 transition-colors hover:text-[#C76B46] xl:inline-flex"
+              >
+                Makers
+              </Link>
+            )}
 
             <Link
-              to="/cart"
-              aria-label={`Bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
+              to="/account/wishlist"
+              className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+                wishlistCount > 0
+                  ? 'text-[#C76B46] hover:bg-[#F8F0E5]'
+                  : 'text-[#103C2F] hover:bg-[#F8F0E5] hover:text-[#C76B46]'
+              }`}
+              aria-label={`Saved wishlist (${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'})`}
             >
-              <Icon name="bag" className="h-[19px] w-[19px]" />
-              {cartCount > 0 ? (
-                <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF9F00] px-1 text-[10px] font-extrabold text-slate-950 shadow-xs tabular-nums">
-                  {cartCount}
+              <svg
+                viewBox="0 0 24 24"
+                fill={wishlistCount > 0 ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                className={`h-[20px] w-[20px] transition-transform ${wishlistCount > 0 ? 'animate-heart-pop' : ''}`}
+                aria-hidden
+              >
+                <path
+                  d="M12 20.8 4.4 13.6a4.8 4.8 0 0 1 6.8-6.8l.8.9.8-.9a4.8 4.8 0 0 1 6.8 6.8L12 20.8Z"
+                  strokeWidth="1.75"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {wishlistCount > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C76B46] px-1 text-[9.5px] font-bold leading-none text-white tabular-nums shadow-2xs"
+                >
+                  {wishlistCount}
                 </span>
               ) : null}
             </Link>
-            <div className="hidden md:block">
-              <CartLink count={cartCount} compact />
-            </div>
+
+            <AccountMenu />
+
+            <Link
+              to="/cart"
+              aria-label={`Shopping bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
+              className="relative inline-flex h-11 items-center gap-2 rounded-full md:rounded-lg md:border md:border-[#EBD6B8] md:bg-[#F8F0E5] px-2.5 md:px-3.5 text-[12.5px] font-semibold text-[#103C2F] transition-colors hover:border-[#C76B46]/60 hover:bg-white"
+            >
+              <Icon name="bag" className="h-[19px] w-[19px] shrink-0" />
+              <span className="hidden md:inline">Bag</span>
+              <span
+                aria-hidden="true"
+                className={`flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
+                  cartCount > 0 ? 'bg-[#C76B46] text-white' : 'bg-[#103C2F]/12 text-[#103C2F]'
+                }`}
+              >
+                {cartCount}
+              </span>
+            </Link>
 
             <button
               ref={menuButtonRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white md:text-ink transition-colors hover:bg-white/10 md:hover:bg-transparent md:hover:text-terra lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#103C2F] transition-colors hover:bg-[#F8F0E5] hover:text-[#C76B46] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
@@ -547,87 +628,91 @@ function Header() {
           </div>
         </div>
 
-        <div className="px-3 pb-2.5 md:hidden">
+        <div className="px-3.5 pb-2.5 md:hidden">
           <EcommerceSearchBar inputId="site-search-mobile" />
         </div>
 
-        <div className="hidden border-t border-line bg-[#EFE9DD]/90 text-ink md:block">
-          <div className="mx-auto flex max-w-[88rem] items-center px-4 sm:px-6 lg:px-8 xl:px-10 py-1.5 text-[11px] sm:text-[11.5px] lg:text-[12px] font-medium">
-            <div className="no-scrollbar flex w-full items-center gap-1 lg:gap-1.5 overflow-x-auto whitespace-nowrap">
-              <Link
-                to="/shop"
-                className="flex shrink-0 items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 font-semibold text-forest hover:bg-forest/10 transition-colors"
-              >
-                <Icon name="grid" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                All products
-              </Link>
-              <span className="text-forest/25 mx-1" aria-hidden>
-                |
-              </span>
-              {[
-                { label: 'Handmade crafts', slug: 'crafts-and-handicrafts' },
-                { label: 'Shawls & handlooms', slug: 'shawls-and-weaves' },
-                { label: 'Winter mufflers', slug: 'winter-accessories' },
-                { label: "Women's jackets", slug: 'womens-winter-clothing' },
-                { label: 'Himachali caps', slug: 'caps-and-headwear' },
-                { label: 'Fruits & produce', slug: 'fruits-and-fresh-produce' },
-                { label: 'Dry fruit & nuts', slug: 'dry-fruit-and-nuts' },
-              ].map((item) => (
-                <Link
-                  key={item.slug}
-                  to={`/categories/${item.slug}`}
-                  className="shrink-0 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 text-ink/80 hover:bg-forest/10 hover:text-forest transition-colors"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link
-                to="/categories/gifting"
-                className="shrink-0 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 font-semibold text-[#9E472A] hover:bg-forest/10 transition-colors"
-              >
-                Curated gifting
-              </Link>
+        <nav
+          aria-label="Category navigation"
+          className="border-t border-[#EBD6B8]/80 bg-[#F8F0E5]/95 text-[#112820]"
+        >
+          <div className="mx-auto flex max-w-[88rem] items-center gap-2 px-3 sm:px-6 lg:px-8">
+            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-1 lg:gap-2 overflow-x-auto whitespace-nowrap py-1 text-[12px] font-medium">
+              {CATEGORY_BAR_ITEMS.map((item) => {
+                const active =
+                  item.to === '/shop'
+                    ? location.pathname === '/shop'
+                    : location.pathname === item.to;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-1.5 transition-colors ${
+                      active
+                        ? 'border-[#C76B46] text-[#103C2F] font-semibold'
+                        : item.isGifts
+                          ? 'border-transparent text-[#A14D2E] font-semibold hover:border-[#C76B46]/60 hover:text-[#103C2F]'
+                          : 'border-transparent text-[#112820]/85 hover:border-[#EBD6B8] hover:text-[#103C2F]'
+                    }`}
+                  >
+                    {item.isAll ? <Icon name="grid" className="h-3.5 w-3.5 text-[#103C2F]" /> : null}
+                    {item.isGifts ? (
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" className="h-3.5 w-3.5 text-[#C76B46]" aria-hidden>
+                        <path
+                          d="M8 13.4 2.7 8.4a3.2 3.2 0 0 1 4.6-4.5L8 4.6l.7-.7a3.2 3.2 0 0 1 4.6 4.5L8 13.4Z"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : null}
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
 
-              <div className="relative inline-block shrink-0" ref={moreRef}>
-                <button
-                  type="button"
-                  onClick={() => setMoreOpen((value) => !value)}
-                  className="flex items-center gap-1 rounded-md px-2 sm:px-2.5 py-1 sm:py-1.5 font-medium text-ink/85 hover:bg-forest/10 hover:text-forest transition-colors"
-                  aria-expanded={moreOpen}
-                  aria-haspopup="menu"
-                  aria-label="More categories and stories"
-                >
-                  More
-                  <svg viewBox="0 0 20 20" fill="currentColor" className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden>
-                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                  </svg>
-                </button>
-                {moreOpen ? (
-                  <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-60 border border-line bg-surface py-1.5 text-ink shadow-xl">
-                    {[
-                      { label: 'Mountain Journal (Blog)', to: '/blog' },
-                      { label: 'Himalayan Craft Guides', to: '/guides' },
-                      { label: 'Meet the makers', to: '/makers' },
-                      { label: 'The sourcing standard', to: '/sourcing' },
-                      { label: 'Our story & heritage', to: '/about' },
-                      { label: 'Authenticity & proof', to: '/policies/authenticity' },
-                    ].map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        role="menuitem"
-                        onClick={() => setMoreOpen(false)}
-                        className="flex min-h-11 items-center px-4 py-2 text-[12px] text-ink transition-colors hover:bg-paper hover:text-forest"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
+            <div className="relative shrink-0 border-l border-[#EBD6B8] pl-2" ref={moreRef}>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((value) => !value)}
+                className="flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[#103C2F] hover:bg-[#FFF9F0] transition-colors"
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                aria-label="More categories and stories"
+              >
+                More
+                <svg viewBox="0 0 20 20" fill="currentColor" className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden>
+                  <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                </svg>
+              </button>
+              {moreOpen ? (
+                <div role="menu" className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-lg border border-[#EBD6B8] bg-[#FFF9F0] py-1.5 text-[#112820] shadow-xl">
+                  {[
+                    { label: 'Explore the Himalayas (Regions)', to: '/himalayan-handmade-products' },
+                    { label: 'Shop by Craft', to: '/crafts/kullu-kinnauri-shawls' },
+                    { label: 'Verified GI Hub', to: '/gi-tagged' },
+                    { label: 'Meet the Makers', to: '/makers' },
+                    { label: 'Mountain Journal (Blog)', to: '/blog' },
+                    { label: 'Himalayan Craft Guides', to: '/guides' },
+                    { label: 'The Sourcing Standard', to: '/sourcing' },
+                    { label: 'Our Story & Heritage', to: '/about' },
+                    { label: 'Authenticity & Proof', to: '/policies/authenticity' },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      role="menuitem"
+                      onClick={() => setMoreOpen(false)}
+                      className="flex min-h-10 items-center px-4 py-2 text-[12px] text-[#112820] transition-colors hover:bg-[#F8F0E5] hover:text-[#103C2F]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
-        </div>
+        </nav>
       </header>
 
       {mobileOpen ? (

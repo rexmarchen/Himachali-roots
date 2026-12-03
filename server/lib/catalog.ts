@@ -27,6 +27,7 @@ interface SummaryRow {
   stock: number;
   is_demo: number;
   region: string | null;
+  origin_verified?: number;
   region_slug?: string | null;
   district_village?: string | null;
   craft_type?: string | null;
@@ -71,6 +72,7 @@ function mapSummary(row: SummaryRow): ProductSummary {
     stock: row.stock,
     isDemo: row.is_demo === 1,
     region: row.region,
+    originVerified: row.origin_verified === 1,
     regionSlug: row.region_slug ?? null,
     districtVillage: row.district_village ?? null,
     craftType: row.craft_type ?? null,
@@ -91,7 +93,7 @@ function mapSummary(row: SummaryRow): ProductSummary {
 
 const SUMMARY_SELECT = `
   SELECT p.id, p.slug, p.name, p.short_description, p.price_paise, p.compare_at_price_paise,
-         COALESCE(NULLIF(p.region, ''), s.region) AS region, p.region_slug, p.district_village,
+         COALESCE(NULLIF(p.region, ''), s.region) AS region, p.origin_verified, p.region_slug, p.district_village,
          p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref, p.made_to_order,
          p.is_featured, p.is_demo, p.is_select_curated, p.availability_policy, p.variants_json, acp.promo_price_paise,
          i.quantity - i.reserved_quantity AS stock,

@@ -156,4 +156,17 @@ describe('public storefront', () => {
       ratingCount: 0,
     });
   });
+
+  it('exposes accurate originVerified flags on ProductSummary without mislabeling unverified items', async () => {
+    execute(db, 'UPDATE products SET origin_verified = 1 WHERE id = ?', IDS.product);
+    execute(db, 'UPDATE products SET origin_verified = 0 WHERE id = ?', IDS.product2);
+
+    const response = await request(app).get('/api/home');
+    expect(response.status).toBe(200);
+    const items = response.body.newArrivals as Array<{ id: string; originVerified?: boolean }>;
+    const verifiedItem = items.find((p) => p.id === IDS.product);
+    const unverifiedItem = items.find((p) => p.id === IDS.product2);
+    expect(verifiedItem?.originVerified).toBe(true);
+    expect(unverifiedItem?.originVerified).toBe(false);
+  });
 });

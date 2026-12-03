@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from './App';
 import { AuthProvider } from './lib/session';
 import { ToastProvider } from './lib/toast';
+import { WishlistProvider } from './lib/wishlist';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { tryReloadForUpdatedBuild } from './lib/lazyRoute';
 import './index.css';
@@ -35,9 +36,11 @@ createRoot(root).render(
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
-            <ErrorBoundary>
-              <App />
-            </ErrorBoundary>
+            <WishlistProvider>
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
+            </WishlistProvider>
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

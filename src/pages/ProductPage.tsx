@@ -17,6 +17,7 @@ import { ApiError, api, errorMessage } from '@/lib/api';
 import { trackAddToCart, trackViewItem } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { useToast } from '@/lib/toast';
+import { useWishlist } from '@/lib/wishlist';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { ProductGrid } from '@/components/ProductCard';
 import {
@@ -144,18 +145,12 @@ export function ProductPage() {
   const queryClient = useQueryClient();
   const { user, config } = useAuth();
   const toast = useToast();
+  const wishlist = useWishlist();
   const navigate = useNavigate();
 
   const productQuery = useQuery({
     queryKey: ['product', slug],
     queryFn: () => api<{ product: ProductDetail }>(`/products/${encodeURIComponent(slug)}`),
-    retry: false,
-  });
-
-  const wishlist = useQuery({
-    queryKey: ['wishlist'],
-    queryFn: () => api<{ items: { productId: string }[] }>('/account/wishlist'),
-    enabled: Boolean(user),
     retry: false,
   });
 
@@ -252,23 +247,27 @@ export function ProductPage() {
     onError: (error) => toast.push(errorMessage(error), 'error'),
   });
 
-  const toggleWishlist = useMutation({
-    mutationFn: async (saved: boolean) => {
-      if (!productQuery.data) return;
-      const variants = productQuery.data.product.variants ?? [];
-      const activeVar =
-        variants.find((v) => v.id === selectedVariantId) ?? variants.find((v) => v.available) ?? variants[0];
-      await api(`/account/wishlist/${productQuery.data.product.id}`, {
-        method: saved ? 'DELETE' : 'POST',
-        ...(!saved && activeVar ? { body: { variantId: activeVar.id, variantLabel: activeVar.label } } : {}),
-      });
-    },
-    onSuccess: async (_result, saved) => {
-      await queryClient.invalidateQueries({ queryKey: ['wishlist'] });
-      toast.push(saved ? 'Removed from saved items.' : 'Saved for later.');
-    },
-    onError: (error) => toast.push(errorMessage(error), 'error'),
-  });
+  const handleToggleWishlist = () => {
+    if (!productQuery.data) return;
+    const p = productQuery.data.product;
+    const activeVar =
+      (p.variants ?? []).find((v) => v.id === selectedVariantId) ??
+      (p.variants ?? []).find((v) => v.available) ??
+      (p.variants ?? [])[0];
+    wishlist.toggle({
+      productId: p.id,
+      slug: p.slug,
+      name: p.name,
+      pricePaise: Math.max(100, p.pricePaise + (activeVar?.priceDeltaPaise ?? 0)),
+      imageUrl: p.images[0]?.url ?? null,
+      imageAlt: p.images[0]?.alt ?? null,
+      sellerName: p.seller.name,
+      stock: p.stock,
+      available: p.stock > 0,
+      variantId: activeVar?.id ?? null,
+      variantLabel: activeVar?.label ?? null,
+    });
+  };
 
   const metaProduct = productQuery.data?.product;
   const isProductNotFound = productQuery.error instanceof ApiError && productQuery.error.status === 404;
@@ -554,7 +553,7 @@ export function ProductPage() {
   const activeVariant =
     variants.find((v) => v.id === selectedVariantId) ?? variants.find((v) => v.available) ?? variants[0] ?? null;
   const image = product.images[selectedImage] ?? product.images[0];
-  const isSaved = wishlist.data?.items.some((item) => item.productId === product.id) ?? false;
+  const isSaved = wishlist.isSaved(product.id);
   const soldOut = product.stock <= 0 || (variants.length > 0 && variants.every((v) => !v.available));
   const maxQuantity = Math.max(1, Math.min(product.maxOrderQuantity ?? 10, product.stock));
   const hasReviews = product.reviewSummary.count > 0 && product.reviewSummary.average !== null;
@@ -686,16 +685,10 @@ export function ProductPage() {
             <div className="sm:hidden absolute right-3 top-3 z-10 flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  if (!user) {
-                    navigate(`/login?next=${encodeURIComponent(`/shop/${product.slug}`)}`);
-                    return;
-                  }
-                  toggleWishlist.mutate(isSaved);
-                }}
+                onClick={handleToggleWishlist}
                 aria-label={isSaved ? 'Remove from saved items' : 'Save item to wishlist'}
                 className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-md backdrop-blur-sm transition-transform active:scale-90 ${
-                  isSaved ? 'border-rose-500 bg-rose-500 text-white' : 'border-slate-200 bg-white/95 text-slate-700'
+                  isSaved ? 'border-[#C76B46] bg-[#C76B46] text-white' : 'border-slate-200 bg-white/95 text-slate-700'
                 }`}
               >
                 <span className="text-base leading-none">{isSaved ? '♥' : '♡'}</span>
@@ -1147,16 +1140,10 @@ export function ProductPage() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3 text-xs text-muted">
               <button
                 type="button"
-                onClick={() => {
-                  if (!user) {
-                    navigate(`/login?next=${encodeURIComponent(`/shop/${product.slug}`)}`);
-                    return;
-                  }
-                  toggleWishlist.mutate(isSaved);
-                }}
-                className="flex min-h-11 sm:min-h-9 items-center gap-1.5 underline underline-offset-4 transition-colors hover:text-forest"
+                onClick={handleToggleWishlist}
+                className="flex min-h-11 sm:min-h-9 items-center gap-1.5 underline underline-offset-4 transition-colors hover:text-[#C76B46]"
               >
-                <span>{isSaved ? '♥' : '♡'}</span> {isSaved ? 'In saved items' : 'Save for later'}
+                <span>{isSaved ? '♥' : '♡'}</span> {isSaved ? 'In wishlist' : 'Save to wishlist'}
               </button>
 
               <div className="flex items-center gap-3">

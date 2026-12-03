@@ -19,6 +19,7 @@ import { formatDateTime, orderStatusLabel } from '@/lib/format';
 import { useAuth, useCartCount } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { useWishlist } from '@/lib/wishlist';
 
 export type AccountIconName =
   | 'overview'
@@ -556,8 +557,10 @@ export function AccountGuestGate() {
   const location = useLocation();
   const navigate = useNavigate();
   const { config, refresh } = useAuth();
+  const { guestItems, removeGuestItem } = useWishlist();
   const queryClient = useQueryClient();
   const toast = useToast();
+  const showGuestWishlist = location.pathname.startsWith('/account/wishlist') && guestItems.length > 0;
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -641,7 +644,44 @@ export function AccountGuestGate() {
   usePageMeta({ title: 'Sign in to your account · Dear Hills', noindex: true });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 space-y-8">
+      {showGuestWishlist ? (
+        <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBD6B8] pb-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C76B46]">Saved on this device</p>
+              <h2 className="mt-1 font-serif text-2xl text-[#103C2F]">
+                Your Wishlist ({guestItems.length} {guestItems.length === 1 ? 'item' : 'items'})
+              </h2>
+            </div>
+            <p className="text-xs text-[#52635C]">Sign in below to sync your wishlist across sessions and devices.</p>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {guestItems.map((item) => (
+              <div key={item.productId} className="flex items-center gap-3 rounded-lg border border-[#EBD6B8] bg-white p-3">
+                <Link to={`/shop/${item.slug}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-[#F8F0E5]">
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.imageAlt ?? item.name} className="h-full w-full object-cover" />
+                  ) : null}
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link to={`/shop/${item.slug}`} className="line-clamp-2 font-serif text-[15px] text-[#103C2F] hover:text-[#C76B46]">
+                    {item.name}
+                  </Link>
+                  <p className="mt-0.5 text-xs font-semibold text-[#103C2F]">{formatINR(item.pricePaise)}</p>
+                  <button
+                    type="button"
+                    onClick={() => removeGuestItem(item.productId)}
+                    className="mt-1 text-[11px] font-medium text-[#52635C] underline underline-offset-2 hover:text-[#C76B46]"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <div className="grid gap-8 rounded-lg border border-sand bg-surface p-6 shadow-xs sm:p-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-terra">Customer account</p>

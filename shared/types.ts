@@ -419,6 +419,7 @@ export interface ProductSummary {
   stock: number;
   isDemo: boolean;
   region: string | null;
+  originVerified?: boolean;
   regionSlug?: string | null;
   districtVillage?: string | null;
   craftType?: string | null;
