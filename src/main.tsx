@@ -6,7 +6,14 @@ import { App } from './App';
 import { AuthProvider } from './lib/session';
 import { ToastProvider } from './lib/toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { tryReloadForUpdatedBuild } from './lib/lazyRoute';
 import './index.css';
+
+window.addEventListener('vite:preloadError', (event) => {
+  if (tryReloadForUpdatedBuild()) {
+    event.preventDefault();
+  }
+});
 
 const queryClient = new QueryClient({
   defaultOptions: {

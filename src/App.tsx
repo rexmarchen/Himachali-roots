@@ -1,215 +1,96 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicLayout } from '@/components/PublicLayout';
 import { RequireAdmin, RequireAuth, RequireSellerAccount } from '@/components/guards';
 import { trackPageView } from '@/lib/analytics';
+import { lazyRoute } from '@/lib/lazyRoute';
 
-const HomePage = lazy(() => import('@/pages/HomePage').then((module) => ({ default: module.HomePage })));
-const ShopPage = lazy(() => import('@/pages/ShopPage').then((module) => ({ default: module.ShopPage })));
-const ProductPage = lazy(() => import('@/pages/ProductPage').then((module) => ({ default: module.ProductPage })));
-const OfferPage = lazy(() => import('@/pages/OfferPage').then((module) => ({ default: module.OfferPage })));
-const CartPage = lazy(() => import('@/pages/CartPage').then((module) => ({ default: module.CartPage })));
-const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
+const HomePage = lazyRoute(() => import('@/pages/HomePage'), (m) => m.HomePage);
+const ShopPage = lazyRoute(() => import('@/pages/ShopPage'), (m) => m.ShopPage);
+const ProductPage = lazyRoute(() => import('@/pages/ProductPage'), (m) => m.ProductPage);
+const OfferPage = lazyRoute(() => import('@/pages/OfferPage'), (m) => m.OfferPage);
+const CartPage = lazyRoute(() => import('@/pages/CartPage'), (m) => m.CartPage);
+const CheckoutPage = lazyRoute(() => import('@/pages/CheckoutPage'), (m) => m.CheckoutPage);
 
-const LoginPage = lazy(() => import('@/pages/AuthPages').then((module) => ({ default: module.LoginPage })));
-const RegisterPage = lazy(() => import('@/pages/AuthPages').then((module) => ({ default: module.RegisterPage })));
-const ForgotPasswordPage = lazy(() =>
-  import('@/pages/AuthPages').then((module) => ({ default: module.ForgotPasswordPage })),
-);
-const ResetPasswordPage = lazy(() =>
-  import('@/pages/AuthPages').then((module) => ({ default: module.ResetPasswordPage })),
-);
-const VerifyEmailPage = lazy(() =>
-  import('@/pages/AuthPages').then((module) => ({ default: module.VerifyEmailPage })),
-);
+const LoginPage = lazyRoute(() => import('@/pages/AuthPages'), (m) => m.LoginPage);
+const RegisterPage = lazyRoute(() => import('@/pages/AuthPages'), (m) => m.RegisterPage);
+const ForgotPasswordPage = lazyRoute(() => import('@/pages/AuthPages'), (m) => m.ForgotPasswordPage);
+const ResetPasswordPage = lazyRoute(() => import('@/pages/AuthPages'), (m) => m.ResetPasswordPage);
+const VerifyEmailPage = lazyRoute(() => import('@/pages/AuthPages'), (m) => m.VerifyEmailPage);
 
-const MakersPage = lazy(() => import('@/pages/MakersPage').then((module) => ({ default: module.MakersPage })));
-const MakerDetailPage = lazy(() =>
-  import('@/pages/PublicPages').then((module) => ({ default: module.MakerDetailPage })),
-);
-const BlogIndexPage = lazy(() => import('@/pages/BlogPage').then((module) => ({ default: module.BlogIndexPage })));
-const BlogPostDetailPage = lazy(() =>
-  import('@/pages/BlogPage').then((module) => ({ default: module.BlogPostDetailPage })),
-);
-const RegionHubPage = lazy(() =>
-  import('@/pages/HimalayanHubPages').then((module) => ({ default: module.RegionHubPage })),
-);
-const CraftHubPage = lazy(() =>
-  import('@/pages/HimalayanHubPages').then((module) => ({ default: module.CraftHubPage })),
-);
-const RegionCraftComboPage = lazy(() =>
-  import('@/pages/HimalayanHubPages').then((module) => ({ default: module.RegionCraftComboPage })),
-);
-const GiTaggedHubPage = lazy(() =>
-  import('@/pages/HimalayanHubPages').then((module) => ({ default: module.GiTaggedHubPage })),
-);
-const HimalayanPillarPage = lazy(() =>
-  import('@/pages/HimalayanHubPages').then((module) => ({ default: module.HimalayanPillarPage })),
-);
-const AboutPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.AboutPage })));
-const SourcingPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.SourcingPage })));
-const FaqPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.FaqPage })));
-const ContactPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.ContactPage })));
-const CreditsPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.CreditsPage })));
-const PolicyPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.PolicyPage })));
-const SellPage = lazy(() => import('@/pages/BecomeAMakerPage').then((module) => ({ default: module.BecomeAMakerPage })));
-const NotFoundPage = lazy(() => import('@/pages/PublicPages').then((module) => ({ default: module.NotFoundPage })));
+const MakersPage = lazyRoute(() => import('@/pages/MakersPage'), (m) => m.MakersPage);
+const MakerDetailPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.MakerDetailPage);
+const BlogIndexPage = lazyRoute(() => import('@/pages/BlogPage'), (m) => m.BlogIndexPage);
+const BlogPostDetailPage = lazyRoute(() => import('@/pages/BlogPage'), (m) => m.BlogPostDetailPage);
+const RegionHubPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.RegionHubPage);
+const CraftHubPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.CraftHubPage);
+const RegionCraftComboPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.RegionCraftComboPage);
+const GiTaggedHubPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.GiTaggedHubPage);
+const HimalayanPillarPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.HimalayanPillarPage);
+const AboutPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.AboutPage);
+const SourcingPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.SourcingPage);
+const FaqPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.FaqPage);
+const ContactPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.ContactPage);
+const CreditsPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.CreditsPage);
+const PolicyPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.PolicyPage);
+const SellPage = lazyRoute(() => import('@/pages/BecomeAMakerPage'), (m) => m.BecomeAMakerPage);
+const NotFoundPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.NotFoundPage);
 
-const AccountLayout = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.AccountLayout })),
-);
-const AccountOverviewPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.AccountOverviewPage })),
-);
-const OrdersPage = lazy(() => import('@/pages/AccountPages').then((module) => ({ default: module.OrdersPage })));
-const TrackOrdersPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.TrackOrdersPage })),
-);
-const OrderDetailPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.OrderDetailPage })),
-);
-const ReturnsRefundsPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.ReturnsRefundsPage })),
-);
-const AddressesPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.AddressesPage })),
-);
-const WishlistPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.WishlistPage })),
-);
-const RecentlyViewedPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.RecentlyViewedPage })),
-);
-const CouponsOffersPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.CouponsOffersPage })),
-);
-const PaymentsPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.PaymentsPage })),
-);
-const SecurityPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.SecurityPage })),
-);
-const NotificationsPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.NotificationsPage })),
-);
-const ProfilePage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.ProfilePage })),
-);
-const SupportPage = lazy(() =>
-  import('@/pages/AccountPages').then((module) => ({ default: module.SupportPage })),
-);
+const AccountLayout = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.AccountLayout);
+const AccountOverviewPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.AccountOverviewPage);
+const OrdersPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.OrdersPage);
+const TrackOrdersPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.TrackOrdersPage);
+const OrderDetailPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.OrderDetailPage);
+const ReturnsRefundsPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.ReturnsRefundsPage);
+const AddressesPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.AddressesPage);
+const WishlistPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.WishlistPage);
+const RecentlyViewedPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.RecentlyViewedPage);
+const CouponsOffersPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.CouponsOffersPage);
+const PaymentsPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.PaymentsPage);
+const SecurityPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.SecurityPage);
+const NotificationsPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.NotificationsPage);
+const ProfilePage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.ProfilePage);
+const SupportPage = lazyRoute(() => import('@/pages/AccountPages'), (m) => m.SupportPage);
 
-const SellerLayout = lazy(() => import('@/pages/SellerPages').then((module) => ({ default: module.SellerLayout })));
-const SellerDashboardPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerDashboardPage })),
-);
-const SellerProductsPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerProductsPage })),
-);
-const SellerProductEditorPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerProductEditorPage })),
-);
-const SellerOrdersPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerOrdersPage })),
-);
-const SellerOrderDetailPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerOrderDetailPage })),
-);
-const SellerEarningsPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerEarningsPage })),
-);
-const SellerRequestsPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerRequestsPage })),
-);
-const SellerProfilePage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerProfilePage })),
-);
-const SellerApplicationPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerApplicationPage })),
-);
-const SellerInventoryPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerInventoryPage })),
-);
-const SellerNotificationsPage = lazy(() =>
-  import('@/pages/SellerPages').then((module) => ({ default: module.SellerNotificationsPage })),
-);
-const SellerShippingPage = lazy(() =>
-  import('@/pages/SellerShippingPage').then((module) => ({ default: module.SellerShippingPage })),
-);
+const SellerLayout = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerLayout);
+const SellerDashboardPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerDashboardPage);
+const SellerProductsPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerProductsPage);
+const SellerProductEditorPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerProductEditorPage);
+const SellerOrdersPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerOrdersPage);
+const SellerOrderDetailPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerOrderDetailPage);
+const SellerEarningsPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerEarningsPage);
+const SellerRequestsPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerRequestsPage);
+const SellerProfilePage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerProfilePage);
+const SellerApplicationPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerApplicationPage);
+const SellerInventoryPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerInventoryPage);
+const SellerNotificationsPage = lazyRoute(() => import('@/pages/SellerPages'), (m) => m.SellerNotificationsPage);
+const SellerShippingPage = lazyRoute(() => import('@/pages/SellerShippingPage'), (m) => m.SellerShippingPage);
 
-const AdminLayout = lazy(() => import('@/pages/AdminPages').then((module) => ({ default: module.AdminLayout })));
-const AdminShippingPage = lazy(() =>
-  import('@/pages/AdminShippingPage').then((module) => ({ default: module.AdminShippingPage })),
-);
-const AdminOverviewPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminOverviewPage })),
-);
-const AdminSellersPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminSellersPage })),
-);
-const AdminSellerDetailPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminSellerDetailPage })),
-);
-const AdminProductsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminProductsPage })),
-);
-const AdminProductDetailPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminProductDetailPage })),
-);
-const AdminCategoriesPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCategoriesPage })),
-);
-const AdminOrdersPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminOrdersPage })),
-);
-const AdminOrderDetailPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminOrderDetailPage })),
-);
-const AdminPaymentsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminPaymentsPage })),
-);
-const AdminRefundsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminRefundsPage })),
-);
-const AdminReturnsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminReturnsPage })),
-);
-const AdminCancellationsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCancellationsPage })),
-);
-const AdminCommissionsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCommissionsPage })),
-);
-const AdminSettlementsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminSettlementsPage })),
-);
-const AdminCustomersPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCustomersPage })),
-);
-const AdminReviewsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminReviewsPage })),
-);
-const AdminContentPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminContentPage })),
-);
-const AdminBlogSeoPage = lazy(() =>
-  import('@/pages/AdminBlogSeoPage').then((module) => ({ default: module.AdminBlogSeoPage })),
-);
-const AdminCouponsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCouponsPage })),
-);
-const AdminCampaignsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminCampaignsPage })),
-);
-const AdminSupportPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminSupportPage })),
-);
-const AdminAuditPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminAuditPage })),
-);
-const AdminSettingsPage = lazy(() =>
-  import('@/pages/AdminPages').then((module) => ({ default: module.AdminSettingsPage })),
-);
+const AdminLayout = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminLayout);
+const AdminShippingPage = lazyRoute(() => import('@/pages/AdminShippingPage'), (m) => m.AdminShippingPage);
+const AdminOverviewPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminOverviewPage);
+const AdminSellersPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminSellersPage);
+const AdminSellerDetailPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminSellerDetailPage);
+const AdminProductsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminProductsPage);
+const AdminProductDetailPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminProductDetailPage);
+const AdminCategoriesPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCategoriesPage);
+const AdminOrdersPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminOrdersPage);
+const AdminOrderDetailPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminOrderDetailPage);
+const AdminPaymentsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminPaymentsPage);
+const AdminRefundsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminRefundsPage);
+const AdminReturnsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminReturnsPage);
+const AdminCancellationsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCancellationsPage);
+const AdminCommissionsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCommissionsPage);
+const AdminSettlementsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminSettlementsPage);
+const AdminCustomersPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCustomersPage);
+const AdminReviewsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminReviewsPage);
+const AdminContentPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminContentPage);
+const AdminBlogSeoPage = lazyRoute(() => import('@/pages/AdminBlogSeoPage'), (m) => m.AdminBlogSeoPage);
+const AdminCouponsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCouponsPage);
+const AdminCampaignsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminCampaignsPage);
+const AdminSupportPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminSupportPage);
+const AdminAuditPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminAuditPage);
+const AdminSettingsPage = lazyRoute(() => import('@/pages/AdminPages'), (m) => m.AdminSettingsPage);
 
 function RouteFallback() {
   return (

@@ -241,6 +241,11 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         },
       }),
     );
+    // Missing fingerprinted chunks (for example from a tab opened prior to a deploy)
+    // must return 404 plain text instead of falling through to the SPA HTML fallback.
+    app.use('/assets', (_req, res) => {
+      res.status(404).set('Cache-Control', 'no-store').type('text/plain').send('Asset not found.');
+    });
     // Public images: 7 days cache with SWR (product images include revision query params)
     app.use(
       '/images',
@@ -394,12 +399,12 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
           res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
           res.setHeader('Pragma', 'no-cache');
         } else {
-          // Public pages: no-cache ensures browsers always check ETag and immediately load new fingerprinted bundles on deployment
+          // Public pages: no-cache + max-age=0 ensures browsers always revalidate ETag and immediately load new fingerprinted bundles on deployment
           res.setHeader(
             'X-Robots-Tag',
             'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
           );
-          res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+          res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
           res.setHeader('Pragma', 'no-cache');
         }
 
