@@ -438,6 +438,7 @@ export interface ProductSummary {
   discountPercent?: number | null;
   campaignSlug?: string | null;
   campaignName?: string | null;
+  campaignStartsAt?: string | null;
   campaignEndsAt?: string | null;
   isSelectCurated?: boolean;
   availabilityPolicy?: AvailabilityPolicy;
@@ -487,6 +488,7 @@ export interface ProductDetail extends ProductSummary {
   returnShippingBearer?: ReturnShippingBearer | null;
   maxOrderQuantity?: number;
   variants?: ProductVariant[];
+  createdAt?: string;
   shippingEstimate: string;
   fulfilmentMethod?: FulfilmentMethod;
   handlingDays?: number;

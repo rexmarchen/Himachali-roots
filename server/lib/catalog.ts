@@ -383,6 +383,7 @@ export function getProduct(db: Db, slug: string): ProductDetail {
 
   return {
     ...summary,
+    createdAt: row.created_at,
     description: row.description,
     descriptionWordCount: countDescriptionWords(row.description),
     needsDescriptionRewrite: countDescriptionWords(row.description) < 100,

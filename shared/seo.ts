@@ -442,3 +442,84 @@ export function buildProductShortFallback(input: ProductSeoInput): string {
   }
   return cleanSeoText(text, 160);
 }
+
+export const VALID_HIMALAYAN_REGION_SLUGS = new Set([
+  'himachal-pradesh',
+  'uttarakhand',
+  'jammu-and-kashmir',
+  'ladakh',
+  'sikkim',
+  'arunachal-pradesh',
+  'darjeeling-kalimpong',
+]);
+
+export const VALID_HIMALAYAN_CRAFT_SLUGS = new Set([
+  'pashmina-shawls',
+  'kullu-kinnauri-shawls',
+  'himalayan-tea',
+  'himalayan-honey',
+  'aipan-art',
+  'chamba-rumal',
+  'thangka-painting',
+  'lepcha-weaving',
+  'wood-and-walnut-craft',
+]);
+
+const HP_VALLEY_ALIASES = new Set([
+  'kullu',
+  'kinnaur',
+  'kangra',
+  'chamba',
+  'shimla',
+  'lahaul',
+  'spiti',
+  'mandi',
+  'rampur',
+  'himachal',
+  'himachal-pradesh',
+]);
+
+const REGION_DISPLAY_NAMES: Record<string, string> = {
+  'himachal-pradesh': 'Himachal Pradesh',
+  uttarakhand: 'Uttarakhand',
+  'jammu-and-kashmir': 'Jammu & Kashmir',
+  ladakh: 'Ladakh',
+  sikkim: 'Sikkim',
+  'arunachal-pradesh': 'Arunachal Pradesh',
+  'darjeeling-kalimpong': 'Darjeeling & Kalimpong',
+};
+
+export function resolveCanonicalBreadcrumbRegion(
+  regionSlug: string | null | undefined,
+  regionName: string | null | undefined,
+): { name: string; path: string } | null {
+  const slugLower = (regionSlug ?? '').trim().toLowerCase();
+  if (slugLower) {
+    if (VALID_HIMALAYAN_REGION_SLUGS.has(slugLower)) {
+      return {
+        name: REGION_DISPLAY_NAMES[slugLower] ?? (regionName?.trim() || 'Himachal Pradesh'),
+        path: `/regions/${slugLower}`,
+      };
+    }
+    if (HP_VALLEY_ALIASES.has(slugLower)) {
+      return { name: 'Himachal Pradesh', path: '/regions/himachal-pradesh' };
+    }
+  }
+  const regionLower = (regionName ?? '').trim().toLowerCase();
+  if (
+    regionLower.includes('himachal') ||
+    regionLower.includes('kinnaur') ||
+    regionLower.includes('kangra') ||
+    regionLower.includes('kullu') ||
+    regionLower.includes('chamba') ||
+    regionLower.includes('shimla')
+  ) {
+    return { name: 'Himachal Pradesh', path: '/regions/himachal-pradesh' };
+  }
+  return null;
+}
+
+export function isValidBreadcrumbCraftSlug(craftSlug: string | null | undefined): boolean {
+  const slugLower = (craftSlug ?? '').trim().toLowerCase();
+  return Boolean(slugLower && VALID_HIMALAYAN_CRAFT_SLUGS.has(slugLower));
+}

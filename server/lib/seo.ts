@@ -21,6 +21,8 @@ import {
   fitSeoDescription,
   fitSeoTitle,
   isDemoProductInput,
+  isValidBreadcrumbCraftSlug,
+  resolveCanonicalBreadcrumbRegion,
   withProductImageRevision,
   isDemoSellerInput,
   MAKERS_SEO_DESCRIPTION,
@@ -291,47 +293,16 @@ function formatStructuredTextToHtml(raw: string, maxChars = 3500): string {
   return out.join('');
 }
 
-const HP_VALLEY_ALIASES = new Set([
-  'kullu',
-  'kinnaur',
-  'kangra',
-  'chamba',
-  'shimla',
-  'lahaul',
-  'spiti',
-  'mandi',
-  'rampur',
-  'himachal',
-  'himachal-pradesh',
-]);
-
 function resolveValidRegionCrumb(
   db: Db,
   regionSlug: string | null,
   regionName: string | null,
 ): Array<{ name: string; path: string }> {
-  const slugLower = (regionSlug ?? '').trim().toLowerCase();
-  if (slugLower) {
-    const direct = getRegionBySlug(db, slugLower);
-    if (direct) return [{ name: direct.name, path: `/regions/${direct.slug}` }];
-    if (HP_VALLEY_ALIASES.has(slugLower)) {
-      const hp = getRegionBySlug(db, 'himachal-pradesh');
-      if (hp) return [{ name: hp.name, path: `/regions/${hp.slug}` }];
-    }
-  }
-  const regionLower = (regionName ?? '').trim().toLowerCase();
-  if (
-    regionLower.includes('himachal') ||
-    regionLower.includes('kinnaur') ||
-    regionLower.includes('kangra') ||
-    regionLower.includes('kullu') ||
-    regionLower.includes('chamba') ||
-    regionLower.includes('shimla')
-  ) {
-    const hp = getRegionBySlug(db, 'himachal-pradesh');
-    if (hp) return [{ name: hp.name, path: `/regions/${hp.slug}` }];
-  }
-  return [];
+  const candidate = resolveCanonicalBreadcrumbRegion(regionSlug, regionName);
+  if (!candidate) return [];
+  const slug = candidate.path.slice('/regions/'.length);
+  const entity = getRegionBySlug(db, slug);
+  return entity ? [{ name: entity.name, path: `/regions/${entity.slug}` }] : [];
 }
 
 function resolveValidCraftOrCategoryCrumb(
@@ -340,8 +311,8 @@ function resolveValidCraftOrCategoryCrumb(
   categoryName: string,
   categorySlug: string,
 ): Array<{ name: string; path: string }> {
-  if (craftSlug) {
-    const craft = getCraftBySlug(db, craftSlug);
+  if (isValidBreadcrumbCraftSlug(craftSlug)) {
+    const craft = getCraftBySlug(db, craftSlug!);
     if (craft) return [{ name: craft.name, path: `/crafts/${craft.slug}` }];
   }
   return [{ name: categoryName, path: `/categories/${categorySlug}` }];

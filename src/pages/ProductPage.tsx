@@ -4,12 +4,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PincodeDeliveryCheckResult, ProductDetail } from '@shared/types';
 import { formatINR } from '@shared/types';
 import {
+  BRAND_ALTERNATE_NAMES,
   BRAND_NAME,
   buildProductFallbackDescription,
   buildProductImageAlt,
   buildProductSeoTitle,
   cleanSeoText,
   isDemoProductInput,
+  isValidBreadcrumbCraftSlug,
+  resolveCanonicalBreadcrumbRegion,
   withProductImageRevision,
 } from '@shared/seo';
 import { BLOG_POSTS } from '@shared/blog';
@@ -325,8 +328,18 @@ export function ProductPage() {
             image: metaImages,
             description: metaDescription,
             sku: metaProduct.sku || metaProduct.id,
+            mpn: metaProduct.sku || metaProduct.id,
             category: metaProduct.categoryName,
             ...(metaProduct.materials ? { material: metaProduct.materials } : {}),
+            ...(metaProduct.weightG && metaProduct.weightG >= 20
+              ? {
+                  weight: {
+                    '@type': 'QuantitativeValue',
+                    value: metaProduct.weightG,
+                    unitCode: 'GRM',
+                  },
+                }
+              : {}),
             additionalProperty: [
               ...(metaProduct.region ? [{ '@type': 'PropertyValue', name: 'Region', value: metaProduct.region }] : []),
               ...(metaProduct.districtVillage || metaProduct.originPlace
@@ -349,7 +362,7 @@ export function ProductPage() {
             brand: {
               '@type': 'Brand',
               name: BRAND_NAME,
-              alternateName: 'DearHills',
+              alternateName: [...BRAND_ALTERNATE_NAMES],
             },
             countryOfOrigin: {
               '@type': 'Country',
@@ -360,6 +373,7 @@ export function ProductPage() {
               url: `https://www.dearhills.in/shop/${metaProduct.slug}`,
               priceCurrency: 'INR',
               price: (metaProduct.pricePaise / 100).toFixed(2),
+              validFrom: (metaProduct.campaignStartsAt ?? metaProduct.createdAt ?? '2026-11-01').slice(0, 10),
               priceValidUntil: metaProduct.campaignEndsAt ? metaProduct.campaignEndsAt.slice(0, 10) : '2027-12-31',
               availability:
                 metaProduct.stock <= 0
@@ -449,27 +463,21 @@ export function ProductPage() {
               const items: Array<{ '@type': string; position: number; name: string; item: string }> = [
                 { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.dearhills.in' },
               ];
-              if (metaProduct.region && metaProduct.regionSlug) {
+              const regionCrumb = resolveCanonicalBreadcrumbRegion(metaProduct.regionSlug, metaProduct.region);
+              if (regionCrumb) {
                 items.push({
                   '@type': 'ListItem',
                   position: items.length + 1,
-                  name: metaProduct.region,
-                  item: `https://www.dearhills.in/regions/${encodeURIComponent(metaProduct.regionSlug)}`,
-                });
-              } else {
-                items.push({
-                  '@type': 'ListItem',
-                  position: items.length + 1,
-                  name: 'Shop',
-                  item: 'https://www.dearhills.in/shop',
+                  name: regionCrumb.name,
+                  item: `https://www.dearhills.in${regionCrumb.path}`,
                 });
               }
-              if (metaProduct.craftType && metaProduct.craftSlug) {
+              if (metaProduct.craftType && isValidBreadcrumbCraftSlug(metaProduct.craftSlug)) {
                 items.push({
                   '@type': 'ListItem',
                   position: items.length + 1,
                   name: metaProduct.craftType,
-                  item: `https://www.dearhills.in/crafts/${encodeURIComponent(metaProduct.craftSlug)}`,
+                  item: `https://www.dearhills.in/crafts/${encodeURIComponent(metaProduct.craftSlug!)}`,
                 });
               } else {
                 items.push({
