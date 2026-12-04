@@ -33,6 +33,29 @@ function setMeta(attr: 'name' | 'property', key: string, content: string | null)
   };
 }
 
+function setHreflang(hreflang: string, href: string | null): () => void {
+  const selector = `link[rel="alternate"][hreflang="${hreflang}"]`;
+  const existing = document.head.querySelector<HTMLLinkElement>(selector);
+  const previous = existing?.getAttribute('href') ?? null;
+  if (href === null) {
+    existing?.remove();
+  } else if (existing) {
+    existing.setAttribute('href', href);
+  } else {
+    const element = document.createElement('link');
+    element.rel = 'alternate';
+    element.hreflang = hreflang;
+    element.href = href;
+    document.head.appendChild(element);
+  }
+  return () => {
+    const current = document.head.querySelector<HTMLLinkElement>(selector);
+    if (!current) return;
+    if (previous === null) current.remove();
+    else current.setAttribute('href', previous);
+  };
+}
+
 function setCanonical(href: string | null): () => void {
   const existing = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   const previous = existing?.getAttribute('href') ?? null;
@@ -150,6 +173,8 @@ export function usePageMeta({
           : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       ),
       setCanonical(canonical),
+      setHreflang('en-in', noindex ? null : canonical),
+      setHreflang('x-default', noindex ? null : canonical),
       setJsonLd(jsonLd, noindex),
     ];
 

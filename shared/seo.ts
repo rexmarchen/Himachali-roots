@@ -49,11 +49,11 @@ export const BRAND_ALTERNATE_NAMES = ['DEAR HILLS', 'DearHills', 'dearhills', 'd
 export const BRAND_LOGO_URL = `${MARKETPLACE_DEFAULT_ORIGIN}/favicon-192x192.png`;
 export const MARKETPLACE_HOME_TITLE = 'Dear Hills — Winter Shawls, Caps & Produce | DearHills.in';
 export const MARKETPLACE_HOME_DESCRIPTION =
-  `Shop winter wool shawls, stoles, mufflers, Himachali caps, Kinnaur apples & Chamba walnuts online in India at DearHills (${BRAND_DOMAIN}). Verified sellers & COD.`;
-export const SHOP_SEO_TITLE = `Shop Winter Shawls, Caps & Mountain Produce | ${BRAND_NAME}`;
-export const SHOP_SEO_COLLECTION_NAME = 'Dear Hills Catalogue — Winter Shawls, Caps & Himalayan Produce';
+  `Shop winter wool shawls (₹216+), Himachali caps, handmade crochet gifts (₹198+), Kinnaur apples & Chamba walnuts online in India on DearHills.in. COD eligible.`;
+export const SHOP_SEO_TITLE = `Shop Shawls, Himachali Caps & Gifts (₹198+) | ${BRAND_NAME}`;
+export const SHOP_SEO_COLLECTION_NAME = 'Dear Hills Catalogue — Winter Shawls, Caps, Crochet Gifts & Produce';
 export const SHOP_SEO_DESCRIPTION =
-  'Browse winter wool shawls, stoles, mufflers, Himachali caps, Kinnaur apples, Kangra oranges & Chamba walnuts on Dear Hills with nationwide delivery.';
+  'Browse 29+ winter wool shawls (₹216+), Himachali topis, handmade crochet gifts (₹198+), Kinnaur apples & Chamba walnuts on Dear Hills India with COD.';
 export const MAKERS_SEO_TITLE = `Himalayan Makers & Workshops | ${BRAND_NAME}`;
 export const MAKERS_SEO_DESCRIPTION =
   'Explore reviewed sellers, orchardists, wool weavers, and growers partnered with Dear Hills across Himachal Pradesh and the Indian Himalayas.';

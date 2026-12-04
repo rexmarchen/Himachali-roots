@@ -32,9 +32,9 @@ export const BLOG_POSTS: BlogPost[] = [
     id: 'post_1',
     slug: 'how-to-choose-winter-shawl-or-stole-india-guide',
     title: 'How to Choose a Winter Shawl or Stole in India: Wool, Jacquard, Borders & Everyday Styling',
-    metaTitle: 'Winter Shawl & Stole Buying Guide India | Dear Hills',
+    metaTitle: 'Kullu & Winter Wool Shawl Guide (₹216+) | Dear Hills',
     metaDescription:
-      'Compare winter wool shawls, stoles, acrylic weaves, geometric and paisley borders, dimensions, and care tips to pick the right layer on Dear Hills.',
+      'Compare Kullu-style & wool winter shawls (₹216–₹625), jacquard black stoles, acrylic drapes, dimensions & wash care tips on Dear Hills India.',
     category: 'Winter Styling & Guides',
     author: {
       name: 'Meera Thakur',
@@ -382,9 +382,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
     id: 'post_5',
     slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
     title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
-    metaTitle: 'Winter Gift Ideas Under ₹700 in India | Dear Hills',
+    metaTitle: 'Famous Himachali & Winter Gifts Under ₹700 | Dear Hills',
     metaDescription:
-      'Discover practical winter gift ideas in India under ₹700—geometric & paisley wool shawls, emerald velvet Himachali topis, and Chamba Kagzi walnuts.',
+      'Shop famous Himachali gift items under ₹700—woven wool shawls (₹216+), Bushahri & Kullu caps (₹274+), Chamba walnuts & crochet keepsakes on Dear Hills.',
     category: 'Curated Gifting',
     author: {
       name: 'Karan Thakur',
@@ -490,6 +490,9 @@ Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
       'crochet-evil-eye-flower-pot-blue-white-handmade',
       'crochet-tulip-plant-pot-handmade-yarn',
       'macrame-crossbody-bag-women-handmade',
+      'crochet-drawstring-potli-bag-blue-pink-handmade',
+      'crochet-daisy-flower-pot-handmade-decor',
+      'handmade-crochet-evil-eye-keychain-gift',
     ],
     relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
     tags: [
@@ -563,9 +566,9 @@ Ready to explore more? Browse the complete selection in [Dear Hills Handmade Cra
     id: 'post_7',
     slug: 'handmade-birthday-gift-ideas-crochet-flowers-bags-india',
     title: 'Unique Handmade Birthday Gift Ideas in India: Crochet Flowers, Bags & Keepsakes Under ₹350',
-    metaTitle: 'Handmade Birthday Gift Ideas Online India | Dear Hills',
+    metaTitle: 'Handmade Birthday Gifts Under ₹350 India | Dear Hills',
     metaDescription:
-      'Find unique handmade birthday gifts under ₹350 in India—boxed crochet flower bouquets, sunflower desk pots, macrame sling bags & shawls at Dear Hills.',
+      'Find unique handmade birthday gifts under ₹350 in India—boxed crochet flower bouquets (₹202), potli bags, daisy pots & evil eye keychains on Dear Hills.',
     category: 'Birthday & Occasion Gifts',
     author: {
       name: 'Riya Chauhan',
@@ -584,6 +587,9 @@ Ready to explore more? Browse the complete selection in [Dear Hills Handmade Cra
       'crochet-tulip-plant-pot-handmade-yarn',
       'crochet-evil-eye-flower-pot-blue-white-handmade',
       'macrame-crossbody-bag-women-handmade',
+      'pink-crochet-drawstring-potli-bag-brown-flower-handmade',
+      'crochet-daisy-flower-pot-handmade-decor',
+      'handmade-crochet-evil-eye-keychain-gift',
     ],
     relatedCategorySlugs: ['gifting', 'crafts-and-handicrafts', 'shawls-and-weaves'],
     tags: [

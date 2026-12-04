@@ -212,6 +212,141 @@ function merchantReturnPolicyJsonLd() {
   };
 }
 
+function resolveShippingSummaryText(
+  pricePaise: number,
+  fulfilmentMethod?: string | null,
+  shippingConfigJson?: string | null,
+): string {
+  if (fulfilmentMethod === 'OWN_DELIVERY' && shippingConfigJson) {
+    try {
+      const cfg = JSON.parse(shippingConfigJson) as { deliveryChargePaise?: unknown };
+      if (typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise >= 0) {
+        return `₹${Math.round(cfg.deliveryChargePaise / 100)} Pan-India Own Delivery`;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  const shippingPaise = shippingFor(pricePaise);
+  return shippingPaise === 0 ? 'Free Standard Shipping' : `₹${Math.round(shippingPaise / 100)} Standard Shipping (Free ₹699+)`;
+}
+
+function formatStructuredTextToHtml(raw: string, maxChars = 3500): string {
+  const truncated = raw.length > maxChars ? `${raw.slice(0, maxChars).trimEnd()}…` : raw;
+  const lines = truncated.replace(/\r\n/g, '\n').split('\n');
+  const out: string[] = [];
+  let inList = false;
+  const closeList = () => {
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+  };
+  const inlinePlain = (line: string) =>
+    escapeHtml(line.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1'));
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line === '---') {
+      closeList();
+      continue;
+    }
+    if (line.startsWith('### ')) {
+      closeList();
+      out.push(`<h3>${inlinePlain(line.slice(4))}</h3>`);
+    } else if (line.startsWith('## ')) {
+      closeList();
+      out.push(`<h2>${inlinePlain(line.slice(3))}</h2>`);
+    } else if (line.startsWith('- ') || line.startsWith('* ') || /^\d+\.\s+/.test(line)) {
+      if (!inList) {
+        out.push('<ul>');
+        inList = true;
+      }
+      const itemText = line.replace(/^(?:[-*]|\d+\.)\s+/, '');
+      out.push(`<li>${inlinePlain(itemText)}</li>`);
+    } else {
+      closeList();
+      const isSectionHeading =
+        /^[A-Z][A-Za-z0-9 &,'/()-]{3,60}$/.test(line) &&
+        !line.endsWith('.') &&
+        (line.includes('Overview') ||
+          line.includes('Specifications') ||
+          line.includes('Suggestions') ||
+          line.includes('Care') ||
+          line.includes('Why ') ||
+          line.includes('Packaging') ||
+          line.includes('Storage') ||
+          line.includes('Quality') ||
+          line.includes('Occasion') ||
+          line.includes('Notes') ||
+          line.includes('Sizing'));
+      if (isSectionHeading) {
+        out.push(`<h2>${escapeHtml(line)}</h2>`);
+      } else {
+        out.push(`<p>${inlinePlain(line)}</p>`);
+      }
+    }
+  }
+  closeList();
+  return out.join('');
+}
+
+const HP_VALLEY_ALIASES = new Set([
+  'kullu',
+  'kinnaur',
+  'kangra',
+  'chamba',
+  'shimla',
+  'lahaul',
+  'spiti',
+  'mandi',
+  'rampur',
+  'himachal',
+  'himachal-pradesh',
+]);
+
+function resolveValidRegionCrumb(
+  db: Db,
+  regionSlug: string | null,
+  regionName: string | null,
+): Array<{ name: string; path: string }> {
+  const slugLower = (regionSlug ?? '').trim().toLowerCase();
+  if (slugLower) {
+    const direct = getRegionBySlug(db, slugLower);
+    if (direct) return [{ name: direct.name, path: `/regions/${direct.slug}` }];
+    if (HP_VALLEY_ALIASES.has(slugLower)) {
+      const hp = getRegionBySlug(db, 'himachal-pradesh');
+      if (hp) return [{ name: hp.name, path: `/regions/${hp.slug}` }];
+    }
+  }
+  const regionLower = (regionName ?? '').trim().toLowerCase();
+  if (
+    regionLower.includes('himachal') ||
+    regionLower.includes('kinnaur') ||
+    regionLower.includes('kangra') ||
+    regionLower.includes('kullu') ||
+    regionLower.includes('chamba') ||
+    regionLower.includes('shimla')
+  ) {
+    const hp = getRegionBySlug(db, 'himachal-pradesh');
+    if (hp) return [{ name: hp.name, path: `/regions/${hp.slug}` }];
+  }
+  return [];
+}
+
+function resolveValidCraftOrCategoryCrumb(
+  db: Db,
+  craftSlug: string | null,
+  categoryName: string,
+  categorySlug: string,
+): Array<{ name: string; path: string }> {
+  if (craftSlug) {
+    const craft = getCraftBySlug(db, craftSlug);
+    if (craft) return [{ name: craft.name, path: `/crafts/${craft.slug}` }];
+  }
+  return [{ name: categoryName, path: `/categories/${categorySlug}` }];
+}
+
 function breadcrumbList(origin: string, items: Array<{ name: string; path?: string }>) {
   return {
     '@type': 'BreadcrumbList',
@@ -264,6 +399,7 @@ export function getSeoMetadata(
     const slug = safeDecodeURIComponent(productMatch[1]);
     const product = queryOne<{
       id: string;
+      category_id: string;
       name: string;
       slug: string;
       short_description: string | null;
@@ -273,7 +409,12 @@ export function getSeoMetadata(
       sku: string | null;
       weight_g: number | null;
       origin_place: string | null;
+      origin_verified: number;
       materials: string | null;
+      care_instructions: string | null;
+      variety_grade: string | null;
+      harvest_info: string | null;
+      dispatch_conditions: string | null;
       is_demo: number;
       stock: number;
       business_name: string;
@@ -297,15 +438,19 @@ export function getSeoMetadata(
       seo_noindex: number;
       category_name: string;
       category_slug: string;
+      created_at: string;
+      updated_at: string;
       rating_average: number | null;
       rating_count: number;
     }>(
       db,
-      `SELECT p.id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku, p.weight_g,
-              p.origin_place, p.materials, p.is_demo, p.region_slug, p.district_village,
+      `SELECT p.id, p.category_id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku, p.weight_g,
+              p.origin_place, p.origin_verified, p.materials, p.care_instructions, p.variety_grade, p.harvest_info,
+              p.dispatch_conditions, p.is_demo, p.region_slug, p.district_village,
               p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref,
               p.fulfilment_method, p.shipping_config_json,
               p.seo_title, p.seo_meta_description, p.primary_keyword, p.seo_canonical_url, COALESCE(p.seo_noindex, 0) AS seo_noindex,
+              p.created_at, p.updated_at,
               i.quantity - i.reserved_quantity AS stock,
               acp.promo_price_paise,
               s.business_name, s.slug AS seller_slug, COALESCE(NULLIF(p.region, ''), s.region) AS region, u.email AS seller_email,
@@ -348,10 +493,11 @@ export function getSeoMetadata(
         : product.price_paise;
 
     let priceValidUntil = '2027-12-31';
+    let offerValidFrom = (product.created_at || product.updated_at || '2026-11-01').slice(0, 10);
     if (product.promo_price_paise !== null && product.promo_price_paise < product.price_paise) {
-      const campaignEnd = queryOne<{ ends_at: string | null }>(
+      const campaignEnd = queryOne<{ starts_at: string | null; ends_at: string | null }>(
         db,
-        `SELECT c.ends_at
+        `SELECT c.starts_at, c.ends_at
          FROM campaign_products cp
          JOIN campaigns c ON c.id = cp.campaign_id
          WHERE cp.product_id = ?
@@ -364,6 +510,9 @@ export function getSeoMetadata(
         product.id,
         product.promo_price_paise,
       );
+      if (campaignEnd?.starts_at) {
+        offerValidFrom = campaignEnd.starts_at.slice(0, 10);
+      }
       if (campaignEnd?.ends_at) {
         priceValidUntil = campaignEnd.ends_at.slice(0, 10);
       }
@@ -470,6 +619,7 @@ export function getSeoMetadata(
       image: imageUrls,
       description,
       sku: product.sku || product.id,
+      mpn: product.sku || product.id,
       category: product.category_name,
       ...(product.materials ? { material: product.materials } : {}),
       ...(product.weight_g && product.weight_g >= 20
@@ -496,6 +646,7 @@ export function getSeoMetadata(
         url: canonicalUrl,
         priceCurrency: 'INR',
         price: (effectivePricePaise / 100).toFixed(2),
+        validFrom: offerValidFrom,
         priceValidUntil,
         availability,
         itemCondition: 'https://schema.org/NewCondition',
@@ -541,22 +692,78 @@ export function getSeoMetadata(
       }
     }
 
-    const regionCrumb = product.region_slug && product.region
-      ? [{ name: product.region, path: `/regions/${product.region_slug}` }]
-      : [];
-    const craftCrumb = product.craft_slug && product.craft_type
-      ? [{ name: product.craft_type, path: `/crafts/${product.craft_slug}` }]
-      : [{ name: product.category_name, path: `/categories/${product.category_slug}` }];
+    const regionCrumb = resolveValidRegionCrumb(db, product.region_slug, product.region);
+    const craftCrumb = resolveValidCraftOrCategoryCrumb(
+      db,
+      product.craft_slug,
+      product.category_name,
+      product.category_slug,
+    );
+
+    const relatedSiblings = queryAll<{
+      name: string;
+      slug: string;
+      price_paise: number;
+      promo_price_paise: number | null;
+    }>(
+      db,
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
+         FROM products p
+         JOIN seller_profiles s ON s.id = p.seller_id
+         LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
+        WHERE p.id != ?
+          AND p.category_id = ?
+          AND p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
+          AND s.status = 'approved'
+          AND s.store_status = 'active'
+          AND NOT ${DEMO_PRODUCT_SQL}
+        ORDER BY p.is_featured DESC, p.updated_at DESC
+        LIMIT 4`,
+      product.id,
+      product.category_id,
+    );
+
+    const shippingText = resolveShippingSummaryText(
+      effectivePricePaise,
+      product.fulfilment_method,
+      product.shipping_config_json,
+    );
+    const codText =
+      effectivePricePaise >= 40000
+        ? 'Eligible for Cash on Delivery (> ₹400) & Razorpay online payments.'
+        : 'Add ₹400+ to unlock Cash on Delivery or pay instantly via UPI & cards.';
 
     const productSsrHtml = `<article>
       <p><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></p>
       <h1>${escapeHtml(product.name)}</h1>
-      <p><strong>Price: ₹${(effectivePricePaise / 100).toFixed(2)}</strong> · ${product.stock > 0 ? 'In Stock' : 'Out of Stock'} · Sold by <a href="/makers/${escapeHtml(product.seller_slug)}">${escapeHtml(product.business_name)}</a></p>
+      <p><strong>Price: ₹${(effectivePricePaise / 100).toFixed(2)}</strong> · ${product.stock > 0 ? 'In Stock' : 'Out of Stock'} · ${escapeHtml(shippingText)} · 7-day returns · Sold by <a href="/makers/${escapeHtml(product.seller_slug)}">${escapeHtml(product.business_name)}</a></p>
       <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(product.name)}" width="800" height="800" />
       <p>${escapeHtml(cleanSeoText(product.short_description, 260) || description)}</p>
-      ${product.materials ? `<p>Material: ${escapeHtml(product.materials)}</p>` : ''}
-      ${product.origin_place ? `<p>Origin: ${escapeHtml(product.origin_place)}</p>` : ''}
-      ${product.description ? `<div>${escapeHtml(cleanSeoText(product.description, 1500))}</div>` : ''}
+      <p>${escapeHtml(codText)}</p>
+      <h2>Product Details &amp; Specifications</h2>
+      <ul>
+        <li>Category: <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></li>
+        ${product.materials ? `<li>Materials: ${escapeHtml(product.materials)}</li>` : ''}
+        ${product.weight_g && product.weight_g >= 20 ? `<li>Net Weight: ${product.weight_g} g</li>` : ''}
+        ${product.origin_place || product.region ? `<li>Origin / Dispatch: ${escapeHtml(product.origin_place || product.region || 'India')}${product.origin_verified === 1 ? ' (Origin Verified)' : ''}</li>` : ''}
+        ${product.variety_grade ? `<li>Grade / Style: ${escapeHtml(product.variety_grade)}</li>` : ''}
+        ${product.harvest_info ? `<li>Batch / Craft Note: ${escapeHtml(product.harvest_info)}</li>` : ''}
+        ${product.dispatch_conditions ? `<li>Dispatch: ${escapeHtml(product.dispatch_conditions)}</li>` : ''}
+        ${product.care_instructions ? `<li>Care: ${escapeHtml(product.care_instructions)}</li>` : ''}
+      </ul>
+      ${product.description ? `<div>${formatStructuredTextToHtml(product.description, 2800)}</div>` : ''}
+      ${
+        relatedSiblings.length > 0
+          ? `<section><h2>More in ${escapeHtml(product.category_name)}</h2><ul>${relatedSiblings
+              .map((s) => {
+                const eff = s.promo_price_paise !== null && s.promo_price_paise < s.price_paise ? s.promo_price_paise : s.price_paise;
+                return `<li><a href="/shop/${escapeHtml(s.slug)}">${escapeHtml(s.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul></section>`
+          : ''
+      }
     </article>`;
 
     return {
@@ -593,12 +800,22 @@ export function getSeoMetadata(
       `Shop authentic handmade crafts, handloom wool, Pashmina, regional teas & honey from 7 Indian Himalayan regions direct from verified makers.`,
       158,
     );
+    const pillarSsrHtml = `<section>
+      <h1>Authentic Indian Himalayan Handmade Products &amp; Mountain Harvests</h1>
+      <p>${escapeHtml(description)}</p>
+      <h2>Explore Regional Heritage Hubs</h2>
+      <ul>${activeRegions.map((r) => `<li><a href="/regions/${escapeHtml(r.slug)}">${escapeHtml(r.name)}</a>${r.productCount ? ` (${r.productCount} products)` : ''}</li>`).join('')}</ul>
+      <h2>Craft Traditions &amp; GI Guides</h2>
+      <ul>${activeCrafts.map((c) => `<li><a href="/crafts/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>
+      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a></p>
+    </section>`;
     return {
       title,
       description,
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: pillarSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -813,18 +1030,19 @@ export function getSeoMetadata(
       `Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${BRAND_NAME}.`,
       155,
     );
-    const regionProducts = queryAll<{ name: string; slug: string }>(
+    const regionProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
-      `SELECT p.name, p.slug
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE p.status = 'approved'
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
           AND (LOWER(COALESCE(p.region_slug, '')) = LOWER(?) OR LOWER(COALESCE(p.region, '')) = LOWER(?))
-        LIMIT 16`,
+        LIMIT 24`,
       region.slug,
       region.name,
     );
@@ -860,6 +1078,23 @@ export function getSeoMetadata(
         })),
       });
     }
+    const regionSsrHtml = `<section>
+      <p><a href="/">Home</a> / <a href="/himalayan-handmade-products">Himalayan Regions</a> / ${escapeHtml(region.name)}</p>
+      <h1>Handmade Crafts &amp; Products from ${escapeHtml(region.name)}</h1>
+      <p>${escapeHtml(description)}</p>
+      ${region.introText ? `<div>${formatStructuredTextToHtml(region.introText, 1800)}</div>` : ''}
+      ${
+        regionProducts.length > 0
+          ? `<h2>Available Products from ${escapeHtml(region.name)}</h2><ul>${regionProducts
+              .map((item) => {
+                const eff = item.promo_price_paise !== null && item.promo_price_paise < item.price_paise ? item.promo_price_paise : item.price_paise;
+                return `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul>`
+          : `<p><a href="/shop">Explore available shawls, caps, crochet gifts &amp; orchard boxes on Dear Hills →</a></p>`
+      }
+      ${region.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${region.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+    </section>`;
     return {
       title,
       description,
@@ -867,6 +1102,7 @@ export function getSeoMetadata(
       imageUrl: toAbsoluteUrl(origin, region.heroImage, fallbackImage),
       ogType: 'website',
       noindex: hasFilter,
+      ssrHtml: regionSsrHtml,
       jsonLd: { '@context': 'https://schema.org', '@graph': graph },
     };
   }
@@ -898,18 +1134,19 @@ export function getSeoMetadata(
       `Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${BRAND_NAME}.`,
       155,
     );
-    const craftProducts = queryAll<{ name: string; slug: string }>(
+    const craftProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
-      `SELECT p.name, p.slug
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE p.status = 'approved'
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
           AND (LOWER(COALESCE(p.craft_slug, '')) = LOWER(?) OR LOWER(COALESCE(p.craft_type, '')) = LOWER(?))
-        LIMIT 16`,
+        LIMIT 24`,
       craft.slug,
       craft.name,
     );
@@ -945,6 +1182,25 @@ export function getSeoMetadata(
         })),
       });
     }
+    const craftSsrHtml = `<section>
+      <p><a href="/">Home</a> / <a href="/himalayan-handmade-products">Himalayan Crafts</a> / ${escapeHtml(craft.name)}</p>
+      <h1>${escapeHtml(craft.name)} from the Himalayas</h1>
+      <p>${escapeHtml(description)}</p>
+      ${craft.introText ? `<div>${formatStructuredTextToHtml(craft.introText, 1200)}</div>` : ''}
+      ${craft.history ? `<h2>Craft History</h2><div>${formatStructuredTextToHtml(craft.history, 1200)}</div>` : ''}
+      ${craft.howToIdentify ? `<h2>How to Identify Authenticity</h2><div>${formatStructuredTextToHtml(craft.howToIdentify, 1200)}</div>` : ''}
+      ${
+        craftProducts.length > 0
+          ? `<h2>Shop ${escapeHtml(craft.name)}</h2><ul>${craftProducts
+              .map((item) => {
+                const eff = item.promo_price_paise !== null && item.promo_price_paise < item.price_paise ? item.promo_price_paise : item.price_paise;
+                return `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul>`
+          : `<p><a href="/shop">Browse All Live Winter Woollens, Caps &amp; Crafts →</a></p>`
+      }
+      ${craft.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${craft.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+    </section>`;
     return {
       title,
       description,
@@ -952,6 +1208,7 @@ export function getSeoMetadata(
       imageUrl: toAbsoluteUrl(origin, craft.heroImage, fallbackImage),
       ogType: 'website',
       noindex: hasFilter,
+      ssrHtml: craftSsrHtml,
       jsonLd: { '@context': 'https://schema.org', '@graph': graph },
     };
   }
@@ -1046,12 +1303,19 @@ export function getSeoMetadata(
       buildCategoryFallbackDescription({ name: category.name, slug: category.slug });
     const canonicalUrl = `${origin}/categories/${category.slug}`;
     const imageUrl = toAbsoluteUrl(origin, category.image_url, `${origin}/images/product-shawl.jpg`);
-    const categoryItems = queryAll<{ name: string; slug: string }>(
+    const categoryItems = queryAll<{
+      name: string;
+      slug: string;
+      price_paise: number;
+      promo_price_paise: number | null;
+      short_description: string | null;
+    }>(
       db,
-      `SELECT p.name, p.slug
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise, p.short_description
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE ${categoryFilterSql}
           AND p.status = 'approved'
           AND COALESCE(p.seo_noindex, 0) = 0
@@ -1105,9 +1369,29 @@ export function getSeoMetadata(
     const categorySsrHtml = `<section>
       <p><a href="/">Home</a> / <a href="/shop">Shop</a> / ${escapeHtml(category.name)}</p>
       <h1>${escapeHtml(category.name)}</h1>
-      <p>${escapeHtml(cleanSeoText(category.seo_intro_copy || category.description, 400) || description)}</p>
-      ${categoryItems.length > 0 ? `<ul>${categoryItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>` : ''}
-      ${categoryGuide ? `<h2>${escapeHtml(categoryGuide.sectionHeading)}</h2><ul>${categoryGuide.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul><h3>Frequently Asked Questions</h3><dl>${categoryGuide.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+      <p>${escapeHtml(cleanSeoText(category.seo_intro_copy || category.description, 450) || description)}</p>
+      ${
+        categoryItems.length > 0
+          ? `<ul>${categoryItems
+              .map((item) => {
+                const eff = item.promo_price_paise !== null && item.promo_price_paise < item.price_paise ? item.promo_price_paise : item.price_paise;
+                const snippet = cleanSeoText(item.short_description, 120);
+                return `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a> — ₹${Math.round(eff / 100)}${snippet ? `: ${escapeHtml(snippet)}` : ''}</li>`;
+              })
+              .join('')}</ul>`
+          : ''
+      }
+      ${
+        categoryGuide
+          ? `<h2>${escapeHtml(categoryGuide.sectionHeading)}</h2><ul>${categoryGuide.highlights
+              .map((h) => `<li>${escapeHtml(h)}</li>`)
+              .join('')}</ul><h3>Frequently Asked Questions</h3><dl>${categoryGuide.faqs
+              .map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`)
+              .join('')}</dl><p>Related Collections: ${categoryGuide.relatedCategories
+              .map((rc) => `<a href="/categories/${escapeHtml(rc.slug)}">${escapeHtml(rc.label)}</a>`)
+              .join(' · ')}</p>`
+          : ''
+      }
     </section>`;
 
     const leadCategoryProduct = !hasFilteredQuery
@@ -1150,24 +1434,35 @@ export function getSeoMetadata(
         pageNum > 1,
     );
 
-    const shopItems = queryAll<{ name: string; slug: string }>(
+    const shopItems = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
-      `SELECT p.name, p.slug
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC
-        LIMIT 16`,
+        LIMIT 40`,
     );
 
     const shopSsrHtml = `<section>
       <h1>${escapeHtml(SHOP_SEO_COLLECTION_NAME)}</h1>
       <p>${escapeHtml(SHOP_SEO_DESCRIPTION)}</p>
-      ${shopItems.length > 0 ? `<ul>${shopItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>` : ''}
+      ${
+        shopItems.length > 0
+          ? `<ul>${shopItems
+              .map((item) => {
+                const eff = item.promo_price_paise !== null && item.promo_price_paise < item.price_paise ? item.promo_price_paise : item.price_paise;
+                return `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul>`
+          : ''
+      }
     </section>`;
 
     const leadShopProduct = !hasSearchOrFilters
@@ -1387,14 +1682,67 @@ export function getSeoMetadata(
       });
     }
 
+    const resolvedRelatedProducts =
+      post.relatedProductSlugs.length > 0
+        ? queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
+            db,
+            `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
+               FROM products p
+               JOIN seller_profiles s ON s.id = p.seller_id
+               LEFT JOIN users u ON u.id = s.user_id
+               LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
+              WHERE p.slug IN (${post.relatedProductSlugs.map(() => '?').join(',')})
+                AND p.status = 'approved'
+                AND s.status = 'approved'
+                AND s.store_status = 'active'
+                AND NOT ${DEMO_PRODUCT_SQL}`,
+            ...post.relatedProductSlugs,
+          )
+        : [];
+    const activeRelatedCategories =
+      post.relatedCategorySlugs.length > 0
+        ? queryAll<{ name: string; slug: string }>(
+            db,
+            `SELECT c.name, c.slug
+               FROM categories c
+              WHERE c.slug IN (${post.relatedCategorySlugs.map(() => '?').join(',')})
+                AND c.is_active = 1
+                AND EXISTS (
+                  SELECT 1 FROM products p
+                  JOIN seller_profiles s ON s.id = p.seller_id
+                  LEFT JOIN users u ON u.id = s.user_id
+                  WHERE (p.category_id = c.id OR c.slug = 'gifting')
+                    AND p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'
+                    AND NOT ${DEMO_PRODUCT_SQL}
+                )`,
+            ...post.relatedCategorySlugs,
+          )
+        : [];
+
     const blogSsrHtml = `<article>
       <p><a href="/">Home</a> / <a href="/${canonicalPrefix}">${useGuideCanonical ? 'Himalayan Guides' : 'Mountain Journal'}</a></p>
       <h1>${escapeHtml(post.title)}</h1>
       <p>By ${escapeHtml(post.author.name)} (${escapeHtml(post.author.role)}) · Published ${escapeHtml(post.publishedAt)}</p>
       <p>${escapeHtml(post.summary)}</p>
-      <div>${escapeHtml(cleanSeoText(post.content, 2400))}</div>
-      ${post.relatedCategorySlugs.length > 0 ? `<p>Related Categories: ${post.relatedCategorySlugs.map((s) => `<a href="/categories/${escapeHtml(s)}">${escapeHtml(s)}</a>`).join(' · ')}</p>` : ''}
-      ${post.relatedProductSlugs.length > 0 ? `<p>Featured Products: ${post.relatedProductSlugs.map((s) => `<a href="/shop/${escapeHtml(s)}">${escapeHtml(s)}</a>`).join(' · ')}</p>` : ''}
+      <div>${formatStructuredTextToHtml(post.content, 4200)}</div>
+      ${
+        resolvedRelatedProducts.length > 0
+          ? `<section><h2>Shop Featured Picks</h2><ul>${resolvedRelatedProducts
+              .map((rp) => {
+                const eff = rp.promo_price_paise !== null && rp.promo_price_paise < rp.price_paise ? rp.promo_price_paise : rp.price_paise;
+                return `<li><a href="/shop/${escapeHtml(rp.slug)}">${escapeHtml(rp.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul></section>`
+          : ''
+      }
+      ${
+        activeRelatedCategories.length > 0
+          ? `<p>Related Categories: ${activeRelatedCategories
+              .map((cat) => `<a href="/categories/${escapeHtml(cat.slug)}">${escapeHtml(cat.name)}</a>`)
+              .join(' · ')}</p>`
+          : ''
+      }
+      ${post.faqs && post.faqs.length > 0 ? `<section><h2>Frequently Asked Questions</h2><dl>${post.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl></section>` : ''}
     </article>`;
 
     return {
@@ -1682,16 +2030,29 @@ export function getSeoMetadata(
     };
   }
 
-  // 13. Contact Page
+  // 13. Contact Page (Explicitly scoped to Dear Hills India orders & makers to avoid unrelated brand collisions)
   if (normalizedPath === '/contact') {
     const canonicalUrl = `${origin}/contact`;
-    const description = 'Reach the Dear Hills support desk about an order, a return, or a maker application.';
+    const description =
+      'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.';
+    const contactSsrHtml = `<article>
+      <p><a href="/">Home</a> / Dear Hills Contact Helpdesk</p>
+      <h1>Contact Dear Hills — Indian Marketplace Helpdesk</h1>
+      <p>${escapeHtml(description)}</p>
+      <p>Official Storefront: <a href="/">www.dearhills.in</a> · Orders, Delivery &amp; Seller Support across India.</p>
+      <ul>
+        <li><a href="/policies/shipping">India Shipping &amp; Dispatch Policy</a></li>
+        <li><a href="/policies/returns">7-Day Returns &amp; Refunds Policy</a></li>
+        <li><a href="/become-a-maker">Apply as a Himalayan Maker or Regional Seller</a></li>
+      </ul>
+    </article>`;
     return {
-      title: 'Contact & Customer Support | Dear Hills',
+      title: 'Dear Hills Helpdesk — Order & Seller Contact | DearHills.in',
       description,
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: contactSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1850,25 +2211,54 @@ export function getSeoMetadata(
       };
     }
 
-    const homeProducts = queryAll<{ name: string; slug: string }>(
+    const homeProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
-      `SELECT p.name, p.slug
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
         WHERE p.status = 'approved'
           AND COALESCE(p.seo_noindex, 0) = 0
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC
-        LIMIT 12`,
+        LIMIT 40`,
     );
-    const homeBlogs = listBlogPosts(db).filter((post) => !post.seoNoindex).slice(0, 6);
+    const homeCategories = queryAll<{ name: string; slug: string }>(
+      db,
+      `SELECT c.name, c.slug
+         FROM categories c
+        WHERE c.is_active = 1
+          AND (
+            c.slug = 'gifting'
+            OR EXISTS (
+              SELECT 1 FROM products p
+              JOIN seller_profiles s ON s.id = p.seller_id
+              LEFT JOIN users u ON u.id = s.user_id
+              WHERE p.category_id = c.id
+                AND p.status = 'approved' AND s.status = 'approved' AND s.store_status = 'active'
+                AND NOT ${DEMO_PRODUCT_SQL}
+            )
+          )
+        ORDER BY c.sort_order ASC`,
+    );
+    const homeBlogs = listBlogPosts(db).filter((post) => !post.seoNoindex).slice(0, 8);
     const homeSsrHtml = `<section>
       <h1>${escapeHtml(DEFAULT_TITLE)}</h1>
       <p>${escapeHtml(DEFAULT_DESCRIPTION)}</p>
-      ${homeProducts.length > 0 ? `<h2>Featured &amp; Handmade Selections</h2><ul>${homeProducts.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a></li>`).join('')}</ul>` : ''}
+      ${homeCategories.length > 0 ? `<h2>Shop by Category</h2><ul>${homeCategories.map((c) => `<li><a href="/categories/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>` : ''}
+      ${
+        homeProducts.length > 0
+          ? `<h2>Featured &amp; Handmade Selections</h2><ul>${homeProducts
+              .map((p) => {
+                const eff = p.promo_price_paise !== null && p.promo_price_paise < p.price_paise ? p.promo_price_paise : p.price_paise;
+                return `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul>`
+          : ''
+      }
       ${homeBlogs.length > 0 ? `<h2>Mountain Journal &amp; Buying Guides</h2><ul>${homeBlogs.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
     </section>`;
 
@@ -1946,8 +2336,9 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: 
     result = replaceMetaContent(result, 'property', 'og:type', seo.ogType);
   }
 
-  // Strip all existing canonical, robots, og:url, verification, and structured data tags to avoid duplicates
+  // Strip all existing canonical, hreflang alternates, robots, og:url, verification, and structured data tags to avoid duplicates
   result = result.replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, '');
+  result = result.replace(/<link\s+[^>]*rel=["']alternate["'][^>]*hreflang=[^>]*>\s*/gi, '');
   result = result.replace(/<meta\s+[^>]*name=["']robots["'][^>]*>\s*/gi, '');
   result = result.replace(/<meta\s+[^>]*name=["']google-site-verification["'][^>]*>\s*/gi, '');
   result = result.replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>\s*/gi, '');
@@ -1955,6 +2346,12 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: 
 
   const extraHeadTags: string[] = [
     `<link rel="canonical" href="${escapeHtml(seo.canonicalUrl)}" />`,
+    ...(!seo.noindex
+      ? [
+          `<link rel="alternate" hreflang="en-in" href="${escapeHtml(seo.canonicalUrl)}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.canonicalUrl)}" />`,
+        ]
+      : []),
     `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />`,
     seo.noindex
       ? '<meta name="robots" content="noindex, nofollow" />'

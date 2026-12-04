@@ -334,4 +334,56 @@ describe('Production SEO system, schema overrides, blog CMS, redirects & complia
     expect(authHtml.match(/<h1[\s>]/g)?.length).toBe(1);
     expect(authHtml).toContain('not every product is original');
   });
+
+  it('fixes 404 breadcrumb URLs, emits Offer.validFrom & hreflang en-in, disambiguates /contact, and filters dead guide links', () => {
+    seedHandmadeAffiliatedProducts(db, { sellerId: IDS.seller });
+    applyProductionSeoOptimizations(db);
+
+    const shell =
+      '<!doctype html><html><head><title>Dear Hills</title><meta name="description" content="" /><link rel="canonical" href="" /></head><body><div id="root"></div></body></html>';
+
+    // 1. Affiliated craft (region='India', region_slug='india') must NOT emit 404 /regions/india breadcrumb & must emit Offer.validFrom + mpn
+    const bagSeo = getSeoMetadata(db, '/shop/macrame-crossbody-bag-women-handmade', 'www.dearhills.in');
+    const bagHtml = injectSeoIntoHtml(shell, bagSeo);
+    const bagGraph = (bagSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'];
+    const prodEntity = bagGraph.find((n) => n['@type'] === 'Product') as {
+      mpn?: string;
+      offers?: { validFrom?: string; price?: string };
+    };
+    const crumbEntity = bagGraph.find((n) => n['@type'] === 'BreadcrumbList') as {
+      itemListElement: Array<{ item?: string }>;
+    };
+    expect(prodEntity.mpn).toBeTruthy();
+    expect(prodEntity.offers?.validFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(crumbEntity.itemListElement.some((c) => c.item?.includes('/regions/india'))).toBe(false);
+    expect(bagHtml).toContain('hreflang="en-in"');
+    expect(bagHtml).toContain('hreflang="x-default"');
+    expect(bagHtml).toContain('<h2>More in');
+    expect(bagHtml).toContain('/shop/crochet-sunflower-pot-handmade-home-decor');
+
+    // 2. Himachal valley product (region_slug='kullu') maps cleanly to /regions/himachal-pradesh instead of 404 /regions/kullu
+    execute(db, "UPDATE products SET region = 'Kullu Valley', region_slug = 'kullu' WHERE id = ?", IDS.product);
+    const shawlSeo = getSeoMetadata(db, '/shop/test-shawl', 'www.dearhills.in');
+    const shawlCrumbs = (shawlSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'].find(
+      (n) => n['@type'] === 'BreadcrumbList',
+    ) as { itemListElement: Array<{ item?: string }> };
+    expect(shawlCrumbs.itemListElement.some((c) => c.item === 'https://www.dearhills.in/regions/himachal-pradesh')).toBe(true);
+    expect(shawlCrumbs.itemListElement.some((c) => c.item?.includes('/regions/kullu'))).toBe(false);
+
+    // 3. Noindex pages omit hreflang tags
+    const cartHtml = injectSeoIntoHtml(shell, getSeoMetadata(db, '/cart', 'www.dearhills.in'));
+    expect(cartHtml).not.toContain('hreflang=');
+
+    // 4. /contact removes generic Customer Support clash while staying clear for Dear Hills shoppers
+    const contactSeo = getSeoMetadata(db, '/contact', 'www.dearhills.in');
+    expect(contactSeo.title).toContain('Dear Hills Helpdesk');
+    expect(contactSeo.title).not.toContain('Customer Support');
+    expect(contactSeo.title.length).toBeLessThanOrEqual(60);
+    expect(contactSeo.ssrHtml).toContain('www.dearhills.in');
+
+    // 5. Winter hamper guide renders stocked product links and omits empty tea-and-infusions link
+    const hamperSeo = getSeoMetadata(db, '/guides/himalayan-gifting-authentic-winter-hamper-guide', 'www.dearhills.in');
+    expect(hamperSeo.ssrHtml).toContain('/shop/pastel-crochet-flower-bouquet-gift-box-handmade');
+    expect(hamperSeo.ssrHtml).not.toContain('/categories/tea-and-infusions');
+  });
 });

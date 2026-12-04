@@ -710,23 +710,25 @@ export function ContactPage() {
   const [reference, setReference] = useState<string | null>(null);
   const { config } = useAuth();
   usePageMeta({
-    title: 'Contact & Customer Support | Dear Hills',
-    description: 'Reach the Dear Hills support desk about an order, a return or a maker application.',
+    title: 'Dear Hills Helpdesk — Order & Seller Contact | DearHills.in',
+    description:
+      'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.',
     canonicalPath: '/contact',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'ContactPage',
-          name: 'Contact Dear Hills',
+          name: 'Dear Hills Helpdesk — Indian Marketplace Contact',
           url: 'https://www.dearhills.in/contact',
-          description: 'Reach the Dear Hills support desk about an order, a return or a maker application.',
+          description:
+            'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.',
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.dearhills.in' },
-            { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://www.dearhills.in/contact' },
+            { '@type': 'ListItem', position: 2, name: 'Contact Dear Hills', item: 'https://www.dearhills.in/contact' },
           ],
         },
       ],
