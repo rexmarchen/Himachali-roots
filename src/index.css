@@ -250,7 +250,17 @@
   }
 
   .kenburns-active {
-    animation: kenburns 8s cubic-bezier(0.25, 1, 0.5, 1) infinite alternate;
+    animation: kenburns 7.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    will-change: transform;
+  }
+
+  .kenburns-paused {
+    animation-play-state: paused;
+  }
+
+  .animate-hero-crossfade {
+    animation: heroSlideReveal 1500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: opacity;
   }
 
   .kenburns-slow {
@@ -366,6 +376,15 @@
   }
 }
 
+@keyframes heroSlideReveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 @keyframes hero-progress {
   from {
     transform: scaleX(0);
@@ -422,6 +441,10 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+  .animate-hero-crossfade {
+    animation: none !important;
+    opacity: 1 !important;
   }
   .fade-in {
     animation: none !important;

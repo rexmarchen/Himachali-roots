@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -87,6 +87,8 @@ const HERO_SLIDES = [
     src: '/images/home/himalayan-cottage-sunrise-closing.jpg',
     srcSet:
       '/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w',
+    preloadSrc: '/images/home/himalayan-cottage-sunrise-closing-1600.webp',
+    objectPosition: '56% 38%',
     alt: 'Traditional Himachali stone-and-timber cottage overlooking terraced valleys, pine slopes, and snow-covered Himalayan peaks at golden sunrise',
     place: 'Tirthan & Kullu Valleys',
     caption: 'Sunlit mountain homes preserving generations of Himalayan craft',
@@ -96,6 +98,8 @@ const HERO_SLIDES = [
     src: '/images/home/himalayan-ridges-morning.jpg',
     srcSet:
       '/images/home/himalayan-ridges-morning-720.webp 720w, /images/home/himalayan-ridges-morning-1100.webp 1100w, /images/home/himalayan-ridges-morning.webp 1376w',
+    preloadSrc: '/images/home/himalayan-ridges-morning.webp',
+    objectPosition: '54% 32%',
     alt: 'Golden morning light illuminating layered mountain ridges and deodar pine forests in the Western Himalayas',
     place: 'Western Himalayan Ranges',
     caption: 'Soft dawn mist rising through ancient deodar pine forests',
@@ -105,6 +109,8 @@ const HERO_SLIDES = [
     src: '/images/home/snow-peaks-1800.jpg',
     srcSet:
       '/images/home/snow-peaks-720.jpg 720w, /images/home/snow-peaks-1100.jpg 1100w, /images/home/snow-peaks-1800.jpg 1800w',
+    preloadSrc: '/images/home/snow-peaks-1800.jpg',
+    objectPosition: '50% 42%',
     alt: 'Snow-capped Himalayan peaks and pine forests lit by golden sunrise in Kinnaur',
     place: 'Kinner Kailash Range, Kinnaur',
     caption: 'First light breaking over snow-covered Himalayan summits',
@@ -113,7 +119,9 @@ const HERO_SLIDES = [
     id: 'kotgarh-apple-orchard',
     src: '/images/home/apple-orchard-1800.jpg',
     srcSet:
-      '/images/home/apple-orchard-720.jpg 720w, /images/home/apple-orchard-1100.jpg 1100w, /images/home/apple-orchard-1800.jpg 1800w',
+      '/images/home/apple-orchard-720.webp 720w, /images/home/apple-orchard-1100.webp 1100w, /images/home/apple-orchard-1800.webp 1800w',
+    preloadSrc: '/images/home/apple-orchard-1800.webp',
+    objectPosition: '50% 34%',
     alt: 'Sunlit Himachali apple orchard in Kotgarh with ripe red apples and snow-capped peaks behind',
     place: 'Kotgarh Valley, Shimla',
     caption: 'Sunlit apple orchards overlooking the Great Himalayan peaks',
@@ -123,13 +131,16 @@ const HERO_SLIDES = [
     src: '/images/home/kalpa-dawn-1800.jpg',
     srcSet:
       '/images/home/kalpa-dawn-720.jpg 720w, /images/home/kalpa-dawn-1100.jpg 1100w, /images/home/kalpa-dawn-1800.jpg 1800w',
+    preloadSrc: '/images/home/kalpa-dawn-1800.jpg',
+    objectPosition: '50% 50%',
     alt: 'Snow-covered Kinner Kailash peaks at dawn above Kalpa mountain village',
     place: 'Kalpa, Kinnaur',
     caption: 'Pristine dawn above the terraced villages of Kinnaur',
   },
 ];
 
-const HERO_INTERVAL_MS = 8000;
+const HERO_INTERVAL_MS = 6500;
+const HERO_CROSSFADE_MS = 1550;
 
 function HandDrawnHeartStroke({ className = '' }: { className?: string }) {
   return (
@@ -170,48 +181,48 @@ function DelicateOutlineHeart({ className = 'h-4 w-4' }: { className?: string })
   );
 }
 
-function HeroGiftingBanner() {
+const HeroGiftingBanner = memo(function HeroGiftingBanner() {
   return (
     <Link
       to="/categories/gifting"
       aria-label="Explore Gifts for Someone Special — Handmade with Love"
-      className="group relative block rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-4 sm:p-5 text-[#103C2F] shadow-[0_24px_48px_-14px_rgba(9,42,32,0.55)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_30px_56px_-12px_rgba(9,42,32,0.68)] animate-hero-fade-up"
+      className="group relative block w-full max-w-[390px] md:max-w-[320px] lg:max-w-[385px] xl:max-w-[410px] mx-auto md:ml-auto md:mr-0 rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-3.5 sm:p-4 text-[#103C2F] shadow-[0_18px_40px_-14px_rgba(16,20,18,0.34)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_-14px_rgba(16,20,18,0.44)] animate-hero-fade-up"
     >
-      {/* Subtle floating decorative heart emblem on banner */}
+      {/* Subtle delicate floating decorative heart emblem */}
       <span
         aria-hidden="true"
-        className="animate-float-gentle pointer-events-none absolute -right-2.5 -top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#EBD6B8] bg-[#FFF9F0] text-[#C76B46] shadow-md"
+        className="animate-float-gentle pointer-events-none absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#EBD6B8] bg-[#FFF9F0] text-[#C76B46] shadow-sm"
       >
-        <DelicateOutlineHeart className="h-4 w-4" />
+        <DelicateOutlineHeart className="h-3.5 w-3.5" />
       </span>
 
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[9px] sm:text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#C76B46]">
             A little love from the Himalayas
           </p>
-          <h2 className="mt-1.5 font-serif text-[1.75rem] sm:text-[2rem] leading-[1.08] font-medium text-[#103C2F]">
+          <h2 className="mt-1 font-serif text-[1.35rem] sm:text-[1.45rem] lg:text-[1.6rem] leading-[1.08] font-medium text-[#103C2F]">
             Gifts for
             <span className="mt-0.5 flex items-center gap-1.5 italic text-[#092A20]">
               <span>Someone Special</span>
-              <DelicateOutlineHeart className="inline h-5 w-5 text-[#C76B46] transition-transform duration-300 group-hover:scale-110" />
+              <DelicateOutlineHeart className="inline h-4 w-4 text-[#C76B46] shrink-0 transition-transform duration-300 group-hover:scale-110" />
             </span>
           </h2>
         </div>
 
-        <span className="hidden sm:inline-flex items-center gap-1 rounded-sm border border-[#EBD6B8] bg-[#F8F0E5] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#103C2F]">
-          <DelicateOutlineHeart className="h-3 w-3 text-[#C76B46]" />
+        <span className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#EBD6B8] bg-[#F8F0E5] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#103C2F]">
+          <DelicateOutlineHeart className="h-2.5 w-2.5 text-[#C76B46]" />
           With Love
         </span>
       </div>
 
-      {/* Bespoke studio visual featuring crochet teddy bear, knitted flowers, crochet heart & "With Love" gift boxes */}
-      <div className="mt-3.5 relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#EBD6B8] bg-[#F8F0E5]">
-        <picture>
+      {/* Compact 4:3 studio still-life featuring crochet teddy bear, handmade flowers, crochet heart & "With Love" gift boxes */}
+      <div className="mt-2.5 relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#EBD6B8] bg-[#F8F0E5]">
+        <picture className="block h-full w-full">
           <source
             type="image/webp"
             srcSet="/images/home/himalayan-gifting-banner-640.webp 640w, /images/home/himalayan-gifting-banner-960.webp 960w"
-            sizes="(min-width: 1024px) 38vw, 92vw"
+            sizes="(min-width: 1024px) 410px, (min-width: 768px) 320px, 90vw"
           />
           <img
             src="/images/home/himalayan-gifting-banner.jpg"
@@ -221,36 +232,101 @@ function HeroGiftingBanner() {
             loading="eager"
             fetchPriority="high"
             decoding="sync"
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
           />
         </picture>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#092A20]/35 to-transparent" />
-        <span className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-sm border border-[#EBD6B8]/70 bg-[#FFF9F0]/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#103C2F] shadow-xs">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-11 bg-gradient-to-t from-black/30 to-transparent" />
+        <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-sm border border-[#EBD6B8]/70 bg-[#FFF9F0]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#103C2F] shadow-xs">
           <span className="h-1.5 w-1.5 rounded-full bg-[#C76B46]" aria-hidden />
           Crochet Keepsakes &amp; Gift Boxes
         </span>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between border-t border-[#EBD6B8] pt-3 text-xs sm:text-[13px]">
-        <span className="inline-flex items-center gap-1.5 font-medium text-[#52635C]">
-          <DelicateOutlineHeart className="h-3.5 w-3.5 text-[#C76B46]" />
+      <div className="mt-2.5 flex items-center justify-between border-t border-[#EBD6B8] pt-2 text-[11px] sm:text-xs">
+        <span className="inline-flex items-center gap-1 font-medium text-[#52635C]">
+          <DelicateOutlineHeart className="h-3 w-3 text-[#C76B46]" />
           Handmade with Love
         </span>
-        <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.1em] text-[#103C2F] transition-colors group-hover:text-[#C76B46]">
+        <span className="inline-flex items-center gap-1 font-bold uppercase tracking-[0.1em] text-[#103C2F] transition-colors group-hover:text-[#C76B46]">
           <span>Explore Gifts</span>
           <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
         </span>
       </div>
     </Link>
   );
-}
+});
+
+const HeroEditorialContent = memo(function HeroEditorialContent() {
+  return (
+    <div className="min-w-0 animate-hero-fade-up">
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#EBD6B8]/40 bg-black/30 px-3.5 py-1.5 text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F0] shadow-xs backdrop-blur-xs">
+        <span className="h-2 w-2 rounded-full bg-[#C76B46]" aria-hidden />
+        <span>Indian Himalayan Marketplace</span>
+      </div>
+
+      <h1 className="mt-4 font-serif text-[2.3rem] min-[375px]:text-[2.6rem] sm:text-5xl md:text-[2.85rem] lg:text-[3.95rem] xl:text-[4.55rem] font-normal leading-[1.04] tracking-[-0.02em] !text-[#FFF9F0] [text-shadow:0_2px_16px_rgba(0,0,0,0.62)]">
+        From the Himalayas,
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#F4E3C9]">
+          <span>with heart.</span>
+          <HandDrawnHeartStroke className="h-8 w-9 sm:h-10 sm:w-11 lg:h-12 lg:w-14 text-[#C76B46] shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />
+        </span>
+      </h1>
+
+      <p className="mt-3.5 sm:mt-4 max-w-xl text-[14px] sm:text-[16px] lg:text-[17px] font-normal leading-relaxed text-[#FFF9F0]/95 [text-shadow:0_1px_12px_rgba(0,0,0,0.68)]">
+        Curated winter wool shawls, stoles, mufflers, traditional Himachali topis, crisp Kinnaur apples, Kangra Santra oranges, and Chamba Kagzi walnuts — direct from the makers to your doorstep.
+      </p>
+
+      <div className="mt-5 sm:mt-7 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
+        <LinkButton
+          to="/shop"
+          size="lg"
+          className="w-full sm:w-auto btn-editorial-primary !border-[#C76B46] !bg-[#C76B46] !text-[#FFF9F0] hover:!bg-[#B25633] rounded-lg text-[13.5px] sm:text-[14.5px] font-semibold px-6 py-3 sm:px-7 shadow-md"
+        >
+          <span>Shop the Collection</span>
+          <span aria-hidden className="ml-2 transition-transform">→</span>
+        </LinkButton>
+
+        <Link
+          to="/makers"
+          className="btn-editorial-secondary inline-flex min-h-11 sm:min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#FFF9F0]/55 bg-black/30 px-5 sm:px-6 py-2.5 text-[13.5px] sm:text-[14.5px] font-semibold text-[#FFF9F0] backdrop-blur-xs hover:border-[#EBD6B8] hover:bg-black/45"
+        >
+          Meet the Makers
+        </Link>
+      </div>
+
+      {/* 3 Honest Trust Indicators */}
+      <ul className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-3.5 text-[11.5px] font-medium text-[#FFF9F0]/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:text-[12.5px]">
+        <li className="inline-flex items-center gap-2">
+          <DelicateOutlineHeart className="h-4 w-4 text-[#C76B46] shrink-0" />
+          <span>Handmade with Love</span>
+        </li>
+        <li aria-hidden className="hidden h-3.5 w-px bg-white/30 sm:block" />
+        <li className="inline-flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
+            <path d="m3 19 6.5-12 4.5 7.5 3-4.5L21 19H3Z" strokeWidth="1.75" strokeLinejoin="round" />
+          </svg>
+          <span>Authentic Himachali Products</span>
+        </li>
+        <li aria-hidden className="hidden h-3.5 w-px bg-white/30 sm:block" />
+        <li className="inline-flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
+            <path d="M12 2.5 19.5 5.6v5.8c0 4.8-3.3 8.5-7.5 10.1-4.2-1.6-7.5-5.3-7.5-10.1V5.6L12 2.5Z" strokeWidth="1.75" strokeLinejoin="round" />
+            <path d="m8.8 12 2.2 2.2 4.3-4.3" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>Secure Shopping</span>
+        </li>
+      </ul>
+    </div>
+  );
+});
 
 function HimalayanHeroSection() {
   const [current, setCurrent] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
   const [hovering, setHovering] = useState(false);
   const [manualPause, setManualPause] = useState(false);
-  const [parallaxOffset, setParallaxOffset] = useState(0);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -265,28 +341,56 @@ function HimalayanHeroSection() {
   }, []);
 
   useEffect(() => {
+    const el = backdropRef.current;
+    if (!el) return;
     if (reducedMotion) {
-      setParallaxOffset(0);
+      el.style.transform = '';
       return;
     }
-    const onScroll = () => {
-      const y = Math.min(28, Math.max(0, window.scrollY * 0.08));
-      setParallaxOffset(y);
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const y = -Math.min(18, Math.max(0, window.scrollY * 0.04));
+      el.style.transform = `translate3d(0, ${y}px, 0) scale(1.06)`;
     };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateParallax);
+    };
+    updateParallax();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [reducedMotion]);
 
+  // Clear previous stationary base layer cleanly once the 1.5s crossfade finishes
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const next = HERO_SLIDES[(current + 1) % HERO_SLIDES.length];
-      const preload = new Image();
-      preload.src = next.id === 'himachali-cottage-sunrise' ? '/images/home/himalayan-cottage-sunrise-closing-1024.webp' : next.src;
-    }, 3500);
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), HERO_CROSSFADE_MS);
     return () => window.clearTimeout(timer);
+  }, [previous, current]);
+
+  // Eagerly preload and decode next hero slides immediately to avoid blank flashes on transition
+  useEffect(() => {
+    const nextIdx = (current + 1) % HERO_SLIDES.length;
+    const afterNextIdx = (current + 2) % HERO_SLIDES.length;
+    [nextIdx, afterNextIdx].forEach((idx) => {
+      const target = HERO_SLIDES[idx];
+      const img = new Image();
+      img.src = target.preloadSrc;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
   }, [current]);
 
-  const goTo = (index: number) => setCurrent((index + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const goTo = (index: number) => {
+    const next = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+    if (next === current) return;
+    setPrevious(current);
+    setCurrent(next);
+  };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.key === 'ArrowRight') {
@@ -301,46 +405,55 @@ function HimalayanHeroSection() {
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden bg-[#092A20] text-[#FFF9F0]"
+      className="relative isolate w-full overflow-hidden bg-[#151816] text-[#FFF9F0]"
       aria-roledescription="carousel"
       aria-label="Photographs from Himachal Pradesh and gifting showcase"
       onKeyDown={onKeyDown}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      {/* Full-width Himalayan Landscape Backdrop with gentle scroll parallax */}
-      <div
-        className="absolute inset-0 z-0 will-change-transform"
-        style={reducedMotion ? undefined : { transform: `translate3d(0, ${parallaxOffset}px, 0) scale(1.04)` }}
-      >
+      {/* Layer 1: Full-width Himalayan Landscape Slideshow */}
+      <div ref={backdropRef} className="absolute inset-0 z-0 will-change-transform">
         {HERO_SLIDES.map((item, index) => {
-          const active = index === current;
+          const isCurrent = index === current;
+          const isPrevious = index === previous;
           const isAdjacent =
             index === (current + 1) % HERO_SLIDES.length ||
             index === (current - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
-          if (!active && !isAdjacent) return null;
+          const layerClass = isCurrent
+            ? `z-[2] opacity-100${previous !== null ? ' animate-hero-crossfade' : ''}`
+            : isPrevious
+              ? 'z-[1] opacity-100 pointer-events-none'
+              : 'z-0 opacity-0 pointer-events-none';
+          const imgClass = `block h-full w-full object-cover ${
+            isCurrent && !reducedMotion
+              ? `kenburns-active${!playing ? ' kenburns-paused' : ''}`
+              : ''
+          }`;
+
           return (
             <div
               key={item.id}
-              aria-hidden={!active}
-              className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
-                active ? 'z-10 opacity-100' : 'z-0 opacity-0 pointer-events-none'
-              }`}
+              aria-hidden={!isCurrent}
+              className={`absolute inset-0 ${layerClass}`}
+              style={{
+                backgroundSize: 'cover',
+                backgroundPosition: item.objectPosition,
+              }}
             >
               {item.srcSet?.includes('.webp') ? (
-                <picture>
+                <picture className="block h-full w-full">
                   <source type="image/webp" srcSet={item.srcSet} sizes="100vw" />
                   <img
                     src={item.src}
                     alt={item.alt}
                     width={1920}
                     height={1080}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : 'low'}
-                    decoding={index === 0 ? 'sync' : 'async'}
-                    className={`h-full w-full object-cover object-center ${
-                      active && !reducedMotion ? 'kenburns-active' : ''
-                    }`}
+                    loading={isCurrent || isPrevious || isAdjacent ? 'eager' : 'lazy'}
+                    fetchPriority={isCurrent ? 'high' : 'low'}
+                    decoding={isCurrent || isPrevious ? 'sync' : 'async'}
+                    style={{ objectPosition: item.objectPosition }}
+                    className={imgClass}
                   />
                 </picture>
               ) : (
@@ -351,99 +464,47 @@ function HimalayanHeroSection() {
                   alt={item.alt}
                   width={1920}
                   height={1080}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : 'low'}
-                  decoding={index === 0 ? 'sync' : 'async'}
-                  className={`h-full w-full object-cover object-center ${
-                    active && !reducedMotion ? 'kenburns-active' : ''
-                  }`}
+                  loading={isCurrent || isPrevious || isAdjacent ? 'eager' : 'lazy'}
+                  fetchPriority={isCurrent ? 'high' : 'low'}
+                  decoding={isCurrent || isPrevious ? 'sync' : 'async'}
+                  style={{ objectPosition: item.objectPosition }}
+                  className={imgClass}
                 />
               )}
             </div>
           );
         })}
-
-        {/* Deep evergreen readability overlay preserving sunlit Himalayan peaks */}
-        <div
-          className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-[#092A20]/90 via-[#092A20]/65 to-[#092A20]/30"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#092A20]/85 via-transparent to-[#092A20]/30"
-          aria-hidden
-        />
       </div>
 
-      {/* Main Split Grid: Left Himalayan Editorial Story + Right Floating Gifting Card */}
-      <div className="relative z-30 mx-auto grid max-w-[88rem] items-center gap-8 px-4 pb-6 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:px-10 lg:pb-12 lg:pt-14">
-        <div className="min-w-0 animate-hero-fade-up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EBD6B8]/40 bg-[#092A20]/70 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F0] shadow-xs backdrop-blur-sm">
-            <span className="h-2 w-2 rounded-full bg-[#C76B46]" aria-hidden />
-            <span>Indian Himalayan Marketplace</span>
-          </div>
+      {/* Layer 2: Localized Neutral Readability Scrim (Left text ~30-40% fading smoothly toward minimal right overlay) */}
+      <div
+        className="pointer-events-none absolute inset-0 z-10 hidden md:block"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(12, 14, 13, 0.44) 0%, rgba(12, 14, 13, 0.30) 38%, rgba(12, 14, 13, 0.13) 62%, rgba(12, 14, 13, 0.04) 100%), linear-gradient(180deg, rgba(12, 14, 13, 0.15) 0%, rgba(12, 14, 13, 0) 26%, rgba(12, 14, 13, 0) 76%, rgba(12, 14, 13, 0.20) 100%)',
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 z-10 md:hidden"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(14, 15, 14, 0.42) 0%, rgba(14, 15, 14, 0.28) 46%, rgba(14, 15, 14, 0.10) 76%, rgba(14, 15, 14, 0.20) 100%)',
+        }}
+        aria-hidden
+      />
 
-          <h1 className="mt-4 font-serif text-[2.35rem] min-[375px]:text-[2.65rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.8rem] font-normal leading-[1.04] tracking-[-0.02em] !text-[#FFF9F0] drop-shadow-[0_2px_18px_rgba(9,42,32,0.75)]">
-            From the Himalayas,
-            <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#EBD6B8]">
-              <span>with heart.</span>
-              <HandDrawnHeartStroke className="h-9 w-10 sm:h-11 sm:w-12 lg:h-12 lg:w-14 text-[#C76B46] shrink-0" />
-            </span>
-          </h1>
+      {/* Layer 3: Foreground Content — Editorial Story (~60%) + Compact Gifting Card (~30-35%, 370-410px on Desktop) */}
+      <div className="relative z-20 mx-auto grid max-w-[88rem] items-center gap-6 px-4 pb-5 pt-6 sm:px-8 sm:pt-9 md:grid-cols-[minmax(0,1fr)_320px] md:gap-8 lg:grid-cols-[minmax(0,1.45fr)_385px] lg:gap-10 lg:px-10 lg:py-12 xl:grid-cols-[minmax(0,1.52fr)_410px] xl:gap-12">
+        <HeroEditorialContent />
 
-          <p className="mt-4 max-w-2xl text-[14.5px] sm:text-[16.5px] lg:text-[17.5px] font-light leading-relaxed text-[#F8F0E5]/95 drop-shadow-[0_1px_10px_rgba(9,42,32,0.7)]">
-            Curated winter wool shawls, stoles, mufflers, traditional Himachali topis, crisp Kinnaur apples, Kangra Santra oranges, and Chamba Kagzi walnuts — direct from the makers to your doorstep.
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
-            <LinkButton
-              to="/shop"
-              size="lg"
-              className="w-full sm:w-auto btn-editorial-primary !border-[#C76B46] !bg-[#C76B46] !text-[#FFF9F0] hover:!bg-[#B25633] rounded-lg text-[13.5px] sm:text-[15px] font-semibold px-6 py-3.5 sm:px-8"
-            >
-              <span>Shop the Collection</span>
-              <span aria-hidden className="ml-2 transition-transform">→</span>
-            </LinkButton>
-
-            <Link
-              to="/makers"
-              className="btn-editorial-secondary inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#EBD6B8]/55 bg-[#092A20]/55 px-6 py-3 text-[13.5px] sm:text-[15px] font-semibold text-[#FFF9F0] backdrop-blur-sm hover:border-[#EBD6B8] hover:bg-[#103C2F]/80"
-            >
-              Meet the Makers
-            </Link>
-          </div>
-
-          {/* 3 Honest Trust Indicators */}
-          <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-[#EBD6B8]/25 pt-4 text-[12px] font-medium text-[#F8F0E5] sm:mt-8 sm:gap-x-6 sm:text-[12.5px]">
-            <li className="inline-flex items-center gap-2">
-              <DelicateOutlineHeart className="h-4 w-4 text-[#C76B46] shrink-0" />
-              <span>Handmade with Love</span>
-            </li>
-            <li aria-hidden className="hidden h-3.5 w-px bg-[#EBD6B8]/30 sm:block" />
-            <li className="inline-flex items-center gap-2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
-                <path d="m3 19 6.5-12 4.5 7.5 3-4.5L21 19H3Z" strokeWidth="1.75" strokeLinejoin="round" />
-              </svg>
-              <span>Authentic Himachali Products</span>
-            </li>
-            <li aria-hidden className="hidden h-3.5 w-px bg-[#EBD6B8]/30 sm:block" />
-            <li className="inline-flex items-center gap-2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
-                <path d="M12 2.5 19.5 5.6v5.8c0 4.8-3.3 8.5-7.5 10.1-4.2-1.6-7.5-5.3-7.5-10.1V5.6L12 2.5Z" strokeWidth="1.75" strokeLinejoin="round" />
-                <path d="m8.8 12 2.2 2.2 4.3-4.3" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>Secure Shopping</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Right Side (Desktop) / Below Text (Mobile): Floating Gifting Card */}
-        <div className="min-w-0 w-full max-w-md mx-auto lg:max-w-none">
+        <div className="min-w-0 w-full md:self-center">
           <HeroGiftingBanner />
         </div>
       </div>
 
       {/* Landscape Location & Slide Controls */}
-      <div className="relative z-30 border-t border-[#EBD6B8]/15 bg-[#092A20]/75 backdrop-blur-sm">
+      <div className="relative z-20 border-t border-white/15 bg-black/35 backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
           <div className="min-w-0 flex items-center gap-2">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#C76B46] shrink-0 stroke-2" aria-hidden>
