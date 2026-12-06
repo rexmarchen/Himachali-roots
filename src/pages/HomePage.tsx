@@ -16,6 +16,7 @@ import { usePageMeta } from '@/lib/usePageMeta';
 import { useInView } from '@/lib/useInView';
 import { ProductCard, ProductGrid } from '@/components/ProductCard';
 import { CampaignBanner } from '@/components/CampaignBanner';
+import { OrganicGiftingBanner } from '@/components/OrganicGiftingBanner';
 import {
   Badge,
   EmptyState,
@@ -180,82 +181,6 @@ function DelicateOutlineHeart({ className = 'h-4 w-4' }: { className?: string })
     </svg>
   );
 }
-
-const HeroGiftingBanner = memo(function HeroGiftingBanner() {
-  return (
-    <Link
-      to="/categories/gifting"
-      aria-label="Explore Gifts for Someone Special — Handmade with Love"
-      className="group relative block w-full max-w-[390px] md:max-w-[320px] lg:max-w-[385px] xl:max-w-[410px] mx-auto md:ml-auto md:mr-0 rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-3.5 sm:p-4 text-[#103C2F] shadow-[0_18px_40px_-14px_rgba(16,20,18,0.34)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_-14px_rgba(16,20,18,0.44)] animate-hero-fade-up"
-    >
-      {/* Subtle delicate floating decorative heart emblem */}
-      <span
-        aria-hidden="true"
-        className="animate-float-gentle pointer-events-none absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#EBD6B8] bg-[#FFF9F0] text-[#C76B46] shadow-sm"
-      >
-        <DelicateOutlineHeart className="h-3.5 w-3.5" />
-      </span>
-
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[9px] sm:text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#C76B46]">
-            A little love from the Himalayas
-          </p>
-          <h2 className="mt-1 font-serif text-[1.35rem] sm:text-[1.45rem] lg:text-[1.6rem] leading-[1.08] font-medium text-[#103C2F]">
-            Gifts for
-            <span className="mt-0.5 flex items-center gap-1.5 italic text-[#092A20]">
-              <span>Someone Special</span>
-              <DelicateOutlineHeart className="inline h-4 w-4 text-[#C76B46] shrink-0 transition-transform duration-300 group-hover:scale-110" />
-            </span>
-          </h2>
-        </div>
-
-        <span className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#EBD6B8] bg-[#F8F0E5] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#103C2F]">
-          <DelicateOutlineHeart className="h-2.5 w-2.5 text-[#C76B46]" />
-          With Love
-        </span>
-      </div>
-
-      {/* Compact 4:3 studio still-life featuring crochet teddy bear, handmade flowers, crochet heart & "With Love" gift boxes */}
-      <div className="mt-2.5 relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#EBD6B8] bg-[#F8F0E5]">
-        <picture className="block h-full w-full">
-          <source
-            type="image/webp"
-            srcSet="/images/home/himalayan-gifting-banner-640.webp 640w, /images/home/himalayan-gifting-banner-960.webp 960w"
-            sizes="(min-width: 1024px) 410px, (min-width: 768px) 320px, 90vw"
-          />
-          <img
-            src="/images/home/himalayan-gifting-banner.jpg"
-            alt="Handmade crochet teddy bear, knitted flowers, sculpted terracotta crochet heart, natural dried blooms, and linen-wrapped gift boxes with a handwritten With Love tag"
-            width={960}
-            height={720}
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-          />
-        </picture>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-11 bg-gradient-to-t from-black/30 to-transparent" />
-        <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-sm border border-[#EBD6B8]/70 bg-[#FFF9F0]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#103C2F] shadow-xs">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C76B46]" aria-hidden />
-          Crochet Keepsakes &amp; Gift Boxes
-        </span>
-      </div>
-
-      <div className="mt-2.5 flex items-center justify-between border-t border-[#EBD6B8] pt-2 text-[11px] sm:text-xs">
-        <span className="inline-flex items-center gap-1 font-medium text-[#52635C]">
-          <DelicateOutlineHeart className="h-3 w-3 text-[#C76B46]" />
-          Handmade with Love
-        </span>
-        <span className="inline-flex items-center gap-1 font-bold uppercase tracking-[0.1em] text-[#103C2F] transition-colors group-hover:text-[#C76B46]">
-          <span>Explore Gifts</span>
-          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-        </span>
-      </div>
-    </Link>
-  );
-});
 
 const HeroEditorialContent = memo(function HeroEditorialContent() {
   return (
@@ -494,12 +419,12 @@ function HimalayanHeroSection() {
         aria-hidden
       />
 
-      {/* Layer 3: Foreground Content — Editorial Story (~60%) + Compact Gifting Card (~30-35%, 370-410px on Desktop) */}
-      <div className="relative z-20 mx-auto grid max-w-[88rem] items-center gap-6 px-4 pb-5 pt-6 sm:px-8 sm:pt-9 md:grid-cols-[minmax(0,1fr)_320px] md:gap-8 lg:grid-cols-[minmax(0,1.45fr)_385px] lg:gap-10 lg:px-10 lg:py-12 xl:grid-cols-[minmax(0,1.52fr)_410px] xl:gap-12">
+      {/* Layer 3: Foreground Content — Editorial Story + Organic Stitched Gifting Banner (~420-520px on Desktop) */}
+      <div className="relative z-20 mx-auto grid max-w-[88rem] items-center gap-6 px-4 pb-5 pt-6 sm:px-8 sm:pt-9 md:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:grid-cols-[minmax(0,1.25fr)_440px] lg:gap-8 lg:px-10 lg:py-12 xl:grid-cols-[minmax(0,1.32fr)_508px] xl:gap-10">
         <HeroEditorialContent />
 
         <div className="min-w-0 w-full md:self-center">
-          <HeroGiftingBanner />
+          <OrganicGiftingBanner />
         </div>
       </div>
 

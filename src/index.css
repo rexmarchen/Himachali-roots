@@ -490,6 +490,30 @@
     animation: none !important;
     transform: none !important;
   }
+  .gifting-anim,
+  .animate-thread-travel,
+  .animate-thread-needle,
+  .animate-thread-sway,
+  .animate-crochet-heart-float,
+  .animate-bouquet-breeze,
+  .animate-leaf-breeze,
+  .animate-gift-tag-swing,
+  .animate-gifting-heart-stroke,
+  .animate-gifting-swoosh,
+  .animate-tiny-heart-float,
+  .animate-sun-mote,
+  .animate-organic-breathe {
+    animation: none !important;
+    transform: none !important;
+  }
+  .animate-gifting-heart-stroke,
+  .animate-gifting-swoosh {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+  .animate-tiny-heart-float {
+    opacity: 0.72 !important;
+  }
   .reveal-opening,
   .reveal-opening.is-revealed {
     opacity: 1 !important;
@@ -661,6 +685,196 @@
 
 .animate-float-gentle {
   animation: floatGentle 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Luxury Artisan Gifting Banner Motion Choreography */
+.gifting-paused .gifting-anim {
+  animation-play-state: paused !important;
+}
+
+@keyframes threadTravel {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+.animate-thread-travel {
+  animation: threadTravel 15s linear infinite;
+}
+
+.animate-thread-needle {
+  animation: threadTravel 15s linear infinite;
+}
+
+@keyframes threadSway {
+  0%, 100% {
+    transform: rotate(-1.8deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.4deg) translate3d(0.8px, -1.2px, 0);
+  }
+}
+
+.animate-thread-sway {
+  animation: threadSway 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes crochetHeartFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0) rotate(2deg);
+  }
+}
+
+.animate-crochet-heart-float {
+  animation: crochetHeartFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes bouquetBreeze {
+  0%, 100% {
+    transform: rotate(-1.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.75deg) translate3d(0.75px, -0.5px, 0);
+  }
+}
+
+.animate-bouquet-breeze {
+  animation: bouquetBreeze 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes leafBreeze {
+  0%, 100% {
+    transform: rotate(-2deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.4deg) translate3d(0.5px, -0.5px, 0);
+  }
+}
+
+.animate-leaf-breeze {
+  animation: leafBreeze 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes giftTagSwing {
+  0%, 100% {
+    transform: rotate(-13.5deg);
+  }
+  50% {
+    transform: rotate(-7.5deg);
+  }
+}
+
+.animate-gift-tag-swing {
+  animation: giftTagSwing 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes giftingHeartStroke {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.35;
+  }
+  38% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 180;
+    opacity: 0.35;
+  }
+}
+
+.animate-gifting-heart-stroke {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: giftingHeartStroke 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes giftingSwoosh {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.4;
+  }
+  42%, 88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 220;
+    opacity: 0.4;
+  }
+}
+
+.animate-gifting-swoosh {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: giftingSwoosh 4.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s infinite;
+}
+
+@keyframes tinyHeartFloat {
+  0% {
+    transform: translate3d(0, 4px, 0) scale(0.92);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(2px, -9px, 0) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-tiny-heart-float {
+  animation: tinyHeartFloat 6.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes sunMote {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(5px, -8px, 0) scale(1.15);
+    opacity: 0.42;
+  }
+}
+
+.animate-sun-mote {
+  animation: sunMote 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes organicBreathe {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.0032);
+  }
+}
+
+.animate-organic-breathe {
+  animation: organicBreathe 7.5s ease-in-out infinite alternate;
   will-change: transform;
 }
 

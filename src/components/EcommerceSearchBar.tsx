@@ -197,7 +197,7 @@ export function EcommerceSearchBar({
         <div
           className={`relative hidden h-full shrink-0 items-center rounded-l-lg border-r ${
             light ? 'border-white/20 bg-white/10' : 'border-[#EBD6B8] bg-[#EFE3CF]/80'
-          } pl-3 pr-2 sm:flex`}
+          } pl-3 pr-2 lg:flex`}
         >
           <select
             id={`${inputId}-category`}
@@ -223,7 +223,7 @@ export function EcommerceSearchBar({
           </svg>
         </div>
 
-        <div className="relative flex h-full flex-1 min-w-[100px] items-center px-2.5 sm:px-3">
+        <div className="relative flex h-full flex-1 min-w-0 items-center px-2.5 sm:px-3">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className={`mr-2 h-4 w-4 shrink-0 ${light ? 'text-white/70' : 'text-[#8C8275]'} sm:hidden`} aria-hidden>
             <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="1.8" />
             <path d="M12.5 12.5 17 17" strokeWidth="1.8" strokeLinecap="round" />
@@ -282,14 +282,14 @@ export function EcommerceSearchBar({
 
         <button
           type="submit"
-          className="flex h-full min-w-11 sm:min-w-24 shrink-0 items-center justify-center rounded-r-lg border-l border-[#103C2F]/15 bg-[#103C2F] px-3.5 sm:px-4 font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20]"
+          className="flex h-full min-w-11 lg:min-w-24 shrink-0 items-center justify-center rounded-r-lg border-l border-[#103C2F]/15 bg-[#103C2F] px-3.5 lg:px-4 font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20]"
           aria-label="Submit search"
         >
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden>
             <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="2" />
             <path d="M12.5 12.5 17 17" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <span className="ml-1.5 hidden text-[11.5px] font-semibold tracking-wide sm:inline">Search</span>
+          <span className="ml-1.5 hidden text-[11.5px] font-semibold tracking-wide lg:inline">Search</span>
         </button>
       </form>
 
