@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import type { ApplicationDocument } from './OnboardingTypes';
 import { api, errorMessage } from '@/lib/api';
+import { trackSellerFunnel } from '@/lib/analytics';
 import { formatDate } from '@/lib/format';
 import { Alert, Button, Modal } from '@/components/ui';
 
@@ -126,6 +127,9 @@ export function Step4VerificationDocs({ documents, onDocumentsUpdated, onNext, o
         body: formData,
       });
 
+      if (docType === 'id_proof') {
+        trackSellerFunnel('seller_kyc_completed', { docType });
+      }
       onDocumentsUpdated();
     } catch (err: unknown) {
       setUploadError({

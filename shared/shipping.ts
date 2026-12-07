@@ -69,7 +69,7 @@ export function calculateCartShippingPaise(
       line.fulfilmentMethod === 'OWN_DELIVERY' &&
       typeof line.deliveryChargePaise === 'number' &&
       Number.isFinite(line.deliveryChargePaise) &&
-      line.deliveryChargePaise > 0;
+      line.deliveryChargePaise >= 0;
 
     if (hasCustomOwnFee) {
       customLineCount += 1;

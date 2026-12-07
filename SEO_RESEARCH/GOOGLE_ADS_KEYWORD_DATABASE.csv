@@ -1,0 +1,20 @@
+campaign,ad_group,keyword,match_type,max_cpc_bid_inr,est_monthly_vol,landing_page,negative_keywords,compliance_note
+DH_Brand_Search,Brand_Exact,dear hills,Exact,UNKNOWN,UNKNOWN,/,hill's pet nutrition;hills science diet;customer care pet,Owned brand protection
+DH_Brand_Search,Brand_Phrase,dearhills,Phrase,UNKNOWN,UNKNOWN,/,job;careers;pet,Brand discovery
+DH_Orchard_Search,Kinnaur_Apples,kinnaur royal gala apples,Exact,UNKNOWN,UNKNOWN,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,tree;nursery;plant;seedling;wholesale mandi,originVerified true INR 499
+DH_Orchard_Search,Kinnaur_Apples,kinnaur seb price,Phrase,UNKNOWN,UNKNOWN,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,mandi bhav;peti rate;tree,Hinglish price query
+DH_Orchard_Search,Kangra_Citrus,kangra santra online,Phrase,UNKNOWN,UNKNOWN,/shop/kangra-fresh-santra-mandarin-oranges-2kg,weather;tea;kangra fort,Avoids weather alert collision
+DH_Orchard_Search,Chamba_Walnuts,kagzi akhrot 1kg price,Phrase,UNKNOWN,UNKNOWN,/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg,oil;shell powder;plant;tree;benefit,originVerified true INR 649
+DH_Orchard_Search,Chamba_Walnuts,chamba kagzi walnuts,Exact,UNKNOWN,UNKNOWN,/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg,wholesale ton;plant,originVerified true INR 649
+DH_Gifting_Search,Crochet_Gifts,crochet flower bouquet under 200,Phrase,UNKNOWN,UNKNOWN,/shop/pastel-crochet-flower-bouquet-gift-box-handmade,pattern;tutorial;pdf;free;yarn,Live SKU INR 202 (handmade partner)
+DH_Gifting_Search,Crochet_Gifts,handmade crochet gift box,Phrase,UNKNOWN,UNKNOWN,/categories/gifting,diy;pattern;how to make;yarn wool,Matches gifting collection
+DH_Gifting_Search,Crochet_Decor,crochet sunflower pot,Phrase,UNKNOWN,UNKNOWN,/shop/crochet-sunflower-pot-handmade-home-decor,pattern;free pdf;crochet hook,INR 224 decor gift
+DH_Gifting_Search,Handmade_Bags,crochet potli bag handmade,Phrase,UNKNOWN,UNKNOWN,/shop/pink-crochet-drawstring-potli-bag-brown-flower-handmade,wholesale bulk;pattern,INR 239-303 live SKUs
+DH_Gifting_Search,Handmade_Bags,macrame crossbody bag,Phrase,UNKNOWN,UNKNOWN,/shop/macrame-crossbody-bag-women-handmade,cord;tutorial;diy kit,INR 253 live SKU
+DH_Winter_Search,Himachali_Caps,himachali topi online,Phrase,UNKNOWN,UNKNOWN,/categories/caps-and-headwear,wikipedia;essay;photo;drawing,Dear Hills Select caps INR 274-619
+DH_Winter_Search,Winter_Shawls,woven winter shawl india,Phrase,UNKNOWN,UNKNOWN,/categories/shawls-and-weaves,pashmina 100%;gi certified;free,NO GI or pure pashmina claims
+DH_Winter_Search,Winter_Shawls,kullu style winter shawl,Phrase,UNKNOWN,UNKNOWN,/shop/dear-hills-select-woven-kullu-style-winter-shawl,pure handloom;gi tagged,Matches Select title
+DH_Winter_Search,Women_Jacket,women winter jacket ethnic trim,Phrase,UNKNOWN,UNKNOWN,/shop/dear-hills-select-heritage-trim-women-s-winter-jacket,second hand;rental,INR 814 (qualifies free shipping)
+DH_Seller_Search,Seller_Recruitment,sell handmade items online india,Phrase,UNKNOWN,UNKNOWN,/become-a-maker,dropship fake;without gst free unlimited,High-intent maker lead
+DH_Seller_Search,Seller_Recruitment,sell himachali products online,Phrase,UNKNOWN,UNKNOWN,/become-a-maker,job;vacancy,Recruit verified growers & weavers
+DH_Account_Negatives,Account_Wide_Exclusions,recipe;tutorial;pattern;diy;pdf;wikipedia;pet food;hill's science;mandi bhav;tree nursery;seedling;wholesale factory,Exact/Phrase Exclusion,N/A,N/A,N/A,Prevent wasted spend on informational/collision queries,Mandatory pre-launch negative list

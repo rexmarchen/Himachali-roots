@@ -1,0 +1,44 @@
+keyword,cluster,intent,language,search_volume,cpc_inr,kd,gsc_clicks_3m,gsc_impressions_3m,gsc_ctr,gsc_position,target_url,live_sku_support,authenticity_rule
+dear hills,Brand,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,7,19,36.8%,3.2,/,Yes (29 SKUs),Owned brand
+dear hill,Brand,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,1,6,16.7%,7.2,/,Yes (29 SKUs),Owned brand
+dearhills.in,Brand,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/,Yes (29 SKUs),Owned brand
+kullu kinnauri shawls,Shawls & Stoles,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,7,0.0%,7.0,/blog/kullu-vs-kinnauri-shawl-difference,Partial (Select/Partner only),Informational guide; no GI claim
+kullu stole price,Shawls & Stoles,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/shawls-and-weaves,Yes (6 SKUs INR 216-625),Label as woven / Kullu-style
+kullu patti stole,Shawls & Stoles,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/shawls-and-weaves,Partial (Select woven pattern),Do not claim GI-tagged
+himachali topi,Caps & Headwear,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/caps-and-headwear,Yes (3 Select SKUs INR 274-619),Dear Hills Select curated
+himachali topi with kalgi,Caps & Headwear,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/caps-and-headwear,Partial (caps stocked; kalgi accessory clarify),Clarify kalgi inclusion honestly
+kinnauri cap online,Caps & Headwear,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/caps-and-headwear,Yes (3 Select SKUs),Dear Hills Select curated
+crochet flower bouquet under 200,Crochet & Gifts,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/gifting,Yes (INR 202 near INR 200 tier),Handmade partner origin_verified false
+crochet sunflower pot,Crochet & Gifts,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/crochet-sunflower-pot-handmade-home-decor,Yes (1 SKU INR 224),Handmade partner
+handmade potli bag,Crochet & Gifts,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/crafts-and-handicrafts,Yes (2 SKUs INR 239-303),Handmade partner
+macrame crossbody bag,Crochet & Gifts,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/macrame-crossbody-bag-women-handmade,Yes (1 SKU INR 253),Handmade partner
+kinnaur royal gala apples,Orchard Produce,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,Yes (1 SKU INR 499),origin_verified true
+kinnaur seb price,Orchard Produce,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,Yes (2kg box INR 499),origin_verified true
+kinnauri seb,Orchard Produce,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/fruits-and-fresh-produce,Yes (3 produce SKUs),origin_verified true
+himachal apple online,Orchard Produce,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,0,4,0.0%,53.2,/categories/fruits-and-fresh-produce,Yes (INR 499-600),origin_verified true
+kangra santra mandarin oranges,Orchard Produce,transactional,en/hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/kangra-fresh-santra-mandarin-oranges-2kg,Yes (1 SKU INR 429),origin_verified true
+kagzi akhrot 1kg,Dry Fruit & Nuts,transactional,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg,Yes (1 SKU INR 649),origin_verified true
+chamba walnuts online,Dry Fruit & Nuts,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/dry-fruit-and-nuts,Yes (1 SKU INR 649),origin_verified true
+himachal pradesh famous items,Gifting & Discovery,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,17,0.0%,13.8,/blog/famous-authentic-gifts-from-himachal-pradesh,Cross-sell via blog,Honest editorial + live picks
+himachal pradesh gift items,Gifting & Discovery,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,12.0,/blog/famous-authentic-gifts-from-himachal-pradesh,Cross-sell via blog & /categories/gifting,Separate regional vs handmade
+himalayan handicrafts,Gifting & Discovery,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,1,2,50.0%,9.0,/himalayan-handmade-products,Yes (12+ craft SKUs),Clear origin badges per item
+himalayan handmade products,Gifting & Discovery,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/himalayan-handmade-products,Yes,Marketplace hub
+kalimpong cheese,Informational Craft,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,2,19,10.5%,9.9,/guides/kalimpong-artisanal-craft-and-cheese-traditions,No live cheese SKU (guide only),No fake SKU claims
+chamba thal,Informational Craft,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,1,13,7.7%,8.8,/guides/himachal-metal-brass-chamba-thal-traditions,No live metalware SKU (guide only),No fake SKU claims
+women winter jacket himalayan trim,Winter Apparel,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/womens-winter-clothing,Yes (1 Select SKU INR 814),Dear Hills Select curated
+himachali winter muffler,Winter Accessories,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/categories/winter-accessories,Yes (3 SKUs INR 244-352),Partner/Select curated
+sell handmade items online india,Seller Recruitment,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/become-a-maker,Onboarding flow active,KYC + verified seller rules
+sell himachali products online,Seller Recruitment,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,/become-a-maker,Onboarding flow active,Verified regional provenance
+hills customer service (negative disambiguation),Support,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,37,0.0%,4.3,/contact,Brand disambiguation,Clarified Dear Hills Helpdesk
+himachal pradesh souvenirs,Gifting & Discovery,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,7.7,/blog/famous-authentic-gifts-from-himachal-pradesh,Cross-sell to caps/shawls/gifts,No unverified heritage claims
+kinnaur orange,Orchard Produce,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,8,0.0%,10.5,/categories/fruits-and-fresh-produce,Live Kangra citrus; seasonal Kinnaur guide,Clarify Kangra vs Kinnaur stock
+munsiyari rajma recipe,Regional Heritage,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,7.3,/guides,Informational guide/index,Do not list phantom SKU
+lepcha weaving of sikkim,Regional Heritage,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,14.0,/crafts/handloom-weaving,Craft guide only,Zero Sikkim live stock
+changthangi,Regional Heritage,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,6,0.0%,27.8,/crafts/pashmina-weaving,Educational only,Zero Changthangi live stock
+mishmi gale,Regional Heritage,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,8.7,/guides,Educational heritage guide,Zero Northeast live stock
+himachal fruits,Orchard Produce,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,1,3,33.3%,33.0,/categories/fruits-and-fresh-produce,Yes (3 SKUs INR 429-600),origin_verified true
+seasonal fruits online,Orchard Produce,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,4,0.0%,49.2,/categories/fruits-and-fresh-produce,Yes (3 SKUs),Orchard box pan-India dispatch
+best things to buy in himachal pradesh,Gifting & Discovery,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,6,0.0%,53.8,/blog/famous-authentic-gifts-from-himachal-pradesh,Editorial hub,Link curated live stock
+famous things of himachal pradesh,Gifting & Discovery,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,5,0.0%,9.8,/blog/famous-authentic-gifts-from-himachal-pradesh,Editorial hub,Top traffic page (+110% WoW impr)
+famous things to buy in dharamshala,Regional Travel Shopping,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,11.7,/regions/himachal-pradesh,Regional discovery,Only 1 verified seller (Kangra)
+dry goods,Dry Fruit & Nuts,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,51.3,/categories/dry-fruit-and-nuts,Yes (1 SKU walnut INR 649),Pantry category currently 0 SKUs

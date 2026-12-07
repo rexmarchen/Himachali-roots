@@ -5,6 +5,7 @@ import type { ProductSummary } from '@shared/types';
 import type { PolicyDocument } from '@shared/content';
 import { cleanSeoText, isDemoSellerInput } from '@shared/seo';
 import { ApiError, api, errorFields, errorMessage } from '@/lib/api';
+import { trackGenerateLead } from '@/lib/analytics';
 import { useAuth, useSiteContent } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -741,6 +742,7 @@ export function ContactPage() {
     setFields({});
     try {
       const result = await api<{ reference: string; message: string }>('/contact', { method: 'POST', body: form });
+      trackGenerateLead('contact_form', { hasOrderNumber: Boolean(form.orderNumber.trim()) });
       setReference(result.reference);
       setForm({ name: '', email: '', subject: '', message: '', orderNumber: '', website: '' });
       toast.push('Your message has been recorded.');
@@ -836,6 +838,7 @@ export function ContactPage() {
 }
 
 export function CreditsPage() {
+  const { config } = useAuth();
   const content = useSiteContent();
   const credits = content.data?.content.credits;
   usePageMeta({
@@ -886,10 +889,17 @@ export function CreditsPage() {
           </p>
         ) : null}
       </div>
-      <div className="mt-8 border border-terra/25 bg-[#fff8f4] p-5 text-[12px] leading-relaxed text-[#7d3d28]">
-        Photographs are development assets, not original product photography. Replace them with photographs of the actual
-        products and makers before launch, and keep signed model or property releases where required.
-      </div>
+      {config?.devMode ? (
+        <div className="mt-8 border border-terra/25 bg-[#fff8f4] p-5 text-[12px] leading-relaxed text-[#7d3d28]">
+          Photographs are development assets, not original product photography. Replace them with photographs of the actual
+          products and makers before launch, and keep signed model or property releases where required.
+        </div>
+      ) : (
+        <div className="mt-8 border border-line bg-surface p-5 text-[12px] leading-relaxed text-muted">
+          Editorial landscape and heritage craft photographs listed above are credited under their respective open licences;
+          live product photographs belong to their verified sellers or curated sourcing partners.
+        </div>
+      )}
     </div>
   );
 }

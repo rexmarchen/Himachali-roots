@@ -18,6 +18,7 @@ interface CartRow {
 
 interface CartLineRow {
   product_id: string;
+  sku: string | null;
   variant_id: string;
   variant_label: string | null;
   variants_json: string | null;
@@ -127,7 +128,7 @@ export function setCartCookie(res: Response, token: string, req?: Request): void
 export function cartLines(db: Db, cartId: string): CartLine[] {
   const rows = queryAll<CartLineRow>(
     db,
-    `SELECT ci.product_id, ci.variant_id, ci.variant_label, p.variants_json, p.max_order_quantity,
+    `SELECT ci.product_id, p.sku, ci.variant_id, ci.variant_label, p.variants_json, p.max_order_quantity,
             p.slug, p.name, p.price_paise, acp.promo_price_paise, ci.quantity,
             p.status AS product_status, p.fulfilment_method, p.shipping_config_json,
             CASE WHEN ps.product_id IS NOT NULL THEN 1 ELSE 0 END AS has_sourcing,
@@ -163,11 +164,15 @@ export function cartLines(db: Db, cartId: string): CartLine[] {
     const unitPrice = campaignPrice ?? baseWithVariant;
     const cfg = safeJsonParse<Record<string, unknown>>(row.shipping_config_json, {});
     const ownDeliveryCharge =
-      row.fulfilment_method === 'OWN_DELIVERY' && typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise > 0
+      row.fulfilment_method === 'OWN_DELIVERY' &&
+      typeof cfg.deliveryChargePaise === 'number' &&
+      Number.isFinite(cfg.deliveryChargePaise) &&
+      cfg.deliveryChargePaise >= 0
         ? Math.round(cfg.deliveryChargePaise)
         : null;
     return {
       productId: row.product_id,
+      sku: row.sku ?? null,
       slug: row.slug,
       name: row.name,
       imageUrl: row.image_url,

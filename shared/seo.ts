@@ -57,9 +57,9 @@ export const SHOP_SEO_DESCRIPTION =
 export const MAKERS_SEO_TITLE = `Himalayan Makers & Workshops | ${BRAND_NAME}`;
 export const MAKERS_SEO_DESCRIPTION =
   'Explore reviewed sellers, orchardists, wool weavers, and growers partnered with Dear Hills across Himachal Pradesh and the Indian Himalayas.';
-export const BECOME_MAKER_SEO_TITLE = `Sell with ${BRAND_NAME} — Seller Onboarding`;
+export const BECOME_MAKER_SEO_TITLE = `Sell Himachali & Handmade Goods India | ${BRAND_NAME}`;
 export const BECOME_MAKER_SEO_DESCRIPTION =
-  `Join ${BRAND_NAME} to list winter textiles, fresh orchard harvest, dry fruits, and regional specialties for customers across India.`;
+  `Apply to sell Himalayan textiles, orchard fruits, dry fruits & handmade crafts across India with verified storefront setup on ${BRAND_NAME}.`;
 
 function trimAtWordBoundary(value: string, maxChars: number): string {
   const clean = value.replace(/\s+/g, ' ').trim();

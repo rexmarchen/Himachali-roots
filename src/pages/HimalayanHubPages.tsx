@@ -5,6 +5,7 @@ import type { Category, CraftEntity, Paged, ProductSummary, RegionEntity } from 
 import { formatINR } from '@shared/types';
 import {
   BRAND_NAME,
+  MARKETPLACE_DEFAULT_ORIGIN,
   buildCraftHubTitle,
   buildRegionCraftTitle,
   buildRegionHubTitle,
@@ -108,6 +109,60 @@ function FaqSection({ title, faqs }: { title: string; faqs: Array<{ question: st
   );
 }
 
+function buildHubJsonLd(params: {
+  name: string;
+  path: string;
+  description: string;
+  breadcrumbs: Array<{ name: string; path: string }>;
+  products?: ProductSummary[];
+  faqs?: Array<{ question: string; answer: string }>;
+}) {
+  const origin = MARKETPLACE_DEFAULT_ORIGIN;
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'CollectionPage',
+      name: params.name,
+      url: `${origin}${params.path}`,
+      description: params.description,
+    },
+    ...(params.products && params.products.length > 0
+      ? [
+          {
+            '@type': 'ItemList',
+            itemListElement: params.products.slice(0, 24).map((item, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: item.name,
+              url: `${origin}/shop/${item.slug}`,
+            })),
+          },
+        ]
+      : []),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: params.breadcrumbs.map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: b.name,
+        item: b.path ? `${origin}${b.path}` : origin,
+      })),
+    },
+    ...(params.faqs && params.faqs.length > 0
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: params.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
+          },
+        ]
+      : []),
+  ];
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
 export function RegionHubPage() {
   const { region: slug } = useParams<{ region: string }>();
   const query = useQuery({
@@ -118,15 +173,30 @@ export function RegionHubPage() {
 
   const region = query.data?.region;
   const brand = BRAND_NAME;
+  const regionDescription = region
+    ? fitSeoDescription(`Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${brand}.`, 155)
+    : 'Explore handmade crafts and authentic foods across the Indian Himalayas.';
   usePageMeta({
     title: region ? buildRegionHubTitle(region.name, brand) : `Region not found · ${brand}`,
-    description: region
-      ? fitSeoDescription(`Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${brand}.`, 155)
-      : 'Explore handmade crafts and authentic foods across the Indian Himalayas.',
+    description: regionDescription,
     canonicalPath: region ? `/regions/${region.slug}` : undefined,
     image: region?.heroImage,
     noindex: query.isError,
     enabled: query.isSuccess || query.isError,
+    jsonLd: region
+      ? buildHubJsonLd({
+          name: `Handmade Products from ${region.name}`,
+          path: `/regions/${region.slug}`,
+          description: regionDescription,
+          breadcrumbs: [
+            { name: 'Home', path: '' },
+            { name: 'Himalayan Regions', path: '/himalayan-handmade-products' },
+            { name: region.name, path: `/regions/${region.slug}` },
+          ],
+          products: query.data?.products.items,
+          faqs: region.faqs,
+        })
+      : undefined,
   });
 
   if (query.isLoading) {
@@ -265,15 +335,30 @@ export function CraftHubPage() {
 
   const craft = query.data?.craft;
   const brand = BRAND_NAME;
+  const craftDescription = craft
+    ? fitSeoDescription(`Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${brand}.`, 155)
+    : 'Authentic Himalayan crafts verified at origin.';
   usePageMeta({
     title: craft ? buildCraftHubTitle(craft.name, brand) : `Craft not found · ${brand}`,
-    description: craft
-      ? fitSeoDescription(`Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${brand}.`, 155)
-      : 'Authentic Himalayan crafts verified at origin.',
+    description: craftDescription,
     canonicalPath: craft ? `/crafts/${craft.slug}` : undefined,
     image: craft?.heroImage,
     noindex: query.isError,
     enabled: query.isSuccess || query.isError,
+    jsonLd: craft
+      ? buildHubJsonLd({
+          name: `${craft.name} from the Himalayas`,
+          path: `/crafts/${craft.slug}`,
+          description: craftDescription,
+          breadcrumbs: [
+            { name: 'Home', path: '' },
+            { name: 'Himalayan Crafts', path: '/himalayan-handmade-products' },
+            { name: craft.name, path: `/crafts/${craft.slug}` },
+          ],
+          products: query.data?.products.items,
+          faqs: craft.faqs,
+        })
+      : undefined,
   });
 
   if (query.isLoading) {
@@ -372,14 +457,31 @@ export function RegionCraftComboPage() {
 
   const data = query.data;
   const subjectName = data?.craft?.name || data?.category?.name || '';
+  const subjectSlugVal = data?.craft?.slug || data?.category?.slug || '';
+  const comboDescription = data
+    ? fitSeoDescription(`Buy authentic ${subjectName} from ${data.region.name}. Direct from verified Himalayan artisans with transparent origin and nationwide delivery.`, 155)
+    : 'Collection not found.';
   usePageMeta({
     title: data ? buildRegionCraftTitle(subjectName, data.region.name, BRAND_NAME) : `Collection not found · ${BRAND_NAME}`,
-    description: data
-      ? fitSeoDescription(`Buy authentic ${subjectName} from ${data.region.name}. Direct from verified Himalayan artisans with transparent origin and nationwide delivery.`, 155)
-      : 'Collection not found.',
-    canonicalPath: data ? `/regions/${data.region.slug}/${data.craft?.slug || data.category?.slug}` : undefined,
+    description: comboDescription,
+    canonicalPath: data ? `/regions/${data.region.slug}/${subjectSlugVal}` : undefined,
     noindex: query.isError,
     enabled: query.isSuccess || query.isError,
+    jsonLd: data
+      ? buildHubJsonLd({
+          name: `${subjectName} from ${data.region.name}`,
+          path: `/regions/${data.region.slug}/${subjectSlugVal}`,
+          description: comboDescription,
+          breadcrumbs: [
+            { name: 'Home', path: '' },
+            { name: 'Himalayan Regions', path: '/himalayan-handmade-products' },
+            { name: data.region.name, path: `/regions/${data.region.slug}` },
+            { name: subjectName, path: `/regions/${data.region.slug}/${subjectSlugVal}` },
+          ],
+          products: data.products.items,
+          faqs: data.faqs,
+        })
+      : undefined,
   });
 
   if (query.isLoading) {
@@ -437,14 +539,25 @@ export function GiTaggedHubPage() {
     queryFn: () => api<{ products: Paged<ProductSummary>; regions: RegionEntity[]; crafts: CraftEntity[] }>('/gi-tagged'),
   });
 
+  const giDescription = fitSeoDescription(
+    'Explore verified Geographical Indication (GI) tagged Himalayan shawls, teas, and artisan crafts backed by approved origin documentation.',
+    155,
+  );
   usePageMeta({
     title: fitSeoTitle(`GI-Tagged Himalayan Products | ${BRAND_NAME}`, 60, BRAND_NAME),
-    description: fitSeoDescription(
-      'Explore verified Geographical Indication (GI) tagged Himalayan shawls, teas, and artisan crafts backed by approved origin documentation.',
-      155,
-    ),
+    description: giDescription,
     canonicalPath: '/gi-tagged',
     noindex: query.isError,
+    jsonLd: buildHubJsonLd({
+      name: `GI-Tagged Himalayan Products | ${BRAND_NAME}`,
+      path: '/gi-tagged',
+      description: giDescription,
+      breadcrumbs: [
+        { name: 'Home', path: '' },
+        { name: 'GI-Tagged Products', path: '/gi-tagged' },
+      ],
+      products: query.data?.products.items,
+    }),
   });
 
   return (
@@ -493,13 +606,24 @@ export function HimalayanPillarPage() {
       }>('/himalayan-handmade-products'),
   });
 
+  const pillarDescription = fitSeoDescription(
+    'Shop authentic handmade crafts, handloom wool, Pashmina, regional teas & honey from 7 Indian Himalayan regions direct from verified makers.',
+    155,
+  );
   usePageMeta({
     title: fitSeoTitle(`Himalayan Handmade Products & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME),
-    description: fitSeoDescription(
-      'Shop authentic handmade crafts, handloom wool, Pashmina, regional teas & honey from 7 Indian Himalayan regions direct from verified makers.',
-      155,
-    ),
+    description: pillarDescription,
     canonicalPath: '/himalayan-handmade-products',
+    jsonLd: buildHubJsonLd({
+      name: `Authentic Handmade Products from the Indian Himalayas | ${BRAND_NAME}`,
+      path: '/himalayan-handmade-products',
+      description: pillarDescription,
+      breadcrumbs: [
+        { name: 'Home', path: '' },
+        { name: 'Himalayan Handmade Products', path: '/himalayan-handmade-products' },
+      ],
+      products: query.data?.featured.items,
+    }),
   });
 
   return (

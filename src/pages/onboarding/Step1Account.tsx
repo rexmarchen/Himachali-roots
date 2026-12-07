@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { SessionUser } from '@shared/types';
+import { trackSellerFunnel } from '@/lib/analytics';
 import { api, errorMessage } from '@/lib/api';
 import { Alert, Button, Field, Input } from '@/components/ui';
 
@@ -75,6 +76,7 @@ export function Step1Account({ user, onSuccess, onSwitchAccount, fullName, phone
         },
       });
       onUpdateContact(name.trim(), cleanPhone);
+      trackSellerFunnel('seller_registration_started', { method: 'register' });
       onSuccess(res.user);
     } catch (err: unknown) {
       const msg = errorMessage(err);

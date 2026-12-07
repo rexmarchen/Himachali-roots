@@ -443,6 +443,7 @@ export interface ProductSummary {
   isSelectCurated?: boolean;
   availabilityPolicy?: AvailabilityPolicy;
   variantCount?: number;
+  sku?: string | null;
 }
 
 export interface ProductDetail extends ProductSummary {
@@ -519,6 +520,7 @@ export interface Review {
 
 export interface CartLine {
   productId: string;
+  sku?: string | null;
   slug: string;
   name: string;
   imageUrl: string | null;

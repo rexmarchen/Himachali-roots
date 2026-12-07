@@ -1,0 +1,46 @@
+keyword,cluster,funnel_stage,intent,language,search_volume,cpc_inr,kd,gsc_clicks,gsc_impressions,gsc_ctr,gsc_position,autocomplete_verified,primary_url,live_sku_count,compliance_guardrail
+dear hills,Brand,BOFU,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,7,19,36.8%,3.2,yes,/,29,Exact owned brand
+dear hill,Brand,BOFU,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,1,6,16.7%,7.2,yes,/,29,Owned brand variant
+dearhills.in,Brand,BOFU,navigational,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/,29,Owned domain
+hills customer service,Brand Exclusion,Support,negative,en,UNKNOWN,UNKNOWN,UNKNOWN,0,37,0.0%,4.3,yes,/contact,0,Disambiguate from Hill's Pet Nutrition
+himachal pradesh famous items,Gifting & Discovery,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,17,0.0%,13.8,yes,/blog/famous-authentic-gifts-from-himachal-pradesh,8,Honest origin breakdown per pick
+famous things of himachal pradesh,Gifting & Discovery,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,5,0.0%,9.8,yes,/blog/famous-authentic-gifts-from-himachal-pradesh,8,Link stocked produce/shawls/gifts
+himachal pradesh souvenirs,Gifting & Discovery,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,7.7,yes,/blog/famous-authentic-gifts-from-himachal-pradesh,8,Link Select caps + crafts cleanly
+himachal pradesh gift items,Gifting & Discovery,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,12.0,yes,/categories/gifting,8,Fixed Curated Gifting count >0
+best things to buy in himachal pradesh,Gifting & Discovery,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,6,0.0%,53.8,yes,/blog/famous-authentic-gifts-from-himachal-pradesh,8,Editorial hub + live items
+famous things to buy in dharamshala,Regional Travel,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,11.7,yes,/regions/himachal-pradesh,4,Only 1 verified seller (Anshu - Kangra)
+himalayan handicrafts,Gifting & Discovery,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,1,2,50.0%,9.0,yes,/himalayan-handmade-products,12,Separate originVerified vs handmade
+himalayan handmade products,Gifting & Discovery,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/himalayan-handmade-products,29,Primary marketplace pillar
+kullu kinnauri shawls,Shawls & Stoles,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,7,0.0%,7.0,yes,/blog/kullu-vs-kinnauri-shawl-difference,6,Do not claim GI-tagged on live stock
+kullu stole price,Shawls & Stoles,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/shawls-and-weaves,6,Label Select/Partner INR 216-625
+kullu patti stole,Shawls & Stoles,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/shawls-and-weaves,6,Woven motif styling only; no GI claim
+woven winter shawl india,Shawls & Stoles,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/dear-hills-select-woven-kullu-style-winter-shawl,6,Accuracy-compliant title
+himachali topi,Caps & Headwear,MOFU,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/caps-and-headwear,3,Dear Hills Select INR 274-619
+himachali topi with kalgi,Caps & Headwear,MOFU,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/caps-and-headwear,3,Clarify brooch/kalgi not included unless stated
+himachali border topi price,Caps & Headwear,BOFU,transactional,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/dear-hills-select-himalayan-border-topi,1,INR 274 live SKU
+kinnaur royal gala apples,Orchard Produce,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,1,originVerified true INR 499
+kinnaur seb price,Orchard Produce,MOFU,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/kinnaur-royal-gala-apples-2kg-orchard-box,1,2kg orchard box INR 499
+kinnauri seb,Orchard Produce,MOFU,commercial,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/fruits-and-fresh-produce,3,originVerified true
+himachal apple online,Orchard Produce,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,0,4,0.0%,53.2,yes,/categories/fruits-and-fresh-produce,3,Avoid generic 'Apples' title on INR 600 SKU
+himachal fruits,Orchard Produce,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,1,3,33.3%,33.0,yes,/categories/fruits-and-fresh-produce,3,originVerified true
+seasonal fruits online,Orchard Produce,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,0,4,0.0%,49.2,yes,/categories/fruits-and-fresh-produce,3,INR 429-600 live boxes
+kangra santra mandarin oranges,Orchard Produce,BOFU,transactional,en/hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/kangra-fresh-santra-mandarin-oranges-2kg,1,Avoids 'kangra orange' weather collision
+kinnaur orange,Orchard Produce,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,8,0.0%,10.5,yes,/categories/fruits-and-fresh-produce,3,Note live stock is Kangra santra
+chamba kagzi walnuts,Dry Fruit & Nuts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg,1,originVerified true INR 649
+kagzi akhrot 1kg price,Dry Fruit & Nuts,BOFU,transactional,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg,1,No unverified health claims
+dry goods,Dry Fruit & Nuts,MOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,51.3,yes,/categories/dry-fruit-and-nuts,1,Pantry category currently 0 SKUs
+crochet flower bouquet under 200,Crochet & Gifts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/pastel-crochet-flower-bouquet-gift-box-handmade,1,INR 202 live price - handmade partner
+handmade crochet gift box,Crochet & Gifts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/gifting,8,Curated gifting collection INR 198-340
+crochet sunflower pot decor,Crochet & Gifts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/crochet-sunflower-pot-handmade-home-decor,1,INR 224 handmade partner
+crochet potli bag handmade,Crochet & Gifts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/pink-crochet-drawstring-potli-bag-brown-flower-handmade,2,INR 239-303 handmade partner
+macrame crossbody bag women,Crochet & Gifts,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/macrame-crossbody-bag-women-handmade,1,INR 253 handmade partner
+women winter jacket ethnic trim,Winter Apparel,BOFU,transactional,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/shop/dear-hills-select-heritage-trim-women-s-winter-jacket,1,INR 814 (qualifies >INR 699 free shipping)
+himachali muffler price,Winter Accessories,BOFU,transactional,hinglish,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/categories/winter-accessories,3,INR 244-352
+sell handmade items online india,Seller Acquisition,BOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/become-a-maker,0,Highlight 4-step verification + KYC
+sell himachali products online,Seller Acquisition,BOFU,commercial,en,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,UNKNOWN,yes,/become-a-maker,0,Target weavers & orchards in HP
+kalimpong cheese,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,2,19,10.5%,9.9,yes,/guides/kalimpong-artisanal-craft-and-cheese-traditions,0,Informational only - zero live SKU
+chamba thal,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,1,13,7.7%,8.8,yes,/guides/himachal-metal-brass-chamba-thal-traditions,0,Informational only - zero live SKU
+munsiyari rajma recipe,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,7.3,yes,/guides,0,Informational only - zero live SKU
+changthangi,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,6,0.0%,27.8,yes,/crafts/pashmina-weaving,0,Informational only - zero live SKU
+mishmi gale,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,8.7,yes,/guides,0,Informational only - zero live SKU
+lepcha weaving of sikkim,Heritage Guide,TOFU,informational,en,UNKNOWN,UNKNOWN,UNKNOWN,0,3,0.0%,14.0,yes,/crafts/handloom-weaving,0,Informational only - zero live SKU

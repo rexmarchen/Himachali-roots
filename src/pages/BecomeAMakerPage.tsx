@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { SessionUser } from '@shared/types';
 import { BECOME_MAKER_SEO_DESCRIPTION, BECOME_MAKER_SEO_TITLE } from '@shared/seo';
 import { api, errorMessage } from '@/lib/api';
+import { trackSellerFunnel } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -341,6 +342,10 @@ export function BecomeAMakerPage() {
         },
       });
 
+      trackSellerFunnel('seller_application_submitted', {
+        sellerCategory: form.sellerCategory || form.sellerType || 'unknown',
+        region: form.region || 'unspecified',
+      });
       toast.push('Application submitted successfully! Welcome to Dear Hills.', 'info');
       setSubmittedData({
         id: res.applicationId,

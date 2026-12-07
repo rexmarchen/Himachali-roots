@@ -1,8 +1,11 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { CartLine } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { withProductImageRevision } from '@shared/seo';
 import { api, errorMessage } from '@/lib/api';
+import { trackRemoveFromCart, trackViewCart } from '@/lib/analytics';
 import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -36,19 +39,52 @@ export function CartPage() {
     onError: (error) => toast.push(errorMessage(error), 'error'),
   });
 
+  const cart = cartQuery.data?.cart;
+  const viewCartTrackedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!cart || cart.lines.length === 0) return;
+    const signature = cart.lines.map((l) => `${l.productId}:${l.quantity}`).join('|');
+    if (viewCartTrackedRef.current === signature) return;
+    viewCartTrackedRef.current = signature;
+    trackViewCart(
+      cart.lines.map((l) => ({
+        productId: l.productId,
+        sku: l.sku,
+        name: l.name,
+        pricePaise: l.unitPricePaise,
+        quantity: l.quantity,
+        variantLabel: l.variantLabel,
+      })),
+      cart.subtotalPaise,
+    );
+  }, [cart]);
+
   const removeItem = useMutation({
-    mutationFn: ({ productId, variantId }: { productId: string; variantId?: string | null }) =>
+    mutationFn: ({ productId, variantId }: { productId: string; variantId?: string | null; line?: CartLine }) =>
       api('/cart/items/' + encodeURIComponent(productId) + (variantId ? `?variantId=${encodeURIComponent(variantId)}` : ''), {
         method: 'DELETE',
       }),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
+      if (variables.line) {
+        trackRemoveFromCart(
+          {
+            id: variables.line.productId,
+            productId: variables.line.productId,
+            sku: variables.line.sku,
+            slug: variables.line.slug,
+            name: variables.line.name,
+            pricePaise: variables.line.unitPricePaise,
+          },
+          variables.line.quantity,
+          variables.line.variantLabel,
+        );
+      }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       toast.push('Item removed from your bag.');
     },
     onError: (error) => toast.push(errorMessage(error), 'error'),
   });
-
-  const cart = cartQuery.data?.cart;
   const hasCustomOwnDeliveryOnly = Boolean(
     cart &&
       cart.lines.length > 0 &&
@@ -168,7 +204,7 @@ export function CartPage() {
                       ) : null}
                       <button
                         type="button"
-                        onClick={() => removeItem.mutate({ productId: line.productId, variantId: line.variantId })}
+                        onClick={() => removeItem.mutate({ productId: line.productId, variantId: line.variantId, line })}
                         disabled={removeItem.isPending}
                         className="mt-1 inline-flex min-h-11 items-center text-[11px] text-muted underline underline-offset-4 hover:text-terra disabled:opacity-50"
                       >

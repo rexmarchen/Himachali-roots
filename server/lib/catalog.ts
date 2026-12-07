@@ -41,6 +41,7 @@ interface SummaryRow {
   is_select_curated?: number;
   availability_policy?: string | null;
   variants_json?: string | null;
+  sku?: string | null;
   rating_average: number | null;
   rating_count: number;
 }
@@ -51,6 +52,7 @@ function mapSummary(row: SummaryRow): ProductSummary {
   const pricePaise = campaignPrice ?? row.price_paise;
   return {
     id: row.id,
+    sku: row.sku ?? null,
     slug: row.slug,
     name: row.name,
     shortDescription: row.short_description,
@@ -92,7 +94,7 @@ function mapSummary(row: SummaryRow): ProductSummary {
 }
 
 const SUMMARY_SELECT = `
-  SELECT p.id, p.slug, p.name, p.short_description, p.price_paise, p.compare_at_price_paise,
+  SELECT p.id, p.sku, p.slug, p.name, p.short_description, p.price_paise, p.compare_at_price_paise,
          COALESCE(NULLIF(p.region, ''), s.region) AS region, p.origin_verified, p.region_slug, p.district_village,
          p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref, p.made_to_order,
          p.is_featured, p.is_demo, p.is_select_curated, p.availability_policy, p.variants_json, acp.promo_price_paise,
@@ -477,6 +479,7 @@ export function getProduct(db: Db, slug: string): ProductDetail {
 }
 
 export function listCategories(db: Db): Category[] {
+  const giftPlaceholders = CURATED_GIFT_SKUS.map(() => '?').join(',');
   return queryAll<{
     id: string;
     name: string;
@@ -495,9 +498,11 @@ export function listCategories(db: Db): Category[] {
             c.seo_title, c.seo_meta_description, c.primary_keyword, c.seo_intro_copy,
             (SELECT COUNT(*) FROM products p
               JOIN seller_profiles s ON s.id = p.seller_id
-             WHERE p.category_id = c.id AND p.status = 'approved' AND s.status = 'approved'
+             WHERE (p.category_id = c.id OR (c.slug = 'gifting' AND p.sku IN (${giftPlaceholders})))
+               AND p.status = 'approved' AND s.status = 'approved'
                AND s.store_status = 'active') AS product_count
        FROM categories c WHERE c.is_active = 1 ORDER BY c.sort_order, c.name`,
+    ...CURATED_GIFT_SKUS,
   ).map((row) => ({
     id: row.id,
     name: row.name,

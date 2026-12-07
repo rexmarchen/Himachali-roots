@@ -23,6 +23,7 @@ import { COMPLIANCE_GUIDES, complianceGroupFor } from '@shared/productCompliance
 import { buildProductFallbackDescription, buildProductShortFallback } from '@shared/seo';
 import { safeExternalUrl } from '@shared/urls';
 import { api, errorFields, errorMessage } from '@/lib/api';
+import { trackSellerFunnel } from '@/lib/analytics';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useAuth } from '@/lib/session';
@@ -3459,11 +3460,23 @@ export function SellerProductEditorPage() {
       if (shouldSubmit && targetProductId) {
         try {
           await api(`/seller/products/${targetProductId}/submit`, { method: 'POST' });
+          trackSellerFunnel('first_product_listed', {
+            isNew,
+            submitted: true,
+            categoryId: form.categoryId || 'unknown',
+          });
           toast.push('🎉 Product created, photos uploaded, and submitted for review!');
         } catch (subErr) {
           toast.push(`Product saved, but review submission note: ${errorMessage(subErr)}`, 'error');
         }
       } else {
+        if (isNew) {
+          trackSellerFunnel('first_product_listed', {
+            isNew: true,
+            submitted: false,
+            categoryId: form.categoryId || 'unknown',
+          });
+        }
         toast.push(isNew ? '✓ Product draft created with photos and stock saved!' : '✓ Product updated successfully!');
       }
 

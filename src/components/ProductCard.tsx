@@ -203,31 +203,41 @@ export function ProductCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => addToCart.mutate()}
-          disabled={soldOut || addToCart.isPending}
-          className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-[#EBD6B8] disabled:bg-[#F8F0E5] disabled:text-[#7D8581] ${
-            qtyInCart > 0
-              ? 'border-[#103C2F] bg-[#19644A] text-white shadow-xs hover:bg-[#103C2F]'
-              : 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0] shadow-xs hover:bg-[#092A20]'
-          } ${showAddToCart ? '' : 'sm:hidden'}`}
-          aria-label={
-            soldOut
-              ? `Out of stock: ${product.name}`
-              : qtyInCart > 0
-                ? `In Bag (${qtyInCart}) · +1 ${product.name}`
-                : `Add to Cart: ${product.name}`
-          }
-        >
-          {soldOut
-            ? 'Out of stock'
-            : addToCart.isPending
-              ? 'Adding…'
-              : qtyInCart > 0
-                ? `In Bag (${qtyInCart}) · +1`
-                : 'Add to Cart'}
-        </button>
+        {!soldOut && (product.variantCount ?? 0) > 1 ? (
+          <Link
+            to={`/shop/${product.slug}`}
+            className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#103C2F] bg-[#103C2F] px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase text-[#FFF9F0] shadow-xs transition-all hover:bg-[#092A20] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra ${showAddToCart ? '' : 'sm:hidden'}`}
+            aria-label={`Choose options for ${product.name}`}
+          >
+            Choose Options
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => addToCart.mutate()}
+            disabled={soldOut || addToCart.isPending}
+            className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-[#EBD6B8] disabled:bg-[#F8F0E5] disabled:text-[#7D8581] ${
+              qtyInCart > 0
+                ? 'border-[#103C2F] bg-[#19644A] text-white shadow-xs hover:bg-[#103C2F]'
+                : 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0] shadow-xs hover:bg-[#092A20]'
+            } ${showAddToCart ? '' : 'sm:hidden'}`}
+            aria-label={
+              soldOut
+                ? `Out of stock: ${product.name}`
+                : qtyInCart > 0
+                  ? `In Bag (${qtyInCart}) · +1 ${product.name}`
+                  : `Add to Cart: ${product.name}`
+            }
+          >
+            {soldOut
+              ? 'Out of stock'
+              : addToCart.isPending
+                ? 'Adding…'
+                : qtyInCart > 0
+                  ? `In Bag (${qtyInCart}) · +1`
+                  : 'Add to Cart'}
+          </button>
+        )}
       </div>
     </article>
   );

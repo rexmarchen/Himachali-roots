@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Address, OrderView } from '@shared/types';
 import { FLAT_SHIPPING_PAISE, formatINR } from '@shared/types';
 import { api, ApiError, errorFields, errorMessage } from '@/lib/api';
-import { trackBeginCheckout, trackPurchase } from '@/lib/analytics';
+import { trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, trackPurchase } from '@/lib/analytics';
 import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -192,6 +192,9 @@ export function CheckoutPage() {
 
   const goToStage = (next: CheckoutStage) => {
     setStage(next);
+    if (next === 3) {
+      setMobileSummaryOpen(true);
+    }
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
@@ -204,11 +207,16 @@ export function CheckoutPage() {
       order.sellerOrders.flatMap((so) =>
         so.items.map((item) => ({
           productId: item.sku || item.id,
+          sku: item.sku,
           name: item.name,
           pricePaise: item.unitPricePaise,
           quantity: item.quantity,
+          variantLabel: item.variantLabel,
         })),
       ),
+      {
+        couponCode: coupon?.code,
+      },
     );
     setCreated(null);
     setOrderError(null);
@@ -271,6 +279,21 @@ export function CheckoutPage() {
       }
     }
 
+    const hasCustomOwnOnly = cart.lines.every(
+      (l) => l.fulfilmentMethod === 'OWN_DELIVERY' && typeof l.deliveryChargePaise === 'number' && l.deliveryChargePaise >= 0,
+    );
+    trackAddShippingInfo(
+      cart.lines.map((line) => ({
+        productId: line.productId,
+        sku: line.sku,
+        name: line.name,
+        pricePaise: line.unitPricePaise,
+        quantity: line.quantity,
+        variantLabel: line.variantLabel,
+      })),
+      totals?.totalPaise ?? cart.subtotalPaise + cart.shippingEstimatePaise,
+      hasCustomOwnOnly ? 'Direct Own Delivery' : 'Standard Pan-India Delivery',
+    );
     goToStage(2);
   };
 
@@ -345,15 +368,17 @@ export function CheckoutPage() {
       }
     }
     if (cart?.lines.length) {
-      trackBeginCheckout(
-        cart.lines.map((line) => ({
-          productId: line.productId,
-          name: line.name,
-          pricePaise: line.unitPricePaise,
-          quantity: line.quantity,
-        })),
-        cart.subtotalPaise + cart.shippingEstimatePaise,
-      );
+      const mappedLines = cart.lines.map((line) => ({
+        productId: line.productId,
+        sku: line.sku,
+        name: line.name,
+        pricePaise: line.unitPricePaise,
+        quantity: line.quantity,
+        variantLabel: line.variantLabel,
+      }));
+      const checkoutVal = totals?.totalPaise ?? cart.subtotalPaise + cart.shippingEstimatePaise;
+      trackAddPaymentInfo(mappedLines, checkoutVal, effectiveMethod, coupon?.code);
+      trackBeginCheckout(mappedLines, checkoutVal, coupon?.code);
     }
     goToStage(3);
   };

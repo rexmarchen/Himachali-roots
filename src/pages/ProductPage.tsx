@@ -17,7 +17,7 @@ import {
 } from '@shared/seo';
 import { BLOG_POSTS } from '@shared/blog';
 import { ApiError, api, errorMessage } from '@/lib/api';
-import { trackAddToCart, trackViewItem } from '@/lib/analytics';
+import { trackAddToCart, trackAddToWishlist, trackGenerateLead, trackViewItem } from '@/lib/analytics';
 import { useAuth } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { useWishlist } from '@/lib/wishlist';
@@ -218,7 +218,16 @@ export function ProductPage() {
     },
     onSuccess: async () => {
       if (productQuery.data?.product) {
-        trackAddToCart(productQuery.data.product, quantity);
+        const p = productQuery.data.product;
+        const activeVar =
+          (p.variants ?? []).find((v) => v.id === selectedVariantId) ??
+          (p.variants ?? []).find((v) => v.available) ??
+          (p.variants ?? [])[0];
+        trackAddToCart(
+          { ...p, pricePaise: Math.max(100, p.pricePaise + (activeVar?.priceDeltaPaise ?? 0)) },
+          quantity,
+          activeVar?.label,
+        );
       }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       toast.push(`${quantity} × ${productQuery.data?.product.name ?? 'item'} added to your bag.`);
@@ -242,7 +251,16 @@ export function ProductPage() {
     },
     onSuccess: async () => {
       if (productQuery.data?.product) {
-        trackAddToCart(productQuery.data.product, quantity);
+        const p = productQuery.data.product;
+        const activeVar =
+          (p.variants ?? []).find((v) => v.id === selectedVariantId) ??
+          (p.variants ?? []).find((v) => v.available) ??
+          (p.variants ?? [])[0];
+        trackAddToCart(
+          { ...p, pricePaise: Math.max(100, p.pricePaise + (activeVar?.priceDeltaPaise ?? 0)) },
+          quantity,
+          activeVar?.label,
+        );
       }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       navigate(user ? '/checkout' : `/login?next=${encodeURIComponent('/checkout')}`);
@@ -257,6 +275,18 @@ export function ProductPage() {
       (p.variants ?? []).find((v) => v.id === selectedVariantId) ??
       (p.variants ?? []).find((v) => v.available) ??
       (p.variants ?? [])[0];
+    if (!wishlist.isSaved(p.id)) {
+      trackAddToWishlist(
+        {
+          id: p.id,
+          sku: p.sku,
+          name: p.name,
+          categoryName: p.categoryName,
+          pricePaise: Math.max(100, p.pricePaise + (activeVar?.priceDeltaPaise ?? 0)),
+        },
+        activeVar?.label,
+      );
+    }
     wishlist.toggle({
       productId: p.id,
       slug: p.slug,
@@ -979,6 +1009,22 @@ export function ProductPage() {
                   />
                 </div>
               </div>
+            ) : isCustomOwnDelivery && customOwnDeliveryFeePaise !== null ? (
+              <div className="mt-4 rounded-xl sm:rounded-sm border border-emerald-200 sm:border-sand/70 bg-emerald-50/75 sm:bg-sand/25 p-3 sm:p-3.5">
+                <div className="flex items-center justify-between text-xs font-medium text-forest">
+                  <span className="flex items-center gap-2">
+                    <TruckIcon className="h-4 w-4 shrink-0 text-emerald-700 sm:text-forest/70" />
+                    {customOwnDeliveryFeePaise === 0 ? (
+                      <span className="font-bold text-emerald-800">Free pan-India dispatch by seller/partner</span>
+                    ) : (
+                      <span>
+                        Flat pan-India dispatch charge:{' '}
+                        <strong className="text-forest">{formatINR(customOwnDeliveryFeePaise)}</strong>
+                      </span>
+                    )}
+                  </span>
+                </div>
+              </div>
             ) : null}
 
             {/* Pincode Delivery Checker */}
@@ -1005,6 +1051,7 @@ export function ProductPage() {
                     return;
                   }
                   setPincodeError(null);
+                  trackGenerateLead('pincode_check', { pincode: clean, productSlug: product.slug });
                   if (clean === checkedPincode) {
                     void deliveryCheckQuery.refetch();
                   } else {

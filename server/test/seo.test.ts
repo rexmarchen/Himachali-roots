@@ -799,4 +799,52 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     const htmlCart = injectSeoIntoHtml(baseHtml, noindexSeo);
     expect(htmlCart).not.toContain('Dear Hills primary navigation');
   });
+
+  it('counts CURATED_GIFT_SKUS in /api/categories gifting, emits dynamic return policy, zero-fee OWN_DELIVERY, variants in GMC feed, and rich SSR on /become-a-maker', async () => {
+    execute(
+      db,
+      `INSERT INTO categories (id, name, slug, description, sort_order, is_active)
+       VALUES ('cat_gift_test', 'Curated Gifting', 'gifting', 'Gift picks', 9, 1)`,
+    );
+    execute(
+      db,
+      `UPDATE products
+          SET sku = 'DH-HMD-CFB-05',
+              return_window_days = 0,
+              return_shipping_bearer = 'non_returnable',
+              fulfilment_method = 'OWN_DELIVERY',
+              shipping_config_json = '{"deliveryChargePaise":0}',
+              variants_json = '[{"id":"red","label":"Crimson / Free Size","color":"Crimson","size":"Free Size","skuSuffix":"RED","priceDeltaPaise":0,"available":true},{"id":"navy","label":"Navy / Large","color":"Navy","size":"Large","skuSuffix":"NVY","priceDeltaPaise":5000,"available":true}]'
+        WHERE id = ?`,
+      IDS.product,
+    );
+
+    const catRes = await request(app).get('/api/categories');
+    expect(catRes.status).toBe(200);
+    const giftCat = (catRes.body.categories as Array<{ slug: string; productCount: number }>).find((c) => c.slug === 'gifting');
+    expect(giftCat?.productCount).toBeGreaterThanOrEqual(1);
+
+    const prodSeo = getSeoMetadata(db, '/shop/test-shawl', 'www.dearhills.in');
+    const prodNode = (prodSeo.jsonLd as { '@graph': Array<Record<string, unknown>> })['@graph'].find((n) => n['@type'] === 'Product') as {
+      offers: { hasMerchantReturnPolicy: { returnPolicyCategory: string } };
+    };
+    expect(prodNode.offers.hasMerchantReturnPolicy.returnPolicyCategory).toBe('https://schema.org/MerchantReturnNotPermitted');
+
+    const feedRes = await request(app).get('/feeds/google-merchant.xml');
+    expect(feedRes.status).toBe(200);
+    expect(feedRes.text).toContain('<g:item_group_id>DH-HMD-CFB-05</g:item_group_id>');
+    expect(feedRes.text).toContain('<g:mpn>DH-HMD-CFB-05-RED</g:mpn>');
+    expect(feedRes.text).toContain('<g:color>Crimson</g:color>');
+    expect(feedRes.text).toContain('<g:size>Large</g:size>');
+    expect(feedRes.text).toContain('<g:price>1050.00 INR</g:price>');
+    expect(feedRes.text).toContain('<g:service>Own Delivery</g:service><g:price>0.00 INR</g:price>');
+
+    const baseHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    const makerSeo = getSeoMetadata(db, '/become-a-maker', 'www.dearhills.in');
+    expect(makerSeo.title).toContain('Sell Himachali & Handmade Goods India');
+    const makerHtml = injectSeoIntoHtml(baseHtml, makerSeo);
+    expect(makerHtml).toContain('<h1>Sell Himachali &amp; Handmade Goods Across India');
+    expect(getSeoMetadata(db, '/makers', 'www.dearhills.in').ssrHtml).toContain('/become-a-maker');
+    expect(getSeoMetadata(db, '/blog', 'www.dearhills.in').ssrHtml).toContain('Dear Hills Mountain Journal');
+  });
 });

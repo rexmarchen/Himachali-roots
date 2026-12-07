@@ -28,6 +28,7 @@ import { getPolicy, getSiteContent } from '../lib/site.js';
 import { paymentProviderStatus } from '../lib/payments.js';
 import { shippingFor } from '../lib/pricing.js';
 import { escapeHtml, notify } from '../lib/email.js';
+import { parseProductVariants } from '../lib/externalSourcing.js';
 import {
   cleanSeoText,
   countRealCampaignProducts,
@@ -1171,6 +1172,7 @@ export function sitemapRouter(db: Db): Router {
       region: string | null;
       craft_type: string | null;
       origin_place: string | null;
+      variants_json: string | null;
       stock: number;
       seller_name: string;
       category_name: string;
@@ -1180,7 +1182,7 @@ export function sitemapRouter(db: Db): Router {
       `SELECT p.id, p.slug, p.name, p.short_description, p.description, p.price_paise,
               p.sku, p.weight_g, p.fulfilment_method, p.shipping_config_json,
               COALESCE(NULLIF(p.region, ''), s.region) AS region,
-              p.craft_type, p.origin_place,
+              p.craft_type, p.origin_place, p.variants_json,
               acp.promo_price_paise,
               i.quantity - i.reserved_quantity AS stock,
               s.business_name AS seller_name,
@@ -1256,18 +1258,22 @@ export function sitemapRouter(db: Db): Router {
         const primaryImage = imgs[0] ?? `${base}/images/home/kalpa-dawn-1100.jpg`;
         const additionalImages = imgs.slice(1, 11);
         const hasPromo = row.promo_price_paise !== null && row.promo_price_paise < row.price_paise;
-        const effectivePricePaise = hasPromo ? row.promo_price_paise! : row.price_paise;
-        let shippingPaise = shippingFor(effectivePricePaise);
+        let customOwnShippingPaise: number | null = null;
         if (row.fulfilment_method === 'OWN_DELIVERY' && row.shipping_config_json) {
           try {
             const cfg = JSON.parse(row.shipping_config_json) as { deliveryChargePaise?: unknown };
-            if (typeof cfg.deliveryChargePaise === 'number' && cfg.deliveryChargePaise > 0) {
-              shippingPaise = Math.round(cfg.deliveryChargePaise);
+            if (
+              typeof cfg.deliveryChargePaise === 'number' &&
+              Number.isFinite(cfg.deliveryChargePaise) &&
+              cfg.deliveryChargePaise >= 0
+            ) {
+              customOwnShippingPaise = Math.round(cfg.deliveryChargePaise);
             }
           } catch {
             // fallback to standard threshold rate if config JSON is unparseable
           }
         }
+        const shippingServiceLabel = customOwnShippingPaise !== null ? 'Own Delivery' : 'Standard Shipping';
         const description =
           cleanSeoText(row.description, 5000) ||
           cleanSeoText(row.short_description, 5000) ||
@@ -1290,36 +1296,98 @@ export function sitemapRouter(db: Db): Router {
               ? `${rawSku.slice(0, 30)}-${row.id.replace(/[^A-Za-z0-9]/g, '').slice(-12)}`.slice(0, 50)
               : row.id.slice(0, 50);
 
-        const parts = [
-          `<g:id>${escapeXml(merchantId)}</g:id>`,
-          `<g:title>${escapeXml(row.name.slice(0, 150))}</g:title>`,
-          `<g:description>${escapeXml(description)}</g:description>`,
-          `<g:link>${escapeXml(`${base}/shop/${row.slug}`)}</g:link>`,
-          `<g:image_link>${escapeXml(primaryImage)}</g:image_link>`,
-          ...additionalImages.map((img) => `<g:additional_image_link>${escapeXml(img)}</g:additional_image_link>`),
-          `<g:condition>new</g:condition>`,
-          `<g:availability>${row.stock > 0 ? 'in_stock' : 'out_of_stock'}</g:availability>`,
-          `<g:price>${(row.price_paise / 100).toFixed(2)} INR</g:price>`,
-          ...(hasPromo ? [`<g:sale_price>${(row.promo_price_paise! / 100).toFixed(2)} INR</g:sale_price>`] : []),
-          ...(hasPromo && campaignMeta?.startsAt && campaignMeta?.endsAt
-            ? [
-                `<g:sale_price_effective_date>${escapeXml(
-                  `${formatIsoNoMs(campaignMeta.startsAt)}/${formatIsoNoMs(campaignMeta.endsAt)}`,
-                )}</g:sale_price_effective_date>`,
-              ]
-            : []),
-          `<g:brand>Dear Hills</g:brand>`,
-          `<g:identifier_exists>false</g:identifier_exists>`,
-          `<g:product_type>${escapeXml(row.category_name)}</g:product_type>`,
-          ...(googleCat ? [`<g:google_product_category>${escapeXml(googleCat)}</g:google_product_category>`] : []),
-          `<g:shipping><g:country>IN</g:country><g:service>Standard Shipping</g:service><g:price>${(shippingPaise / 100).toFixed(2)} INR</g:price></g:shipping>`,
-          ...(row.weight_g && row.weight_g >= 20 ? [`<g:shipping_weight>${row.weight_g} g</g:shipping_weight>`] : []),
-          ...(row.region ? [`<g:custom_label_0>${escapeXml(row.region)}</g:custom_label_0>`] : []),
-          `<g:custom_label_1>${escapeXml(row.craft_type || row.category_name)}</g:custom_label_1>`,
-          `<g:custom_label_2>${escapeXml(row.seller_name)}</g:custom_label_2>`,
-        ];
+        const variants = parseProductVariants(row.variants_json);
+        const buildFeedItem = (opts: {
+          itemId: string;
+          itemGroupId?: string;
+          title: string;
+          basePricePaise: number;
+          salePricePaise: number | null;
+          inStock: boolean;
+          color?: string | null;
+          size?: string | null;
+          material?: string | null;
+        }) => {
+          const effectiveItemPrice =
+            opts.salePricePaise !== null && opts.salePricePaise < opts.basePricePaise
+              ? opts.salePricePaise
+              : opts.basePricePaise;
+          const shippingPaise = customOwnShippingPaise !== null ? customOwnShippingPaise : shippingFor(effectiveItemPrice);
+          const parts = [
+            `<g:id>${escapeXml(opts.itemId.slice(0, 50))}</g:id>`,
+            ...(opts.itemGroupId ? [`<g:item_group_id>${escapeXml(opts.itemGroupId.slice(0, 50))}</g:item_group_id>`] : []),
+            `<g:title>${escapeXml(opts.title.slice(0, 150))}</g:title>`,
+            `<g:description>${escapeXml(description)}</g:description>`,
+            `<g:link>${escapeXml(`${base}/shop/${row.slug}`)}</g:link>`,
+            `<g:image_link>${escapeXml(primaryImage)}</g:image_link>`,
+            ...additionalImages.map((img) => `<g:additional_image_link>${escapeXml(img)}</g:additional_image_link>`),
+            `<g:condition>new</g:condition>`,
+            `<g:availability>${opts.inStock ? 'in_stock' : 'out_of_stock'}</g:availability>`,
+            `<g:price>${(opts.basePricePaise / 100).toFixed(2)} INR</g:price>`,
+            ...(opts.salePricePaise !== null && opts.salePricePaise < opts.basePricePaise
+              ? [`<g:sale_price>${(opts.salePricePaise / 100).toFixed(2)} INR</g:sale_price>`]
+              : []),
+            ...(opts.salePricePaise !== null &&
+            opts.salePricePaise < opts.basePricePaise &&
+            campaignMeta?.startsAt &&
+            campaignMeta?.endsAt
+              ? [
+                  `<g:sale_price_effective_date>${escapeXml(
+                    `${formatIsoNoMs(campaignMeta.startsAt)}/${formatIsoNoMs(campaignMeta.endsAt)}`,
+                  )}</g:sale_price_effective_date>`,
+                ]
+              : []),
+            `<g:brand>Dear Hills</g:brand>`,
+            `<g:mpn>${escapeXml(opts.itemId.slice(0, 70))}</g:mpn>`,
+            `<g:identifier_exists>false</g:identifier_exists>`,
+            `<g:product_type>${escapeXml(row.category_name)}</g:product_type>`,
+            ...(googleCat ? [`<g:google_product_category>${escapeXml(googleCat)}</g:google_product_category>`] : []),
+            ...(opts.color ? [`<g:color>${escapeXml(opts.color.slice(0, 100))}</g:color>`] : []),
+            ...(opts.size ? [`<g:size>${escapeXml(opts.size.slice(0, 100))}</g:size>`] : []),
+            ...(opts.material ? [`<g:material>${escapeXml(opts.material.slice(0, 200))}</g:material>`] : []),
+            `<g:shipping><g:country>IN</g:country><g:service>${escapeXml(shippingServiceLabel)}</g:service><g:price>${(shippingPaise / 100).toFixed(2)} INR</g:price></g:shipping>`,
+            ...(row.weight_g && row.weight_g >= 20 ? [`<g:shipping_weight>${row.weight_g} g</g:shipping_weight>`] : []),
+            ...(row.region ? [`<g:custom_label_0>${escapeXml(row.region)}</g:custom_label_0>`] : []),
+            `<g:custom_label_1>${escapeXml(row.craft_type || row.category_name)}</g:custom_label_1>`,
+            `<g:custom_label_2>${escapeXml(row.seller_name)}</g:custom_label_2>`,
+          ];
+          return `<item>${parts.join('')}</item>`;
+        };
 
-        return `<item>${parts.join('')}</item>`;
+        if (variants.length > 1) {
+          return variants
+            .map((variant) => {
+              const delta = variant.priceDeltaPaise || 0;
+              const basePricePaise = Math.max(100, row.price_paise + delta);
+              const salePricePaise = hasPromo ? Math.max(100, row.promo_price_paise! + delta) : null;
+              const suffix = (variant.skuSuffix || variant.id).replace(/[^A-Za-z0-9_-]/g, '');
+              const variantId = `${merchantId.slice(0, 34)}-${suffix}`.slice(0, 50);
+              return buildFeedItem({
+                itemId: variantId,
+                itemGroupId: merchantId,
+                title: `${row.name} (${variant.label})`,
+                basePricePaise,
+                salePricePaise,
+                inStock: row.stock > 0 && variant.available !== false,
+                color: variant.color,
+                size: variant.size,
+                material: variant.material,
+              });
+            })
+            .join('');
+        }
+
+        const singleVariant = variants[0];
+        return buildFeedItem({
+          itemId: merchantId,
+          title: row.name,
+          basePricePaise: row.price_paise,
+          salePricePaise: hasPromo ? row.promo_price_paise! : null,
+          inStock: row.stock > 0 && (singleVariant ? singleVariant.available !== false : true),
+          color: singleVariant?.color ?? null,
+          size: singleVariant?.size ?? null,
+          material: singleVariant?.material ?? null,
+        });
       })
       .join('');
 

@@ -1,8 +1,8 @@
 import { queryAll, queryOne, type Db } from '../db.js';
-import { CURATED_GIFT_SKUS, listProducts } from './catalog.js';
+import { CURATED_GIFT_SKUS, listProducts, listPublicMakers } from './catalog.js';
 import { env } from '../env.js';
 import { getCategoryGuide } from '../../shared/categoryGuides.js';
-import { findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
+import { HIMALAYAN_GUIDES, findJournalPostBySlug, isGuidePost } from '../../shared/guides.js';
 import { getBlogPostBySlug, listBlogPosts } from './blogStore.js';
 import { POLICY_KEYS } from '../../shared/content.js';
 import {
@@ -203,12 +203,23 @@ function shippingDetailsJsonLd(
   };
 }
 
-function merchantReturnPolicyJsonLd() {
+function merchantReturnPolicyJsonLd(
+  returnWindowDays?: number | null,
+  returnShippingBearer?: string | null,
+) {
+  const days = typeof returnWindowDays === 'number' && Number.isFinite(returnWindowDays) ? Math.max(0, Math.round(returnWindowDays)) : 7;
+  if (returnShippingBearer === 'non_returnable' || days === 0) {
+    return {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'IN',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+    };
+  }
   return {
     '@type': 'MerchantReturnPolicy',
     applicableCountry: 'IN',
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-    merchantReturnDays: 7,
+    merchantReturnDays: days,
     returnMethod: 'https://schema.org/ReturnByMail',
     returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
   };
@@ -402,6 +413,8 @@ export function getSeoMetadata(
       gi_registration_ref: string | null;
       fulfilment_method: string | null;
       shipping_config_json: string | null;
+      return_window_days: number | null;
+      return_shipping_bearer: string | null;
       seo_title: string | null;
       seo_meta_description: string | null;
       primary_keyword: string | null;
@@ -420,6 +433,7 @@ export function getSeoMetadata(
               p.dispatch_conditions, p.is_demo, p.region_slug, p.district_village,
               p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref,
               p.fulfilment_method, p.shipping_config_json,
+              p.return_window_days, p.return_shipping_bearer,
               p.seo_title, p.seo_meta_description, p.primary_keyword, p.seo_canonical_url, COALESCE(p.seo_noindex, 0) AS seo_noindex,
               p.created_at, p.updated_at,
               i.quantity - i.reserved_quantity AS stock,
@@ -631,7 +645,10 @@ export function getSeoMetadata(
           product.fulfilment_method,
           product.shipping_config_json,
         ),
-        hasMerchantReturnPolicy: merchantReturnPolicyJsonLd(),
+        hasMerchantReturnPolicy: merchantReturnPolicyJsonLd(
+          product.return_window_days,
+          product.return_shipping_bearer,
+        ),
       },
     };
 
@@ -1741,12 +1758,36 @@ export function getSeoMetadata(
     const indexDesc = isGuides
       ? 'Comprehensive craft, origin and GI verification guides across Kullu, Kinnaur, Kangra, Chamba, Ladakh, Uttarakhand, Sikkim and Darjeeling.'
       : 'Practical shawl styling guides, winter fabric care, Kinnaur apple & Chamba walnut harvest stories, and buying tips from Dear Hills.';
+    const blogIndexEntries = isGuides
+      ? HIMALAYAN_GUIDES.map((g) => ({ title: g.title, slug: g.slug, summary: g.summary, prefix: 'guides' }))
+      : listBlogPosts(db)
+          .filter((p) => !p.seoNoindex)
+          .map((p) => ({
+            title: p.title,
+            slug: p.slug,
+            summary: p.summary,
+            prefix: HIMALAYAN_GUIDES.some((g) => g.slug === p.slug) ? 'guides' : 'blog',
+          }));
+    const blogIndexSsrHtml = `<section>
+      <p><a href="/">Home</a> / ${escapeHtml(isGuides ? 'Himalayan Guides' : 'Mountain Journal')}</p>
+      <h1>${escapeHtml(isGuides ? 'Himalayan Craft & Origin Buying Guides' : 'Dear Hills Mountain Journal & Buying Guides')}</h1>
+      <p>${escapeHtml(indexDesc)}</p>
+      <ul>${blogIndexEntries
+        .slice(0, 24)
+        .map(
+          (entry) =>
+            `<li><a href="/${escapeHtml(entry.prefix)}/${escapeHtml(entry.slug)}">${escapeHtml(entry.title)}</a> — ${escapeHtml(cleanSeoText(entry.summary, 140))}</li>`,
+        )
+        .join('')}</ul>
+      <p><a href="/shop">Explore the Dear Hills Storefront &rarr;</a> · <a href="/himalayan-handmade-products">Himalayan Regional Crafts Pillar &rarr;</a></p>
+    </section>`;
     return {
       title: fitSeoTitle(indexTitle, 60, BRAND_NAME),
       description: fitSeoDescription(indexDesc, 158),
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: blogIndexSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1874,6 +1915,25 @@ export function getSeoMetadata(
         queryStr(queryParams, 'sort') ||
         makerPageNum > 1,
     );
+    const publicMakers = listPublicMakers(db, { pageSize: 24 }).makers.filter(
+      (m) => !isDemoSellerInput({ slug: m.slug, name: m.name }),
+    );
+    const makersSsrHtml = `<section>
+      <p><a href="/">Home</a> / Himalayan Makers &amp; Workshops</p>
+      <h1>Meet the Mountain Makers &amp; Verified Sellers of ${escapeHtml(BRAND_NAME)}</h1>
+      <p>${escapeHtml(MAKERS_SEO_DESCRIPTION)}</p>
+      ${
+        publicMakers.length > 0
+          ? `<ul>${publicMakers
+              .map(
+                (m) =>
+                  `<li><a href="/makers/${escapeHtml(m.slug)}">${escapeHtml(m.name)}</a> (${escapeHtml(m.region || 'Himalayas')})${m.tagline ? ` — ${escapeHtml(cleanSeoText(m.tagline, 120))}` : ''}</li>`,
+              )
+              .join('')}</ul>`
+          : `<p><a href="/shop">Explore curated Himalayan crafts &amp; orchard produce &rarr;</a></p>`
+      }
+      <p>Are you an orchardist, weaver, or artisan? <a href="/become-a-maker">Apply to become a seller on Dear Hills</a>.</p>
+    </section>`;
     return {
       title: MAKERS_SEO_TITLE,
       description: MAKERS_SEO_DESCRIPTION,
@@ -1881,6 +1941,7 @@ export function getSeoMetadata(
       imageUrl: fallbackImage,
       ogType: 'website',
       noindex: hasMakerFilter,
+      ssrHtml: makersSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -2045,12 +2106,31 @@ export function getSeoMetadata(
   // 14. Become a Maker / Sell landing page
   if (normalizedPath === '/become-a-maker' || normalizedPath === '/sell') {
     const canonicalUrl = `${origin}/become-a-maker`;
+    const becomeMakerSsrHtml = `<article>
+      <p><a href="/">Home</a> / Become a Maker</p>
+      <h1>Sell Himachali &amp; Handmade Goods Across India on ${escapeHtml(BRAND_NAME)}</h1>
+      <p>${escapeHtml(BECOME_MAKER_SEO_DESCRIPTION)}</p>
+      <h2>Who Can Apply</h2>
+      <ul>
+        <li>Himalayan weavers, woolloom collectives, and traditional craft workshops (shawls, stoles, caps, woodwork).</li>
+        <li>Mountain orchardists and small farms offering Kinnaur apples, Kangra citrus, Chamba walnuts, honey, and teas.</li>
+        <li>Independent Indian handmade creators crafting crochet decor, gifting boxes, and macrame accessories.</li>
+      </ul>
+      <h2>How Seller Onboarding Works</h2>
+      <ol>
+        <li>Create your maker account and share your workshop or orchard origin story.</li>
+        <li>Complete payout bank details and verification documents so customer trust stays protected.</li>
+        <li>Publish approved listings with clear materials, origin classification, and pan-India dispatch.</li>
+      </ol>
+      <p><a href="/seller/onboarding">Start Seller Application &rarr;</a> · <a href="/policies/seller-terms">Read Seller Terms</a> · <a href="/makers">Explore Verified Makers</a></p>
+    </article>`;
     return {
       title: BECOME_MAKER_SEO_TITLE,
       description: BECOME_MAKER_SEO_DESCRIPTION,
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: becomeMakerSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
