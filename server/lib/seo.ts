@@ -785,7 +785,7 @@ export function getSeoMetadata(
     const activeCrafts = listCrafts(db);
     const title = fitSeoTitle(`Himalayan Handmade Products & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME);
     const description = fitSeoDescription(
-      `Shop authentic handmade crafts, handloom wool, Pashmina, regional teas & honey from 7 Indian Himalayan regions direct from verified makers.`,
+      `Shop handmade crochet gifts (₹198+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD eligible.`,
       158,
     );
     const pillarSsrHtml = `<section>
@@ -1964,9 +1964,8 @@ export function getSeoMetadata(
   if (normalizedPath === '/about' || normalizedPath === '/our-story') {
     const canonicalUrl = `${origin}/about`;
     const description = fitSeoDescription(
-      cleanSeoText(getSiteContent(db).about.intro) ||
-        `${BRAND_NAME} connects buyers with verified Himalayan artisans, weavers, and organic growers across 7 mountain regions.`,
-      158,
+      `${BRAND_NAME} connects Indian shoppers directly with reviewed Himalayan growers & handmade creators — clear origin labels, 7-day returns & COD.`,
+      155,
     );
     return {
       title: fitSeoTitle(`Our Story — Himalayan Heritage Marketplace | ${BRAND_NAME}`, 60, BRAND_NAME),

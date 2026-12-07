@@ -32,9 +32,9 @@ export const BLOG_POSTS: BlogPost[] = [
     id: 'post_1',
     slug: 'how-to-choose-winter-shawl-or-stole-india-guide',
     title: 'How to Choose a Winter Shawl or Stole in India: Wool, Jacquard, Borders & Everyday Styling',
-    metaTitle: 'Kullu & Winter Wool Shawl Guide (₹216+) | Dear Hills',
+    metaTitle: 'Kullu vs Kinnauri & Wool Shawls (₹216+) | Dear Hills',
     metaDescription:
-      'Compare Kullu-style & wool winter shawls (₹216–₹625), jacquard black stoles, acrylic drapes, dimensions & wash care tips on Dear Hills India.',
+      'Compare Kullu-style & wool winter shawls (₹216–₹625), woven stoles & border motifs, dimensions & wash care. Shop pan-India with 7-day returns & COD.',
     category: 'Winter Styling & Guides',
     author: {
       name: 'Meera Thakur',
@@ -382,9 +382,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
     id: 'post_5',
     slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
     title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
-    metaTitle: 'Famous Himachali & Winter Gifts Under ₹700 | Dear Hills',
+    metaTitle: 'Famous Himachali Items & Gifts (₹198+) | Dear Hills',
     metaDescription:
-      'Shop famous Himachali gift items under ₹700—woven wool shawls (₹216+), Bushahri & Kullu caps (₹274+), Chamba walnuts & crochet keepsakes on Dear Hills.',
+      'Shop famous items & souvenirs from Himachal Pradesh: woven shawls (₹216+), Himachali caps (₹274+), Chamba walnuts & crochet gifts from ₹198. COD eligible.',
     category: 'Curated Gifting',
     author: {
       name: 'Karan Thakur',
