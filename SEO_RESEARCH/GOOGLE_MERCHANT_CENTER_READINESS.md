@@ -1,7 +1,7 @@
 # Dear Hills — Google Merchant Center (GMC) Readiness Audit
 
 **Feed URL:** `https://www.dearhills.in/feeds/google-merchant.xml`  
-**Audit Date:** 2026-12-07 | **Live Feed Item Count:** `29` approved non-demo products  
+**Audit Date:** 2026-12-07 | **Live Feed Item Count:** `31` XML `<item>` entries (variant-expanded from `29` approved non-demo products)  
 **Current GSC Shopping Status:** `4` Valid Product Snippets (with non-critical `aggregateRating`/`review` warnings on 4 unreviewed items) & `4` Valid Merchant Listings.
 
 ---

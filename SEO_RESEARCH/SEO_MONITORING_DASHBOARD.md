@@ -13,7 +13,7 @@
 | **GSC Soft 404 Validation** | `22` Soft 404 URLs (Validation Started) | `22` validating | `0` unintended Soft 404s | Re-flagging on `/categories/gifting` or `/makers` |
 | **GSC Enhancements** | Valid Product Snippets & Merchant Listings | `4` Snippets / `4` Listings | All indexable PDPs eligible (`29` live) | Any `Critical` Structured Data price/shipping mismatch |
 | **GA4 Funnel** *(Post-ID Setup)* | `view_item` -> `add_to_cart` -> `begin_checkout` -> `purchase` | `gaMeasurementId: null` | Live baseline across all stages | `0` events on `/shop/*` or duplicate `transaction_id` |
-| **GMC Feed Health** *(Post-Legal)* | `/feeds/google-merchant.xml` Active Item Count & Disapprovals | `29` XML items clean locally | `100%` approved Free Listings | `Misrepresentation` or shipping mismatch > `0` |
+| **GMC Feed Health** *(Post-Legal)* | `/feeds/google-merchant.xml` Active Item Count & Disapprovals | `31` variant-expanded XML items (`29` SKUs) live | `100%` approved Free Listings | `Misrepresentation` or shipping mismatch > `0` |
 | **Supply Health** | Approved Non-Demo SKUs & Verified Active Sellers | `29` SKUs / `1` seller (`Anshu`) | `40+` SKUs / `>= 3` active HP sellers | Stockout on top 4 `originVerified` orchard/walnut SKUs |
 
 ---
