@@ -298,7 +298,7 @@ export function ShopPage() {
                       category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
                     : 'All Products'}
             </h1>
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#DFECE7]/90">
+            <p className="mt-2 min-h-[44px] text-xs sm:text-sm leading-relaxed text-[#DFECE7]/90">
               {activeCategory?.description ||
                 'Direct mountain orchard boxes alongside curated winter woollens, handmade crochet gifts, and affiliated Indian crafts—every listing clearly priced and reviewed before checkout.'}
             </p>
@@ -428,208 +428,231 @@ export function ShopPage() {
 
       <div className="mt-5 lg:mt-7 grid gap-8 lg:grid-cols-[248px_1fr]">
         <aside className="hidden lg:block">
-          <div className="sticky top-28 space-y-6 rounded-2xl border border-[#E4DACE] bg-white/95 p-5 shadow-[0_6px_22px_rgba(23,35,33,0.04)]">
-            <div>
-              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Shelves</p>
-              <ul className="space-y-1">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => update('category', null)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[12.5px] transition-all ${
-                      !category
-                        ? 'font-semibold text-[#FAF6EE] bg-gradient-to-r from-[#172321] to-[#1E473D] shadow-xs'
-                        : 'text-ink/80 hover:bg-[#FAF5EC] hover:text-[#172321]'
-                    }`}
-                  >
-                    <span>All shelves</span>
-                    <span className={`text-[10px] font-mono rounded-full px-1.5 py-0.5 ${!category ? 'bg-white/20 text-white' : 'bg-[#F3ECE2] text-[#5C6663]'}`}>
-                      {liveCategories.reduce((total, item) => total + (item.productCount ?? 0), 0)}
-                    </span>
-                  </button>
-                </li>
-                {liveCategories.map((item) => {
-                  const isSelected = category === item.slug;
-                  return (
-                    <li key={item.id}>
+          <div className="sticky top-28 space-y-6 rounded-2xl border border-[#E4DACE] bg-white/95 p-5 shadow-[0_6px_22px_rgba(23,35,33,0.04)] min-h-[520px]">
+            {products.isLoading && !filters ? (
+              <div aria-hidden className="space-y-5 animate-pulse">
+                <div>
+                  <div className="mb-3 h-3 w-16 rounded bg-[#EBD6B8]/70" />
+                  <div className="space-y-2">
+                    {Array.from({ length: 8 }).map((_, idx) => (
+                      <div key={idx} className="h-8 rounded-xl bg-[#F3ECE2]" />
+                    ))}
+                  </div>
+                </div>
+                <div className="border-t border-[#ECE4D8] pt-5">
+                  <div className="mb-2.5 h-3 w-24 rounded bg-[#EBD6B8]/70" />
+                  <div className="flex flex-wrap gap-1.5">
+                    {Array.from({ length: 4 }).map((_, idx) => (
+                      <div key={idx} className="h-6 w-16 rounded-full bg-[#F3ECE2]" />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Shelves</p>
+                  <ul className="space-y-1">
+                    <li>
                       <button
                         type="button"
-                        onClick={() => update('category', item.slug)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12.5px] transition-all ${
-                          isSelected
+                        onClick={() => update('category', null)}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[12.5px] transition-all ${
+                          !category
                             ? 'font-semibold text-[#FAF6EE] bg-gradient-to-r from-[#172321] to-[#1E473D] shadow-xs'
                             : 'text-ink/80 hover:bg-[#FAF5EC] hover:text-[#172321]'
                         }`}
                       >
-                        <span className="truncate">{item.name}</span>
-                        <span className={`text-[10px] font-mono rounded-full px-1.5 py-0.5 ${isSelected ? 'bg-white/20 text-white' : 'bg-[#F3ECE2] text-[#5C6663]'}`}>
-                          {item.productCount ?? 0}
+                        <span>All shelves</span>
+                        <span className={`text-[10px] font-mono rounded-full px-1.5 py-0.5 ${!category ? 'bg-white/20 text-white' : 'bg-[#F3ECE2] text-[#5C6663]'}`}>
+                          {liveCategories.reduce((total, item) => total + (item.productCount ?? 0), 0)}
                         </span>
                       </button>
                     </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {filters?.regions.length ? (
-              <div className="border-t border-[#ECE4D8] pt-5">
-                <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Origin &amp; Hub</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {filters.regions.map((item) => (
-                    <button
-                      key={item.region}
-                      type="button"
-                      onClick={() => update('region', region === item.region ? null : item.region)}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                        region === item.region
-                          ? 'border-[#C85A3B] bg-[#C85A3B] text-white shadow-2xs'
-                          : 'border-[#E4DACE] bg-[#FAF6EE] text-[#172321] hover:border-[#D98263] hover:bg-[#FFF6F0]'
-                      }`}
-                    >
-                      {item.region}
-                    </button>
-                  ))}
+                    {liveCategories.map((item) => {
+                      const isSelected = category === item.slug;
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => update('category', item.slug)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12.5px] transition-all ${
+                              isSelected
+                                ? 'font-semibold text-[#FAF6EE] bg-gradient-to-r from-[#172321] to-[#1E473D] shadow-xs'
+                                : 'text-ink/80 hover:bg-[#FAF5EC] hover:text-[#172321]'
+                            }`}
+                          >
+                            <span className="truncate">{item.name}</span>
+                            <span className={`text-[10px] font-mono rounded-full px-1.5 py-0.5 ${isSelected ? 'bg-white/20 text-white' : 'bg-[#F3ECE2] text-[#5C6663]'}`}>
+                              {item.productCount ?? 0}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-              </div>
-            ) : null}
 
-            {filters?.sellers.length ? (
-              <div className="border-t border-[#ECE4D8] pt-5">
-                <label htmlFor="desktop-maker-filter" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">
-                  Maker / Seller
-                </label>
-                <Select id="desktop-maker-filter" name="seller" value={seller ?? ''} onChange={(event) => update('seller', event.target.value || null)} aria-label="Filter by maker">
-                  <option value="">All makers</option>
-                  {filters.sellers.map((item) => (
-                    <option key={item.slug} value={item.slug}>
-                      {item.name}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            ) : null}
+                {filters?.regions.length ? (
+                  <div className="border-t border-[#ECE4D8] pt-5">
+                    <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Origin &amp; Hub</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {filters.regions.map((item) => (
+                        <button
+                          key={item.region}
+                          type="button"
+                          onClick={() => update('region', region === item.region ? null : item.region)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            region === item.region
+                              ? 'border-[#C85A3B] bg-[#C85A3B] text-white shadow-2xs'
+                              : 'border-[#E4DACE] bg-[#FAF6EE] text-[#172321] hover:border-[#D98263] hover:bg-[#FFF6F0]'
+                          }`}
+                        >
+                          {item.region}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
 
-            <div className="border-t border-[#ECE4D8] pt-5">
-              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Price (₹)</p>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="desktop-min-price"
-                  name="minPrice"
-                  type="number"
-                  min={0}
-                  placeholder={filters?.priceRangePaise.min ? String(Math.floor(filters.priceRangePaise.min / 100)) : 'Min'}
-                  defaultValue={params.get('minPrice') ? String(Number(params.get('minPrice')) / 100) : ''}
-                  onBlur={(event) => {
-                    const value = event.target.value.trim();
-                    update('minPrice', value ? String(Math.round(Number(value) * 100)) : null);
-                  }}
-                  aria-label="Minimum price in rupees"
-                  className="h-9 px-2 text-xs rounded-lg"
-                />
-                <span className="text-muted">–</span>
-                <Input
-                  id="desktop-max-price"
-                  name="maxPrice"
-                  type="number"
-                  min={0}
-                  placeholder={filters?.priceRangePaise.max ? String(Math.ceil(filters.priceRangePaise.max / 100)) : 'Max'}
-                  defaultValue={params.get('maxPrice') ? String(Number(params.get('maxPrice')) / 100) : ''}
-                  onBlur={(event) => {
-                    const value = event.target.value.trim();
-                    update('maxPrice', value ? String(Math.round(Number(value) * 100)) : null);
-                  }}
-                  aria-label="Maximum price in rupees"
-                  className="h-9 px-2 text-xs rounded-lg"
-                />
-              </div>
-              <label htmlFor="desktop-in-stock" className="mt-4 flex items-center gap-2.5 text-[12.5px] font-medium text-[#172321] cursor-pointer">
-                <input
-                  id="desktop-in-stock"
-                  name="inStock"
-                  type="checkbox"
-                  checked={params.get('inStock') === 'true'}
-                  onChange={(event) => update('inStock', event.target.checked ? 'true' : null)}
-                  className="h-4 w-4 rounded accent-[#173930]"
-                />
-                In stock only
-              </label>
-              {activeCount > 0 ? (
-                <Button variant="ghost" size="sm" className="mt-3 px-0 text-xs font-semibold text-[#C85A3B] hover:text-[#9E3F24]" onClick={clearAll}>
-                  Clear all filters ({activeCount})
-                </Button>
-              ) : null}
-            </div>
+                {filters?.sellers.length ? (
+                  <div className="border-t border-[#ECE4D8] pt-5">
+                    <label htmlFor="desktop-maker-filter" className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">
+                      Maker / Seller
+                    </label>
+                    <Select id="desktop-maker-filter" name="seller" value={seller ?? ''} onChange={(event) => update('seller', event.target.value || null)} aria-label="Filter by maker">
+                      <option value="">All makers</option>
+                      {filters.sellers.map((item) => (
+                        <option key={item.slug} value={item.slug}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                ) : null}
+
+                <div className="border-t border-[#ECE4D8] pt-5">
+                  <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#145848]">Price (₹)</p>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="desktop-min-price"
+                      name="minPrice"
+                      type="number"
+                      min={0}
+                      placeholder={filters?.priceRangePaise.min ? String(Math.floor(filters.priceRangePaise.min / 100)) : 'Min'}
+                      defaultValue={params.get('minPrice') ? String(Number(params.get('minPrice')) / 100) : ''}
+                      onBlur={(event) => {
+                        const value = event.target.value.trim();
+                        update('minPrice', value ? String(Math.round(Number(value) * 100)) : null);
+                      }}
+                      aria-label="Minimum price in rupees"
+                      className="h-9 px-2 text-xs rounded-lg"
+                    />
+                    <span className="text-muted">–</span>
+                    <Input
+                      id="desktop-max-price"
+                      name="maxPrice"
+                      type="number"
+                      min={0}
+                      placeholder={filters?.priceRangePaise.max ? String(Math.ceil(filters.priceRangePaise.max / 100)) : 'Max'}
+                      defaultValue={params.get('maxPrice') ? String(Number(params.get('maxPrice')) / 100) : ''}
+                      onBlur={(event) => {
+                        const value = event.target.value.trim();
+                        update('maxPrice', value ? String(Math.round(Number(value) * 100)) : null);
+                      }}
+                      aria-label="Maximum price in rupees"
+                      className="h-9 px-2 text-xs rounded-lg"
+                    />
+                  </div>
+                  <label htmlFor="desktop-in-stock" className="mt-4 flex items-center gap-2.5 text-[12.5px] font-medium text-[#172321] cursor-pointer">
+                    <input
+                      id="desktop-in-stock"
+                      name="inStock"
+                      type="checkbox"
+                      checked={params.get('inStock') === 'true'}
+                      onChange={(event) => update('inStock', event.target.checked ? 'true' : null)}
+                      className="h-4 w-4 rounded accent-[#173930]"
+                    />
+                    In stock only
+                  </label>
+                  {activeCount > 0 ? (
+                    <Button variant="ghost" size="sm" className="mt-3 px-0 text-xs font-semibold text-[#C85A3B] hover:text-[#9E3F24]" onClick={clearAll}>
+                      Clear all filters ({activeCount})
+                    </Button>
+                  ) : null}
+                </div>
+              </>
+            )}
           </div>
         </aside>
 
         <div className="min-w-0">
-          {/* Desktop category showcase banner (reserves fixed height while loading to keep CLS near 0) */}
-          {activeCategory && !q ? (
-            <div className="hidden md:block mb-5 min-h-[168px] overflow-hidden rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)]">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                <div className="max-w-xl">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#173930]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#173930]">
-                      <TagIcon className="h-3 w-3" />
-                      Featured Department
-                    </span>
-                    <span className="text-[11px] font-medium text-muted">
-                      {products.data?.total ?? activeCategory.productCount ?? 0} approved listings
-                    </span>
-                  </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-medium text-forest tracking-tight">
-                    {activeCategory.name}
-                  </h2>
-                  {activeCategory.description ? (
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-ink/75 font-sans">
-                      {activeCategory.description}
-                    </p>
-                  ) : null}
-
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] text-ink/80">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                      <MountainIcon className="h-3 w-3 text-[#145848]" />
-                      Reviewed listings
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                      <CheckCircleIcon className="h-3 w-3 text-[#C85A3B]" />
-                      Transparent specs
-                    </span>
-                    {freeShippingThreshold > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                        <TruckIcon className="h-3 w-3 text-[#145848]" />
-                        Free shipping over {formatINR(freeShippingThreshold)}
+          {/* Desktop category showcase banner (fixed 196px min-height prevents CLS when category data hydrates) */}
+          {category && !q && (activeCategory || products.isLoading) ? (
+            <div className="hidden md:block mb-5 min-h-[196px] overflow-hidden rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)]">
+              {activeCategory ? (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                  <div className="max-w-xl">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#173930]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#173930]">
+                        <TagIcon className="h-3 w-3" />
+                        Featured Department
                       </span>
+                      <span className="text-[11px] font-medium text-muted">
+                        {products.data?.total ?? activeCategory.productCount ?? 0} approved listings
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-forest tracking-tight">
+                      {activeCategory.name}
+                    </h2>
+                    {activeCategory.description ? (
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-ink/75 font-sans">
+                        {activeCategory.description}
+                      </p>
                     ) : null}
-                  </div>
-                </div>
 
-                {activeCategory.imageUrl ? (
-                  <div className="hidden sm:block shrink-0">
-                    <img
-                      src={activeCategory.imageUrl}
-                      alt={activeCategory.name}
-                      width={112}
-                      height={112}
-                      decoding="async"
-                      className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl object-cover border border-[#E4DACE] shadow-sm"
-                    />
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] text-ink/80">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
+                        <MountainIcon className="h-3 w-3 text-[#145848]" />
+                        Reviewed listings
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
+                        <CheckCircleIcon className="h-3 w-3 text-[#C85A3B]" />
+                        Transparent specs
+                      </span>
+                      {freeShippingThreshold > 0 ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
+                          <TruckIcon className="h-3 w-3 text-[#145848]" />
+                          Free shipping over {formatINR(freeShippingThreshold)}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
-                ) : null}
-              </div>
-            </div>
-          ) : category && !q && products.isLoading ? (
-            <div
-              aria-hidden
-              className="hidden md:flex mb-5 min-h-[168px] items-center justify-between rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)] animate-pulse"
-            >
-              <div className="space-y-3 w-2/3">
-                <div className="h-4 w-36 rounded-full bg-[#EBD6B8]/70" />
-                <div className="h-8 w-64 rounded-lg bg-[#EBD6B8]/50" />
-                <div className="h-4 w-full rounded bg-[#EBD6B8]/40" />
-              </div>
-              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl bg-[#EBD6B8]/50 shrink-0" />
+
+                  {activeCategory.imageUrl ? (
+                    <div className="hidden sm:block shrink-0">
+                      <img
+                        src={activeCategory.imageUrl}
+                        alt={activeCategory.name}
+                        width={112}
+                        height={112}
+                        decoding="async"
+                        className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl object-cover border border-[#E4DACE] shadow-sm"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div aria-hidden className="flex items-center justify-between gap-5 animate-pulse">
+                  <div className="space-y-3 w-2/3">
+                    <div className="h-4 w-36 rounded-full bg-[#EBD6B8]/70" />
+                    <div className="h-8 w-64 rounded-lg bg-[#EBD6B8]/50" />
+                    <div className="h-4 w-full rounded bg-[#EBD6B8]/40" />
+                    <div className="h-6 w-72 rounded-full bg-[#EBD6B8]/40" />
+                  </div>
+                  <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl bg-[#EBD6B8]/50 shrink-0" />
+                </div>
+              )}
             </div>
           ) : null}
 

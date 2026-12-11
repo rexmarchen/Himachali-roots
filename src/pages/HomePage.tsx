@@ -254,6 +254,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
 function HimalayanHeroSection() {
   const [current, setCurrent] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
+  const [mountedSlides, setMountedSlides] = useState<number[]>(() => [0]);
   const [hovering, setHovering] = useState(false);
   const [manualPause, setManualPause] = useState(false);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -301,11 +302,12 @@ function HimalayanHeroSection() {
     return () => window.clearTimeout(timer);
   }, [previous, current]);
 
-  // Defer preloading only the single next slide after primary LCP settles so Slide 0 gets full bandwidth
+  // Defer mounting and preloading only the single next slide after primary LCP settles
   useEffect(() => {
     const nextIdx = (current + 1) % HERO_SLIDES.length;
     const delayMs = current === 0 ? 2200 : 250;
     const timer = window.setTimeout(() => {
+      setMountedSlides((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
       const target = HERO_SLIDES[nextIdx];
       const img = new Image();
       const useCompact = typeof window !== 'undefined' && window.innerWidth <= 900;
@@ -320,6 +322,7 @@ function HimalayanHeroSection() {
   const goTo = (index: number) => {
     const next = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
     if (next === current) return;
+    setMountedSlides((prev) => (prev.includes(next) ? prev : [...prev, next]));
     setPrevious(current);
     setCurrent(next);
   };
@@ -349,6 +352,9 @@ function HimalayanHeroSection() {
         {HERO_SLIDES.map((item, index) => {
           const isCurrent = index === current;
           const isPrevious = index === previous;
+          if (!isCurrent && !isPrevious && !mountedSlides.includes(index)) {
+            return null;
+          }
           const layerClass = isCurrent
             ? `z-[2] opacity-100${previous !== null ? ' animate-hero-crossfade' : ''}`
             : isPrevious
