@@ -1311,7 +1311,7 @@ export function getSeoMetadata(
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC
-        LIMIT 24`,
+        LIMIT 48`,
       ...categoryFilterParams,
     );
 
