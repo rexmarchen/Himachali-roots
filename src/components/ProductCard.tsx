@@ -247,10 +247,12 @@ function ProductGridItem({
   product,
   index,
   showAddToCart,
+  prioritizeFirstRow,
 }: {
   product: ProductSummary;
   index: number;
   showAddToCart: boolean;
+  prioritizeFirstRow: boolean;
 }) {
   const { ref, isInView } = useInView({ threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
 
@@ -262,16 +264,30 @@ function ProductGridItem({
       }`}
       style={{ transitionDelay: isInView ? `${(index % 4) * 75}ms` : '0ms' }}
     >
-      <ProductCard product={product} priority={index < 4} showAddToCart={showAddToCart} />
+      <ProductCard product={product} priority={prioritizeFirstRow && index < 4} showAddToCart={showAddToCart} />
     </div>
   );
 }
 
-export function ProductGrid({ products, showAddToCart = false }: { products: ProductSummary[]; showAddToCart?: boolean }) {
+export function ProductGrid({
+  products,
+  showAddToCart = false,
+  prioritizeFirstRow = false,
+}: {
+  products: ProductSummary[];
+  showAddToCart?: boolean;
+  prioritizeFirstRow?: boolean;
+}) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:gap-x-6 sm:gap-y-11 md:grid-cols-3 xl:grid-cols-4">
       {products.map((product, index) => (
-        <ProductGridItem key={product.id} product={product} index={index} showAddToCart={showAddToCart} />
+        <ProductGridItem
+          key={product.id}
+          product={product}
+          index={index}
+          showAddToCart={showAddToCart}
+          prioritizeFirstRow={prioritizeFirstRow}
+        />
       ))}
     </div>
   );

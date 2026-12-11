@@ -120,20 +120,26 @@ export function buildProductImageAlt(
     categorySlug?: string | null;
     originVerified?: boolean;
     materials?: string | null;
+    fulfilmentMethod?: string | null;
+    imageIndex?: number;
   },
 ): string {
-  const region = cleanSeoText(regionName) || 'Himachal Pradesh';
+  const region = cleanSeoText(regionName) || 'India';
   const maker = cleanSeoText(makerName);
   const mats = cleanSeoText(options?.materials);
   const slug = (options?.categorySlug ?? '').toLowerCase();
   const isVerifiedCraft = Boolean(
-    options?.originVerified && (slug.includes('craft') || slug.includes('handicraft') || slug.includes('handloom')),
+    options?.originVerified &&
+      options?.fulfilmentMethod !== 'EXTERNAL_SUPPLIER' &&
+      (slug.includes('craft') || slug.includes('handicraft') || slug.includes('handloom')),
   );
+  const viewSuffix =
+    typeof options?.imageIndex === 'number' && options.imageIndex > 0 ? ` — view ${options.imageIndex + 1}` : '';
   if (isVerifiedCraft) {
-    return cleanSeoText(`${productName} handmade in ${region}${maker ? ` by ${maker}` : ''}`, 140);
+    return cleanSeoText(`${productName} handmade in ${region}${maker ? ` by ${maker}` : ''}${viewSuffix}`, 140);
   }
   return cleanSeoText(
-    `${productName}${mats ? ` (${mats})` : ''} from ${region}${maker ? ` — ${maker}` : ''} on ${BRAND_NAME}`,
+    `${productName}${mats ? ` (${mats})` : ''} from ${region}${maker ? ` — ${maker}` : ''} on ${BRAND_NAME}${viewSuffix}`,
     140,
   );
 }
@@ -186,6 +192,9 @@ export interface ProductSeoInput {
   region?: string | null;
   craftType?: string | null;
   materials?: string | null;
+  dimensions?: string | null;
+  originVerified?: boolean | null;
+  fulfilmentMethod?: string | null;
 }
 
 export interface CategorySeoInput {
@@ -193,19 +202,37 @@ export interface CategorySeoInput {
   slug?: string | null;
 }
 
+const NON_HIMALAYAN_REGIONS = new Set(['india', 'panipat', 'delhi', 'new delhi', 'jaipur', 'surat', 'ludhiana', 'mumbai', 'bengaluru']);
+
+function isHimalayanOriginEligible(input: ProductSeoInput): boolean {
+  if (input.fulfilmentMethod === 'EXTERNAL_SUPPLIER') return false;
+  if (input.originVerified === true) return true;
+  const combinedOrigin = `${input.originPlace ?? ''} ${input.region ?? ''}`.trim().toLowerCase();
+  if (combinedOrigin && Array.from(NON_HIMALAYAN_REGIONS).some((token) => combinedOrigin === token || combinedOrigin.includes(`${token} /`) || combinedOrigin.startsWith(`${token},`))) {
+    return false;
+  }
+  return input.originVerified !== false || Boolean(combinedOrigin);
+}
+
 export function cleanSeoText(text: string | null | undefined, maxLength = 160): string {
   if (!text) return '';
   const clean = text
     .replace(/<[^>]*>/g, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
   if (clean.length <= maxLength) return clean;
   return clean.slice(0, maxLength - 1).trim() + '…';
 }
 
-export function productTitleSuffix(categorySlug?: string | null, categoryName?: string | null): string {
+export function productTitleSuffix(
+  categorySlug?: string | null,
+  categoryName?: string | null,
+  options?: { originEligible?: boolean },
+): string {
   const slug = (categorySlug ?? '').trim().toLowerCase();
   const group = complianceGroupFor(categorySlug, categoryName);
+  const originEligible = options?.originEligible ?? true;
 
   if (group === 'raw_produce') {
     return 'Fresh Himachal Harvest';
@@ -217,29 +244,35 @@ export function productTitleSuffix(categorySlug?: string | null, categoryName?: 
     return 'Authentic Himalayan Harvest';
   }
   if (group === 'textile') {
-    return 'Authentic Handloom Himachal';
+    return originEligible ? 'Authentic Handloom Himachal' : 'Winter Shawls & Wraps';
   }
   if (group === 'clothing') {
-    return 'Authentic Himachali Craft';
+    return originEligible ? 'Authentic Himachali Craft' : 'Winter Accessories';
   }
   if (group === 'craft') {
-    return 'Authentic Handcrafted Himachal';
+    return originEligible ? 'Authentic Handcrafted Himachal' : 'Handmade Decor & Gifts';
   }
-  return 'Authentic Himachal Origin';
+  return originEligible ? 'Authentic Himachal Origin' : 'Handcrafted Marketplace';
 }
 
 export function buildProductSeoTitle(
-  input: ProductSeoInput & { seoTitle?: string | null; originVerified?: boolean },
+  input: ProductSeoInput & { seoTitle?: string | null },
 ): string {
   if (input.seoTitle?.trim()) {
     return fitSeoTitle(input.seoTitle.trim(), 60, BRAND_NAME);
   }
+  const originEligible = isHimalayanOriginEligible(input);
   const craftOrMaterial = (input.craftType || input.materials || '').trim();
   const region = (input.region || '').trim();
-  if (craftOrMaterial && region && `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`.length <= 60) {
+  if (
+    originEligible &&
+    craftOrMaterial &&
+    region &&
+    `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`.length <= 60
+  ) {
     return `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`;
   }
-  const suffix = productTitleSuffix(input.categorySlug, input.categoryName);
+  const suffix = productTitleSuffix(input.categorySlug, input.categoryName, { originEligible });
   const full = `${input.name} — ${suffix} | ${BRAND_NAME}`;
   if (full.length <= 60) return full;
   const compactSuffix = suffix.replace(/^(?:Authentic|Fresh|Pure)\s+/i, '').trim();
@@ -251,7 +284,9 @@ export function buildProductSeoTitle(
 }
 
 export function buildProductFallbackDescription(input: ProductSeoInput): string {
-  const origin = (input.originPlace || input.region || '').trim() || 'Himachal Pradesh';
+  const originEligible = isHimalayanOriginEligible(input);
+  const origin = (input.originPlace || input.region || '').trim() || (originEligible ? 'Himachal Pradesh' : 'India');
+  const materialClause = cleanSeoText(input.materials, 48);
   const group = complianceGroupFor(input.categorySlug, input.categoryName);
   let text: string;
   switch (group) {
@@ -262,19 +297,83 @@ export function buildProductFallbackDescription(input: ProductSeoInput): string 
       text = `Buy pure ${input.name} sourced from ${origin}. Authentic Himalayan harvest from verified local producers on Dear Hills.`;
       break;
     case 'textile':
-      text = `Shop ${input.name} sourced via ${origin}. Warm winter wool and woven shawl styling curated on Dear Hills with India delivery.`;
+      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} sourced via ${origin}. Warm winter wool and woven shawl styling curated on Dear Hills with India delivery.`;
       break;
     case 'clothing':
-      text = `Shop ${input.name} from ${origin}. Warm winter accessories and traditional caps delivered across India on Dear Hills.`;
+      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin}. Warm winter accessories and traditional caps delivered across India on Dear Hills.`;
       break;
     case 'craft':
-      text = `Shop authentic ${input.name} handcrafted in ${origin}. Genuine Himalayan craft from verified local artisans on Dear Hills.`;
+      text = originEligible
+        ? `Shop authentic ${input.name} handcrafted in ${origin}. Genuine Himalayan craft from verified local artisans on Dear Hills.`
+        : `Shop ${input.name}${materialClause ? ` made with ${materialClause}` : ''}. Explore dimensions, care notes and India-wide delivery at Dear Hills.`;
       break;
     default:
-      text = `Shop ${input.name} from ${origin}. Transparent product specifications and nationwide delivery on Dear Hills.`;
+      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin}. Transparent product specifications and nationwide delivery on Dear Hills.`;
       break;
   }
   return cleanSeoText(text, 160);
+}
+
+export function generateProductAutoSeoFields(
+  input: ProductSeoInput & {
+    pricePaise?: number | null;
+    shortDescription?: string | null;
+    description?: string | null;
+  },
+): {
+  seoTitle: string;
+  seoMetaDescription: string;
+  primaryKeyword: string;
+} {
+  const cleanedName = input.name
+    .replace(/^(?:Premium|Luxury|Exclusive)\s+/i, '')
+    .trim();
+  const titleCandidate = buildProductSeoTitle({
+    ...input,
+    name: cleanedName.length >= 10 ? cleanedName : input.name,
+  });
+
+  const mats = cleanSeoText(input.materials, 42);
+  const dims = cleanSeoText(input.dimensions, 32);
+  const priceText =
+    typeof input.pricePaise === 'number' && input.pricePaise >= 100
+      ? ` at ₹${Math.round(input.pricePaise / 100)}`
+      : '';
+  const originEligible = isHimalayanOriginEligible(input);
+  const origin = cleanSeoText(input.originPlace || input.region, 32);
+
+  let descCandidate = '';
+  const specBits = [
+    mats ? `made with ${mats}` : '',
+    dims ? `sized ${dims}` : '',
+    originEligible && origin ? `from ${origin}` : '',
+  ].filter(Boolean);
+
+  if (specBits.length > 0) {
+    descCandidate = `Shop ${input.name}${priceText} on Dear Hills (${specBits.join(', ')}). View care instructions, seller details and India-wide delivery.`;
+  } else if (cleanSeoText(input.shortDescription, 120).length >= 75) {
+    const shortClean = cleanSeoText(input.shortDescription, 118).replace(/\.$/, '');
+    descCandidate = `${shortClean}. Check specifications${priceText} and delivery across India at Dear Hills.`;
+  } else {
+    descCandidate = buildProductFallbackDescription(input);
+  }
+
+  const seoMetaDescription = cleanSeoText(descCandidate, 160);
+
+  const keywordBase = input.name
+    .replace(/^(?:Premium|Luxury|Handcrafted|Handmade)\s+/i, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const keywordWords = keywordBase.split(' ').filter(Boolean).slice(0, 5).join(' ');
+  const primaryKeyword = cleanSeoText(keywordWords || input.name.toLowerCase(), 70);
+
+  return {
+    seoTitle: titleCandidate,
+    seoMetaDescription,
+    primaryKeyword,
+  };
 }
 
 export function buildCategorySeoTitle(input: CategorySeoInput & { seoTitle?: string | null }): string {
@@ -406,9 +505,19 @@ export function evaluateProductSeo(input: {
   return { score: Math.max(0, Math.min(100, score)), warnings, passed };
 }
 
+export function isWeakProductAlt(alt: string | null | undefined): boolean {
+  const clean = (alt ?? '').trim();
+  return clean.length < 12 || /(?:photograph|photo)$/i.test(clean);
+}
+
 export function buildProductShortFallback(input: ProductSeoInput): string {
-  const originRaw = (input.originPlace || input.region || '').trim() || 'Himachal Pradesh';
-  const originLocation = originRaw.toLowerCase().includes('himachal') ? originRaw : `${originRaw}, Himachal Pradesh`;
+  const originEligible = isHimalayanOriginEligible(input);
+  const originRaw = (input.originPlace || input.region || '').trim() || (originEligible ? 'Himachal Pradesh' : 'India');
+  const originLocation = originEligible
+    ? originRaw.toLowerCase().includes('himachal')
+      ? originRaw
+      : `${originRaw}, Himachal Pradesh`
+    : originRaw;
   const slug = (input.categorySlug ?? '').trim().toLowerCase();
   const group = complianceGroupFor(input.categorySlug, input.categoryName);
   let text: string;
@@ -428,16 +537,24 @@ export function buildProductShortFallback(input: ProductSeoInput): string {
       }
       break;
     case 'textile':
-      text = `Handwoven ${input.name} crafted on looms in ${originLocation}.`;
+      text = originEligible
+        ? `Handwoven ${input.name} crafted on looms in ${originLocation}.`
+        : `${input.name} winter wrap curated with transparent material details on ${BRAND_NAME}.`;
       break;
     case 'clothing':
-      text = `Authentic ${input.name} made in ${originLocation}.`;
+      text = originEligible
+        ? `Authentic ${input.name} made in ${originLocation}.`
+        : `${input.name} winter headwear & apparel curated on ${BRAND_NAME}.`;
       break;
     case 'craft':
-      text = `Handcrafted ${input.name} made by artisans in ${originLocation}.`;
+      text = originEligible
+        ? `Handcrafted ${input.name} made by artisans in ${originLocation}.`
+        : `${input.name}${input.materials ? ` crafted with ${cleanSeoText(input.materials, 48)}` : ''} — delivered across India on ${BRAND_NAME}.`;
       break;
     default:
-      text = `Authentic ${input.name} sourced from ${originLocation}.`;
+      text = originEligible
+        ? `Authentic ${input.name} sourced from ${originLocation}.`
+        : `${input.name} sourced via ${originLocation} on ${BRAND_NAME}.`;
       break;
   }
   return cleanSeoText(text, 160);

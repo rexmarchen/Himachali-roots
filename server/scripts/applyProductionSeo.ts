@@ -1,8 +1,9 @@
 import type { Db } from '../db.js';
-import { execute, queryOne } from '../db.js';
+import { execute, queryAll, queryOne } from '../db.js';
 import { openDatabase, closeDb } from '../db.js';
 import { env } from '../env.js';
 import { seedDefaultBlogPosts } from '../lib/blogStore.js';
+import { ensureProductAutoSeo } from '../lib/productSeo.js';
 
 interface ProductSeoPatch {
   sku: string;
@@ -563,8 +564,67 @@ export function applyProductionSeoOptimizations(db: Db): {
     if (res.changes > 0) categoriesUpdated += 1;
   }
 
-  // Ensure the 5 upgraded Mountain Journal articles are synchronized cleanly into DB
+  // Ensure unsupported marketing phrasing (eco-friendly / personalised) is cleaned in persisted listings
+  execute(
+    db,
+    `UPDATE products
+        SET description = REPLACE(REPLACE(REPLACE(REPLACE(
+              description,
+              '- Lasts forever — no wilting, no water needed',
+              '- Lasts indefinitely with zero watering or petal drop'
+            ),
+            '- Eco-friendly alternative to real cut flowers',
+            '- Reusable decorative arrangement compared to short-lived cut flowers'
+          ),
+          '- Luxury presentation ready for direct gifting',
+          '- Gift-box presentation ready for direct gifting'
+        ),
+        '- Personalised, handmade feel that feels extra special',
+        '- Hand-crocheted yarn detailing with distinct handmade character'
+      ),
+      updated_at = ?
+      WHERE description LIKE '%Eco-friendly alternative%' OR description LIKE '%Personalised, handmade feel%'`,
+    now,
+  );
+  execute(
+    db,
+    `UPDATE products
+        SET short_description = REPLACE(short_description, '100% pure cotton', 'cotton'),
+            description = REPLACE(REPLACE(description, 'pure cotton', 'cotton'), 'Pure cotton', 'Cotton'),
+            materials = REPLACE(REPLACE(materials, '100% pure cotton', 'Cotton'), '100% Pure Cotton', 'Cotton Cord'),
+            seo_meta_description = REPLACE(seo_meta_description, '100% pure cotton', 'cotton'),
+            updated_at = ?
+      WHERE slug = 'hand-knotted-cotton-macrame-bucket-shoulder-bag-white'`,
+    now,
+  );
+
+  // Backfill automatic SEO metadata and descriptive image alts for any approved products missing them
+  const approvedProducts = queryAll<{ id: string }>(
+    db,
+    "SELECT id FROM products WHERE status = 'approved'",
+  );
+  for (const row of approvedProducts) {
+    ensureProductAutoSeo(db, row.id);
+  }
+
+  // Ensure the Mountain Journal articles & author desks are synchronized cleanly into DB
   seedDefaultBlogPosts(db, true);
+
+  // Switch category cover images with existing WebP variants to cut category-banner payload ~50-75%
+  const categoryWebpUpgrades: Array<[string, string]> = [
+    ['crafts-and-handicrafts', '/images/home/himalayan-artisan-workshop-720.webp'],
+    ['fruits-and-fresh-produce', '/images/home/apple-orchard-720.webp'],
+    ['gifting', '/images/editorial-terrace.webp'],
+    ['traditional-goods-and-essentials', '/images/editorial-terrace.webp'],
+  ];
+  for (const [slug, nextImg] of categoryWebpUpgrades) {
+    execute(
+      db,
+      "UPDATE categories SET image_url = ? WHERE slug = ? AND (image_url IS NULL OR image_url LIKE '%.jpg')",
+      nextImg,
+      slug,
+    );
+  }
 
   return { productsUpdated, categoriesUpdated, imageAltsUpdated };
 }

@@ -48,6 +48,7 @@ import {
   registerShiprocketPickupLocation,
 } from '../lib/shiprocketService.js';
 import { getSiteContent, setSiteContent } from '../lib/site.js';
+import { ensureProductAutoSeo, resolveUploadedImageAlt } from '../lib/productSeo.js';
 import {
   assertProductNotInAnotherCampaign,
   campaignStats,
@@ -898,6 +899,9 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         originVerified: input.originVerified ?? null,
         taxRateBp: input.taxRateBp ?? null,
       });
+      if (nextStatus === 'approved') {
+        ensureProductAutoSeo(db, product.id);
+      }
       sellerNotification(db, {
         sellerId: product.seller_id,
         userId: sellerUser(db, product.seller_id)?.user_id ?? null,
@@ -1178,15 +1182,18 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       }
 
       if (input.imageUrl) {
+        const resolvedAlt = resolveUploadedImageAlt(db, productId, input.imageAlt, 0);
         execute(
           db,
           'INSERT INTO product_images (id, product_id, url, alt, sort_order) VALUES (?, ?, ?, ?, 0)',
           newId('img_'),
           productId,
           input.imageUrl,
-          input.imageAlt || `${input.name} photo`,
+          resolvedAlt,
         );
       }
+
+      ensureProductAutoSeo(db, productId);
 
       audit(db, req.user!, 'product.created_by_admin', 'product', productId, null, {
         name: input.name,
@@ -1513,6 +1520,8 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         product.id,
       );
 
+      ensureProductAutoSeo(db, product.id);
+
       audit(
         db,
         req.user!,
@@ -1596,6 +1605,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       now,
       product.id,
     );
+    ensureProductAutoSeo(db, product.id);
     audit(db, req.user!, 'product.published_by_admin', 'product', product.id, { status: product.status }, { status: 'approved' });
     res.json({ ok: true, status: 'approved', message: 'Product published to customer storefront.' });
   });
@@ -1828,7 +1838,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       throw conflict('A product can have at most 8 images.');
     }
 
-    const alt = String(req.body.alt ?? '').trim() || `${product.name} photograph`;
+    const alt = resolveUploadedImageAlt(db, product.id, String(req.body.alt ?? ''), count);
     const url = `/uploads/${path.basename(req.file.filename)}`;
     const imageId = newId('img_');
 

@@ -89,6 +89,7 @@ const HERO_SLIDES = [
     srcSet:
       '/images/home/himalayan-cottage-sunrise-closing-640.webp 640w, /images/home/himalayan-cottage-sunrise-closing-1024.webp 1024w, /images/home/himalayan-cottage-sunrise-closing-1600.webp 1600w',
     preloadSrc: '/images/home/himalayan-cottage-sunrise-closing-1600.webp',
+    mobilePreloadSrc: '/images/home/himalayan-cottage-sunrise-closing-1024.webp',
     objectPosition: '56% 38%',
     alt: 'Traditional Himachali stone-and-timber cottage overlooking terraced valleys, pine slopes, and snow-covered Himalayan peaks at golden sunrise',
     place: 'Tirthan & Kullu Valleys',
@@ -100,6 +101,7 @@ const HERO_SLIDES = [
     srcSet:
       '/images/home/himalayan-ridges-morning-720.webp 720w, /images/home/himalayan-ridges-morning-1100.webp 1100w, /images/home/himalayan-ridges-morning.webp 1376w',
     preloadSrc: '/images/home/himalayan-ridges-morning.webp',
+    mobilePreloadSrc: '/images/home/himalayan-ridges-morning-1100.webp',
     objectPosition: '54% 32%',
     alt: 'Golden morning light illuminating layered mountain ridges and deodar pine forests in the Western Himalayas',
     place: 'Western Himalayan Ranges',
@@ -109,8 +111,9 @@ const HERO_SLIDES = [
     id: 'kinner-kailash-sunrise',
     src: '/images/home/snow-peaks-1800.jpg',
     srcSet:
-      '/images/home/snow-peaks-720.jpg 720w, /images/home/snow-peaks-1100.jpg 1100w, /images/home/snow-peaks-1800.jpg 1800w',
-    preloadSrc: '/images/home/snow-peaks-1800.jpg',
+      '/images/home/snow-peaks-720.webp 720w, /images/home/snow-peaks-1100.webp 1100w, /images/home/snow-peaks-1800.webp 1800w',
+    preloadSrc: '/images/home/snow-peaks-1800.webp',
+    mobilePreloadSrc: '/images/home/snow-peaks-1100.webp',
     objectPosition: '50% 42%',
     alt: 'Snow-capped Himalayan peaks and pine forests lit by golden sunrise in Kinnaur',
     place: 'Kinner Kailash Range, Kinnaur',
@@ -122,6 +125,7 @@ const HERO_SLIDES = [
     srcSet:
       '/images/home/apple-orchard-720.webp 720w, /images/home/apple-orchard-1100.webp 1100w, /images/home/apple-orchard-1800.webp 1800w',
     preloadSrc: '/images/home/apple-orchard-1800.webp',
+    mobilePreloadSrc: '/images/home/apple-orchard-1100.webp',
     objectPosition: '50% 34%',
     alt: 'Sunlit Himachali apple orchard in Kotgarh with ripe red apples and snow-capped peaks behind',
     place: 'Kotgarh Valley, Shimla',
@@ -131,8 +135,9 @@ const HERO_SLIDES = [
     id: 'kalpa-dawn',
     src: '/images/home/kalpa-dawn-1800.jpg',
     srcSet:
-      '/images/home/kalpa-dawn-720.jpg 720w, /images/home/kalpa-dawn-1100.jpg 1100w, /images/home/kalpa-dawn-1800.jpg 1800w',
-    preloadSrc: '/images/home/kalpa-dawn-1800.jpg',
+      '/images/home/kalpa-dawn-720.webp 720w, /images/home/kalpa-dawn-1100.webp 1100w, /images/home/kalpa-dawn-1800.webp 1800w',
+    preloadSrc: '/images/home/kalpa-dawn-1800.webp',
+    mobilePreloadSrc: '/images/home/kalpa-dawn-1100.webp',
     objectPosition: '50% 50%',
     alt: 'Snow-covered Kinner Kailash peaks at dawn above Kalpa mountain village',
     place: 'Kalpa, Kinnaur',
@@ -296,18 +301,20 @@ function HimalayanHeroSection() {
     return () => window.clearTimeout(timer);
   }, [previous, current]);
 
-  // Eagerly preload and decode next hero slides immediately to avoid blank flashes on transition
+  // Defer preloading only the single next slide after primary LCP settles so Slide 0 gets full bandwidth
   useEffect(() => {
     const nextIdx = (current + 1) % HERO_SLIDES.length;
-    const afterNextIdx = (current + 2) % HERO_SLIDES.length;
-    [nextIdx, afterNextIdx].forEach((idx) => {
-      const target = HERO_SLIDES[idx];
+    const delayMs = current === 0 ? 2200 : 250;
+    const timer = window.setTimeout(() => {
+      const target = HERO_SLIDES[nextIdx];
       const img = new Image();
-      img.src = target.preloadSrc;
+      const useCompact = typeof window !== 'undefined' && window.innerWidth <= 900;
+      img.src = useCompact ? target.mobilePreloadSrc : target.preloadSrc;
       if (typeof img.decode === 'function') {
         img.decode().catch(() => {});
       }
-    });
+    }, delayMs);
+    return () => window.clearTimeout(timer);
   }, [current]);
 
   const goTo = (index: number) => {
@@ -342,9 +349,6 @@ function HimalayanHeroSection() {
         {HERO_SLIDES.map((item, index) => {
           const isCurrent = index === current;
           const isPrevious = index === previous;
-          const isAdjacent =
-            index === (current + 1) % HERO_SLIDES.length ||
-            index === (current - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
           const layerClass = isCurrent
             ? `z-[2] opacity-100${previous !== null ? ' animate-hero-crossfade' : ''}`
             : isPrevious
@@ -374,7 +378,7 @@ function HimalayanHeroSection() {
                     alt={item.alt}
                     width={1920}
                     height={1080}
-                    loading={isCurrent || isPrevious || isAdjacent ? 'eager' : 'lazy'}
+                    loading={isCurrent || isPrevious ? 'eager' : 'lazy'}
                     fetchPriority={isCurrent ? 'high' : 'low'}
                     decoding={isCurrent || isPrevious ? 'sync' : 'async'}
                     style={{ objectPosition: item.objectPosition }}
@@ -389,7 +393,7 @@ function HimalayanHeroSection() {
                   alt={item.alt}
                   width={1920}
                   height={1080}
-                  loading={isCurrent || isPrevious || isAdjacent ? 'eager' : 'lazy'}
+                  loading={isCurrent || isPrevious ? 'eager' : 'lazy'}
                   fetchPriority={isCurrent ? 'high' : 'low'}
                   decoding={isCurrent || isPrevious ? 'sync' : 'async'}
                   style={{ objectPosition: item.objectPosition }}
@@ -1147,7 +1151,7 @@ function ClosingMountainBanner() {
       <picture className="absolute inset-0 z-0">
         <source
           type="image/webp"
-          srcSet="/images/home/kinnaur-ridge-720.jpg 720w, /images/home/kinnaur-ridge-1100.jpg 1100w, /images/home/kinnaur-ridge-1800.jpg 1800w"
+          srcSet="/images/home/kinnaur-ridge-720.webp 720w, /images/home/kinnaur-ridge-1100.webp 1100w, /images/home/kinnaur-ridge-1800.webp 1800w"
           sizes="100vw"
         />
         <img

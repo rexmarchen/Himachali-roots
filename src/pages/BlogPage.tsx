@@ -405,11 +405,17 @@ export function BlogPostDetailPage() {
         datePublished: post.publishedAt,
         dateModified: post.publishedAt,
         keywords: post.tags.join(', '),
-        author: {
-          '@type': 'Person',
-          name: post.author.name,
-          jobTitle: post.author.role,
-        },
+        author: post.author.name.startsWith('Dear Hills')
+          ? {
+              '@type': 'Organization',
+              name: post.author.name,
+              url: 'https://www.dearhills.in',
+            }
+          : {
+              '@type': 'Person',
+              name: post.author.name,
+              jobTitle: post.author.role,
+            },
         publisher: {
           '@type': 'Organization',
           name: BRAND_NAME,

@@ -43,6 +43,17 @@ interface ProductListResponse extends Paged<ProductSummary> {
   filters: ProductFilters;
 }
 
+const CATEGORY_FALLBACK_NAMES: Record<string, string> = {
+  'crafts-and-handicrafts': 'Handmade Crafts & Handicrafts',
+  gifting: 'Curated Gifting',
+  'shawls-and-weaves': 'Shawls & Handlooms',
+  'winter-accessories': 'Winter Accessories',
+  'womens-winter-clothing': "Women's Winter Clothing",
+  'caps-and-headwear': 'Himachali Caps',
+  'fruits-and-fresh-produce': 'Fruits & Fresh Produce',
+  'dry-fruit-and-nuts': 'Dry Fruit & Nuts',
+};
+
 const SORTS = [
   { value: 'relevance', label: 'Most relevant' },
   { value: 'newest', label: 'Newest first' },
@@ -70,6 +81,7 @@ export function ShopPage() {
     queryKey: ['products', effectiveQueryString],
     queryFn: () => api<ProductListResponse>(`/products?${effectiveQueryString}`),
     staleTime: 30_000,
+    placeholderData: (previousData) => previousData,
   });
 
   const update = (key: string, value: string | null) => {
@@ -277,7 +289,14 @@ export function ShopPage() {
               ) : null}
             </div>
             <h1 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal leading-[1.1] tracking-tight text-white">
-              {q ? 'Search the shelves' : activeCategory ? activeCategory.name : 'All Products'}
+              {q
+                ? 'Search the shelves'
+                : activeCategory
+                  ? activeCategory.name
+                  : category
+                    ? CATEGORY_FALLBACK_NAMES[category] ??
+                      category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+                    : 'All Products'}
             </h1>
             <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#DFECE7]/90">
               {activeCategory?.description ||
@@ -545,9 +564,9 @@ export function ShopPage() {
         </aside>
 
         <div className="min-w-0">
-          {/* Desktop category showcase banner */}
+          {/* Desktop category showcase banner (reserves fixed height while loading to keep CLS near 0) */}
           {activeCategory && !q ? (
-            <div className="hidden md:block mb-5 overflow-hidden rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)]">
+            <div className="hidden md:block mb-5 min-h-[168px] overflow-hidden rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)]">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                 <div className="max-w-xl">
                   <div className="flex items-center gap-2 mb-1.5">
@@ -593,11 +612,24 @@ export function ShopPage() {
                       alt={activeCategory.name}
                       width={112}
                       height={112}
+                      decoding="async"
                       className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl object-cover border border-[#E4DACE] shadow-sm"
                     />
                   </div>
                 ) : null}
               </div>
+            </div>
+          ) : category && !q && products.isLoading ? (
+            <div
+              aria-hidden
+              className="hidden md:flex mb-5 min-h-[168px] items-center justify-between rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)] animate-pulse"
+            >
+              <div className="space-y-3 w-2/3">
+                <div className="h-4 w-36 rounded-full bg-[#EBD6B8]/70" />
+                <div className="h-8 w-64 rounded-lg bg-[#EBD6B8]/50" />
+                <div className="h-4 w-full rounded bg-[#EBD6B8]/40" />
+              </div>
+              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl bg-[#EBD6B8]/50 shrink-0" />
             </div>
           ) : null}
 
@@ -721,7 +753,7 @@ export function ShopPage() {
               <h2 className="sr-only">
                 {activeCategory ? `${activeCategory.name} products` : q ? `Search results for ${q}` : 'All products catalogue'}
               </h2>
-              <ProductGrid products={products.data.items} showAddToCart />
+              <ProductGrid products={products.data.items} showAddToCart prioritizeFirstRow />
               <Pagination page={page} totalPages={products.data.totalPages} onChange={(next) => update('page', String(next))} />
             </>
           ) : (

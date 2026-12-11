@@ -280,14 +280,14 @@ ${AFFILIATED_FOOTER}`,
     sourcePricePaise: 20900,
     dearHillsPricePaise: 25900,
     shortDescription:
-      'Artisanal white 100% pure cotton hand-knotted macrame bucket shoulder bag (10 × 8 in) with twist closure, two braided straps, and featherlight 100 g carry.',
+      'Artisanal white cotton hand-knotted macrame bucket shoulder bag (10 × 8 in) with twist closure, two braided straps, and featherlight 100 g carry.',
     description: `Product Overview
-Hand-knotted in clean ivory-white pure cotton cord, this compact bucket shoulder bag blends playful coastal-boho pattern work with sturdy dual straps and a secure twist closure. At just 100 g, it folds cleanly in suitcases for holidays.
+Hand-knotted in clean ivory-white cotton cord, this compact bucket shoulder bag blends patterned knotwork with sturdy dual straps and a secure twist closure. At just 100 g, it folds cleanly in suitcases for holidays.
 
 Design & Specifications
 - Size: 10 in (L) × 8 in (W) × 1 in profile (Onesize Bucket Silhouette)
 - Twist closure with dual carry straps | Included straps
-- Lightweight pure cotton textile build
+- Lightweight cotton textile build
 
 Care Instructions
 Hand wash gently in cool mild detergent and air dry horizontally.
@@ -296,10 +296,10 @@ ${AFFILIATED_FOOTER}`,
     unit: 'piece',
     weightG: 100,
     dimensions: '10 × 8 × 1 in (Bucket Bag)',
-    materials: '100% pure cotton macrame cord',
+    materials: 'Cotton macrame cord',
     careInstructions: 'Gentle cold hand wash; do not tumble dry; dry flat in shade.',
     attributes: {
-      Material: '100% Pure Cotton',
+      Material: 'Cotton Cord',
       Colour: 'White',
       Closure: 'Twist',
       Handles: 'Two',
@@ -310,11 +310,11 @@ ${AFFILIATED_FOOTER}`,
     galleryImages: makeGallery(
       'hand-knotted-cotton-macrame-bucket-bag',
       4,
-      'White hand-knotted pure cotton macrame bucket shoulder handbag for women',
+      'White hand-knotted cotton macrame bucket shoulder handbag for women',
     ),
     seoTitle: 'Hand-Knotted Cotton Macrame Bucket Bag (₹259) | Dear Hills',
     seoMetaDescription:
-      'Buy this featherlight white 100% pure cotton hand-knotted macrame bucket shoulder bag (10×8 in) at ₹259 on Dear Hills with pan-India delivery.',
+      'Buy this featherlight white cotton hand-knotted macrame bucket shoulder bag (10×8 in) at ₹259 on Dear Hills with pan-India delivery.',
     primaryKeyword: 'hand knotted macrame bag',
   },
   {

@@ -315,10 +315,10 @@ Verified Specifications
 - Country of Origin: India
 
 Why It Makes a Perfect Gift
-- Lasts forever — no wilting, no water needed
-- Eco-friendly alternative to real cut flowers
-- Luxury presentation ready for direct gifting
-- Personalised, handmade feel that feels extra special
+- Lasts indefinitely with zero watering or petal drop
+- Reusable decorative arrangement compared to short-lived cut flowers
+- Gift-box presentation ready for direct gifting
+- Hand-crocheted yarn detailing with distinct handmade character
 
 Care Instructions
 No special care needed. Dust gently with a soft dry cloth. Keep away from moisture. Store in a cool dry place to preserve colours.

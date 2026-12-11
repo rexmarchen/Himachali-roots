@@ -390,6 +390,7 @@ export function getSeoMetadata(
       promo_price_paise: number | null;
       sku: string | null;
       weight_g: number | null;
+      dimensions: string | null;
       origin_place: string | null;
       origin_verified: number;
       materials: string | null;
@@ -428,7 +429,7 @@ export function getSeoMetadata(
       rating_count: number;
     }>(
       db,
-      `SELECT p.id, p.category_id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku, p.weight_g,
+      `SELECT p.id, p.category_id, p.name, p.slug, p.short_description, p.description, p.price_paise, p.sku, p.weight_g, p.dimensions,
               p.origin_place, p.origin_verified, p.materials, p.care_instructions, p.variety_grade, p.harvest_info,
               p.dispatch_conditions, p.is_demo, p.region_slug, p.district_village,
               p.craft_type, p.craft_slug, p.technique, p.gi_tagged, p.gi_name, p.gi_registration_ref,
@@ -463,21 +464,23 @@ export function getSeoMetadata(
       };
     }
 
-    const images = queryAll<{ url: string }>(
+    const images = queryAll<{ url: string; alt: string | null }>(
       db,
-      'SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC',
+      'SELECT url, alt FROM product_images WHERE product_id = ? ORDER BY sort_order ASC',
       product.id,
     );
     const imageUrls = images.length
       ? images.map((img) => toAbsoluteUrl(origin, img.url, fallbackImage))
       : [fallbackImage];
+    const primaryImageAlt =
+      (images[0]?.alt ?? '').trim() || `${product.name} — ${product.category_name} on ${BRAND_NAME}`;
 
     const effectivePricePaise =
       product.promo_price_paise !== null && product.promo_price_paise < product.price_paise
         ? product.promo_price_paise
         : product.price_paise;
 
-    let priceValidUntil = '2027-12-31';
+    let priceValidUntil = `${Math.max(new Date().getUTCFullYear() + 1, 2027)}-12-31`;
     let offerValidFrom = (product.created_at || product.updated_at || '2026-11-01').slice(0, 10);
     if (product.promo_price_paise !== null && product.promo_price_paise < product.price_paise) {
       const campaignEnd = queryOne<{ starts_at: string | null; ends_at: string | null }>(
@@ -513,6 +516,9 @@ export function getSeoMetadata(
       region: product.region,
       craftType: product.craft_type,
       materials: product.materials,
+      dimensions: product.dimensions,
+      originVerified: product.origin_verified === 1,
+      fulfilmentMethod: product.fulfilment_method,
       seoTitle: product.seo_title,
     });
     const description =
@@ -525,6 +531,10 @@ export function getSeoMetadata(
         categoryName: product.category_name,
         originPlace: product.origin_place,
         region: product.region,
+        materials: product.materials,
+        dimensions: product.dimensions,
+        originVerified: product.origin_verified === 1,
+        fulfilmentMethod: product.fulfilment_method,
       });
     const rawCanonical = (product.seo_canonical_url ?? '').trim();
     const canonicalUrl =
@@ -586,9 +596,12 @@ export function getSeoMetadata(
     additionalProperties.push({
       '@type': 'PropertyValue',
       name: 'GI Tagged',
-      value: product.gi_tagged === 1 ? product.gi_name || 'Verified GI Tagged' : 'No',
+      value:
+        product.gi_tagged === 1 && product.fulfilment_method !== 'EXTERNAL_SUPPLIER'
+          ? product.gi_name || 'Verified GI Tagged'
+          : 'No',
     });
-    if (product.gi_tagged === 1 && product.gi_registration_ref) {
+    if (product.gi_tagged === 1 && product.fulfilment_method !== 'EXTERNAL_SUPPLIER' && product.gi_registration_ref) {
       additionalProperties.push({
         '@type': 'PropertyValue',
         name: 'GI Registration Reference',
@@ -727,13 +740,14 @@ export function getSeoMetadata(
       <p><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></p>
       <h1>${escapeHtml(product.name)}</h1>
       <p><strong>Price: ₹${(effectivePricePaise / 100).toFixed(2)}</strong> · ${product.stock > 0 ? 'In Stock' : 'Out of Stock'} · ${escapeHtml(shippingText)} · 7-day returns · Sold by <a href="/makers/${escapeHtml(product.seller_slug)}">${escapeHtml(product.business_name)}</a></p>
-      <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(product.name)}" width="800" height="800" />
+      <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(primaryImageAlt)}" width="800" height="800" />
       <p>${escapeHtml(cleanSeoText(product.short_description, 260) || description)}</p>
       <p>${escapeHtml(codText)}</p>
       <h2>Product Details &amp; Specifications</h2>
       <ul>
         <li>Category: <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></li>
         ${product.materials ? `<li>Materials: ${escapeHtml(product.materials)}</li>` : ''}
+        ${product.dimensions ? `<li>Dimensions: ${escapeHtml(product.dimensions)}</li>` : ''}
         ${product.weight_g && product.weight_g >= 20 ? `<li>Net Weight: ${product.weight_g} g</li>` : ''}
         ${product.origin_place || product.region ? `<li>Origin / Dispatch: ${escapeHtml(product.origin_place || product.region || 'India')}${product.origin_verified === 1 ? ' (Origin Verified)' : ''}</li>` : ''}
         ${product.variety_grade ? `<li>Grade / Style: ${escapeHtml(product.variety_grade)}</li>` : ''}
@@ -1629,11 +1643,17 @@ export function getSeoMetadata(
         datePublished: post.publishedAt,
         dateModified: modifiedAt,
         keywords: post.tags.join(', '),
-        author: {
-          '@type': 'Person',
-          name: post.author.name,
-          jobTitle: post.author.role,
-        },
+        author: post.author.name.startsWith('Dear Hills')
+          ? {
+              '@type': 'Organization',
+              name: post.author.name,
+              url: origin,
+            }
+          : {
+              '@type': 'Person',
+              name: post.author.name,
+              jobTitle: post.author.role,
+            },
         publisher: {
           '@type': 'Organization',
           name: BRAND_NAME,

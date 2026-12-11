@@ -37,7 +37,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Compare Kullu-style & wool winter shawls (₹216–₹625), woven stoles & border motifs, dimensions & wash care. Shop pan-India with 7-day returns & COD.',
     category: 'Winter Styling & Guides',
     author: {
-      name: 'Meera Thakur',
+      name: 'Dear Hills Textile & Apparel Desk',
       role: 'Apparel & Textile Curation Desk',
       avatar: '/images/editorial-terrace.jpg',
     },
@@ -128,7 +128,7 @@ Dear Hills shows transparent shipping rates before payment: Direct Local Deliver
       'Learn how to identify thin-shell Chamba Kagzi akhroat walnuts, Kinnaur Royal Gala apples & Kangra Santra oranges, plus airtight storage tips.',
     category: 'Orchard & Harvest',
     author: {
-      name: 'Rajeshwar Negi',
+      name: 'Dear Hills Produce Sourcing Desk',
       role: 'Mountain Produce Sourcing Desk',
       avatar: '/images/home/apple-orchard-1100.jpg',
     },
@@ -217,7 +217,7 @@ Every fresh produce listing on Dear Hills ships in protective trays with upfront
       'Compare Kullu-style ethnic patterned wool caps, Bushahri emerald makhmal velvet-band topis, and fit measurements in our complete Himachali topi guide.',
     category: 'Headwear & Culture',
     author: {
-      name: 'Devender Sharma',
+      name: 'Dear Hills Regional Culture Desk',
       role: 'Regional Culture & Headwear Editor',
       avatar: '/images/select/dh-sel-gmk-05-1.jpg',
     },
@@ -303,7 +303,7 @@ Every headwear piece in our [Caps & Headwear catalogue](/categories/caps-and-hea
       'Discover how to layer winter mufflers and wool shawls without bulk, plus safe hand-wash, drying, and storage tips for winter textiles.',
     category: 'Fabric Care & Styling',
     author: {
-      name: 'Ananya Verma',
+      name: 'Dear Hills Winter Care Desk',
       role: 'Winter Wardrobe & Textile Care Desk',
       avatar: '/images/own/dh-own-bnm-05-1.jpg',
     },
@@ -387,7 +387,7 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
       'Shop famous items & souvenirs from Himachal Pradesh: woven shawls (₹216+), Himachali caps (₹274+), Chamba walnuts & crochet gifts from ₹198. COD eligible.',
     category: 'Curated Gifting',
     author: {
-      name: 'Karan Thakur',
+      name: 'Dear Hills Gifting Desk',
       role: 'Gifting & Merchandising Desk',
       avatar: '/images/produce/akhroat.jpg',
     },
@@ -474,7 +474,7 @@ Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
       'Explore everlasting crochet flower bouquets, sunflower and evil eye desk pots, tulip planters, and cotton macrame sling bags curated on Dear Hills.',
     category: 'Handmade Crafts & Gifting',
     author: {
-      name: 'Riya Chauhan',
+      name: 'Dear Hills Handicrafts Desk',
       role: 'Handicrafts & Gift Curation Desk',
       avatar: '/images/editorial-terrace.jpg',
     },
@@ -571,7 +571,7 @@ Ready to explore more? Read our dedicated deep dives into [Forever Crochet Flowe
       'Find unique handmade birthday gifts under ₹350 in India—boxed crochet flower bouquets (₹202), potli bags, daisy pots & evil eye keychains on Dear Hills.',
     category: 'Birthday & Occasion Gifts',
     author: {
-      name: 'Riya Chauhan',
+      name: 'Dear Hills Handicrafts Desk',
       role: 'Handicrafts & Gift Curation Desk',
       avatar: '/images/editorial-terrace.jpg',
     },
@@ -661,7 +661,7 @@ Always verify the recipient's PIN code directly on the product page before check
       'Build smart cold-weather outfits for Indian cities & hill stations with women’s hooded winter jackets, Kullu wool mufflers & warm winter shawls.',
     category: 'Winter Styling & Guides',
     author: {
-      name: 'Meera Thakur',
+      name: 'Dear Hills Textile & Apparel Desk',
       role: 'Apparel & Textile Curation Desk',
       avatar: '/images/editorial-terrace.jpg',
     },
@@ -742,7 +742,7 @@ Select M, L, or XL based on whether you layer only over a thermal base or over c
       'Shop crochet flower pots, gift-box bouquets & macrame sling bags under ₹300 across India. Thoughtful handmade birthday & festive gifting at Dear Hills.',
     category: 'Gifting & Festivals',
     author: {
-      name: 'Riya Sharma',
+      name: 'Dear Hills Gifting & Craft Desk',
       role: 'Gifting & Craft Desk',
       avatar: '/images/handmade/pastel-crochet-bouquet.jpg',
     },
@@ -839,7 +839,7 @@ When putting together milestone birthday hampers, bridesmaid hampers, or corpora
       'Learn how to choose thin-shell Chamba Kagzi Akhroat walnuts (₹649/kg), crisp Kinnaur Royal Gala apples & Kangra Santra oranges with smart storage tips.',
     category: 'Orchard Harvests',
     author: {
-      name: 'Vikram Negi',
+      name: 'Dear Hills Orchard & Pantry Desk',
       role: 'Orchard & Pantry Desk',
       avatar: '/images/produce/akhroat.jpg',
     },
@@ -930,7 +930,7 @@ Adding [Chamba Kagzi Akhroat 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts
       'Compare woven winter shawls (from ₹216), wool mufflers (from ₹225) & Himachali topis (from ₹274) under ₹500. Transparent fabrics & styling tips.',
     category: 'Winter Styling & Guides',
     author: {
-      name: 'Meera Thakur',
+      name: 'Dear Hills Apparel Curation Desk',
       role: 'Apparel & Textile Curation Desk',
       avatar: '/images/select/dh-sel-ksh-01-1.jpg',
     },
@@ -1020,7 +1020,7 @@ Wash dark black stoles separately in cool water with mild neutral soap—never b
       'Shop everlasting handmade crochet daisy, tulip, rose bouquets & boxed floral gifts (₹185–₹671) across India on Dear Hills. Zero wilting, ₹19 delivery & COD.',
     category: 'Curated Gifting',
     author: {
-      name: 'Riya Chauhan',
+      name: 'Dear Hills Handicrafts Desk',
       role: 'Handicrafts & Gift Curation Desk',
       avatar: '/images/handmade/knitted-blue-daisy-gift-wrapped-bouquet-1.jpg',
     },
@@ -1115,7 +1115,7 @@ All crochet and chenille flower bouquets in this collection are sourced from cur
       'Explore cotton macrame totes (₹232+), boho fringe slings, canvas tassel bags (₹228) & pearl-trimmed heart bags (₹396+) across India with COD on Dear Hills.',
     category: 'Handmade Crafts & Fashion',
     author: {
-      name: 'Meera Thakur',
+      name: 'Dear Hills Craft & Bags Desk',
       role: 'Apparel & Craft Curation Desk',
       avatar: '/images/handmade/macrame-cotton-boho-tote-white-1.jpg',
     },
@@ -1153,7 +1153,7 @@ Explore the full bag assortment alongside home accents in [Handmade Crafts & Han
 | :--- | :--- | :--- | :--- | :--- |
 | [Blue & White Woven Canvas Sling](/shop/handmade-blue-white-woven-canvas-sling-bag-tassels) | Woven canvas / 2 zip compartments | 9 × 11 in (300 g) | ₹228 | Travel passports, metro daily carry |
 | [White Macrame Boho Shoulder Tote](/shop/handwoven-cotton-macrame-boho-tote-shoulder-bag-white) | Braided cotton / Push lock | Medium carryall (300 g) | ₹232 | College books, beach day tote |
-| [Hand-Knotted Macrame Bucket Bag](/shop/hand-knotted-cotton-macrame-bucket-shoulder-bag-white) | 100% pure cotton / Twist closure | 10 × 8 in (100 g) | ₹259 | Resort strolls, light shopping |
+| [Hand-Knotted Macrame Bucket Bag](/shop/hand-knotted-cotton-macrame-bucket-shoulder-bag-white) | Cotton cord / Twist closure | 10 × 8 in (100 g) | ₹259 | Resort strolls, light shopping |
 | [Off-White Fringe Macrame Crossbody](/shop/boho-fringe-macrame-crossbody-sling-bag-off-white) | Woven cord + fringe / Zip | 10 × 7 in body (300 g) | ₹272 | Music fests, coffee runs, sundresses |
 | [Teal Tribal Geometric Fringe Sling](/shop/teal-offwhite-tribal-geometric-woven-sling-bag-tassels) | Woven canvas + tassels / Zip | 20 × 30 cm body (200 g) | ₹287 | Kurtis, denim, campus errands |
 | [Cream Boho Cotton Basket Tote](/shop/pure-cotton-boho-basket-tote-shoulder-bag-cream) | Woven cotton fabric / Button | Medium roomy tote (400 g) | ₹314 | Office commuting, shopping hauls |

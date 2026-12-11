@@ -37,6 +37,7 @@ import {
   sendPrivateDocument,
 } from '../lib/uploads.js';
 import { decryptPayoutDetails, encryptPayoutDetails } from '../lib/payoutCrypto.js';
+import { ensureProductAutoSeo, resolveUploadedImageAlt } from '../lib/productSeo.js';
 import { notify, escapeHtml } from '../lib/email.js';
 import { COMMISSION_BASIS_NOTE } from '../lib/pricing.js';
 import {
@@ -1709,6 +1710,7 @@ export function sellerRouter(db: Db): Router {
         );
       }
       audit(db, req.user!, 'product.created', 'product', productId, null, { name: input.name, productSeller: id });
+      ensureProductAutoSeo(db, productId);
     });
     const wordCount = countDescriptionWords(description);
     res.status(201).json({
@@ -1957,6 +1959,7 @@ export function sellerRouter(db: Db): Router {
           ...(priceChanged ? { priceChangePercent, priceSpikeFlagged } : {}),
         },
       );
+      ensureProductAutoSeo(db, existing.id);
     });
     if (priceSpikeFlagged && existing.status === 'approved') {
       await notify(db, {
@@ -2004,8 +2007,7 @@ export function sellerRouter(db: Db): Router {
       cleanupUploadedFile(req.file.path);
       throw conflict('A product can have at most 6 images.');
     }
-    const rawAlt = String(req.body.alt ?? '').trim();
-    const alt = rawAlt.length >= 3 ? rawAlt : `${product.name || 'Authentic Himachali Creation'} photograph`;
+    const alt = resolveUploadedImageAlt(db, product.id, String(req.body.alt ?? ''), count?.count ?? 0);
     const url = `/uploads/${path.basename(req.file.filename)}`;
     const imageId = newId('img_');
     const becomesPending = product.status === 'approved';
@@ -2016,7 +2018,7 @@ export function sellerRouter(db: Db): Router {
         imageId,
         product.id,
         url,
-        alt.slice(0, 200),
+        alt,
         String(req.body.credit ?? '').trim().slice(0, 200) || null,
         (count?.count ?? 0),
       );
@@ -2028,6 +2030,7 @@ export function sellerRouter(db: Db): Router {
     res.status(201).json({
       id: imageId,
       url,
+      alt,
       status: becomesPending ? 'pending' : product.status,
       message: becomesPending ? 'Image added. The listing has returned to moderation.' : 'Image added.',
     });
@@ -2130,6 +2133,7 @@ export function sellerRouter(db: Db): Router {
       throw badRequest(firstComplianceError(mergedErrors), mergedErrors);
     }
     const now = new Date().toISOString();
+    ensureProductAutoSeo(db, product.id);
     execute(
       db,
       `UPDATE products SET status = 'pending', submitted_at = ?, rejection_reason = NULL,

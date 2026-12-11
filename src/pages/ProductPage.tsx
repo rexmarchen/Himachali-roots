@@ -328,6 +328,10 @@ export function ProductPage() {
         categoryName: metaProduct.categoryName,
         originPlace: metaProduct.originPlace,
         region: metaProduct.region || metaProduct.seller?.region,
+        materials: metaProduct.materials,
+        dimensions: metaProduct.dimensions,
+        originVerified: metaProduct.originVerified,
+        fulfilmentMethod: metaProduct.shippingSummary?.fulfilmentMethod,
       })
     : isProductNotFound
       ? 'This listing may be paused, awaiting review, or removed.'
@@ -340,6 +344,9 @@ export function ProductPage() {
         region: metaProduct.region || metaProduct.seller?.region,
         craftType: metaProduct.craftType,
         materials: metaProduct.materials,
+        dimensions: metaProduct.dimensions,
+        originVerified: metaProduct.originVerified,
+        fulfilmentMethod: metaProduct.shippingSummary?.fulfilmentMethod,
         seoTitle: metaProduct.seoTitle,
       })
     : isProductNotFound

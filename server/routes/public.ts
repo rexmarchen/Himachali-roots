@@ -951,13 +951,11 @@ export function sitemapRouter(db: Db): Router {
     return versioned.startsWith('http') ? versioned : `${base}${versioned.startsWith('/') ? '' : '/'}${versioned}`;
   };
 
-  router.get('/sitemap.xml', (req, res) => {
-    const base = resolveSitemapBase(req);
-    const { payload: xmlPayload } = getOrComputeCachedString(
-      db,
-      `sitemap:${base}`,
-      () => {
-        const staticEntries = [
+  const wrapUrlset = (entries: string[]) =>
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${entries.join('')}</urlset>`;
+
+  const buildSitemapSections = (base: string) => {
+    const staticEntries = [
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/himalayan-handmade-products', priority: '0.95', changefreq: 'daily' },
       { path: '/shop', priority: '0.9', changefreq: 'daily' },
@@ -1075,7 +1073,7 @@ export function sitemapRouter(db: Db): Router {
     const activeCrafts = listCrafts(db);
     const validCombos = listIndexableRegionCraftCombos(db);
 
-    const urls = [
+    const staticUrlEntries = [
       ...staticEntries.map(
         (entry) =>
           `<url><loc>${escapeXml(base + entry.path)}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`,
@@ -1112,16 +1110,24 @@ export function sitemapRouter(db: Db): Router {
           : '';
         return `<url><loc>${escapeXml(`${base}/makers/${seller.slug}`)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.7</priority>${imgTag}</url>`;
       }),
-      ...products.map((product) => {
-        const imgs = productImagesById.get(product.id) ?? [];
-        const imgTags = imgs
-          .map(
-            (img) =>
-              `<image:image><image:loc>${escapeXml(toAbsolute(base, img.url))}</image:loc><image:title>${escapeXml(product.name)}</image:title></image:image>`,
-          )
-          .join('');
-        return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgTags}</url>`;
-      }),
+      ...policyPaths.map(
+        (path) =>
+          `<url><loc>${escapeXml(base + path)}</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
+      ),
+    ];
+
+    const productUrlEntries = products.map((product) => {
+      const imgs = productImagesById.get(product.id) ?? [];
+      const imgTags = imgs
+        .map(
+          (img) =>
+            `<image:image><image:loc>${escapeXml(toAbsolute(base, img.url))}</image:loc><image:title>${escapeXml(product.name)}</image:title></image:image>`,
+        )
+        .join('');
+      return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgTags}</url>`;
+    });
+
+    const editorialUrlEntries = [
       ...listBlogPosts(db)
         .filter((post) => !post.seoNoindex)
         .map((post) => {
@@ -1133,13 +1139,23 @@ export function sitemapRouter(db: Db): Router {
         const fullImg = toAbsolute(base, guide.coverImage);
         return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(guide.title)}</image:title></image:image></url>`;
       }),
-      ...policyPaths.map(
-        (path) =>
-          `<url><loc>${escapeXml(base + path)}</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
-      ),
-    ].join('');
+    ];
 
-        return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`;
+    return { staticUrlEntries, productUrlEntries, editorialUrlEntries };
+  };
+
+  router.get('/sitemap.xml', (req, res) => {
+    const base = resolveSitemapBase(req);
+    const { payload: xmlPayload } = getOrComputeCachedString(
+      db,
+      `sitemap:${base}`,
+      () => {
+        const { staticUrlEntries, productUrlEntries, editorialUrlEntries } = buildSitemapSections(base);
+        const totalUrlCount = staticUrlEntries.length + productUrlEntries.length + editorialUrlEntries.length;
+        if (totalUrlCount > 2500) {
+          return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${escapeXml(`${base}/sitemap-core.xml`)}</loc></sitemap><sitemap><loc>${escapeXml(`${base}/sitemap-products.xml`)}</loc></sitemap><sitemap><loc>${escapeXml(`${base}/sitemap-editorial.xml`)}</loc></sitemap></sitemapindex>`;
+        }
+        return wrapUrlset([...staticUrlEntries, ...productUrlEntries, ...editorialUrlEntries]);
       },
       60_000,
     );
@@ -1149,6 +1165,23 @@ export function sitemapRouter(db: Db): Router {
       .set('Cache-Control', 'public, max-age=300, s-maxage=3600')
       .send(xmlPayload);
   });
+
+  for (const section of [
+    { route: '/sitemap-core.xml', key: 'staticUrlEntries' },
+    { route: '/sitemap-products.xml', key: 'productUrlEntries' },
+    { route: '/sitemap-editorial.xml', key: 'editorialUrlEntries' },
+  ] as const) {
+    router.get(section.route, (req, res) => {
+      const base = resolveSitemapBase(req);
+      const { payload } = getOrComputeCachedString(
+        db,
+        `sitemap:${section.route}:${base}`,
+        () => wrapUrlset(buildSitemapSections(base)[section.key]),
+        60_000,
+      );
+      res.type('application/xml').set('Cache-Control', 'public, max-age=300, s-maxage=3600').send(payload);
+    });
+  }
 
   router.get('/feeds/google-merchant.xml', (req, res) => {
     const base = resolveSitemapBase(req);
@@ -1173,6 +1206,9 @@ export function sitemapRouter(db: Db): Router {
       craft_type: string | null;
       origin_place: string | null;
       variants_json: string | null;
+      origin_verified: number;
+      materials: string | null;
+      dimensions: string | null;
       stock: number;
       seller_name: string;
       category_name: string;
@@ -1183,6 +1219,7 @@ export function sitemapRouter(db: Db): Router {
               p.sku, p.weight_g, p.fulfilment_method, p.shipping_config_json,
               COALESCE(NULLIF(p.region, ''), s.region) AS region,
               p.craft_type, p.origin_place, p.variants_json,
+              p.origin_verified, p.materials, p.dimensions,
               acp.promo_price_paise,
               i.quantity - i.reserved_quantity AS stock,
               s.business_name AS seller_name,
@@ -1283,6 +1320,10 @@ export function sitemapRouter(db: Db): Router {
             categoryName: row.category_name,
             originPlace: row.origin_place,
             region: row.region,
+            materials: row.materials,
+            dimensions: row.dimensions,
+            originVerified: row.origin_verified === 1,
+            fulfilmentMethod: row.fulfilment_method,
           });
         const googleCat = GOOGLE_PRODUCT_CATEGORIES[row.category_slug];
         const campaignMeta = campaignMetaByProduct.get(row.id);

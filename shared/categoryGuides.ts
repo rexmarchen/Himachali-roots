@@ -48,9 +48,9 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     slug: 'gifting',
     sectionHeading: 'Choosing Lasting Birthday & Occasion Gifts on Dear Hills',
     highlights: [
-      'Everlasting pastel crochet flower bouquets and cheerful crochet pots priced from ₹202 to ₹290—ideal for birthdays, desk warmings, and thank-you gestures.',
+      'Everlasting crochet daisy and rose bouquets, knitted tulip stems, and desk pots priced from ₹185—ideal for birthdays, desk warmings, and thank-you gestures.',
       'Zero wilting compared to cut florals, helping roommates, colleagues, and friends keep gifts on desks and shelves year-round.',
-      'Pair any crochet keepsake with winter wool shawls or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
+      'Pair any crochet keepsake or macrame accessory with winter wool shawls or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
     ],
     relatedCategories: [
       { slug: 'crafts-and-handicrafts', label: 'Handmade Crafts & Crochet' },
@@ -61,12 +61,12 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       {
         question: 'Which crochet item arrives in a gift box right out of the parcel?',
         answer:
-          'The Premium Pastel Crochet Flower Bouquet (₹202) arrives inside a pink cylindrical gift box tied with a ribbon bow, making it ready for direct gifting.',
+          'Gift-boxed options such as the Pastel Crochet Flower Bouquet in a ribbon-tied keepsake box (₹202) and the Crochet Daisy Bouquet with Gift Box (₹427) arrive ready for gifting.',
       },
       {
         question: 'Are handmade birthday gifts under ₹300 available on Dear Hills?',
         answer:
-          'Yes. The Pastel Crochet Bouquet (₹202), Mini Crochet Sunflower Pot (₹224), Crocheted Tulip Pot (₹238), and Evil Eye Crochet Pot (₹290) are all priced under ₹300 before shipping.',
+          'Yes. Crochet daisy and lavender mini bouquets (₹185), pastel boxed bouquets (₹202), tulip stems (₹214), sunflower desk pots (₹224), and woven tassel slings (₹228) are priced under ₹300 before shipping.',
       },
       {
         question: 'Can I send a gift directly to a friend’s address in another city?',

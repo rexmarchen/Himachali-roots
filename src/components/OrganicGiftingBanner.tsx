@@ -126,7 +126,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={270}
           height={412}
-          loading="eager"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
           decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_3px_6px_rgba(30,45,35,0.12)]"
         />
@@ -144,7 +145,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={580}
           height={506}
-          loading="eager"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
           decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_5px_12px_rgba(48,30,18,0.14)]"
         />
@@ -161,7 +163,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={251}
           height={325}
-          loading="eager"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
           decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_6px_12px_rgba(52,35,20,0.16)]"
         />
@@ -178,7 +181,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={581}
           height={620}
-          loading="eager"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
           decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_10px_18px_rgba(45,30,16,0.18)]"
         />
@@ -205,7 +209,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={520}
           height={278}
-          loading="eager"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
           decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_4px_8px_rgba(50,36,22,0.12)]"
         />
@@ -222,9 +227,9 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
           alt=""
           width={494}
           height={600}
-          loading="eager"
-          fetchPriority="high"
-          decoding="sync"
+          loading={compact ? 'lazy' : 'eager'}
+          fetchPriority="low"
+          decoding="async"
           className="h-auto w-full object-contain drop-shadow-[0_8px_14px_rgba(42,28,15,0.2)]"
         />
       </div>
@@ -241,7 +246,8 @@ function LayeredGiftStillLife({ compact = false }: GiftStageProps) {
             alt=""
             width={414}
             height={420}
-            loading="eager"
+            loading={compact ? 'lazy' : 'eager'}
+            fetchPriority="low"
             decoding="async"
             className="h-auto w-full object-contain drop-shadow-[0_9px_14px_rgba(92,38,18,0.24)]"
           />
