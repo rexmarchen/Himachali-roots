@@ -563,6 +563,12 @@ export function applyProductionSeoOptimizations(db: Db): {
     );
     if (res.changes > 0) categoriesUpdated += 1;
   }
+  execute(
+    db,
+    `UPDATE categories
+        SET description = 'Ready-to-gift everlasting crochet flower bouquets, tulip stems, sunflower desk pots, potli bags, and handmade keepsakes delivered across India.'
+      WHERE slug = 'gifting'`,
+  );
 
   // Ensure unsupported marketing phrasing (eco-friendly / personalised) is cleaned in persisted listings
   execute(

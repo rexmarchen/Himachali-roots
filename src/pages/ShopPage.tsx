@@ -255,8 +255,8 @@ export function ShopPage() {
   });
 
   return (
-    <div className="mx-auto max-w-[88rem] px-3 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-8 lg:py-10">
-      <div className="hidden sm:block mb-3">
+    <div className="mx-auto max-w-[88rem] px-3 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <Breadcrumbs
           items={
             activeCategory
@@ -264,33 +264,24 @@ export function ShopPage() {
               : [{ label: 'Home', to: '/' }, { label: 'Shop' }]
           }
         />
+        <span className="hidden sm:inline-flex items-center gap-2 text-[11px] font-medium text-[#52635C]">
+          {freeShippingThreshold > 0 ? <span>Free shipping {formatINR(freeShippingThreshold)}+</span> : null}
+          {freeShippingThreshold > 0 ? <span aria-hidden>·</span> : null}
+          <span>COD &gt; ₹400</span>
+          <span aria-hidden>·</span>
+          <Link to="/policies/authenticity" className="text-[#C76B46] hover:underline">
+            Sourcing
+          </Link>
+        </span>
       </div>
 
-      {/* Unified Production Hero Banner across all viewports (Single H1) */}
-      <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#102722] via-[#173930] to-[#214E43] p-5 sm:p-7 lg:p-9 text-[#FAF6EE] shadow-[0_14px_38px_rgba(16,39,34,0.16)] border border-[#2C5F51]/40">
-        <div
-          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#D98263]/20 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#F5C469]/12 blur-3xl"
-          aria-hidden
-        />
-        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5C469] backdrop-blur-xs">
-                {q ? `Search results for “${q}”` : activeCategory ? 'Category Collection' : 'The Catalogue'}
-              </span>
-              {products.data ? (
-                <span className="inline-flex items-center rounded-full border border-emerald-300/25 bg-[#102722]/60 px-2.5 py-1 text-[10.5px] font-semibold text-[#C9EAD9] tabular-nums">
-                  {products.data.total} item{products.data.total === 1 ? '' : 's'} ready
-                </span>
-              ) : null}
-            </div>
-            <h1 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal leading-[1.1] tracking-tight text-white">
+      {/* Compact Product-First Header + Desktop Sort + Filter Chips */}
+      <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-baseline gap-2.5 min-w-0">
+            <h1 className="font-serif text-xl sm:text-[28px] font-medium leading-tight tracking-tight text-[#103C2F] truncate">
               {q
-                ? 'Search the shelves'
+                ? `Search: “${q}”`
                 : activeCategory
                   ? activeCategory.name
                   : category
@@ -298,86 +289,92 @@ export function ShopPage() {
                       category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
                     : 'All Products'}
             </h1>
-            <p className="mt-2 min-h-[44px] text-xs sm:text-sm leading-relaxed text-[#DFECE7]/90">
-              {activeCategory?.description ||
-                'Direct mountain orchard boxes alongside curated winter woollens, handmade crochet gifts, and affiliated Indian crafts—every listing clearly priced and reviewed before checkout.'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 lg:max-w-md lg:justify-end">
-            {freeShippingThreshold > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-[#FAF6EE]">
-                <TruckIcon className="h-3.5 w-3.5 text-[#F5C469]" />
-                Free courier over {formatINR(freeShippingThreshold)}
+            {products.data ? (
+              <span className="inline-flex items-center rounded-full border border-[#EBD6B8] bg-[#F8F0E5] px-2.5 py-0.5 text-[11px] font-semibold text-[#103C2F] tabular-nums">
+                {products.data.total} {products.data.total === 1 ? 'item' : 'items'}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-[#FAF6EE]">
-              <CheckCircleIcon className="h-3.5 w-3.5 text-[#6EE7B7]" />
-              COD &gt; ₹400
-            </span>
-            <Link
-              to="/policies/authenticity"
-              className="inline-flex items-center gap-1 rounded-full border border-[#D98263]/55 bg-[#D98263]/20 px-3 py-1.5 text-[11px] font-semibold text-[#FDE6DC] transition-colors hover:bg-[#D98263]/35"
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <label htmlFor="sort" className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Sort
+            </label>
+            <Select
+              id="sort"
+              name="sort"
+              value={sort}
+              onChange={(event) => update('sort', event.target.value)}
+              className="h-8 min-h-8 w-auto rounded-lg border-[#E4DACE] bg-white py-0.5 text-xs font-medium text-[#172321]"
             >
-              How items are sourced →
-            </Link>
+              {SORTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
           </div>
         </div>
-      </section>
 
-      {/* Cohesive quick-filter & budget strip (all viewports) */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {[
-          { label: 'All Picks', active: !category && !params.get('maxPrice') && !params.get('inStock'), onClick: clearAll },
-          {
-            label: 'Under ₹300 Gifts',
-            active: !params.get('minPrice') && params.get('maxPrice') === '30000',
-            onClick: () => {
-              const next = new URLSearchParams(params);
-              if (params.get('maxPrice') === '30000' && !params.get('minPrice')) {
-                next.delete('maxPrice');
-              } else {
-                next.delete('minPrice');
-                next.set('maxPrice', '30000');
-              }
-              next.delete('page');
-              setParams(next, { replace: true });
+        {/* Compact quick-filter strip */}
+        <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          {[
+            { label: 'All Picks', active: !category && !params.get('maxPrice') && !params.get('inStock'), onClick: clearAll },
+            {
+              label: 'Under ₹300 Gifts',
+              active: !params.get('minPrice') && params.get('maxPrice') === '30000',
+              onClick: () => {
+                const next = new URLSearchParams(params);
+                if (params.get('maxPrice') === '30000' && !params.get('minPrice')) {
+                  next.delete('maxPrice');
+                } else {
+                  next.delete('minPrice');
+                  next.set('maxPrice', '30000');
+                }
+                next.delete('page');
+                setParams(next, { replace: true });
+              },
             },
-          },
-          {
-            label: 'Handmade Crafts',
-            active: category === 'crafts-and-handicrafts',
-            onClick: () => update('category', category === 'crafts-and-handicrafts' ? null : 'crafts-and-handicrafts'),
-          },
-          {
-            label: 'Winter Shawls',
-            active: category === 'shawls-and-weaves',
-            onClick: () => update('category', category === 'shawls-and-weaves' ? null : 'shawls-and-weaves'),
-          },
-          {
-            label: 'Orchard Produce',
-            active: category === 'fruits-and-fresh-produce',
-            onClick: () => update('category', category === 'fruits-and-fresh-produce' ? null : 'fruits-and-fresh-produce'),
-          },
-          {
-            label: 'In Stock Only',
-            active: params.get('inStock') === 'true',
-            onClick: () => update('inStock', params.get('inStock') === 'true' ? null : 'true'),
-          },
-        ].map((chip) => (
-          <button
-            key={chip.label}
-            type="button"
-            onClick={chip.onClick}
-            className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-semibold transition-all ${
-              chip.active
-                ? 'border-[#C85A3B] bg-gradient-to-r from-[#C85A3B] to-[#D98263] text-white shadow-xs'
-                : 'border-[#E4DACE] bg-white text-[#172321] hover:border-[#D98263]/70 hover:bg-[#FFF9F5]'
-            }`}
-          >
-            {chip.label}
-          </button>
-        ))}
+            {
+              label: 'Handmade Crafts',
+              active: category === 'crafts-and-handicrafts',
+              onClick: () => update('category', category === 'crafts-and-handicrafts' ? null : 'crafts-and-handicrafts'),
+            },
+            {
+              label: 'Curated Gifting',
+              active: category === 'gifting',
+              onClick: () => update('category', category === 'gifting' ? null : 'gifting'),
+            },
+            {
+              label: 'Winter Shawls',
+              active: category === 'shawls-and-weaves',
+              onClick: () => update('category', category === 'shawls-and-weaves' ? null : 'shawls-and-weaves'),
+            },
+            {
+              label: 'Orchard Produce',
+              active: category === 'fruits-and-fresh-produce',
+              onClick: () => update('category', category === 'fruits-and-fresh-produce' ? null : 'fruits-and-fresh-produce'),
+            },
+            {
+              label: 'In Stock',
+              active: params.get('inStock') === 'true',
+              onClick: () => update('inStock', params.get('inStock') === 'true' ? null : 'true'),
+            },
+          ].map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={chip.onClick}
+              className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[11.5px] font-semibold transition-all ${
+                chip.active
+                  ? 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0] shadow-2xs'
+                  : 'border-[#EBD6B8] bg-white text-[#103C2F] hover:border-[#C76B46] hover:text-[#C76B46]'
+              }`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Category quick filters: mobile & tablet only (desktop already shows sidebar) */}
@@ -426,7 +423,7 @@ export function ShopPage() {
         </div>
       ) : null}
 
-      <div className="mt-5 lg:mt-7 grid gap-8 lg:grid-cols-[248px_1fr]">
+      <div className="mt-4 lg:mt-5 grid gap-6 lg:grid-cols-[232px_1fr]">
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-6 rounded-2xl border border-[#E4DACE] bg-white/95 p-5 shadow-[0_6px_22px_rgba(23,35,33,0.04)] min-h-[520px]">
             {products.isLoading && !filters ? (
@@ -587,102 +584,6 @@ export function ShopPage() {
         </aside>
 
         <div className="min-w-0">
-          {/* Desktop category showcase banner (fixed 196px min-height prevents CLS when category data hydrates) */}
-          {category && !q && (activeCategory || products.isLoading) ? (
-            <div className="hidden md:block mb-5 min-h-[196px] overflow-hidden rounded-2xl border border-[#E4DACE] bg-gradient-to-br from-[#FAF6EE] via-white to-[#F2E9DB] p-5 sm:p-6 shadow-[0_4px_18px_rgba(23,35,33,0.04)]">
-              {activeCategory ? (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                  <div className="max-w-xl">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#173930]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#173930]">
-                        <TagIcon className="h-3 w-3" />
-                        Featured Department
-                      </span>
-                      <span className="text-[11px] font-medium text-muted">
-                        {products.data?.total ?? activeCategory.productCount ?? 0} approved listings
-                      </span>
-                    </div>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-medium text-forest tracking-tight">
-                      {activeCategory.name}
-                    </h2>
-                    {activeCategory.description ? (
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-ink/75 font-sans">
-                        {activeCategory.description}
-                      </p>
-                    ) : null}
-
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] text-ink/80">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                        <MountainIcon className="h-3 w-3 text-[#145848]" />
-                        Reviewed listings
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                        <CheckCircleIcon className="h-3 w-3 text-[#C85A3B]" />
-                        Transparent specs
-                      </span>
-                      {freeShippingThreshold > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E4DACE] bg-[#FAF6EE] px-2.5 py-0.5 shadow-2xs">
-                          <TruckIcon className="h-3 w-3 text-[#145848]" />
-                          Free shipping over {formatINR(freeShippingThreshold)}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {activeCategory.imageUrl ? (
-                    <div className="hidden sm:block shrink-0">
-                      <img
-                        src={activeCategory.imageUrl}
-                        alt={activeCategory.name}
-                        width={112}
-                        height={112}
-                        decoding="async"
-                        className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl object-cover border border-[#E4DACE] shadow-sm"
-                      />
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div aria-hidden className="flex items-center justify-between gap-5 animate-pulse">
-                  <div className="space-y-3 w-2/3">
-                    <div className="h-4 w-36 rounded-full bg-[#EBD6B8]/70" />
-                    <div className="h-8 w-64 rounded-lg bg-[#EBD6B8]/50" />
-                    <div className="h-4 w-full rounded bg-[#EBD6B8]/40" />
-                    <div className="h-6 w-72 rounded-full bg-[#EBD6B8]/40" />
-                  </div>
-                  <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-xl bg-[#EBD6B8]/50 shrink-0" />
-                </div>
-              )}
-            </div>
-          ) : null}
-
-          {/* Desktop sort & count bar */}
-          <div className="mb-5 hidden lg:flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4DACE] bg-white/90 px-4 py-3 shadow-2xs">
-            <p className="text-xs font-medium text-[#47534F]">
-              {products.data ? (
-                <>
-                  Showing <strong className="text-[#172321]">{products.data.items.length}</strong> of{' '}
-                  <strong className="text-[#172321]">{products.data.total}</strong> listing{products.data.total === 1 ? '' : 's'}
-                </>
-              ) : (
-                'Loading…'
-              )}
-              {region ? ` in ${region}` : ''}
-            </p>
-            <div className="flex items-center gap-2.5">
-              <label htmlFor="sort" className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                Sort
-              </label>
-              <Select id="sort" name="sort" value={sort} onChange={(event) => update('sort', event.target.value)} className="h-9 min-h-9 w-auto rounded-lg border-[#E4DACE] bg-[#FAF6EE] py-1 text-xs font-medium text-[#172321]">
-                {SORTS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-
           {/* Mobile filter & quick-toggle bar */}
           <div className="sticky top-[102px] z-20 -mx-3 mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar border-y border-[#E4DACE] bg-white/95 px-3 py-2 shadow-2xs backdrop-blur-md md:mx-0 md:rounded-xl md:border md:static lg:hidden">
             <button
@@ -1084,43 +985,5 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
       <span aria-hidden>✕</span>
       <span className="sr-only">Remove filter</span>
     </button>
-  );
-}
-
-function TagIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
-      <path d="M7 7h.01" />
-    </svg>
-  );
-}
-
-function MountainIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-    </svg>
-  );
-}
-
-function CheckCircleIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}
-
-function TruckIcon({ className = 'w-4 h-4' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-      <path d="M15 18H9" />
-      <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14v10Z" />
-      <circle cx="17" cy="18.5" r="2.5" />
-      <circle cx="7" cy="18.5" r="2.5" />
-    </svg>
   );
 }
