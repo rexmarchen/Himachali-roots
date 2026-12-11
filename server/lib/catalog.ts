@@ -158,6 +158,25 @@ export const CURATED_GIFT_SKUS = [
   'DH-HMD-PTL-30',
   'DH-HMD-DBG-31',
   'DH-HMD-BDB-32',
+  'DH-HMD-RPK-33',
+  'DH-HMD-WSK-34',
+  'DH-HMD-EEK-35',
+  'DH-HMD-NEK-36',
+  'DH-HMD-CEK-37',
+  'DH-HMD-BEK-38',
+  'DH-HMD-YSK-39',
+  'DH-HMD-DFK-40',
+  'DH-HMD-PCH-41',
+  'DH-HMD-MRH-42',
+  'DH-HMD-RFB-43',
+  'DH-HMD-GFB-44',
+  'DH-HMD-PCB-45',
+  'DH-HMD-PPB-46',
+  'DH-HMD-PTB-47',
+  'DH-HMD-BCB-48',
+  'DH-HMD-PFP-49',
+  'DH-HMD-PSS-50',
+  'DH-HMD-WFT-51',
 ] as const;
 
 export function categoryIdsFor(db: Db, slug: string): string[] {
@@ -169,7 +188,7 @@ export function categoryIdsFor(db: Db, slug: string): string[] {
 
 export function listProducts(db: Db, query: ProductQuery): Paged<ProductSummary> {
   const page = Math.max(1, query.page ?? 1);
-  const pageSize = Math.min(48, Math.max(1, query.pageSize ?? 12));
+  const pageSize = Math.min(120, Math.max(1, query.pageSize ?? 12));
   const conditions: string[] = [PUBLIC_CONDITION];
   const params: (string | number)[] = [];
 

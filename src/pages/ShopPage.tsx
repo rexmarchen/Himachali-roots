@@ -71,9 +71,13 @@ export function ShopPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const effectiveQueryString = useMemo(() => {
-    if (!routeCategorySlug) return params.toString();
     const copy = new URLSearchParams(params);
-    if (!copy.has('category')) copy.set('category', routeCategorySlug);
+    if (routeCategorySlug && !copy.has('category')) {
+      copy.set('category', routeCategorySlug);
+    }
+    if (!copy.has('pageSize')) {
+      copy.set('pageSize', '100');
+    }
     return copy.toString();
   }, [params, routeCategorySlug]);
 
