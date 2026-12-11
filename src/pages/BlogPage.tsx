@@ -132,7 +132,7 @@ export function BlogIndexPage() {
     : `Mountain Journal & Buying Guides | ${BRAND_NAME}`;
   const indexDesc = isGuidesIndex
     ? 'Comprehensive craft, origin and GI verification guides across Kullu, Kinnaur, Kangra, Chamba, Ladakh, Uttarakhand, Sikkim and Darjeeling.'
-    : 'Practical shawl styling guides, winter fabric care, Kinnaur apple & Chamba walnut harvest stories, and buying tips from Dear Hills.';
+    : 'Buying guides for winter shawls, Kinnaur apples & Chamba walnuts, crochet flower bouquets, macrame bags & Himachali topis on Dear Hills.';
 
   usePageMeta({
     title: fitSeoTitle(indexTitle, 60, BRAND_NAME),

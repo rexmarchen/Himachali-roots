@@ -1757,7 +1757,7 @@ export function getSeoMetadata(
       : `Mountain Journal & Buying Guides | ${BRAND_NAME}`;
     const indexDesc = isGuides
       ? 'Comprehensive craft, origin and GI verification guides across Kullu, Kinnaur, Kangra, Chamba, Ladakh, Uttarakhand, Sikkim and Darjeeling.'
-      : 'Practical shawl styling guides, winter fabric care, Kinnaur apple & Chamba walnut harvest stories, and buying tips from Dear Hills.';
+      : 'Buying guides for winter shawls, Kinnaur apples & Chamba walnuts, crochet flower bouquets, macrame bags & Himachali topis on Dear Hills.';
     const blogIndexEntries = isGuides
       ? HIMALAYAN_GUIDES.map((g) => ({ title: g.title, slug: g.slug, summary: g.summary, prefix: 'guides' }))
       : listBlogPosts(db)

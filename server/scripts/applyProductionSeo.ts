@@ -448,12 +448,12 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   },
   {
     slug: 'crafts-and-handicrafts',
-    seoTitle: 'Handmade Crochet Pots, Potli Bags (₹198+) | Dear Hills',
+    seoTitle: 'Handmade Crochet Bouquets & Bags (₹185+) | Dear Hills',
     seoMetaDescription:
-      'Shop handmade crochet flower pots, potli bags, evil eye keychains, curtain tiebacks & storage baskets from ₹198 on Dear Hills with ₹19 delivery.',
-    primaryKeyword: 'handmade crochet decor and macrame bags India',
+      'Shop 32 handmade crochet bouquets (₹185+), forever roses, cotton macrame totes, heart bags & home decor from ₹185 across India on Dear Hills. COD over ₹400.',
+    primaryKeyword: 'handmade crochet bouquets and macrame bags India',
     seoIntroCopy:
-      'Explore low-maintenance handmade crochet flower pots, drawstring potli pouches, evil eye keychains, floral curtain tiebacks, sunflower storage baskets, and natural cotton macrame sling bags curated across India with transparent ₹19 delivery and Cash on Delivery above ₹400.',
+      'Explore 32 curated handmade crafts—including everlasting crochet rose and daisy bouquets, knitted tulip stems, hand-knotted cotton macrame totes, tribal woven slings, beaded heart purses, floral entrance mats, desk pots, and potli pouches with ₹19 pan-India delivery and Cash on Delivery above ₹400.',
   },
   {
     slug: 'womens-winter-clothing',
@@ -466,12 +466,12 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   },
   {
     slug: 'gifting',
-    seoTitle: 'Handmade Crochet Gift Boxes Under ₹350 | Dear Hills',
+    seoTitle: 'Handmade Crochet Flower Bouquets & Gifts ₹185+ | Dear Hills',
     seoMetaDescription:
-      'Send lasting handmade crochet flower bouquets (₹202), sunflower & evil eye pots, shawls & gifts across India on Dear Hills with ₹19 shipping.',
-    primaryKeyword: 'handmade crochet gift boxes India',
+      'Gift forever crochet rose & daisy bouquets (₹185+), tulip stems, sunflower pots & pearl-trimmed heart bags across India on Dear Hills. ₹19 shipping & COD.',
+    primaryKeyword: 'handmade crochet flower bouquets and gifts India',
     seoIntroCopy:
-      'Selective everlasting floral keepsakes, desk-ready crochet pots, and thoughtful handmade gift picks curated for birthdays, anniversaries, and housewarmings across India.',
+      'Discover 19 everlasting handmade gifting picks—ready-to-gift crochet daisy and rose bouquets, tulip stems, sunflower desk pots, potli pouches, and pearl-trimmed mini heart handbags priced from ₹185 with ₹19 pan-India dispatch.',
   },
 ];
 

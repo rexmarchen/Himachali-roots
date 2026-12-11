@@ -538,7 +538,7 @@ Choosing between a boxed bouquet, a yarn pot, or a macrame sling becomes simple 
 - **Spot Cleaning Macrame Cord:** Dab minor marks on natural cotton cord using a slightly damp cloth and mild soap, then air-dry flat away from harsh midday sun rather than soaking or machine-washing.
 - **Smart Gift Pairing Over ₹400:** Combine any two crochet keepsakes—such as a Pastel Bouquet (₹202) and Sunflower Pot (₹224)—or pair a handmade item with our [winter wool shawls](/categories/shawls-and-weaves) or [Kagzi walnuts](/categories/dry-fruit-and-nuts) to cross ₹400 smoothly if ordering with Cash on Delivery (+₹9 COD fee on COD orders).
 
-Ready to explore more? Browse the complete selection in [Dear Hills Handmade Crafts](/categories/crafts-and-handicrafts) or view all curated products in our [Online Store](/shop).`,
+Ready to explore more? Read our dedicated deep dives into [Forever Crochet Flower Bouquets & Roses (₹185–₹671)](/blog/forever-crochet-flower-bouquets-roses-tulips-gifting-guide-india) and [Handmade Macrame Totes, Tribal Slings & Beaded Heart Purses](/blog/handmade-macrame-totes-beaded-heart-bags-sling-purses-guide), or view all curated products in our [Online Store](/shop).`,
     faqs: [
       {
         question: 'Do crochet flower pots and bouquets require any watering or sunlight?',
@@ -1008,6 +1008,197 @@ Wash dark black stoles separately in cool water with mild neutral soap—never b
         question: 'Can I order a shawl + topi combo with Cash on Delivery?',
         answer:
           'Yes! Any order strictly above ₹400 qualifies for Cash on Delivery (₹9 COD fee), and combining items to ₹699+ qualifies for free standard courier shipping.',
+      },
+    ],
+  },
+  {
+    id: 'post_12',
+    slug: 'forever-crochet-flower-bouquets-roses-tulips-gifting-guide-india',
+    title: 'Forever Crochet Flower Bouquets in India: Roses, Tulips & Boxed Blooms From ₹185',
+    metaTitle: 'Crochet Flower Bouquets & Forever Roses (₹185+) | Dear Hills',
+    metaDescription:
+      'Shop everlasting handmade crochet daisy, tulip, rose bouquets & boxed floral gifts (₹185–₹671) across India on Dear Hills. Zero wilting, ₹19 delivery & COD.',
+    category: 'Curated Gifting',
+    author: {
+      name: 'Riya Chauhan',
+      role: 'Handicrafts & Gift Curation Desk',
+      avatar: '/images/handmade/knitted-blue-daisy-gift-wrapped-bouquet-1.jpg',
+    },
+    publishedAt: '2026-12-11',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/knitted-blue-daisy-gift-wrapped-bouquet-1.jpg',
+    coverAlt: 'Handmade sky-blue knitted crochet daisy flower bouquet wrapped in blue gift paper and organza ribbon',
+    summary:
+      'Compare everlasting handmade crochet daisy, tulip, lavender rose & multi-stem bouquets (₹185–₹671) across India—plus occasion sizing, zero-water care, and smart COD bundling.',
+    relatedProductSlugs: [
+      'handmade-crochet-daisy-lavender-mini-bouquet-pack-1',
+      'knitted-crochet-daisy-flower-bouquet-gift-box-pink',
+      'handmade-lavender-yarn-tulip-crochet-flower-stem',
+      'handmade-knitted-lavender-white-crochet-rose-set-2',
+      'handmade-red-pink-white-crochet-rose-bunch-6',
+      'handmade-knitted-red-crochet-6-roses-bouquet',
+      'handmade-pink-tulip-lily-forever-bouquet-satin-ribbon',
+      'handmade-knitted-blue-daisy-flower-bouquet-gift-wrapped',
+    ],
+    relatedCategorySlugs: ['gifting', 'crafts-and-handicrafts'],
+    tags: [
+      'crochet flower bouquet india',
+      'handmade knitted rose bouquet',
+      'crochet tulip flower stem price',
+      'everlasting floral gift under 300',
+      'forever flowers bouquet',
+    ],
+    content: `Fresh florist bouquets cost upwards of ₹800 and start drooping within seventy-two hours, leaving behind soggy stems and wilted petals. That single frustration explains why **handmade knitted and crochet flower bouquets** have become one of the fastest-growing keepsake gift choices across Indian cities—delivering lasting colour, warm yarn texture, and zero maintenance for less than half the price of a weekly florist order.
+
+Explore our expanded evergreen collection directly in [Curated Gifting](/categories/gifting) or browse all 32 craft listings in [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts). Every bouquet and floral stem in this affiliated collection ships pan-India at transparent **₹19 delivery**, with Cash on Delivery unlocked on orders strictly above **₹400** (+₹9 COD fee on COD orders).
+
+## 1. Quick Price & Size Comparison (₹185 – ₹671)
+
+| Bouquet / Floral Pick | Stem / Pack Size | Presentation | Price | Best Occasion |
+| :--- | :--- | :--- | :--- | :--- |
+| [Crochet Daisy & Lavender Mini Bouquet](/shop/handmade-crochet-daisy-lavender-mini-bouquet-pack-1) | 1 mini wrap | Star mesh wrap + ribbon | ₹185 | Thank-you notes, Secret Santa, study desks |
+| [Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) | Mini mixed bouquet | Cylindrical ribbon gift box | ₹202 | Return gifts, teacher appreciation |
+| [Knitted Crochet Daisy Bouquet (Pink & White)](/shop/knitted-crochet-daisy-flower-bouquet-gift-box-pink) | 1 boxed arrangement | Pink presentation gift box | ₹214 | Birthdays, wedding favours, bedside decor |
+| [Lavender Yarn Tulip Crochet Stem](/shop/handmade-lavender-yarn-tulip-crochet-flower-stem) | 1 stem (12 in tall) | Cupped bloom + green leaf | ₹239 | Ceramic bud vases, minimalist work desks |
+| [Lavender & White Crochet Rose Stems](/shop/handmade-knitted-lavender-white-crochet-rose-set-2) | Set of 2 stems | Swirled dual-tone roses | ₹242 | Paired vase styling, friendship day |
+| [Red, Pink & White Crochet Rose Bunch](/shop/handmade-red-pink-white-crochet-rose-bunch-6) | Pack of 6 roses | Mixed 3-shade stem bunch | ₹413 | Birthdays, housewarmings (COD eligible) |
+| [Knitted Red Crochet Rose Bouquet](/shop/handmade-knitted-red-crochet-6-roses-bouquet) | Pack of 6 red stems | Full classic crimson roses | ₹448 | Anniversaries, Valentine’s Day (COD eligible) |
+| [Pink Tulip & Lily Forever Bouquet](/shop/handmade-pink-tulip-lily-forever-bouquet-satin-ribbon) | Full wrapped bunch | Plush chenille blooms + ribbon | ₹465 | Milestone birthdays, proposals (COD eligible) |
+| [Knitted Blue Daisy Gift Bouquet](/shop/handmade-knitted-blue-daisy-flower-bouquet-gift-wrapped) | Grand 40 × 22 cm | Blue paper + organza bow | ₹671 | Statement anniversary & celebration gifts |
+
+## 2. Picking the Right Forever Bloom by Budget & Recipient
+
+### Budget Keepsakes Under ₹250 (Great for Bundles & Bulk Gifting)
+If you want something cheerful without crossing ₹250 per gift, single-stem and mini-wrap blooms pack impressive visual charm. The **₹185** [Daisy & Lavender Mini Bouquet](/shop/handmade-crochet-daisy-lavender-mini-bouquet-pack-1) wraps neatly inside translucent star-printed sleeves, while the **₹214** [Pink & White Knitted Daisy Gift Box](/shop/knitted-crochet-daisy-flower-bouquet-gift-box-pink) includes its own rigid presentation box so you can ship directly to a recipient’s address. For desk minimalists who already keep glass or terracotta bud vases, pair one **₹239** [Lavender Yarn Tulip Stem](/shop/handmade-lavender-yarn-tulip-crochet-flower-stem) with a [Set of 2 Lavender & White Roses](/shop/handmade-knitted-lavender-white-crochet-rose-set-2) (₹242) to cross ₹400 in a single Cash-on-Delivery carton.
+
+### Anniversary & Valentine Multi-Stem Bunches (₹413 – ₹465)
+When six stems create immediate table presence, choose between classic all-crimson romance or blended pastel palettes:
+- **Classic 6 Red Roses (₹448):** Our [Handmade Knitted Red Crochet 6-Rose Bouquet](/shop/handmade-knitted-red-crochet-6-roses-bouquet) delivers six rich red cotton-yarn stems (approx. 10 inches tall) ready to arrange in living room pitchers or wrap in kraft ribbon.
+- **Tri-Colour Bunch of 6 (₹413):** The [Red, Pink & White Knitted Crochet Rose Bunch](/shop/handmade-red-pink-white-crochet-rose-bunch-6) softens classic red with blush pink and ivory buds—an easy favourite for sister birthdays and housewarming trays.
+- **Velvet Chenille Tulip & Lily Wrap (₹465):** Unlike knitted cotton yarn, our [Pink Tulip & Lily Forever Bouquet](/shop/handmade-pink-tulip-lily-forever-bouquet-satin-ribbon) sculpts velvety fuzzy petals with flexible wire centers wrapped inside frosted paper and a satin ribbon bow.
+
+### Statement 40 cm Florist Presentation (₹671)
+For milestone anniversaries or graduation portraits where you want full florist scale that endures on bedroom dressers, the [Handmade Knitted Blue Daisy Flower Bouquet with Gift Wrapping](/shop/handmade-knitted-blue-daisy-flower-bouquet-gift-wrapped) stands **40 cm tall by 22 cm wide**—framed with sculpted cotton daisy petals, eucalyptus foliage sprays, sky-blue paper folds, and a crisp white organza bow.
+
+## 3. Simple Care Tips & Honest Provenance Note
+
+All crochet and chenille flower bouquets in this collection are sourced from curated Indian handcraft workshops (not made in Himachal Pradesh) and dispatched directly with transparent ₹19 delivery. Keep blooms dry away from humid bathroom steam or candle flames, fluff bendable wire stems softly upon unboxing, and brush away dust every month using a clean dry makeup brush or soft cotton cloth. Looking to pair flowers with a functional fashion keepsake? Browse our companion guide to [Handmade Macrame Totes & Beaded Heart Purses](/blog/handmade-macrame-totes-beaded-heart-bags-sling-purses-guide).`,
+    faqs: [
+      {
+        question: 'What is the starting price of a crochet flower bouquet on Dear Hills?',
+        answer:
+          'Everlasting crochet bouquets start at ₹185 for the Mini Daisy & Lavender Bouquet (Pack of 1), ₹202–₹214 for gift-boxed daisy arrangements, and range up to ₹671 for the grand 40 cm Knitted Blue Daisy Gift Bouquet.',
+      },
+      {
+        question: 'Do knitted and crochet roses qualify for Cash on Delivery?',
+        answer:
+          'Yes. Any bouquet priced above ₹400—such as the 6 Red Roses (₹448), Tricolour 6-Rose Bunch (₹413), Pink Tulip & Lily Bouquet (₹465), and Blue Daisy Bouquet (₹671)—or any combined bag above ₹400 qualifies for Cash on Delivery across India (+₹9 COD fee).',
+      },
+      {
+        question: 'Are these bouquets ready to gift straight out of the box?',
+        answer:
+          'Yes. Most bouquets either arrive pre-wrapped in mesh/florist paper with satin/organza ribbons or sit inside dedicated presentation gift boxes. Stems like single tulips or rose sets can also be placed straight into home bud vases.',
+      },
+      {
+        question: 'How do I clean yarn or chenille flowers without ruining petals?',
+        answer:
+          'Never soak wool, cotton yarn, or chenille wire stems in water. Simply gently shake off dust outdoors or sweep crevices lightly with a soft dry brush every few weeks.',
+      },
+    ],
+  },
+  {
+    id: 'post_13',
+    slug: 'handmade-macrame-totes-beaded-heart-bags-sling-purses-guide',
+    title: 'Handmade Macrame Totes, Tribal Sling Bags & Beaded Heart Purses (₹228–₹757): Complete Guide',
+    metaTitle: 'Macrame Totes, Heart & Sling Bags (₹228+) | Dear Hills',
+    metaDescription:
+      'Explore cotton macrame totes (₹232+), boho fringe slings, canvas tassel bags (₹228) & pearl-trimmed heart bags (₹396+) across India with COD on Dear Hills.',
+    category: 'Handmade Crafts & Fashion',
+    author: {
+      name: 'Meera Thakur',
+      role: 'Apparel & Craft Curation Desk',
+      avatar: '/images/handmade/macrame-cotton-boho-tote-white-1.jpg',
+    },
+    publishedAt: '2026-12-11',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/macrame-cotton-boho-tote-white-1.jpg',
+    coverAlt: 'White handwoven cotton macrame diamond-knot boho shoulder tote bag held cleanly',
+    summary:
+      'Compare breathable cotton macrame college totes, woven tribal fringe slings, and beaded mini heart purses (₹228–₹757)—matched cleanly to capacity, outfits & care.',
+    relatedProductSlugs: [
+      'handmade-blue-white-woven-canvas-sling-bag-tassels',
+      'handwoven-cotton-macrame-boho-tote-shoulder-bag-white',
+      'hand-knotted-cotton-macrame-bucket-shoulder-bag-white',
+      'boho-fringe-macrame-crossbody-sling-bag-off-white',
+      'teal-offwhite-tribal-geometric-woven-sling-bag-tassels',
+      'pure-cotton-boho-basket-tote-shoulder-bag-cream',
+      'ahava-handmade-beaded-mini-heart-handbag-red',
+      'ahava-handmade-beaded-mini-heart-handbag-dark-pink',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
+    tags: [
+      'macrame tote bag india',
+      'boho cotton shoulder bag price',
+      'handmade beaded heart purse',
+      'woven tribal sling bag women',
+      'handmade bags under 500',
+    ],
+    content: `Tired of stiff synthetic faux-leather purses that crack after one monsoon season? Breathable hand-knotted **cotton macrame totes**, structured **woven canvas slings**, and statement **beaded mini heart bags** bring distinct artisanal texture to everyday college outfits, airport travel, and festive evenings—while folding easily into suitcases or gifting bags.
+
+Explore the full bag assortment alongside home accents in [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts), or shop gift-ready heart purses and crochet bundles in [Curated Gifting](/categories/gifting). Every piece ships across India at flat **₹19 Own Delivery**, with Cash on Delivery on bags above **₹400** (+₹9 COD fee on COD orders).
+
+## 1. Bag Comparison Chart: Capacity, Closure & Price
+
+| Handbag / Sling Style | Material & Closure | Size / Carry Fit | Price | Best Use |
+| :--- | :--- | :--- | :--- | :--- |
+| [Blue & White Woven Canvas Sling](/shop/handmade-blue-white-woven-canvas-sling-bag-tassels) | Woven canvas / 2 zip compartments | 9 × 11 in (300 g) | ₹228 | Travel passports, metro daily carry |
+| [White Macrame Boho Shoulder Tote](/shop/handwoven-cotton-macrame-boho-tote-shoulder-bag-white) | Braided cotton / Push lock | Medium carryall (300 g) | ₹232 | College books, beach day tote |
+| [Hand-Knotted Macrame Bucket Bag](/shop/hand-knotted-cotton-macrame-bucket-shoulder-bag-white) | 100% pure cotton / Twist closure | 10 × 8 in (100 g) | ₹259 | Resort strolls, light shopping |
+| [Off-White Fringe Macrame Crossbody](/shop/boho-fringe-macrame-crossbody-sling-bag-off-white) | Woven cord + fringe / Zip | 10 × 7 in body (300 g) | ₹272 | Music fests, coffee runs, sundresses |
+| [Teal Tribal Geometric Fringe Sling](/shop/teal-offwhite-tribal-geometric-woven-sling-bag-tassels) | Woven canvas + tassels / Zip | 20 × 30 cm body (200 g) | ₹287 | Kurtis, denim, campus errands |
+| [Cream Boho Cotton Basket Tote](/shop/pure-cotton-boho-basket-tote-shoulder-bag-cream) | Woven cotton fabric / Button | Medium roomy tote (400 g) | ₹314 | Office commuting, shopping hauls |
+| [Ahava Beaded Mini Heart Bag (Red)](/shop/ahava-handmade-beaded-mini-heart-handbag-red) | Acrylic & pearl beads / Drawstring | 15 × 15 cm mini (165 g) | ₹396 | Festive sarees, bridal favors |
+| [Sunshine Yellow Beaded Rope Sling](/shop/sunshine-yellow-woven-rope-mini-sling-purse-beads) | Woven cord + beads / Zip | 6 × 6 × 2 in round (350 g) | ₹434 | Brunch parties, yellow festive themes |
+| [Ahava Beaded Mini Heart Bag (Dark Pink)](/shop/ahava-handmade-beaded-mini-heart-handbag-dark-pink) | Pearl-trimmed beads / Drawstring | 15 × 15 cm mini (165 g) | ₹533 | Mehendi, romantic dates, gift unboxing |
+| [Red Cotton Crochet Chain Mini Purse](/shop/handmade-cotton-crochet-mini-handbag-chain-strap-red) | Textured cotton + chain / Push lock | 16 × 12 cm box (490 g) | ₹675 | Evening weddings, festive receptions |
+| [Multicolor Embellished Bridal Handbag](/shop/embellished-multicolor-handmade-fancy-handbag-women) | Embellished textile / 2 zips | Free Size structured (480 g) | ₹757 | Heavy ethnic wear, sangeet nights |
+
+## 2. How to Pick the Right Handmade Silhouette
+
+### College & Full-Day Totes (₹232 – ₹314)
+When carrying notebooks, sunglasses pouches, water bottles, and everyday pouches, dual shoulder straps distribute weight comfortably. The [Handwoven Cotton Macrame Boho Tote](/shop/handwoven-cotton-macrame-boho-tote-shoulder-bag-white) (₹232) offers open diamond latticework with an internal push-lock clasp, while the [Cream Cotton Boho Basket Tote](/shop/pure-cotton-boho-basket-tote-shoulder-bag-cream) (₹314, 400 g) provides a denser structured weave with a top button fastening for busy office and shopping schedules.
+
+### Hands-Free Everyday Crossbody Slings (₹228 – ₹287)
+Keep valuables neatly zipped while walking city markets or campus quads:
+- **Dual-Pocket Practicality (₹228):** The [Blue & White Woven Canvas Sling](/shop/handmade-blue-white-woven-canvas-sling-bag-tassels) separates smartphones from keys cleanly inside two zippered compartments trimmed with corner tassels.
+- **Boho Fringe Character (₹272 – ₹287):** Pair an [Off-White Fringe Macrame Crossbody](/shop/boho-fringe-macrame-crossbody-sling-bag-off-white) with white linen shirts or choose the [Teal Tribal Geometric Sling](/shop/teal-offwhite-tribal-geometric-woven-sling-bag-tassels) for indigo denim and everyday kurtas.
+
+### Beaded Heart Purses & Evening Clutches (₹396 – ₹757)
+For weddings, date nights, and standout birthday gifting, the Kolkata-crafted **Ahava Mini Heart Drawstring Bags** in [Ruby Red](/shop/ahava-handmade-beaded-mini-heart-handbag-red) (₹396) and [Dark Pink](/shop/ahava-handmade-beaded-mini-heart-handbag-dark-pink) (₹533) weave glossy beads framed in creamy pearl trim with beaded shoulder straps (note: styled background props shown in photography are for illustration only; only the single handbag is included). Need structured capacity for a larger smartphone plus festive accessories? Step up to the **₹675** [Red Cotton Crochet Mini Chain Sling](/shop/handmade-cotton-crochet-mini-handbag-chain-strap-red) or **₹757** [Embellished Multicolor Bridal Handbag](/shop/embellished-multicolor-handmade-fancy-handbag-women).
+
+## 3. Simple Care & Honest Sourcing Note
+
+Spot clean cotton macrame and canvas weaves gently with mild liquid detergent in cool water and lay flat on a towel away from harsh noon sun. For pearl-beaded and embellished clutches, wipe softly with a dry microfibre cloth and store padded inside dust bags so bead edges stay glossy. All bags in this collection are sourced from curated Indian craft suppliers (not manufactured in Himachal Pradesh) and ship pan-India at ₹19 Own Delivery. Looking for a companion gift? Add a keepsake bloom from our [Forever Crochet Flower Bouquets Guide](/blog/forever-crochet-flower-bouquets-roses-tulips-gifting-guide-india).`,
+    faqs: [
+      {
+        question: 'Which handmade bags on Dear Hills fit college books or daily office essentials?',
+        answer:
+          'The Handwoven Cotton Macrame Boho Tote (₹232) and Cream Pure Cotton Boho Basket Tote (₹314) feature medium roomy dimensions and twin handles suited for notebooks, umbrellas, wallets, and daily office or college gear.',
+      },
+      {
+        question: 'Do the beaded Ahava Mini Heart handbags include jewellery or extra accessories shown in photos?',
+        answer:
+          'No. As clearly stated on each Ahava Mini Heart Handbag page (Dark Pink ₹533 and Red ₹396), only the beaded handbag itself is included—any studio jewellery or styling props shown in photographs are for visual display only.',
+      },
+      {
+        question: 'Can a mobile phone fit inside the crossbody slings and structured mini purses?',
+        answer:
+          'Yes. The Blue & White Canvas Sling (9×11 in, ₹228), Off-White Fringe Macrame Sling (10×7 in, ₹272), Teal Tribal Sling (20×30 cm, ₹287), and Red Cotton Crochet Box Sling (16×12 cm, ₹675) accommodate standard smartphones.',
+      },
+      {
+        question: 'Are these macrame bags machine washable?',
+        answer:
+          'Machine washing is not recommended because spinning can tangle fringe tassels or stretch cotton macrame knots. Gentle cold spot-washing or mild hand soaking followed by flat shade drying keeps them crisp.',
       },
     ],
   },

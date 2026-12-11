@@ -4,8 +4,9 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, execute, queryAll, queryOne, type Db } from '../db.js';
 import { evaluateExternalProductReadiness } from '../lib/externalSourcing.js';
-import { HANDMADE_SELLER_EMAIL, HANDMADE_SELLER_ID } from '../scripts/seedHandmadeAffiliatedProducts.js';
+import { HANDMADE_SELLER_EMAIL, HANDMADE_SELLER_ID, seedHandmadeAffiliatedProducts } from '../scripts/seedHandmadeAffiliatedProducts.js';
 import { MEESHO_20_SPECS, seedMeesho20HandmadeCollection } from '../scripts/seedMeesho20HandmadeCollection.js';
+import { BLOG_POSTS } from '../../shared/blog.js';
 import { IDS, resetDb, seedFixtures, setupTestApp } from './helpers.js';
 
 describe('Meesho 20 handmade crochet & bag collection seed', () => {
@@ -106,5 +107,25 @@ describe('Meesho 20 handmade crochet & bag collection seed', () => {
       (c) => c.slug === 'gifting',
     );
     expect(giftCat?.productCount).toBeGreaterThanOrEqual(11);
+
+    // Seed initial 12 handmade items too & verify every /shop/<slug> link inside post_12 and post_13 resolves to a live approved product
+    seedHandmadeAffiliatedProducts(db);
+    const liveSlugs = new Set(
+      queryAll<{ slug: string }>(db, "SELECT slug FROM products WHERE status = 'approved'").map((r) => r.slug),
+    );
+    for (const postId of ['post_12', 'post_13']) {
+      const post = BLOG_POSTS.find((p) => p.id === postId)!;
+      expect(post).toBeTruthy();
+      expect(post.metaTitle.length).toBeLessThanOrEqual(60);
+      expect(post.metaDescription.length).toBeLessThanOrEqual(160);
+      for (const rel of post.relatedProductSlugs) {
+        expect(liveSlugs.has(rel), `${postId} missing relatedProductSlug: ${rel}`).toBe(true);
+      }
+      const inlineLinks = [...post.content.matchAll(/\]\(\/shop\/([^)]+)\)/g)].map((m) => m[1]);
+      expect(inlineLinks.length).toBeGreaterThanOrEqual(8);
+      for (const slug of inlineLinks) {
+        expect(liveSlugs.has(slug), `${postId} broken inline link /shop/${slug}`).toBe(true);
+      }
+    }
   });
 });
