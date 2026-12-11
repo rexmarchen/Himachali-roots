@@ -57,7 +57,7 @@ export interface Meesho20Spec {
 const AFFILIATED_FOOTER =
   'This product is affiliated. Sourced and fulfilled via our affiliated supplier network, not manufactured in Himachal Pradesh. Delivery is handled by Dear Hills directly. Slight handmade stitch, weave, or shade variations are normal.';
 
-function makeGallery(prefix: string, count: number, baseAlt: string): Meesho20GalleryImage[] {
+export function makeGallery(prefix: string, count: number, baseAlt: string): Meesho20GalleryImage[] {
   return Array.from({ length: count }, (_, idx) => ({
     url: `/images/handmade/${prefix}-${idx + 1}.jpg`,
     alt: idx === 0 ? baseAlt : `${baseAlt} — angle ${idx + 1}`,
@@ -1116,8 +1116,10 @@ function syncProductGallery(db: Db, productId: string, spec: Meesho20Spec, now: 
   return true;
 }
 
-export function seedMeesho20HandmadeCollection(
+export function seedMeeshoSpecsCollection(
   db: Db,
+  specs: Meesho20Spec[],
+  movementRef: string,
   options: { sellerId?: string; syncExisting?: boolean } = {},
 ): {
   sellerId: string;
@@ -1177,7 +1179,7 @@ export function seedMeesho20HandmadeCollection(
   const now = new Date().toISOString();
 
   tx(db, () => {
-    for (const spec of MEESHO_20_SPECS) {
+    for (const spec of specs) {
       const existing = queryOne<{ id: string }>(db, 'SELECT id FROM products WHERE sku = ?', spec.sku);
       if (existing) {
         skippedSkus.push(spec.sku);
@@ -1279,10 +1281,11 @@ export function seedMeesho20HandmadeCollection(
       execute(
         db,
         `INSERT INTO inventory_movements (id, product_id, change, reason, reference, note)
-         VALUES (?, ?, ?, 'restock', 'meesho_20_handmade_seed', ?)`,
+         VALUES (?, ?, ?, 'restock', ?, ?)`,
         newId('mov_'),
         productId,
         spec.stock,
+        movementRef,
         `Initial stock from affiliated Meesho listing ${spec.supplierCatalogId} (PID ${spec.supplierPid}).`,
       );
 
@@ -1306,6 +1309,19 @@ export function seedMeesho20HandmadeCollection(
   });
 
   return { sellerId: seller.id, createdIds, skippedSkus, syncedSkus, gallerySyncedSkus };
+}
+
+export function seedMeesho20HandmadeCollection(
+  db: Db,
+  options: { sellerId?: string; syncExisting?: boolean } = {},
+): {
+  sellerId: string;
+  createdIds: string[];
+  skippedSkus: string[];
+  syncedSkus: string[];
+  gallerySyncedSkus: string[];
+} {
+  return seedMeeshoSpecsCollection(db, MEESHO_20_SPECS, 'meesho_20_handmade_seed', options);
 }
 
 function pathEquals(a: string, b: string): boolean {
