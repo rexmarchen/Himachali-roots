@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CartLine } from '@shared/types';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CartLine, Paged, ProductSummary } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { withProductImageRevision } from '@shared/seo';
 import { api, errorMessage } from '@/lib/api';
@@ -10,6 +10,7 @@ import { useAuth, useCartQuery } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
+import { ProductCard } from '@/components/ProductCard';
 import {
   Alert,
   Breadcrumbs,
@@ -17,8 +18,9 @@ import {
   ErrorState,
   LinkButton,
   LoadingBlock,
-  PageHeader,
 } from '@/components/ui';
+
+const COD_MIN_ORDER_PAISE = 40000;
 
 export function CartPage() {
   const cartQuery = useCartQuery();
@@ -85,14 +87,38 @@ export function CartPage() {
     },
     onError: (error) => toast.push(errorMessage(error), 'error'),
   });
+
+  const suggestedQuery = useQuery({
+    queryKey: ['cart-suggested-products'],
+    queryFn: () => api<Paged<ProductSummary>>('/products?inStock=true&sort=popular&pageSize=12'),
+    staleTime: 60_000,
+  });
+
+  const suggestedProducts = useMemo(() => {
+    const items = suggestedQuery.data?.items ?? [];
+    const inBagIds = new Set((cart?.lines ?? []).map((l) => l.productId));
+    return items.filter((p) => !inBagIds.has(p.id) && p.stock > 0).slice(0, 4);
+  }, [suggestedQuery.data?.items, cart?.lines]);
+
   const hasCustomOwnDeliveryOnly = Boolean(
     cart &&
       cart.lines.length > 0 &&
-      cart.lines.every((l) => l.fulfilmentMethod === 'OWN_DELIVERY' && typeof l.deliveryChargePaise === 'number' && l.deliveryChargePaise > 0),
+      cart.lines.every(
+        (l) =>
+          l.fulfilmentMethod === 'OWN_DELIVERY' &&
+          typeof l.deliveryChargePaise === 'number' &&
+          l.deliveryChargePaise > 0,
+      ),
   );
-  const remainingForFreeShipping = cart && !hasCustomOwnDeliveryOnly ? Math.max(0, cart.freeShippingThresholdPaise - cart.subtotalPaise) : 0;
-  const progress = cart && !hasCustomOwnDeliveryOnly && cart.freeShippingThresholdPaise > 0 ? Math.min(100, Math.round((cart.subtotalPaise / cart.freeShippingThresholdPaise) * 100)) : 0;
+  const remainingForFreeShipping =
+    cart && !hasCustomOwnDeliveryOnly ? Math.max(0, cart.freeShippingThresholdPaise - cart.subtotalPaise) : 0;
+  const progress =
+    cart && !hasCustomOwnDeliveryOnly && cart.freeShippingThresholdPaise > 0
+      ? Math.min(100, Math.round((cart.subtotalPaise / cart.freeShippingThresholdPaise) * 100))
+      : 0;
   const hasLines = Boolean(cart && cart.lines.length > 0);
+  const codUnlocked = Boolean(cart && cart.subtotalPaise > COD_MIN_ORDER_PAISE);
+  const remainingForCod = cart ? Math.max(0, COD_MIN_ORDER_PAISE + 100 - cart.subtotalPaise) : 0;
   const totalSavingsPaise = cart
     ? cart.lines.reduce(
         (sum, line) =>
@@ -105,28 +131,58 @@ export function CartPage() {
 
   usePageMeta({
     title: 'Your bag · Dear Hills',
-    description: 'Review the authentic Himalayan products in your Dear Hills bag before checkout.',
+    description: 'Review the authentic Himalayan and handmade products in your Dear Hills bag before checkout.',
     canonicalPath: '/cart',
     noindex: true,
   });
 
   return (
-    <div className={`mx-auto max-w-7xl px-3.5 py-5 sm:px-6 lg:px-8 lg:py-12 ${hasLines ? 'pb-28 lg:pb-12' : ''}`}>
-      <div className="hidden sm:block">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Bag' }]} />
+    <div className={`mx-auto max-w-7xl px-3.5 py-5 sm:px-6 lg:px-8 lg:py-10 ${hasLines ? 'pb-28 lg:pb-12' : ''}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shopping Bag' }]} />
+        <ol className="hidden sm:flex items-center gap-2 text-[11px] font-medium text-muted" aria-label="Checkout steps">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-[#103C2F] px-2.5 py-1 text-[#FFF9F0]">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#FFF9F0]/20 text-[10px] font-bold">1</span>
+            Bag
+          </li>
+          <span aria-hidden="true" className="text-sand">→</span>
+          <li className="inline-flex items-center gap-1.5 rounded-full border border-[#EBD6B8] bg-[#FFF9F0] px-2.5 py-1 text-forest/75">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#F8F0E5] text-[10px] font-bold">2</span>
+            Address &amp; Delivery
+          </li>
+          <span aria-hidden="true" className="text-sand">→</span>
+          <li className="inline-flex items-center gap-1.5 rounded-full border border-[#EBD6B8] bg-[#FFF9F0] px-2.5 py-1 text-forest/75">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#F8F0E5] text-[10px] font-bold">3</span>
+            Payment
+          </li>
+        </ol>
       </div>
-      <div className="md:hidden mb-4 rounded-2xl bg-gradient-to-r from-[#0F4C3A] to-[#166D55] p-4 text-white shadow-sm">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200">Your Shopping Bag</p>
-        <h1 className="mt-1 font-serif text-2xl font-medium text-white">
-          {hasLines ? `${cart?.itemCount} Item${cart?.itemCount === 1 ? '' : 's'} Ready` : 'The Bag'}
-        </h1>
-        {totalSavingsPaise > 0 ? (
-          <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-950/40 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-            ✨ Saving {formatINR(totalSavingsPaise)} on festive pricing
-          </p>
-        ) : null}
+
+      <div className="mt-4 rounded-2xl border border-[#EBD6B8] bg-[#FFF9F0] px-4 py-4 shadow-[0_2px_12px_rgba(9,42,32,0.04)] sm:px-6 sm:py-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#C76B46]">Your Selection</p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+              <h1 className="font-serif text-2xl font-medium text-[#103C2F] sm:text-3xl">
+                Shopping Bag
+              </h1>
+              {hasLines && cart ? (
+                <span className="rounded-full border border-[#EBD6B8] bg-[#F8F0E5] px-2.5 py-0.5 text-xs font-medium text-[#103C2F] tabular-nums">
+                  {cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'}
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              Stock is reserved for 30 minutes once you place your order. Delivery and payment options are confirmed on the next step.
+            </p>
+          </div>
+          {totalSavingsPaise > 0 ? (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
+              <span>You save {formatINR(totalSavingsPaise)} on this bag</span>
+            </div>
+          ) : null}
+        </div>
       </div>
-      <PageHeader className="hidden md:flex" eyebrow="Your selection" title="The bag" lede="Stock is not reserved until you place the order. You can review delivery and payment on the next step." />
 
       {cartQuery.isLoading ? (
         <div className="mt-8"><LoadingBlock rows={3} /></div>
@@ -137,199 +193,322 @@ export function CartPage() {
           <EmptyState
             eyebrow="Nothing here yet"
             title="Your bag is empty"
-            body="Browse the shelves for shawls, tea, honey, orchard fruit and small mountain goods. Guest bags are kept for this browser."
+            body="Explore handmade crochet bouquets, artisan bags, Kullu shawls, and mountain pantry staples. Your bag is saved automatically in this browser."
             action={<LinkButton to="/shop">Browse the catalogue</LinkButton>}
           />
         </div>
       ) : (
-        <div className="mt-5 md:mt-10 grid gap-6 md:gap-10 lg:grid-cols-[1.4fr_0.6fr] lg:gap-14">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_0.75fr] lg:items-start lg:gap-8">
           <div>
             {!hasCustomOwnDeliveryOnly && remainingForFreeShipping === 0 && cart.freeShippingThresholdPaise > 0 ? (
-              <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 md:hidden">
-                <span>🎉 Free delivery unlocked on this order!</span>
+              <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 lg:hidden">
+                <span>Complimentary shipping unlocked on this order</span>
               </div>
             ) : !hasCustomOwnDeliveryOnly && remainingForFreeShipping > 0 ? (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 md:hidden">
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 lg:hidden">
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-950">
-                  <span>Add {formatINR(remainingForFreeShipping)} for FREE shipping</span>
+                  <span>Add {formatINR(remainingForFreeShipping)} for complimentary shipping</span>
                   <span className="tabular-nums">{progress}%</span>
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70">
-                  <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} />
+                  <div className="h-full rounded-full bg-[#103C2F] transition-all" style={{ width: `${progress}%` }} />
                 </div>
               </div>
             ) : null}
 
             {cart.hasUnavailable ? (
-              <div className="mb-5">
+              <div className="mb-4">
                 <Alert tone="warning" title="One item needs attention">
                   An item in your bag is no longer available in the requested quantity. Update or remove it before checkout.
                 </Alert>
               </div>
             ) : null}
 
-            <ul className="space-y-3 md:space-y-0 md:border-t md:border-line">
+            <ul className="space-y-3.5">
               {cart.lines.map((line) => (
-                <li key={`${line.productId}::${line.variantId ?? ''}`} className="flex gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-line md:bg-transparent md:px-0 md:py-5 md:shadow-none sm:gap-5">
-                  <Link to={`/shop/${line.slug}`} className="h-24 w-24 md:h-28 md:w-24 shrink-0 overflow-hidden rounded-xl md:rounded-none bg-sand/40">
+                <li
+                  key={`${line.productId}::${line.variantId ?? ''}`}
+                  className="flex gap-3.5 rounded-2xl border border-[#EBD6B8] bg-[#FFF9F0] p-3.5 shadow-[0_2px_10px_rgba(9,42,32,0.03)] transition-colors hover:border-[#C76B46]/50 sm:gap-5 sm:p-4.5"
+                >
+                  <Link
+                    to={`/shop/${line.slug}`}
+                    className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#EBD6B8]/70 bg-[#F8F0E5] sm:h-28 sm:w-28"
+                  >
                     {line.imageUrl ? (
-                      <img src={withProductImageRevision(line.imageUrl) ?? line.imageUrl} alt={line.imageAlt ?? line.name} className="h-full w-full object-cover" />
+                      <img
+                        src={withProductImageRevision(line.imageUrl) ?? line.imageUrl}
+                        alt={line.imageAlt ?? line.name}
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
                     ) : null}
                   </Link>
-                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 sm:flex-row">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F766E] md:text-muted md:font-normal">{line.sellerName}</p>
-                      <h2 className="mt-0.5 font-serif text-base md:text-lg font-semibold md:font-normal leading-snug text-forest">
-                        <Link to={`/shop/${line.slug}`} className="hover:text-terra">{line.name}</Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#C76B46]">
+                          {line.sellerName}
+                        </p>
+                        {line.fulfilmentMethod === 'OWN_DELIVERY' && typeof line.deliveryChargePaise === 'number' ? (
+                          <span className="rounded-full border border-[#EBD6B8] bg-[#F8F0E5] px-2 py-0.5 text-[10px] font-medium text-[#103C2F]">
+                            {line.deliveryChargePaise === 0
+                              ? 'Free Own Delivery'
+                              : `${formatINR(line.deliveryChargePaise)} Own Delivery`}
+                          </span>
+                        ) : null}
+                      </div>
+                      <h2 className="mt-1 font-serif text-base font-medium leading-snug text-[#103C2F] sm:text-lg">
+                        <Link to={`/shop/${line.slug}`} className="hover:text-[#C76B46] transition-colors">
+                          {line.name}
+                        </Link>
                       </h2>
                       {line.variantLabel ? (
-                        <p className="mt-0.5 inline-flex items-center rounded-sm bg-sand/30 px-2 py-0.5 text-[10.5px] font-medium text-forest">
+                        <p className="mt-1 inline-flex items-center rounded-md border border-[#EBD6B8]/80 bg-[#F8F0E5] px-2 py-0.5 text-[11px] font-medium text-[#103C2F]">
                           Option: {line.variantLabel}
                         </p>
                       ) : null}
-                      <p className="mt-1 text-xs text-muted">
-                        {formatINR(line.unitPricePaise)} each
+                      <p className="mt-1.5 text-xs text-muted tabular-nums">
+                        <span className="font-medium text-ink">{formatINR(line.unitPricePaise)}</span> each
                         {line.originalUnitPricePaise ? (
-                          <span className="ml-1.5 line-through">{formatINR(line.originalUnitPricePaise)}</span>
+                          <span className="ml-1.5 line-through text-muted/80">{formatINR(line.originalUnitPricePaise)}</span>
                         ) : null}
-                        {line.stock <= 3 ? ` · only ${line.stock} left` : ''}
+                        {line.stock <= 3 ? (
+                          <span className="ml-2 font-medium text-[#C76B46]">· Only {line.stock} left</span>
+                        ) : null}
                       </p>
                       {line.originalUnitPricePaise ? (
-                        <p className="mt-1 text-[11px] text-terra">Festive promotional price applied.</p>
+                        <p className="mt-1 text-[11px] font-medium text-[#C76B46]">Promotional pricing applied</p>
                       ) : null}
                       {line.status !== 'approved' ? (
-                        <p className="mt-2 text-[11px] text-terra">This listing is no longer published.</p>
+                        <p className="mt-2 text-[11px] font-medium text-[#C76B46]">This listing is no longer published.</p>
                       ) : line.quantity > line.stock ? (
-                        <p className="mt-2 text-[11px] text-terra">Only {line.stock} available. Reduce the quantity to continue.</p>
+                        <p className="mt-2 text-[11px] font-medium text-[#C76B46]">
+                          Only {line.stock} available. Reduce quantity to continue.
+                        </p>
                       ) : null}
-                      <button
-                        type="button"
-                        onClick={() => removeItem.mutate({ productId: line.productId, variantId: line.variantId, line })}
-                        disabled={removeItem.isPending}
-                        className="mt-1 inline-flex min-h-11 items-center text-[11px] text-muted underline underline-offset-4 hover:text-terra disabled:opacity-50"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                      <div className="flex h-11 items-center border border-sand bg-surface">
+                      <div className="mt-2 flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => updateQuantity.mutate({ productId: line.productId, variantId: line.variantId, quantity: Math.max(1, line.quantity - 1) })}
-                          className="h-full min-w-11 px-3 text-muted hover:text-ink disabled:opacity-40"
+                          onClick={() => removeItem.mutate({ productId: line.productId, variantId: line.variantId, line })}
+                          disabled={removeItem.isPending}
+                          className="inline-flex min-h-9 items-center text-[11.5px] font-medium text-muted underline underline-offset-4 hover:text-[#C76B46] disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-between">
+                      <div className="inline-flex h-10 items-center rounded-xl border border-[#EBD6B8] bg-white shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuantity.mutate({
+                              productId: line.productId,
+                              variantId: line.variantId,
+                              quantity: Math.max(1, line.quantity - 1),
+                            })
+                          }
+                          className="h-full min-w-10 px-2.5 text-sm font-medium text-muted hover:text-[#103C2F] disabled:opacity-35"
                           disabled={updateQuantity.isPending || line.quantity <= 1}
                           aria-label={`Decrease quantity of ${line.name}`}
                         >
                           −
                         </button>
-                        <span className="w-7 text-center text-xs tabular-nums">{line.quantity}</span>
+                        <span className="w-8 text-center text-xs font-semibold text-[#103C2F] tabular-nums">
+                          {line.quantity}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity.mutate({ productId: line.productId, variantId: line.variantId, quantity: Math.min(line.maxQuantity, line.quantity + 1) })}
-                          className="h-full min-w-11 px-3 text-muted hover:text-ink disabled:opacity-40"
+                          onClick={() =>
+                            updateQuantity.mutate({
+                              productId: line.productId,
+                              variantId: line.variantId,
+                              quantity: Math.min(line.maxQuantity, line.quantity + 1),
+                            })
+                          }
+                          className="h-full min-w-10 px-2.5 text-sm font-medium text-muted hover:text-[#103C2F] disabled:opacity-35"
                           disabled={updateQuantity.isPending || line.quantity >= line.maxQuantity}
                           aria-label={`Increase quantity of ${line.name}`}
                         >
                           +
                         </button>
                       </div>
-                      <p className="text-sm font-medium">{formatINR(line.lineTotalPaise)}</p>
+                      <div className="text-right">
+                        <p className="text-[10.5px] uppercase tracking-wider text-muted sm:hidden">Total</p>
+                        <p className="text-base font-semibold text-[#103C2F] tabular-nums">
+                          {formatINR(line.lineTotalPaise)}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </li>
               ))}
             </ul>
-            <Link to="/shop" className="mt-5 inline-block text-xs text-muted underline underline-offset-4 hover:text-forest">
-              Continue browsing
-            </Link>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+              >
+                ← Continue browsing
+              </Link>
+              <Link
+                to="/categories/gifting"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C76B46] hover:underline underline-offset-4"
+              >
+                Explore Curated Gifts →
+              </Link>
+            </div>
           </div>
 
           <aside>
-            <div className="sticky top-32 border border-line bg-surface p-5">
-              <h2 className="font-serif text-xl text-forest">Order summary</h2>
+            <div className="sticky top-28 rounded-2xl border border-[#EBD6B8] bg-[#FFF9F0] p-5 shadow-[0_6px_24px_rgba(9,42,32,0.06)] sm:p-6">
+              <h2 className="font-serif text-xl font-medium text-[#103C2F]">Order summary</h2>
               <dl className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Subtotal ({cart.itemCount} item{cart.itemCount === 1 ? '' : 's'})</dt>
-                  <dd>{formatINR(cart.subtotalPaise)}</dd>
+                  <dt className="text-muted">
+                    Subtotal ({cart.itemCount} item{cart.itemCount === 1 ? '' : 's'})
+                  </dt>
+                  <dd className="font-medium text-ink tabular-nums">{formatINR(cart.subtotalPaise)}</dd>
                 </div>
+                {totalSavingsPaise > 0 ? (
+                  <div className="flex justify-between gap-4 text-emerald-800">
+                    <dt>Promotional savings</dt>
+                    <dd className="font-medium tabular-nums">−{formatINR(totalSavingsPaise)}</dd>
+                  </div>
+                ) : null}
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Shipping estimate</dt>
-                  <dd>{cart.shippingEstimatePaise === 0 ? 'Complimentary' : formatINR(cart.shippingEstimatePaise)}</dd>
+                  <dd className="font-medium text-ink tabular-nums">
+                    {cart.shippingEstimatePaise === 0 ? 'Complimentary' : formatINR(cart.shippingEstimatePaise)}
+                  </dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-line pt-3 text-base font-medium">
+                <div className="flex justify-between gap-4 border-t border-[#EBD6B8] pt-3.5 text-base font-semibold text-[#103C2F]">
                   <dt>Estimated total</dt>
-                  <dd>{formatINR(cart.subtotalPaise + cart.shippingEstimatePaise)}</dd>
+                  <dd className="text-lg tabular-nums">{formatINR(cart.subtotalPaise + cart.shippingEstimatePaise)}</dd>
                 </div>
               </dl>
-              <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
-                GST is included in listed prices. Coupons and the final amount are confirmed on the checkout step. Stock is
-                reserved for 30 minutes once the order is placed.
+
+              <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+                GST is included in listed prices. Coupons and final courier/COD fee are confirmed on checkout.
               </p>
 
-              <div className="mt-5">
+              <div className="mt-4 space-y-2.5">
                 {hasCustomOwnDeliveryOnly ? (
-                  <p className="rounded border border-sand bg-paper/60 px-3 py-2 text-[11px] font-medium text-forest">
-                    Dear Hills Own Delivery: {formatINR(cart.shippingEstimatePaise)} flat delivery fee
-                  </p>
+                  <div className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/80 px-3.5 py-2.5 text-[11.5px] font-medium text-[#103C2F]">
+                    Dear Hills Own Delivery: {formatINR(cart.shippingEstimatePaise)} flat pan-India fee
+                  </div>
                 ) : (
-                  <>
-                    <div className="h-1 w-full bg-sand/60">
-                      <div className="h-full bg-forest transition-all" style={{ width: `${progress}%` }} />
+                  <div className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-3">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[#103C2F]">
+                      <span>
+                        {remainingForFreeShipping > 0
+                          ? `Add ${formatINR(remainingForFreeShipping)} for complimentary shipping`
+                          : 'Complimentary shipping unlocked'}
+                      </span>
+                      <span className="tabular-nums">{progress}%</span>
                     </div>
-                    <p className="mt-2 text-[11px] text-muted">
-                      {remainingForFreeShipping > 0
-                        ? `${formatINR(remainingForFreeShipping)} more for complimentary shipping`
-                        : 'Complimentary shipping applied'}
-                    </p>
-                  </>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EBD6B8]">
+                      <div className="h-full rounded-full bg-[#103C2F] transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
                 )}
+
+                <div
+                  className={`rounded-xl border px-3.5 py-2 text-[11.5px] font-medium ${
+                    codUnlocked
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      : 'border-[#EBD6B8] bg-white/80 text-muted'
+                  }`}
+                >
+                  {codUnlocked
+                    ? 'Eligible for Cash on Delivery (₹9 COD fee on checkout)'
+                    : `Add ${formatINR(remainingForCod)} more to unlock Cash on Delivery (> ₹400)`}
+                </div>
               </div>
 
               {user ? (
-                <LinkButton to="/checkout" size="lg" className="mt-5 w-full">
-                  Continue to checkout
+                <LinkButton to="/checkout" size="lg" className="mt-5 w-full rounded-xl !bg-[#103C2F] hover:!bg-[#092A20] !text-[#FFF9F0]">
+                  Continue to checkout →
                 </LinkButton>
               ) : (
                 <>
-                  <LinkButton to={`/login?next=${encodeURIComponent('/checkout')}`} size="lg" className="mt-5 w-full">
-                    Sign in to checkout
+                  <LinkButton
+                    to={`/login?next=${encodeURIComponent('/checkout')}`}
+                    size="lg"
+                    className="mt-5 w-full rounded-xl !bg-[#103C2F] hover:!bg-[#092A20] !text-[#FFF9F0]"
+                  >
+                    Sign in to checkout →
                   </LinkButton>
                   <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
-                    Checkout requires an account so the order, seller and refund records have an owner. Guest checkout is
-                    not supported in this build.
+                    Sign in or create an account to save delivery details, track your order, and receive email updates.
                   </p>
                 </>
               )}
-              <div className="mt-5 border-t border-line pt-4 text-[10.5px] leading-relaxed text-muted">
-                <p>
-                  {config?.payments.configured
-                    ? 'Secure online payment · UPI, cards & netbanking via Razorpay'
-                    : 'Secure online payment enabled when gateway is configured'}
-                </p>
-                <p className="mt-1">Need help? <Link to="/contact" className="underline underline-offset-2">Contact support</Link></p>
+
+              <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#EBD6B8] pt-4 text-[10.5px] text-muted">
+                <div className="rounded-lg bg-[#F8F0E5]/70 px-2.5 py-2">
+                  <p className="font-semibold text-[#103C2F]">
+                    {config?.payments.configured ? 'Razorpay Verified' : 'Secure Payments'}
+                  </p>
+                  <p>UPI, Cards &amp; Netbanking</p>
+                </div>
+                <div className="rounded-lg bg-[#F8F0E5]/70 px-2.5 py-2">
+                  <p className="font-semibold text-[#103C2F]">7-Day Returns</p>
+                  <p>Direct dispatch support</p>
+                </div>
               </div>
+              <p className="mt-3 text-center text-[11px] text-muted">
+                Need help? <Link to="/contact" className="font-medium text-[#103C2F] underline underline-offset-2">Contact support</Link>
+              </p>
             </div>
           </aside>
         </div>
       )}
 
+      {suggestedProducts.length > 0 ? (
+        <section className="mt-12 border-t border-[#EBD6B8] pt-8 sm:mt-14 sm:pt-10" aria-labelledby="suggested-items-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#C76B46]">
+                Complete Your Bag
+              </p>
+              <h2 id="suggested-items-heading" className="mt-1 font-serif text-2xl font-medium text-[#103C2F]">
+                Suggested items you may love
+              </h2>
+            </div>
+            <Link
+              to="/shop"
+              className="text-xs font-semibold text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+            >
+              View full collection →
+            </Link>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+            {suggestedProducts.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {hasLines && cart && !keyboardOpen ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/98 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] backdrop-blur-md lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EBD6B8] bg-[#FFF9F0]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_rgba(9,42,32,0.12)] backdrop-blur-md lg:hidden">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#103C2F]">
                 {cart.shippingEstimatePaise === 0 ? 'Free Shipping · ' : ''}{cart.itemCount} item{cart.itemCount === 1 ? '' : 's'}
               </p>
-              <p className="font-serif text-xl font-bold text-slate-950 tabular-nums">
+              <p className="font-serif text-xl font-bold text-[#103C2F] tabular-nums">
                 {formatINR(cart.subtotalPaise + cart.shippingEstimatePaise)}
               </p>
             </div>
             {user ? (
-              <LinkButton to="/checkout" size="md" className="shrink-0 rounded-xl !border-[#F59E0B] !bg-gradient-to-r !from-[#FF9F00] !to-[#F59E0B] !text-slate-950 font-bold shadow-sm">
+              <LinkButton to="/checkout" size="md" className="shrink-0 rounded-xl !bg-[#103C2F] !text-[#FFF9F0] font-semibold shadow-sm">
                 Continue to Checkout →
               </LinkButton>
             ) : (
-              <LinkButton to={`/login?next=${encodeURIComponent('/checkout')}`} size="md" className="shrink-0 rounded-xl !border-[#0F766E] !bg-[#0F766E] !text-white font-bold shadow-sm">
+              <LinkButton to={`/login?next=${encodeURIComponent('/checkout')}`} size="md" className="shrink-0 rounded-xl !bg-[#103C2F] !text-[#FFF9F0] font-semibold shadow-sm">
                 Sign in &amp; Checkout →
               </LinkButton>
             )}

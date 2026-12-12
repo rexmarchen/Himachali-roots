@@ -1791,6 +1791,67 @@ export function markCodDeliveredIfSettled(db: Db, orderId: string, collectedAt =
   );
 }
 
+export async function notifyAdminNewOrder(db: Db, orderId: string): Promise<void> {
+  if (!env.email.adminNotificationEmail) return;
+  const { escapeHtml, notify } = await import('./email.js');
+  const order = queryOne<{
+    order_number: string;
+    total_paise: number;
+    cod_fee_paise: number;
+    email: string;
+    payment_method: string | null;
+    status: string;
+    admin_dispatch_status: string | null;
+    is_demo: number;
+    shipping_address: string;
+  }>(
+    db,
+    `SELECT order_number, total_paise, cod_fee_paise, email, payment_method, status,
+            admin_dispatch_status, is_demo, shipping_address
+       FROM orders
+      WHERE id = ?`,
+    orderId,
+  );
+  if (!order || order.is_demo) return;
+
+  const items = queryAll<{ name: string; quantity: number; line_subtotal_paise: number }>(
+    db,
+    'SELECT name, quantity, line_subtotal_paise FROM order_items WHERE order_id = ? ORDER BY id ASC',
+    orderId,
+  );
+  const addr = safeJsonParse<Partial<OrderAddress>>(order.shipping_address, {});
+  const isCod = order.payment_method === 'cod' || order.status === 'pending_cod_confirmation';
+  const paymentLabel = isCod ? 'Cash on Delivery' : 'Online Paid';
+  const totalText = `₹${(order.total_paise / 100).toLocaleString('en-IN')}`;
+  const itemsHtml = items
+    .map(
+      (item) =>
+        `<li>${item.quantity} × ${escapeHtml(item.name)} — ₹${(item.line_subtotal_paise / 100).toLocaleString('en-IN')}</li>`,
+    )
+    .join('');
+  const locationParts = [addr.city, addr.state, addr.pincode].filter(Boolean).join(', ');
+  const dispatchNote =
+    order.admin_dispatch_status === 'pending_admin_review' || isCod
+      ? 'Action required: Confirm order & dispatch route in Admin Console.'
+      : 'Order confirmed and routed for fulfilment.';
+
+  await notify(db, {
+    email: env.email.adminNotificationEmail,
+    type: 'admin_new_order',
+    subject: `[Dear Hills] New ${paymentLabel} Order ${order.order_number} (${totalText})`,
+    body: `<p>A customer order has been placed on Dear Hills.</p>
+      <p><strong>Order:</strong> ${escapeHtml(order.order_number)}<br/>
+      <strong>Payment:</strong> ${escapeHtml(paymentLabel)}<br/>
+      <strong>Total:</strong> ${escapeHtml(totalText)}<br/>
+      <strong>Customer:</strong> ${escapeHtml(order.email)}<br/>
+      ${locationParts ? `<strong>Destination:</strong> ${escapeHtml(locationParts)}<br/>` : ''}
+      <strong>Status:</strong> ${escapeHtml(dispatchNote)}</p>
+      ${itemsHtml ? `<ul>${itemsHtml}</ul>` : ''}
+      <p><a href="${escapeHtml(env.appUrl)}/admin/orders">Open Admin Orders →</a></p>`,
+    dedupeKey: `admin-order:${isCod ? 'cod' : 'paid'}:${orderId}`,
+  });
+}
+
 export async function notifyOrderPaid(db: Db, orderId: string): Promise<void> {
   const { notify } = await import('./email.js');
   const order = queryOne<{
@@ -1851,6 +1912,7 @@ export async function notifyOrderPaid(db: Db, orderId: string): Promise<void> {
     }
   }
 
+  await notifyAdminNewOrder(db, orderId);
   await processOrderFulfilments(db, orderId);
 }
 

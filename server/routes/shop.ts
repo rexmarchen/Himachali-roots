@@ -7,7 +7,7 @@ import { requireAuth } from '../lib/auth.js';
 import { addToCart, CART_COOKIE, ensureCart, getCartView, removeCartItem, setCartCookie, updateCartItem } from '../lib/cart.js';
 import { AppError, badRequest, clientIp, conflict, notFound, parse, unauthorized } from '../lib/http.js';
 import { newId } from '../lib/ids.js';
-import { createOrder, getOrderView, initializeOrderPayment, markOrderPaid, notifyOrderPaid, recordOrderEvent } from '../lib/orders.js';
+import { createOrder, getOrderView, initializeOrderPayment, markOrderPaid, notifyAdminNewOrder, notifyOrderPaid, recordOrderEvent } from '../lib/orders.js';
 import { evaluateCoupon } from '../lib/pricing.js';
 import { fetchRazorpayPayment, type RazorpayPayment, verifyCheckoutSignature, verifyShippingWebhook, verifyWebhookSignature } from '../lib/payments.js';
 import { escapeHtml, notify } from '../lib/email.js';
@@ -158,6 +158,7 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
           <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket or Dear Hills Own Delivery.</p>`,
         dedupeKey: `cod-placed:${created.orderId}`,
       });
+      await notifyAdminNewOrder(db, created.orderId);
       const order = getOrderView(db, created.orderId);
       res.status(201).json({
         order,
