@@ -258,6 +258,28 @@ async function runTests() {
   assert.strictEqual(missingProdRes.headers.get('x-robots-tag'), 'noindex, nofollow', 'Missing product has noindex');
   console.log('✓ Query filter, malformed URL & 404 noindex guards verified');
 
+  // 13. GEO / AIO Readiness (/llms.txt, /llms-full.txt, AI crawler rules & FAQPage)
+  assert.ok(robotsText.includes('User-agent: OAI-SearchBot'), 'Robots.txt allows OAI-SearchBot');
+  assert.ok(robotsText.includes('User-agent: PerplexityBot'), 'Robots.txt allows PerplexityBot');
+  assert.ok(robotsText.includes('User-agent: Google-Extended'), 'Robots.txt allows Google-Extended');
+  assert.ok(robotsText.includes('Allow: /llms.txt'), 'Robots.txt allows /llms.txt');
+
+  const llmsRes = await fetch(`${BASE}/llms.txt`);
+  assert.strictEqual(llmsRes.status, 200, '/llms.txt returns 200');
+  assert.ok(llmsRes.headers.get('content-type')?.includes('text/markdown'), '/llms.txt is markdown');
+  const llmsText = await llmsRes.text();
+  assert.ok(llmsText.includes('# DearHills (Dear Hills)'), '/llms.txt contains DearHills header');
+  assert.ok(llmsText.includes('/shop/'), '/llms.txt links live products');
+
+  const llmsFullRes = await fetch(`${BASE}/llms-full.txt`);
+  assert.strictEqual(llmsFullRes.status, 200, '/llms-full.txt returns 200');
+  const llmsFullText = await llmsFullRes.text();
+  assert.ok(llmsFullText.includes('# DearHills Complete Live Product & Knowledge Catalog'), '/llms-full.txt contains full catalog');
+
+  assert.ok(homeHtml.includes('llms.txt'), 'Homepage HTML advertises llms.txt alternate link');
+  assert.ok(homeHtml.includes('FAQPage'), 'Homepage JSON-LD includes FAQPage schema for AIO');
+  console.log('✓ GEO & AIO (/llms.txt, /llms-full.txt, AI crawler rules & Homepage FAQPage) verified');
+
   console.log('\n🌟 ALL LIVE SEO & INDEXING TESTS PASSED! 🌟');
 }
 

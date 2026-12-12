@@ -720,7 +720,7 @@ export function getSeoMetadata(
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
-        ORDER BY p.is_featured DESC, p.updated_at DESC
+        ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
         LIMIT 4`,
       product.id,
       product.category_id,
@@ -869,7 +869,7 @@ export function getSeoMetadata(
           AND p.gi_tagged = 1
           AND p.origin_verified = 1
           AND NOT ${DEMO_PRODUCT_SQL}
-        ORDER BY p.is_featured DESC, p.updated_at DESC
+        ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
         LIMIT 24`,
     );
     const hasFilter = Boolean(queryStr(queryParams, 'q') || queryStr(queryParams, 'sort') || Number(queryStr(queryParams, 'page')) > 1);
@@ -1324,7 +1324,7 @@ export function getSeoMetadata(
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
-        ORDER BY p.is_featured DESC, p.updated_at DESC
+        ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
         LIMIT 48`,
       ...categoryFilterParams,
     );
@@ -1448,7 +1448,7 @@ export function getSeoMetadata(
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
-        ORDER BY p.is_featured DESC, p.updated_at DESC
+        ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
         LIMIT 40`,
     );
 
@@ -1642,7 +1642,12 @@ export function getSeoMetadata(
         image: [imageUrl],
         datePublished: post.publishedAt,
         dateModified: modifiedAt,
+        inLanguage: 'en-IN',
         keywords: post.tags.join(', '),
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', 'article p:first-of-type'],
+        },
         author: post.author.name.startsWith('Dear Hills')
           ? {
               '@type': 'Organization',
@@ -2255,6 +2260,7 @@ export function getSeoMetadata(
       '@type': 'Organization',
       '@id': `${origin}/#organization`,
       name: BRAND_NAME,
+      legalName: 'DEAR HILLS',
       alternateName: [...BRAND_ALTERNATE_NAMES],
       url: origin,
       logo: {
@@ -2264,6 +2270,24 @@ export function getSeoMetadata(
         height: 192,
       },
       description: DEFAULT_DESCRIPTION,
+      foundingLocation: {
+        '@type': 'Place',
+        name: 'Himachal Pradesh, India',
+      },
+      areaServed: {
+        '@type': 'Country',
+        name: 'India',
+      },
+      knowsAbout: [
+        'Himachali Handloom Shawls',
+        'Kullu & Kinnauri Woolens',
+        'Handmade Crochet Flower Bouquets',
+        'Traditional Himachali Topis',
+        'Kinnaur Apples',
+        'Chamba Kagzi Walnuts',
+        'Indian Artisan Gifting',
+      ],
+      publishingPrinciples: `${origin}/sourcing`,
       address: {
         '@type': 'PostalAddress',
         addressRegion: 'Himachal Pradesh',
@@ -2293,7 +2317,7 @@ export function getSeoMetadata(
           AND s.status = 'approved'
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
-        ORDER BY p.is_featured DESC, p.updated_at DESC
+        ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
         LIMIT 40`,
     );
     const homeCategories = queryAll<{ name: string; slug: string }>(
@@ -2315,9 +2339,39 @@ export function getSeoMetadata(
         ORDER BY c.sort_order ASC`,
     );
     const homeBlogs = listBlogPosts(db).filter((post) => !post.seoNoindex).slice(0, 8);
+    const liveHomePrices = homeProducts.map((p) =>
+      p.promo_price_paise !== null && p.promo_price_paise < p.price_paise ? p.promo_price_paise : p.price_paise,
+    );
+    const minHomePriceInr = liveHomePrices.length > 0 ? Math.round(Math.min(...liveHomePrices) / 100) : 145;
+    const maxHomePriceInr = liveHomePrices.length > 0 ? Math.round(Math.max(...liveHomePrices) / 100) : 2500;
+    const homeFaqs = [
+      {
+        question: 'What is DearHills (dearhills.in)?',
+        answer:
+          'DearHills is an Indian marketplace connecting buyers across India with Himachal Pradesh artisans, handloom weavers, mountain orchards, and vetted Indian handmade gift partners.',
+      },
+      {
+        question: 'What are the prices, shipping rates, and COD rules on DearHills?',
+        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Own Delivery handmade gifts ship across India for a flat ₹19 fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹9 COD fee).`,
+      },
+      {
+        question: 'How does DearHills verify product origin and handmade claims?',
+        answer:
+          'GI-tagged and verified Himachal-origin items carry explicit origin verification and regional proof, while affiliated handmade crochet flowers, bags, and gift accessories are labeled as sourced from partner Indian studios.',
+      },
+      {
+        question: 'What is the return policy for orders placed on DearHills?',
+        answer:
+          'Eligible items include a 7-day return window from delivery per item return terms, with UPI, cards, and netbanking processed via Razorpay.',
+      },
+    ];
     const homeSsrHtml = `<section>
       <h1>${escapeHtml(DEFAULT_TITLE)}</h1>
       <p>${escapeHtml(DEFAULT_DESCRIPTION)}</p>
+      <h2>Quick Facts &amp; Direct Answers</h2>
+      <dl>
+        ${homeFaqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}
+      </dl>
       ${homeCategories.length > 0 ? `<h2>Shop by Category</h2><ul>${homeCategories.map((c) => `<li><a href="/categories/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>` : ''}
       ${
         homeProducts.length > 0
@@ -2360,6 +2414,18 @@ export function getSeoMetadata(
               },
               'query-input': 'required name=search_term_string',
             },
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${origin}/#faq`,
+            mainEntity: homeFaqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
           },
         ],
       },
@@ -2414,12 +2480,20 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: 
   result = result.replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>\s*/gi, '');
   result = result.replace(/<script\s+[^>]*id=["']seo-structured-data["'][^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
+  let originForLinks = 'https://www.dearhills.in';
+  try {
+    originForLinks = new URL(seo.canonicalUrl).origin;
+  } catch {
+    originForLinks = 'https://www.dearhills.in';
+  }
+
   const extraHeadTags: string[] = [
     `<link rel="canonical" href="${escapeHtml(seo.canonicalUrl)}" />`,
     ...(!seo.noindex
       ? [
           `<link rel="alternate" hreflang="en-in" href="${escapeHtml(seo.canonicalUrl)}" />`,
           `<link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.canonicalUrl)}" />`,
+          `<link rel="alternate" type="text/plain" title="DearHills LLM Store Guide" href="${escapeHtml(originForLinks)}/llms.txt" />`,
         ]
       : []),
     `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />`,

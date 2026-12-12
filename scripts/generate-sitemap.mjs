@@ -224,6 +224,8 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://
 
 const robotsTxt = `User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
 Allow: /sellers/
 Allow: /api/home
 Allow: /api/products

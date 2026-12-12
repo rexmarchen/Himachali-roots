@@ -25,6 +25,7 @@ import {
 import { clientIp, notFound, parse } from '../lib/http.js';
 import { newId } from '../lib/ids.js';
 import { getPolicy, getSiteContent } from '../lib/site.js';
+import { buildLlmsFullTxt, buildLlmsTxt, buildRobotsTxt } from '../lib/geo.js';
 import { paymentProviderStatus } from '../lib/payments.js';
 import { shippingFor } from '../lib/pricing.js';
 import { escapeHtml, notify } from '../lib/email.js';
@@ -1493,60 +1494,30 @@ export function sitemapRouter(db: Db): Router {
       .send(rssXml);
   });
 
+  router.get('/llms.txt', (req, res) => {
+    const base = resolveSitemapBase(req);
+    sendCachedPublicResponse(req, res, db, `llms:${base}`, () => buildLlmsTxt(db, base), {
+      ttlMs: 60_000,
+      contentType: 'text/markdown; charset=utf-8',
+      cacheControl: 'public, max-age=300, stale-while-revalidate=600',
+    });
+  });
+
+  router.get('/llms-full.txt', (req, res) => {
+    const base = resolveSitemapBase(req);
+    sendCachedPublicResponse(req, res, db, `llms-full:${base}`, () => buildLlmsFullTxt(db, base), {
+      ttlMs: 60_000,
+      contentType: 'text/markdown; charset=utf-8',
+      cacheControl: 'public, max-age=300, stale-while-revalidate=600',
+    });
+  });
+
   router.get('/robots.txt', (req, res) => {
     const base = resolveSitemapBase(req);
     res
       .type('text/plain; charset=utf-8')
       .set('Cache-Control', 'public, max-age=86400')
-      .send(`User-agent: *
-Allow: /
-Allow: /rss.xml
-Allow: /regions/
-Allow: /crafts/
-Allow: /categories/
-Allow: /gi-tagged
-Allow: /himalayan-handmade-products
-Allow: /guides/
-Allow: /sellers/
-Allow: /api/home
-Allow: /api/products
-Allow: /api/shop/
-Allow: /api/categories
-Allow: /api/regions
-Allow: /api/crafts
-Allow: /api/gi-tagged
-Allow: /api/himalayan-handmade-products
-Allow: /api/makers
-Allow: /api/sellers/
-Allow: /api/campaigns/
-Allow: /api/site
-Allow: /api/policies/
-Allow: /api/config
-Disallow: /api/auth/
-Disallow: /api/account/
-Disallow: /api/admin/
-Disallow: /api/seller/
-Disallow: /api/cart
-Disallow: /api/checkout
-Disallow: /api/webhooks/
-Disallow: /api/payments/
-Disallow: /api/dev/
-Disallow: /api/newsletter
-Disallow: /api/support
-Disallow: /account
-Disallow: /admin
-Disallow: /seller
-Disallow: /checkout
-Disallow: /onboarding
-Disallow: /cart
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-
-Sitemap: ${base}/sitemap.xml
-`);
+      .send(buildRobotsTxt(base));
   });
 
   return router;
