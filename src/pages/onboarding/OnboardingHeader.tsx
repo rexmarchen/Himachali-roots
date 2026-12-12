@@ -1,3 +1,5 @@
+import { BrandCrest } from '@/components/BrandMark';
+
 interface Props {
   currentStep: number;
   totalSteps?: number;
@@ -47,7 +49,10 @@ export function OnboardingHeader({
               <span className="sm:hidden">Exit</span>
             </button>
             <div className="h-4 w-px bg-line" aria-hidden />
-            <span className="font-serif text-lg font-bold tracking-wider text-forest">DEAR HILLS</span>
+            <span className="inline-flex items-center gap-2">
+              <BrandCrest className="h-7 w-7" />
+              <span className="font-serif text-lg font-bold tracking-wider text-forest">DEAR HILLS</span>
+            </span>
             <span className="hidden rounded-full bg-sand/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted sm:inline-block">
               Maker Onboarding
             </span>

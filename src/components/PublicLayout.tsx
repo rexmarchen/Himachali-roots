@@ -6,6 +6,7 @@ import { formatINR, type CraftEntity, type RegionEntity } from '@shared/types';
 import { useAuth, useCartCount, useSiteContent } from '@/lib/session';
 import { useToast } from '@/lib/toast';
 import { useWishlist } from '@/lib/wishlist';
+import { BrandLogo } from './BrandMark';
 import { EcommerceSearchBar } from './EcommerceSearchBar';
 import { SearchModal } from './SearchModal';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
@@ -32,38 +33,7 @@ const NAV = [
 ];
 
 function Wordmark({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
-  return (
-    <Link to="/" className="group flex items-center gap-2.5 sm:gap-3" aria-label="DEAR HILLS home">
-      <svg
-        viewBox="0 0 48 48"
-        className="h-8 w-8 sm:h-9 sm:w-9 xl:h-10 xl:w-10 shrink-0"
-        aria-hidden
-      >
-        <rect width="48" height="48" rx="4" fill={light ? '#FFF9F0' : '#103C2F'} />
-        <path d="M9 35 20 15l5 11 4-6 9 15H9Z" fill={light ? '#103C2F' : '#FFF9F0'} />
-        <path d="M16 35 25 21l6 14H16Z" fill="#C76B46" />
-        <circle cx="35" cy="14" r="3.4" fill={light ? '#5C705D' : '#EBD6B8'} />
-      </svg>
-      <span className="leading-none">
-        <span
-          className={`block font-serif text-[16px] min-[360px]:text-[17.5px] sm:text-[19px] lg:text-[21px] xl:text-[23px] tracking-[0.03em] transition-colors duration-200 ${
-            light ? 'text-[#FFF9F0] group-hover:text-[#EBD6B8]' : 'text-[#103C2F] group-hover:text-[#C76B46]'
-          }`}
-        >
-          DEAR HILLS
-        </span>
-        {!compact ? (
-          <span
-            className={`mt-0.5 sm:mt-1 block text-[7px] sm:text-[8px] lg:text-[8.5px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.28em] transition-colors duration-200 ${
-              light ? 'text-[#EBD6B8]/85' : 'text-[#52635C]'
-            }`}
-          >
-            Himachal Pradesh
-          </span>
-        ) : null}
-      </span>
-    </Link>
-  );
+  return <BrandLogo compact={compact} light={light} />;
 }
 
 function AccountMenu({ light = false }: { light?: boolean }) {
