@@ -195,7 +195,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
         <span>Indian Himalayan Marketplace</span>
       </div>
 
-      <h1 className="mt-4 font-serif text-[2.3rem] min-[375px]:text-[2.6rem] sm:text-5xl md:text-[2.85rem] lg:text-[3.95rem] xl:text-[4.55rem] font-normal leading-[1.04] tracking-[-0.02em] !text-[#FFF9F0] [text-shadow:0_2px_16px_rgba(0,0,0,0.62)]">
+      <h1 className="mt-4 font-serif text-[2.3rem] min-[375px]:text-[2.6rem] sm:text-5xl md:text-[2.85rem] lg:text-[3.95rem] xl:text-[4.55rem] font-normal leading-[1.04] tracking-[-0.02em] !text-[#FFF9F0] [text-shadow:0_2px_18px_rgba(0,0,0,0.72),0_1px_3px_rgba(0,0,0,0.55)]">
         From the Himalayas,
         <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#F4E3C9]">
           <span>with heart.</span>
@@ -203,7 +203,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
         </span>
       </h1>
 
-      <p className="mt-3.5 sm:mt-4 max-w-xl text-[14px] sm:text-[16px] lg:text-[17px] font-normal leading-relaxed text-[#FFF9F0]/95 [text-shadow:0_1px_12px_rgba(0,0,0,0.68)]">
+      <p className="mt-3.5 sm:mt-4 max-w-xl text-[14px] sm:text-[16px] lg:text-[17px] font-normal leading-relaxed text-[#FFF9F0] [text-shadow:0_1px_14px_rgba(0,0,0,0.78),0_1px_2px_rgba(0,0,0,0.6)]">
         Curated winter wool shawls, stoles, mufflers, traditional Himachali topis, crisp Kinnaur apples, Kangra Santra oranges, and Chamba Kagzi walnuts — direct from the makers to your doorstep.
       </p>
 
@@ -226,7 +226,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
       </div>
 
       {/* 3 Honest Trust Indicators */}
-      <ul className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-3.5 text-[11.5px] font-medium text-[#FFF9F0]/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:text-[12.5px]">
+      <ul className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-3.5 text-[11.5px] font-medium text-[#FFF9F0] [text-shadow:0_1px_10px_rgba(0,0,0,0.75)] sm:text-[12.5px]">
         <li className="inline-flex items-center gap-2">
           <DelicateOutlineHeart className="h-4 w-4 text-[#C76B46] shrink-0" />
           <span>Handmade with Love</span>
@@ -281,8 +281,8 @@ function HimalayanHeroSection() {
     let rafId = 0;
     const updateParallax = () => {
       rafId = 0;
-      const y = -Math.min(18, Math.max(0, window.scrollY * 0.04));
-      el.style.transform = `translate3d(0, ${y}px, 0) scale(1.06)`;
+      const y = -Math.min(12, Math.max(0, window.scrollY * 0.03));
+      el.style.transform = `translate3d(0, ${y}px, 0) scale(1.02)`;
     };
     const onScroll = () => {
       if (!rafId) rafId = window.requestAnimationFrame(updateParallax);
@@ -340,7 +340,7 @@ function HimalayanHeroSection() {
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden bg-[#151816] text-[#FFF9F0]"
+      className="relative isolate flex w-full flex-col justify-between overflow-hidden bg-[#151816] text-[#FFF9F0] min-h-[calc(100svh-124px)] md:min-h-[calc(100svh-146px)] lg:min-h-[calc(100svh-150px)]"
       aria-roledescription="carousel"
       aria-label="Photographs from Himachal Pradesh and gifting showcase"
       onKeyDown={onKeyDown}
@@ -411,12 +411,12 @@ function HimalayanHeroSection() {
         })}
       </div>
 
-      {/* Layer 2: Localized Neutral Readability Scrim (Left text ~30-40% fading smoothly toward minimal right overlay) */}
+      {/* Layer 2: Ultra-Light Localized Readability Scrim (Left text only; mountains & right sky stay 100% clear) */}
       <div
         className="pointer-events-none absolute inset-0 z-10 hidden md:block"
         style={{
           background:
-            'linear-gradient(90deg, rgba(12, 14, 13, 0.44) 0%, rgba(12, 14, 13, 0.30) 38%, rgba(12, 14, 13, 0.13) 62%, rgba(12, 14, 13, 0.04) 100%), linear-gradient(180deg, rgba(12, 14, 13, 0.15) 0%, rgba(12, 14, 13, 0) 26%, rgba(12, 14, 13, 0) 76%, rgba(12, 14, 13, 0.20) 100%)',
+            'linear-gradient(90deg, rgba(10, 12, 11, 0.28) 0%, rgba(10, 12, 11, 0.14) 36%, rgba(10, 12, 11, 0) 56%, rgba(10, 12, 11, 0) 100%)',
         }}
         aria-hidden
       />
@@ -424,13 +424,13 @@ function HimalayanHeroSection() {
         className="pointer-events-none absolute inset-0 z-10 md:hidden"
         style={{
           background:
-            'linear-gradient(180deg, rgba(14, 15, 14, 0.42) 0%, rgba(14, 15, 14, 0.28) 46%, rgba(14, 15, 14, 0.10) 76%, rgba(14, 15, 14, 0.20) 100%)',
+            'linear-gradient(180deg, rgba(10, 12, 11, 0.30) 0%, rgba(10, 12, 11, 0.14) 44%, rgba(10, 12, 11, 0) 70%, rgba(10, 12, 11, 0.18) 100%)',
         }}
         aria-hidden
       />
 
       {/* Layer 3: Foreground Content — Editorial Story + Organic Stitched Gifting Banner (~420-520px on Desktop) */}
-      <div className="relative z-20 mx-auto grid max-w-[88rem] items-center gap-6 px-4 pb-5 pt-6 sm:px-8 sm:pt-9 md:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:grid-cols-[minmax(0,1.25fr)_440px] lg:gap-8 lg:px-10 lg:py-12 xl:grid-cols-[minmax(0,1.32fr)_508px] xl:gap-10">
+      <div className="relative z-20 mx-auto my-auto grid w-full max-w-[88rem] items-center gap-6 px-4 py-6 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:grid-cols-[minmax(0,1.25fr)_440px] lg:gap-8 lg:px-10 lg:py-10 xl:grid-cols-[minmax(0,1.32fr)_508px] xl:gap-10">
         <HeroEditorialContent />
 
         <div className="min-w-0 w-full md:self-center">
@@ -438,8 +438,8 @@ function HimalayanHeroSection() {
         </div>
       </div>
 
-      {/* Landscape Location & Slide Controls */}
-      <div className="relative z-20 border-t border-white/15 bg-black/35 backdrop-blur-sm">
+      {/* Landscape Location & Slide Controls (feather-blended without an opaque strip slicing the landscape) */}
+      <div className="relative z-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
           <div className="min-w-0 flex items-center gap-2">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#C76B46] shrink-0 stroke-2" aria-hidden>
