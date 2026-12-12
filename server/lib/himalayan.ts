@@ -143,6 +143,25 @@ export function seedDefaultRegionsAndCrafts(db: Db): void {
     '/regions/darjeeling',
     '/regions/darjeeling-kalimpong',
   );
+  for (const hpAlias of [
+    '/regions/kullu',
+    '/regions/shimla',
+    '/regions/chamba',
+    '/regions/kinnaur',
+    '/regions/kangra',
+    '/regions/lahaul',
+    '/regions/manali',
+    '/regions/dharamshala',
+  ]) {
+    db.prepare('INSERT OR IGNORE INTO slug_redirects (old_path, new_path) VALUES (?, ?)').run(
+      hpAlias,
+      '/regions/himachal-pradesh',
+    );
+  }
+  db.prepare('INSERT OR IGNORE INTO slug_redirects (old_path, new_path) VALUES (?, ?)').run(
+    '/regions/india',
+    '/himalayan-handmade-products',
+  );
 }
 
 /** Match products belonging to a region entity via region_slug or matching text on p.region / s.region. */

@@ -198,11 +198,13 @@ export function BlogIndexPage() {
 
       <header className="mt-4 pb-8 border-b border-line">
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9E472A]">
-          The Dear Hills Journal
+          {isGuidesIndex ? 'Himalayan Craft & Origin Guides' : 'The Dear Hills Journal'}
         </span>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-forest">
-            Stories, Craft Heritage &amp; Mountain Guides
+            {isGuidesIndex
+              ? 'Himalayan Handloom, Harvest & Origin Guides'
+              : 'Stories, Gifting Guides & Mountain Journal'}
           </h1>
           <a
             href="/rss.xml"
@@ -219,8 +221,7 @@ export function BlogIndexPage() {
           </a>
         </div>
         <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-ink/75 font-sans">
-          Deep dives into authentic Himalayan handlooms, generational foraging, orthodox tea harvests,
-          and how to choose genuine mountain goods with verified provenance.
+          {indexDesc}
         </p>
 
         {/* Categories & Search Filter */}

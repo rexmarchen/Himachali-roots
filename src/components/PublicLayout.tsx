@@ -1157,7 +1157,7 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
         <div className="grid gap-10 border-b border-paper/15 pb-14 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Wordmark compact light />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-paper/70">
+            <p data-nosnippet className="mt-4 max-w-xs text-sm leading-relaxed text-paper/70">
               A curated marketplace for handmade crafts and authentic harvests across the Indian Himalayas. Every listing names the workshop behind it, and every maker is reviewed before publication.
             </p>
             <div className="mt-6 flex flex-wrap gap-2 text-[10.5px] uppercase tracking-[0.16em] text-paper/75">

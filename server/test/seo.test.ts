@@ -12,7 +12,8 @@ import {
   buildProductShortFallback,
   isDemoProductInput,
 } from '../../shared/seo.js';
-import { closeDb, execute, type Db } from '../db.js';
+import { closeDb, execute, queryOne, type Db } from '../db.js';
+import { resolveSlugRedirect, seedDefaultRegionsAndCrafts } from '../lib/himalayan.js';
 import { countRealCampaignProducts, getSeoMetadata, injectSeoIntoHtml } from '../lib/seo.js';
 import { IDS, resetDb, seedFixtures, setupTestApp } from './helpers.js';
 
@@ -846,5 +847,36 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(makerHtml).toContain('<h1>Sell Himachali &amp; Handmade Goods Across India');
     expect(getSeoMetadata(db, '/makers', 'www.dearhills.in').ssrHtml).toContain('/become-a-maker');
     expect(getSeoMetadata(db, '/blog', 'www.dearhills.in').ssrHtml).toContain('Dear Hills Mountain Journal');
+  });
+
+  it('publishes post_14..post_17 with valid cover assets/FAQPage/BlogPosting, emits maker ssrHtml, noindexes /credits, and redirects legacy region URLs', () => {
+    for (const id of ['post_14', 'post_15', 'post_16', 'post_17']) {
+      const post = BLOG_POSTS.find((p) => p.id === id);
+      expect(post, `Missing blog ${id}`).toBeTruthy();
+      expect(post!.metaTitle.length).toBeLessThanOrEqual(60);
+      expect(post!.metaDescription.length).toBeLessThanOrEqual(160);
+      expect(post!.faqs.length).toBeGreaterThanOrEqual(3);
+      const diskCover = path.resolve(process.cwd(), 'public', post!.coverImage.replace(/^\//, ''));
+      expect(fs.existsSync(diskCover), `Missing coverImage ${diskCover}`).toBe(true);
+
+      const seo = getSeoMetadata(db, `/blog/${post!.slug}`, 'www.dearhills.in');
+      expect(seo.noindex).toBeFalsy();
+      const graph = (seo.jsonLd as { '@graph': Array<{ '@type': string }> })['@graph'];
+      expect(graph.some((n) => n['@type'] === 'BlogPosting')).toBe(true);
+      expect(graph.some((n) => n['@type'] === 'FAQPage')).toBe(true);
+    }
+
+    const sellerRow = queryOne<{ slug: string }>(db, 'SELECT slug FROM seller_profiles WHERE id = ?', IDS.seller);
+    const makerSeo = getSeoMetadata(db, `/makers/${sellerRow!.slug}`, 'www.dearhills.in');
+    expect(makerSeo.ssrHtml).toContain('/shop/test-shawl');
+
+    const creditsSeo = getSeoMetadata(db, '/credits', 'www.dearhills.in');
+    expect(creditsSeo.noindex).toBe(true);
+
+    seedDefaultRegionsAndCrafts(db);
+    expect(resolveSlugRedirect(db, '/regions/kullu')).toBe('/regions/himachal-pradesh');
+    expect(resolveSlugRedirect(db, '/regions/shimla')).toBe('/regions/himachal-pradesh');
+    expect(resolveSlugRedirect(db, '/regions/chamba')).toBe('/regions/himachal-pradesh');
+    expect(resolveSlugRedirect(db, '/regions/india')).toBe('/himalayan-handmade-products');
   });
 });

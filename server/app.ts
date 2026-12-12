@@ -343,6 +343,15 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         '/blog/famous-authentic-gifts-from-himachal-pradesh': '/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
         '/blog/how-to-identify-authentic-pahadi-honey': '/blog/kinnaur-apples-kangra-oranges-chamba-walnuts-harvest-guide',
         '/blog/kangra-orthodox-tea-first-flush-guide': '/blog/winter-mufflers-stoles-care-and-styling-guide',
+        '/regions/india': '/himalayan-handmade-products',
+        '/regions/kullu': '/regions/himachal-pradesh',
+        '/regions/shimla': '/regions/himachal-pradesh',
+        '/regions/chamba': '/regions/himachal-pradesh',
+        '/regions/kinnaur': '/regions/himachal-pradesh',
+        '/regions/kangra': '/regions/himachal-pradesh',
+        '/regions/lahaul': '/regions/himachal-pradesh',
+        '/regions/manali': '/regions/himachal-pradesh',
+        '/regions/dharamshala': '/regions/himachal-pradesh',
       };
       if (legacyBlogRedirects[legacyPath]) {
         res.redirect(301, legacyBlogRedirects[legacyPath]);

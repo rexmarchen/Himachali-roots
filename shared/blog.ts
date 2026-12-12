@@ -382,9 +382,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
     id: 'post_5',
     slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
     title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
-    metaTitle: 'Famous Himachali Items & Gifts (₹198+) | Dear Hills',
+    metaTitle: 'Famous Himachali Items & Gifts (₹145+) | Dear Hills',
     metaDescription:
-      'Shop famous items & souvenirs from Himachal Pradesh: woven shawls (₹216+), Himachali caps (₹274+), Chamba walnuts & crochet gifts from ₹198. COD eligible.',
+      'Shop famous items & souvenirs from Himachal Pradesh: woven shawls (₹216+), Himachali caps (₹274+), Chamba walnuts & crochet gifts from ₹145. COD eligible.',
     category: 'Curated Gifting',
     author: {
       name: 'Dear Hills Gifting Desk',
@@ -1199,6 +1199,365 @@ Spot clean cotton macrame and canvas weaves gently with mild liquid detergent in
         question: 'Are these macrame bags machine washable?',
         answer:
           'Machine washing is not recommended because spinning can tangle fringe tassels or stretch cotton macrame knots. Gentle cold spot-washing or mild hand soaking followed by flat shade drying keeps them crisp.',
+      },
+    ],
+  },
+  {
+    id: 'post_14',
+    slug: 'crochet-evil-eye-keychains-sunflower-bag-charms-guide-india',
+    title: 'Handmade Crochet Keychains, Evil Eye Bag Charms & Car Hangings (₹155–₹240): Complete Buyer Guide',
+    metaTitle: 'Crochet Evil Eye & Sunflower Keychains (₹155+) | Dear Hills',
+    metaDescription:
+      'Shop hand-knitted crochet evil eye keychains (₹155+), pearl sunflower bag charms (₹204) & rearview mirror charms on Dear Hills India with ₹19 shipping.',
+    category: 'Handmade Crafts & Accessories',
+    author: {
+      name: 'Dear Hills Craft & Gifting Desk',
+      role: 'Handmade Crafts Curation Desk',
+      avatar: '/images/handmade/rose-pink-crochet-sunflower-keychain-1.jpg',
+    },
+    publishedAt: '2026-12-12',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/rose-pink-crochet-sunflower-keychain-1.jpg',
+    coverAlt: 'Hand-knitted rose pink crochet sunflower keychain with pearl bead strap',
+    summary:
+      'Compare hand-knitted crochet evil eye keychains, pearl-strap sunflower bag charms, and car rearview mirror hangings priced from ₹155 to ₹240—plus styling & bulk party favor tips.',
+    relatedProductSlugs: [
+      'handmade-blue-white-black-nazar-eye-bag-charm-tassel',
+      'blue-white-black-evil-eye-crochet-round-tassel-keychain',
+      'handmade-crochet-evil-eye-tassel-keychain-pearl-beads',
+      'handmade-crochet-sunflower-keychain-bag-charm-pack-2',
+      'hand-knitted-rose-pink-crochet-sunflower-keychain-pearl-strap',
+      'mini-white-crochet-sunflower-keychain-pearl-loop',
+      'handmade-crochet-evil-eye-keychain-gift',
+      'handmade-crochet-evil-eye-charm-bags-car-mirror',
+      'handmade-knitted-crochet-daisy-flower-keychain-bag-charm',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
+    tags: [
+      'crochet evil eye keychain india',
+      'handmade sunflower keychain pearl strap',
+      'evil eye car mirror hanging charm',
+      'crochet bag charm gift under 250',
+      'nazar battu keychain handmade',
+    ],
+    content: `Looking for an everyday handmade accessory that feels thoughtful without stretching your budget—or a memorable keepsake under ₹250 for birthday return gifts, college totes, or new-car blessings? **Hand-knitted crochet keychains and evil eye bag charms** have become one of India’s favourite slow-craft accessories because soft knitted yarn never scratches smartphone screens, car dashboards, or leather zippers.
+
+Browse every charm inside [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts) or explore gift-ready picks in [Curated Gifting](/categories/gifting). Every keychain ships across India via **₹19 flat Own Delivery**, and mixed carts reaching **₹400+** qualify for **Cash on Delivery** (+₹9 COD fee on COD orders).
+
+## 1. Quick Comparison: Live Keychains & Charms (₹155 – ₹240)
+
+| Keychain / Bag Charm | Motif & Hardware | Best Use | Price |
+| :--- | :--- | :--- | :--- |
+| [Blue Nazar Eye Woven Bag Charm](/shop/handmade-blue-white-black-nazar-eye-bag-charm-tassel) | Woven nazar disc + cobalt tassel | Backpacks, college zips, keys | ₹155 |
+| [Blue & Black Evil Eye Round Keychain](/shop/blue-white-black-evil-eye-crochet-round-tassel-keychain) | Crocheted layered eye + tassel | Two-wheeler keys, denim belt loops | ₹155 |
+| [Evil Eye Tassel Keychain with Pearl Beads](/shop/handmade-crochet-evil-eye-tassel-keychain-pearl-beads) | Maroon/cobalt motif + faux-pearl ring | Handbags, birthday favors | ₹198 |
+| [Yellow Sunflower Keychain (Pack of 2)](/shop/handmade-crochet-sunflower-keychain-bag-charm-pack-2) | Twin yellow floral puffs on metal rings | Best-friend split gift, twin bags | ₹198 |
+| [Rose Pink Sunflower Keychain + Pearl Strap](/shop/hand-knitted-rose-pink-crochet-sunflower-keychain-pearl-strap) | Rose-pink blossom + wrist pearl loop | Wristlet keys, gift hamper topper | ₹204 |
+| [Mini White Sunflower Keychain + Pearl Loop](/shop/mini-white-crochet-sunflower-keychain-pearl-loop) | White petal sunflower + pearl beads | Minimalist canvas totes, keys | ₹204 |
+| [Aesthetic Evil Eye Yarn Keychain](/shop/handmade-crochet-evil-eye-keychain-gift) | Classic hand-knitted circular charm | Daily key ring, gift pouch add-on | ₹229 |
+| [Crochet Evil Eye Car & Bag Hanging Charm](/shop/handmade-crochet-evil-eye-charm-bags-car-mirror) | Long hanging loop + layered evil eye | Car rearview mirror, large slings | ₹239 |
+| [Knitted Daisy Flower Keychain Charm](/shop/handmade-knitted-crochet-daisy-flower-keychain-bag-charm) | Five-petal pastel daisy yarn medallion | Office laptop bags, study pouches | ₹240 |
+
+## 2. How to Pick Between Floral Keychains, Pearl Straps & Evil Eye Charms
+
+### Floral Keychains With Pearl Wrist Straps (₹198 – ₹240)
+For women’s handbags, dorm keys, and pastel tote bags, faux-pearl wrist loops let you slip keys onto your wrist while carrying groceries or phones:
+- **Best Friend Duos (₹198 total):** Pick the [Handmade Crochet Sunflower Keychain Bag Charm (Pack of 2)](/shop/handmade-crochet-sunflower-keychain-bag-charm-pack-2) so each friend gets a cheerful golden bloom at less than ₹100 per charm.
+- **Standout Floral Gifts:** Choose the [Hand Knitted Rose Pink Crochet Sunflower Keychain with Pearl Strap](/shop/hand-knitted-rose-pink-crochet-sunflower-keychain-pearl-strap) (₹204) for warm rosy colour, the crisp [Mini White Crochet Sunflower Keychain with Pearl Loop](/shop/mini-white-crochet-sunflower-keychain-pearl-loop) (₹204) for monochrome totes, or the [Handmade Knitted Crochet Daisy Flower Keychain](/shop/handmade-knitted-crochet-daisy-flower-keychain-bag-charm) (₹240).
+
+### Evil Eye (Nazar Battu) Keychains & Car Rearview Charms (₹155 – ₹239)
+Deep indigo, white, and midnight-black yarn concentric circles bring traditional *nazar* symbolism to modern travel gear:
+- **Slim Pocket Keys (₹155):** Both the [Handmade Blue White Black Nazar Eye Woven Bag Charm](/shop/handmade-blue-white-black-nazar-eye-bag-charm-tassel) and [Blue White Black Evil Eye Crochet Round Tassel Keychain](/shop/blue-white-black-evil-eye-crochet-round-tassel-keychain) lie flat in pockets while making keys effortless to find inside deep bags.
+- **New-Car & Housewarming Blessings (₹239):** Loop the [Handmade Crochet Evil Eye Charm for Bags & Car Rearview Mirror](/shop/handmade-crochet-evil-eye-charm-bags-car-mirror) over your cabin mirror without blocking forward visibility—and pair it with a [Pearl-Beaded Evil Eye Tassel Keychain](/shop/handmade-crochet-evil-eye-tassel-keychain-pearl-beads) (₹198) for the matching car fob.
+
+## 3. Gift Pairing Ideas & Honest Sourcing Note
+
+Want to cross the **₹400 Cash on Delivery** threshold while sending a memorable gift? Pair any ₹204 pearl-strap keychain with a [Handmade Crochet Daisy & Lavender Mini Bouquet](/shop/handmade-crochet-daisy-lavender-mini-bouquet-pack-1) (₹185) and a [Pink Handmade Knitted Crochet Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor) (₹145)—a three-piece handmade bundle under ₹550 total.
+
+All crochet keychains and woven bag charms in this edit are sourced transparently from vetted Indian craft partner studios (not crafted in Himachal Pradesh). Spot clean yarn lightly with mild soap in cool water if dusty, blot in a towel, and air dry away from heat.`,
+    faqs: [
+      {
+        question: 'Can handmade crochet evil eye keychains hang on a car rearview mirror safely?',
+        answer:
+          'Yes. Lightweight cotton/acrylic yarn charms like our Handmade Crochet Evil Eye Charm for Bags & Car Rearview Mirror (₹239) do not rattle against windshields or scratch glass while driving.',
+      },
+      {
+        question: 'Which Dear Hills keychain is best for splitting between two friends or return favours?',
+        answer:
+          'The Handmade Crochet Sunflower Keychain Bag Charm (Pack of 2) at ₹198 includes two identical sunflower charms (₹99 each), while individual woven nazar charms start at ₹155.',
+      },
+      {
+        question: 'Do crochet keychains qualify for Cash on Delivery across India?',
+        answer:
+          'Individual keychains ship across India for ₹19 Own Delivery. Simply bundle two or more charms—or add a crochet bouquet or bag—so your order total reaches ₹400 to unlock Cash on Delivery (+₹9 COD fee).',
+      },
+    ],
+  },
+  {
+    id: 'post_15',
+    slug: 'handmade-beaded-pearl-handbags-crochet-purses-potli-guide-india',
+    title: 'Handmade Beaded Pearl Handbags, Party Clutches & Crochet Purses (₹239–₹732): Styling Guide',
+    metaTitle: 'Beaded Pearl Handbags & Potlis (₹239+) | Dear Hills',
+    metaDescription:
+      'Shop floral crystal & pearl beaded party handbags (₹647–₹732), crochet potli bags (₹239+) & maroon chain sling purses across India with COD on Dear Hills.',
+    category: 'Handmade Crafts & Fashion',
+    author: {
+      name: 'Dear Hills Craft & Bags Desk',
+      role: 'Apparel & Craft Curation Desk',
+      avatar: '/images/handmade/pink-floral-crystal-pearl-handbag-1.jpg',
+    },
+    publishedAt: '2026-12-12',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/pink-floral-crystal-pearl-handbag-1.jpg',
+    coverAlt: 'Pink floral crystal and pearl beaded handmade party handbag with zippered closure',
+    summary:
+      'Compare hand-beaded floral crystal pearl handbags, soft-padded top-handle wedding purses, crochet drawstring potlis, and sunflower sling bags (₹239–₹732) with outfit & care tips.',
+    relatedProductSlugs: [
+      'pink-crochet-drawstring-potli-bag-brown-flower-handmade',
+      'pink-crochet-sling-bag-yellow-sunflower-applique',
+      'crochet-drawstring-potli-bag-blue-pink-handmade',
+      'pink-textured-handmade-crochet-bucket-handbag-buckle',
+      'rosy-red-handmade-floral-beaded-handbag',
+      'maroon-round-handmade-crochet-handbag-sling-gold-chain',
+      'pink-pearl-beaded-floral-top-handle-purse-foam-padded',
+      'pink-floral-crystal-pearl-beaded-party-handbag',
+      'rosy-light-green-white-handmade-floral-beaded-bag',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
+    tags: [
+      'handmade beaded pearl handbag india',
+      'bridal floral crystal purse online',
+      'crochet drawstring potli bag wedding',
+      'maroon round crochet sling bag',
+      'party wear handmade purses india',
+    ],
+    content: `From haldi and sangeet ceremonies to cocktail receptions and thoughtful bridal gifting, **handmade beaded pearl handbags and knitted crochet potli bags** stand out effortlessly beside silk sarees, pastel lehengas, and Indo-western kurtis. Unlike disposable satin pouches that lose threads after one event, hand-strung acrylic pearls, crystal flower motifs, and reinforced crochet bodies hold structure season after season.
+
+Shop every silhouette in [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts) or view gift picks inside [Curated Gifting](/categories/gifting). Every handbag above **₹400** qualifies automatically for **Cash on Delivery (+₹9 COD fee)** across India, alongside **₹19 flat Own Delivery**.
+
+## 1. Party, Wedding & Ethnic Handbag Comparison (₹239 – ₹732)
+
+| Bag Model | Craft & Closure | Highlight Detail | Price | COD Eligible |
+| :--- | :--- | :--- | :--- | :--- |
+| [Pink Crochet Drawstring Potli](/shop/pink-crochet-drawstring-potli-bag-brown-flower-handmade) | Crochet yarn / Drawstring | Sculpted brown flower + tassels | ₹239 | When basket ≥ ₹400 |
+| [Pink Sunflower Crochet Sling Bag](/shop/pink-crochet-sling-bag-yellow-sunflower-applique) | Knitted pink yarn / Fold flap | Bright yellow sunflower appliqué | ₹288 | When basket ≥ ₹400 |
+| [Blue & Pink Striped Crochet Potli](/shop/crochet-drawstring-potli-bag-blue-pink-handmade) | Textured stripe crochet | Lightweight festive gift pouch | ₹303 | When basket ≥ ₹400 |
+| [Pink Textured Crochet Bucket Bag](/shop/pink-textured-handmade-crochet-bucket-handbag-buckle) | Structured yarn / Buckle strap | Sculpted bucket body | ₹473 | Yes |
+| [Rosy Red Floral Beaded Handbag](/shop/rosy-red-handmade-floral-beaded-handbag) | Hand-beaded flowers / Dual handle | Rich crimson statement finish | ₹647 | Yes |
+| [Maroon Round Crochet Chain Sling](/shop/maroon-round-handmade-crochet-handbag-sling-gold-chain) | Circular crochet / Gold chain + tassel | Festive party cross-wear | ₹660 | Yes |
+| [Pink Pearl Floral Top-Handle Purse](/shop/pink-pearl-beaded-floral-top-handle-purse-foam-padded) | Beaded floral / Soft foam lining | Padded protection for phones | ₹716 | Yes |
+| [Pink Floral Crystal & Pearl Handbag](/shop/pink-floral-crystal-pearl-beaded-party-handbag) | Crystal + pearl beadwork / Zipper | Sparkle top closure for weddings | ₹718 | Yes |
+| [Light Green & White Floral Beaded Bag](/shop/rosy-light-green-white-handmade-floral-beaded-bag) | Mint & ivory pearl beading | Fresh daytime wedding contrast | ₹732 | Yes |
+
+## 2. Picking the Right Handbag for Your Occasion
+
+### Wedding Receptions, Sangeets & Haldi Outfits (₹647 – ₹732)
+Hand-strung floral beadwork elevates plain organza, tissue, or silk ensembles without needing extra heavy jewellery:
+- **For Blush, Peach & Ivory Sarees:** The [Pink Floral Crystal & Pearl Beaded Party Handbag with Zip](/shop/pink-floral-crystal-pearl-beaded-party-handbag) (₹718) adds faceted crystal shimmer and a secure zip top, while the [Pink Pearl Beaded Floral Top-Handle Handbag](/shop/pink-pearl-beaded-floral-top-handle-purse-foam-padded) (₹716) includes soft inner foam padding to cushion smartphones and compact mirrors.
+- **For Ivory, Mint & Mehendi Outfits:** Choose the [Rosy Light Green & White Handmade Floral Beaded Handbag](/shop/rosy-light-green-white-handmade-floral-beaded-bag) (₹732).
+- **For Red Bridal & Festive Ensembles:** Pair golden embroidery with the bold [Rosy Red Handmade Floral Beaded Handbag](/shop/rosy-red-handmade-floral-beaded-handbag) (₹647) or wear hands-free with the [Maroon Round Handmade Crochet Handbag with Gold Chain](/shop/maroon-round-handmade-crochet-handbag-sling-gold-chain) (₹660).
+
+### Everyday Brunch, College & Festive Return Gifts (₹239 – ₹473)
+Want light colour for casual denim, kurtis, or bridesmaid favours? Pair our [Pink Textured Handmade Crochet Bucket Handbag](/shop/pink-textured-handmade-crochet-bucket-handbag-buckle) (₹473) or [Pink Crochet Crossbody Sling Bag with Sunflower Appliqué](/shop/pink-crochet-sling-bag-yellow-sunflower-applique) (₹288) with casual daytime wear—or pack dry fruits and bangles inside our [Blue & Pink Striped Crochet Potli](/shop/crochet-drawstring-potli-bag-blue-pink-handmade) (₹303) and [Pink Brown-Flower Crochet Potli](/shop/pink-crochet-drawstring-potli-bag-brown-flower-handmade) (₹239).
+
+Looking for everyday macramé college totes instead? Compare capacity specs in our [Handmade Macrame Totes & Tribal Slings Guide](/blog/handmade-macrame-totes-beaded-heart-bags-sling-purses-guide).
+
+## 3. Storage & Care for Beaded Pearl Bags
+
+Always wipe beaded handbags gently with a dry microfibre cloth after an evening out to remove perfume or lotion residue, and store upright stuffed loosely with acid-free tissue inside a cotton dust bag. Never hang heavily loaded beaded straps permanently on sharp hooks so fishing-line or nylon threading keeps its original tension. All bags in this assortment come from vetted Indian handmade craft suppliers (not woven in Himachal Pradesh) and include 7-day return eligibility.`,
+    faqs: [
+      {
+        question: 'Do the floral pearl beaded handbags have a secure inner closure or lining?',
+        answer:
+          'Yes—for example, our Pink Floral Crystal & Pearl Beaded Party Handbag (₹718) features a full top zipper closure, while the Pink Pearl Beaded Floral Top-Handle Purse (₹716) includes inner soft foam padding to protect valuables.',
+      },
+      {
+        question: 'Can I pay via Cash on Delivery for the handmade beaded handbags?',
+        answer:
+          'Yes! All four floral beaded handbags (₹647–₹732), the Maroon Round Crochet Chain Sling (₹660), and the Pink Textured Bucket Handbag (₹473) exceed ₹400 and qualify individually for COD (+₹9 fee) with ₹19 flat Own Delivery.',
+      },
+      {
+        question: 'Which bag makes the most affordable traditional favour for mehndi or pooja gifting?',
+        answer:
+          'Our Pink Crochet Drawstring Potli Bag (₹239) and Blue & Pink Striped Crochet Potli Bag (₹303) work beautifully as reusable ethnic potli favours for mehndi guests, rakhi gifting, or Diwali hampers.',
+      },
+    ],
+  },
+  {
+    id: 'post_16',
+    slug: 'handmade-crochet-flower-pots-door-torans-home-decor-india',
+    title: 'Handmade Crochet Flower Pots, Woolen Door Torans & Curtain Tiebacks (₹145–₹351): Decor Guide',
+    metaTitle: 'Crochet Flower Pots & Door Torans (₹145+) | Dear Hills',
+    metaDescription:
+      'Style desks & rooms with knitted crochet flower pots (₹145+), sunflower curtain tiebacks, floral mats & woolen flower heart torans (₹351) on Dear Hills.',
+    category: 'Handmade Decor & Lifestyle',
+    author: {
+      name: 'Dear Hills Home & Craft Desk',
+      role: 'Decor & Crafts Curation Desk',
+      avatar: '/images/handmade/handmade-woolen-flower-heart-toran-1.jpg',
+    },
+    publishedAt: '2026-12-12',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/handmade-woolen-flower-heart-toran-1.jpg',
+    coverAlt: 'Handmade woolen multi-color floral and hanging heart decorative door toran',
+    summary:
+      'Brighten study desks, living room windows, and apartment entrances with zero-watering knitted crochet flower pots, sunflower curtain tiebacks, floral floor mats, and woolen heart door torans starting at ₹145.',
+    relatedProductSlugs: [
+      'pink-handmade-knitted-crochet-flower-pot-desk-decor',
+      'crochet-strawberry-flower-curtain-tieback-handmade',
+      'handmade-sunflower-storage-basket-organizer',
+      'crochet-sunflower-pot-handmade-home-decor',
+      'crochet-tulip-plant-pot-handmade-yarn',
+      'handmade-woolen-floral-door-floor-mat-set-2',
+      'crochet-daisy-flower-pot-handmade-decor',
+      'crochet-evil-eye-flower-pot-blue-white-handmade',
+      'crochet-sunflower-curtain-tiebacks-set-of-2',
+      'handmade-woolen-flower-heart-decorative-toran',
+    ],
+    relatedCategorySlugs: ['crafts-and-handicrafts', 'gifting'],
+    tags: [
+      'crochet flower pot desk decor india',
+      'handmade woolen flower door toran',
+      'crochet sunflower curtain tiebacks',
+      'aesthetic study table decor under 300',
+      'handmade home decor gifts india',
+    ],
+    content: `Fresh flowers fade by the weekend and real indoor potted plants often struggle inside dimly lit hostel rooms, shaded WFH desks, and air-conditioned cubicles. **Handmade knitted crochet flower pots, cheerful yarn curtain tiebacks, and woolen festive torans** bring warm handcrafted colour into every corner of an Indian apartment—with **zero watering, zero soil mess, and no wilting**.
+
+Explore every handmade piece inside [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts), all dispatched across India at **₹19 flat Own Delivery** (orders reaching ₹400+ unlock **Cash on Delivery**).
+
+## 1. Room-by-Room Handmade Decor Lineup (₹145 – ₹351)
+
+| Room Area | Handmade Decor Item | Highlights & Styling | Price |
+| :--- | :--- | :--- | :--- |
+| **WFH & Study Desk** | [Pink Knitted Crochet Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor) | Compact blush flower pot for laptop corners | ₹145 |
+| **Vanity / Shelf** | [Crochet Sunflower Pot](/shop/crochet-sunflower-pot-handmade-home-decor) | Sunny yellow petals inside ribbed yarn pot | ₹224 |
+| **Bedside Table** | [Artsty Crocheted Tulip Plant Pot](/shop/crochet-tulip-plant-pot-handmade-yarn) | Twin upright knitted tulips & green stems | ₹238 |
+| **Office Bookshelf** | [Crochet Daisy Flower Pot](/shop/crochet-daisy-flower-pot-handmade-decor) | Cheerful pastel petals in mini yarn pot | ₹290 |
+| **Workstation / Entry** | [Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) | Crisp blue & white layered motif in yarn pot | ₹290 |
+| **Desk / Nursery** | [Coiled Rope Sunflower Basket](/shop/handmade-sunflower-storage-basket-organizer) | Holds pens, brushes, chargers (10 × 5.5 × 5 in) | ₹203 |
+| **Bedroom Window** | [Crochet Strawberry Curtain Tieback](/shop/crochet-strawberry-flower-curtain-tieback-handmade) | Ties sheer curtains without drilling hooks | ₹198 |
+| **Living Room Drapes** | [Crochet Sunflower Curtain Tiebacks (Set of 2)](/shop/crochet-sunflower-curtain-tiebacks-set-of-2) | Symmetrical pair for double sliding windows | ₹340 |
+| **Hallway & Balcony** | [Colorful Woolen Floral Door Mats (Set of 2)](/shop/handmade-woolen-floral-door-floor-mat-set-2) | Cheerful scalloped wool flower rug pair | ₹280 |
+| **Main Entrance Door** | [Handmade Woolen Flower & Heart Toran](/shop/handmade-woolen-flower-heart-decorative-toran) | Festive floral bandhanwar with wool hearts | ₹351 |
+
+## 2. Three Easy Styling Upgrades Under ₹600
+
+### A. Brighten a Study Desk or Laptop Corner (₹348 Combo)
+Combine our most affordable piece—the **₹145** [Pink Handmade Knitted Crochet Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor)—with the **₹203** [Handmade Coiled Rope Sunflower Storage Basket](/shop/handmade-sunflower-storage-basket-organizer). Together they organize pens, lip balms, cables, and earbuds neatly beside your laptop for a cozy morning setup under ₹350.
+
+### B. Zero-Drill Window Glow With Yarn Curtain Tiebacks (₹198 – ₹340)
+Living in a rented flat where drilling wall hooks isn’t allowed? Wrap the bendable yarn arms of our [Crochet Strawberry & Flower Curtain Tieback](/shop/crochet-strawberry-flower-curtain-tieback-handmade) (₹198 single) or [Crochet Sunflower Curtain Tiebacks (Set of 2)](/shop/crochet-sunflower-curtain-tiebacks-set-of-2) (₹340 pair) straight around open daytime curtains—letting morning light stream across the room instantly.
+
+### C. Welcoming Housewarming & Festive Entrances (₹280 – ₹631)
+Hang the [Handmade Woolen Flower & Heart Decorative Door Toran](/shop/handmade-woolen-flower-heart-decorative-toran) (₹351) above pooja rooms or main doorways and lay the [Handmade Colorful Woolen Floral Door & Floor Mat Set of 2](/shop/handmade-woolen-floral-door-floor-mat-set-2) (₹280) at balcony or bedroom thresholds. Both ship together as a **₹631** housewarming gift set eligible for Cash on Delivery.
+
+## 3. Maintenance & Honest Origin Note
+
+Dust knitted pots, tiebacks, and wool torans every few weeks using a soft dry brush or light lint roller, keeping them out of heavy rainwater or humid bathrooms. All items in this handmade home decor edit are sourced transparently from curated Indian craft studios (not manufactured in Himachal Pradesh). Pair any desk pot with our [Forever Crochet Flower Bouquets](/blog/forever-crochet-flower-bouquets-roses-tulips-gifting-guide-india) for birthday surprises.`,
+    faqs: [
+      {
+        question: 'How tall are the handmade crochet flower pots for desk decor?',
+        answer:
+          'They are compact tabletop accents crafted specifically for study tables, bookshelves, and office workstations—starting from ₹145 for the Pink Knitted Crochet Flower Pot up to ₹290 for our Daisy and Evil Eye Flower Pots.',
+      },
+      {
+        question: 'Do crochet curtain tiebacks require metal hooks nailed into walls?',
+        answer:
+          'No. Both the Crochet Strawberry Curtain Tieback (₹198) and the Crochet Sunflower Curtain Tiebacks Set of 2 (₹340) tie or wrap directly around gathered curtain panels without wall drilling.',
+      },
+      {
+        question: 'Can I reuse the handmade woolen door toran across multiple festivals?',
+        answer:
+          'Yes! Unlike short-lived fresh marigold strings that wilt within two days, the Handmade Woolen Flower & Heart Decorative Toran (₹351) stores flat inside a clean box and decorates doorways across Diwali, weddings, and housewarmings.',
+      },
+    ],
+  },
+  {
+    id: 'post_17',
+    slug: 'crochet-birthday-flower-bouquets-anniversary-gifts-under-600-india',
+    title: 'Birthday & Anniversary Crochet Bouquets in India: Tulip Toppers, Blue Daisies & Roses From ₹185',
+    metaTitle: 'Birthday Crochet Bouquets & Gift Guide (₹185+) | Dear Hills',
+    metaDescription:
+      'Surprise someone special with pink tulip Happy Birthday crochet bouquets (₹550), blue daisy gift wraps & mini lavender bunches from ₹185. ₹19 delivery & COD.',
+    category: 'Birthday & Occasion Gifts',
+    author: {
+      name: 'Dear Hills Gifting Desk',
+      role: 'Gifting & Occasion Curation Desk',
+      avatar: '/images/handmade/pink-pipe-cleaner-tulip-birthday-bouquet-1.jpg',
+    },
+    publishedAt: '2026-12-12',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/pink-pipe-cleaner-tulip-birthday-bouquet-1.jpg',
+    coverAlt: 'Handmade pink tulip bouquet wrapped with Happy Birthday topper and satin ribbon',
+    summary:
+      'Pick a meaningful non-wilting birthday or anniversary flower gift in India—from Happy Birthday topper tulip bouquets (₹550) and 6-stem crochet roses (₹413+) to mini daisy boxes (₹185).',
+    relatedProductSlugs: [
+      'handmade-crochet-daisy-lavender-mini-bouquet-pack-1',
+      'pastel-crochet-flower-bouquet-gift-box-handmade',
+      'knitted-crochet-daisy-flower-bouquet-gift-box-pink',
+      'handmade-lavender-yarn-tulip-crochet-flower-stem',
+      'handmade-blue-cotton-crochet-flower-bouquet-decor',
+      'handmade-knitted-lavender-white-crochet-rose-set-2',
+      'handmade-red-pink-white-crochet-rose-bunch-6',
+      'handmade-knitted-red-crochet-6-roses-bouquet',
+      'handmade-pink-tulip-lily-forever-bouquet-satin-ribbon',
+      'handmade-pink-tulip-bouquet-happy-birthday-topper',
+      'handmade-knitted-blue-daisy-flower-bouquet-gift-wrapped',
+    ],
+    relatedCategorySlugs: ['gifting', 'crafts-and-handicrafts'],
+    tags: [
+      'crochet birthday flower bouquet india',
+      'happy birthday tulip bouquet gift',
+      'crochet rose bouquet for girlfriend',
+      'anniversary forever flowers under 600',
+      'handmade crochet gift bouquet price',
+    ],
+    content: `Fresh roses cost just as much for two days of colour before petals drop. Whether you are ordering a birthday surprise across cities, celebrating an anniversary, or congratulating a friend at graduation, **handmade knitted crochet & ribbon-wrapped flower bouquets** arrive ready to unbox and remain desk keepsakes for years.
+
+Explore every bouquet in [Curated Gifting](/categories/gifting) or browse all 51 handmade items under [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts). Every bouquet ships nationwide via **₹19 flat Own Delivery** (with Cash on Delivery available on all orders ₹400+).
+
+## 1. Pick Your Bouquet by Celebration & Budget
+
+### Dedicated Birthday Bouquets With Topper & Ribbon Wrap
+- **[Handmade Pink Tulip Bouquet with Happy Birthday Topper](/shop/handmade-pink-tulip-bouquet-happy-birthday-topper) — ₹550:** Features blush pink sculpted tulips nestled with a gold/black "Happy Birthday" script topper and soft gift paper—needs zero extra card or wrapping before handing over. Eligible for COD across India.
+- **[Handmade Knitted Blue Daisy Flower Bouquet with Gift Wrapping](/shop/handmade-knitted-blue-daisy-flower-bouquet-gift-wrapped) — ₹671:** A generous, multi-bloom sky-blue knitted daisy arrangement wrapped beautifully for milestone birthdays and congratulations gifts.
+
+### Romantic Anniversary & Valentine Rose Bouquets (₹242 – ₹465)
+- **[Handmade Red, Pink & White Knitted Crochet Rose Bunch (Pack of 6)](/shop/handmade-red-pink-white-crochet-rose-bunch-6) — ₹413:** Classic tri-colour six-stem rose set ideal for placing inside bedside ceramic vases.
+- **[Handmade Knitted Red Crochet 6 Roses Bouquet](/shop/handmade-knitted-red-crochet-6-roses-bouquet) — ₹448:** Six vibrant crimson knitted roses built with rich multi-petal texture.
+- **[Handmade Pink Tulip & Lily Forever Bouquet with Satin Ribbon](/shop/handmade-pink-tulip-lily-forever-bouquet-satin-ribbon) — ₹465:** Hand-wrapped pink tulips paired with graceful lily blooms tied with satin ribbon.
+- **[Handmade Lavender & White Crochet Rose Set of 2](/shop/handmade-knitted-lavender-white-crochet-rose-set-2) — ₹242:** Minimalist two-rose duo for subtle workspace or bedside styling.
+
+### Thoughtful Pocket-Friendly Gift Bouquets (₹185 – ₹241)
+- **[Handmade Crochet Daisy & Lavender Mini Flower Bouquet](/shop/handmade-crochet-daisy-lavender-mini-bouquet-pack-1) — ₹185:** Bright sunflower-daisy core accented by delicate lavender yarn sprigs wrapped in gift sleeve.
+- **[Premium Pastel Crochet Flower Bouquet in Gift Box](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) — ₹202:** Compact boxed keepsake with satin ribbon bow.
+- **[Knitted Crochet Daisy Flower Bouquet in Gift Box (Pink & White)](/shop/knitted-crochet-daisy-flower-bouquet-gift-box-pink) — ₹214:** Pre-boxed pink-and-white daisy bunch tailored for bridesmaid boxes or study desk gifting.
+- **[Handmade Lavender Yarn Tulip Crochet Flower Stem](/shop/handmade-lavender-yarn-tulip-crochet-flower-stem) — ₹239:** Single pastel purple knitted tulip wrapped neatly in monochrome black florist sheet with ribbon bow.
+- **[Handmade Blue Cotton Crochet Flower Bouquet](/shop/handmade-blue-cotton-crochet-flower-bouquet-decor) — ₹241:** Soft powder-blue wrapped cotton yarn flower bouquet suited for calm pastel aesthetics.
+
+## 2. Create a Ready-to-Ship Gift Hamper (Unlock COD Above ₹400)
+
+Want to send a complete custom gift box under ₹500? Pair any ₹202–₹241 mini bouquet with a **₹204** [Rose Pink Sunflower Pearl-Strap Keychain](/shop/hand-knitted-rose-pink-crochet-sunflower-keychain-pearl-strap) or our **₹145** [Pink Knitted Crochet Desk Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor). Both items travel together in one ₹19 Own Delivery parcel and clear ₹400 for Cash on Delivery if preferred.
+
+## 3. Clear Sourcing & Delivery Transparency
+
+All crochet and ribbon-tied eternal bouquets in this collection are sourced from affiliated Indian handmade craft studios (distinct from our verified Himachal Pradesh handloom woollens and Kinnaur/Chamba orchard harvests). Each item is inspected prior to dispatch and covered by Dear Hills’ 7-day return window.`,
+    faqs: [
+      {
+        question: 'Which Dear Hills bouquet comes ready with a Happy Birthday topper?',
+        answer:
+          'The Handmade Pink Tulip Bouquet with Happy Birthday Topper (₹550) comes pre-wrapped with a gold-style Happy Birthday script topper and satin ribbon, ready to hand over right out of the shipping box.',
+      },
+      {
+        question: 'Are six-stem crochet rose bouquets and tulip bouquets eligible for Cash on Delivery?',
+        answer:
+          'Yes! Every bouquet priced ₹400 and above—including the Tri-Colour 6 Rose Bunch (₹413), Red 6 Roses Bouquet (₹448), Pink Tulip & Lily Bouquet (₹465), Birthday Topper Bouquet (₹550), and Wrapped Blue Daisy Bouquet (₹671)—supports Cash on Delivery across India (+₹9 COD fee).',
+      },
+      {
+        question: 'How do I keep knitted crochet bouquets clean over time?',
+        answer:
+          'Never submerge knitted or satin-wrapped bouquets in water. Gently dust petals every few weeks using a soft dry paintbrush or cool hairdryer on low air setting.',
       },
     ],
   },

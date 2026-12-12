@@ -1893,14 +1893,48 @@ export function getSeoMetadata(
       name: seller.business_name,
       email: seller.email,
     });
+    const makerProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
+      db,
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
+         FROM products p
+         JOIN seller_profiles s ON s.id = p.seller_id
+         LEFT JOIN users u ON u.id = s.user_id
+         LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
+        WHERE s.slug = ?
+          AND p.status = 'approved'
+          AND COALESCE(p.seo_noindex, 0) = 0
+          AND NOT ${DEMO_PRODUCT_SQL}
+        ORDER BY p.is_featured DESC, p.updated_at DESC
+        LIMIT 40`,
+      seller.slug,
+    );
+    const makerSsrHtml = `<article>
+      <p><a href="/">Home</a> / <a href="/makers">Makers</a> / ${escapeHtml(seller.business_name)}</p>
+      <h1>${escapeHtml(seller.business_name)} — ${escapeHtml(seller.region || 'Indian Himalayas')}</h1>
+      ${seller.tagline ? `<p><strong>${escapeHtml(seller.tagline)}</strong></p>` : ''}
+      ${seller.story ? `<p>${escapeHtml(cleanSeoText(seller.story, 500))}</p>` : `<p>${escapeHtml(description)}</p>`}
+      ${
+        makerProducts.length > 0
+          ? `<section><h2>Approved Products by ${escapeHtml(seller.business_name)} (${makerProducts.length})</h2><ul>${makerProducts
+              .map((mp) => {
+                const eff = mp.promo_price_paise !== null && mp.promo_price_paise < mp.price_paise ? mp.promo_price_paise : mp.price_paise;
+                return `<li><a href="/shop/${escapeHtml(mp.slug)}">${escapeHtml(mp.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+              })
+              .join('')}</ul></section>`
+          : ''
+      }
+      <p><a href="/shop">Browse Full Catalogue &rarr;</a> · <a href="/sourcing">Dear Hills Sourcing Standard</a></p>
+    </article>`;
 
     return {
       title,
       description,
       canonicalUrl,
       imageUrl,
+      preloadImage: imageUrl,
       ogType: 'profile',
       noindex: isDemo,
+      ssrHtml: makerSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -2225,7 +2259,7 @@ export function getSeoMetadata(
     };
   }
 
-  // 16. Image Credits
+  // 16. Image Credits (utility attribution page: keep accessible, exclude from search index)
   if (normalizedPath === '/credits') {
     const canonicalUrl = `${origin}/credits`;
     const description = 'Photography attribution and licences for images used on Dear Hills.';
@@ -2235,6 +2269,7 @@ export function getSeoMetadata(
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      noindex: true,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
