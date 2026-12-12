@@ -372,8 +372,14 @@ export function openDatabase(filename: string): Db {
   const db = new DatabaseSync(filename);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
-  db.exec('PRAGMA busy_timeout = 5000;');
+  db.exec('PRAGMA busy_timeout = 10000;');
   db.exec('PRAGMA synchronous = NORMAL;');
+  db.exec('PRAGMA cache_size = -32768;');
+  db.exec('PRAGMA temp_store = MEMORY;');
+  db.exec('PRAGMA wal_autocheckpoint = 1000;');
+  if (filename !== ':memory:') {
+    db.exec('PRAGMA mmap_size = 268435456;');
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER PRIMARY KEY,
@@ -460,7 +466,23 @@ export function openDatabase(filename: string): Db {
 
   migrateSeoSystem(db);
   markMigration(db, 22);
+
+  migratePerformanceIndexes(db);
+  markMigration(db, 23);
   return db;
+}
+
+function migratePerformanceIndexes(db: Db): void {
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_carts_user_status ON carts(user_id, status, created_at);
+    CREATE INDEX IF NOT EXISTS idx_carts_token_status ON carts(token, status);
+    CREATE INDEX IF NOT EXISTS idx_cart_items_cart_prod_var ON cart_items(cart_id, product_id, variant_id);
+    CREATE INDEX IF NOT EXISTS idx_product_images_prod_sort ON product_images(product_id, sort_order);
+    CREATE INDEX IF NOT EXISTS idx_products_status_featured_upd ON products(status, is_featured, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_products_cat_status ON products(category_id, status);
+    CREATE INDEX IF NOT EXISTS idx_notifications_status_created ON notifications(status, created_at);
+  `);
+  db.exec('PRAGMA optimize;');
 }
 
 /**

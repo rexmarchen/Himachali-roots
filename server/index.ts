@@ -60,6 +60,8 @@ async function main(): Promise<void> {
       }),
     );
   });
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
 
   registerOutboxSubscribers(db);
   const outboxWorker = new OutboxWorker(db, 3000, 25);

@@ -402,8 +402,8 @@ export function CheckoutPage() {
           paymentMethod: effectiveMethod === 'cod' ? 'cod' : 'razorpay',
         },
       });
-      await queryClient.invalidateQueries({ queryKey: ['cart'] });
-      await queryClient.invalidateQueries({ queryKey: ['orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['cart'] });
+      void queryClient.invalidateQueries({ queryKey: ['orders'] });
       if (result.order.paymentMethod === 'cod' || result.payment.provider === 'cod') {
         handleConfirmed(result.order);
       } else {

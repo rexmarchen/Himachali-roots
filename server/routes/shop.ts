@@ -32,6 +32,25 @@ function cartTokenFrom(req: { cookies?: unknown }): string | null {
   return cookies?.[CART_COOKIE] ?? null;
 }
 
+async function runPostCommitSideEffect(label: string, fn: () => Promise<void>): Promise<void> {
+  if (env.isTest) {
+    await fn();
+    return;
+  }
+  setImmediate(() => {
+    void fn().catch((err) => {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          msg: 'post_commit_side_effect_failed',
+          label,
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    });
+  });
+}
+
 export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
   const router = Router();
   const fetchPayment = deps.fetchRazorpayPayment ?? ((paymentId: string) => fetchRazorpayPayment(paymentId));
@@ -148,17 +167,19 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
     });
 
     if (created.paymentMethod === 'cod') {
-      await notify(db, {
-        userId: req.user!.id,
-        email: req.user!.email,
-        type: 'cod_order_placed',
-        subject: `COD order ${created.orderNumber} received — awaiting confirmation`,
-        body: `<p>Thank you for your order! We have received your Cash on Delivery order.</p>
+      await runPostCommitSideEffect('cod_order_notifications', async () => {
+        await notify(db, {
+          userId: req.user!.id,
+          email: req.user!.email,
+          type: 'cod_order_placed',
+          subject: `COD order ${created.orderNumber} received — awaiting confirmation`,
+          body: `<p>Thank you for your order! We have received your Cash on Delivery order.</p>
           <p><strong>Order:</strong> ${created.orderNumber}<br/><strong>Payable on delivery:</strong> ₹${(created.totalPaise / 100).toLocaleString('en-IN')} (includes ₹${(created.codFeePaise / 100).toLocaleString('en-IN')} COD fee)</p>
           <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket or Dear Hills Own Delivery.</p>`,
-        dedupeKey: `cod-placed:${created.orderId}`,
+          dedupeKey: `cod-placed:${created.orderId}`,
+        });
+        await notifyAdminNewOrder(db, created.orderId);
       });
-      await notifyAdminNewOrder(db, created.orderId);
       const order = getOrderView(db, created.orderId);
       res.status(201).json({
         order,
@@ -337,7 +358,7 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
       method: providerPayment.method ?? 'checkout',
       summary: { source: 'checkout_verification' },
     });
-    await notifyOrderPaid(db, payment.order_id);
+    await runPostCommitSideEffect('order_paid_notifications', () => notifyOrderPaid(db, payment.order_id));
     res.json({ order: getOrderView(db, payment.order_id), alreadyProcessed: false });
   });
 

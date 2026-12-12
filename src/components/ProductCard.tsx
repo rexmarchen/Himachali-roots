@@ -46,14 +46,18 @@ export function ProductCard({
         : null;
 
   const addToCart = useMutation({
-    mutationFn: () => api('/cart/items', { method: 'POST', body: { productId: product.id, quantity: 1 } }),
-    onSuccess: async () => {
-      trackAddToCart(product, 1);
-      await queryClient.invalidateQueries({ queryKey: ['cart'] });
+    mutationFn: () => api<{ cart: unknown }>('/cart/items', { method: 'POST', body: { productId: product.id, quantity: 1 } }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(['cart'], data);
+      trackAddCartSafe();
       toast.push(`${product.name} added to your bag.`);
     },
     onError: (err) => toast.push(errorMessage(err), 'error'),
   });
+
+  function trackAddCartSafe() {
+    trackAddToCart(product, 1);
+  }
 
   return (
     <article className="group relative flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(9,42,32,0.1)] hover:border-[#C76B46]/60 bg-[#FFF9F0] rounded-xl border border-[#EBD6B8] shadow-[0_2px_10px_rgba(9,42,32,0.04)] p-2.5 sm:p-3 h-full w-full min-w-0">
