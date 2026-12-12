@@ -39,10 +39,12 @@ function rememberSearch(term: string): string[] {
 
 export function EcommerceSearchBar({
   light = false,
+  pill = false,
   className = '',
   inputId = 'site-search',
 }: {
   light?: boolean;
+  pill?: boolean;
   className?: string;
   inputId?: string;
 }) {
@@ -186,45 +188,55 @@ export function EcommerceSearchBar({
       <form
         onSubmit={handleSubmit}
         role="search"
-        className={`group flex h-11 w-full items-center rounded-lg border transition-all duration-200 ${
+        className={`group flex ${pill ? 'h-11 sm:h-[46px] rounded-full p-1' : 'h-11 rounded-lg'} w-full items-center border transition-all duration-200 ${
           isOpen
             ? 'border-[#C76B46] bg-white shadow-md ring-2 ring-[#C76B46]/20 text-ink'
             : light
               ? 'border-white/25 bg-white/15 text-white shadow-xs backdrop-blur-md hover:bg-white/25 hover:border-white/40'
-              : 'border-[#EBD6B8] bg-[#F8F0E5]/85 text-[#103C2F] shadow-2xs hover:bg-white hover:border-[#D9BE96]'
+              : pill
+                ? 'border-[#DFD2BD] bg-white/95 text-[#103C2F] shadow-[0_2px_10px_rgba(16,60,47,0.06)] hover:border-[#C76B46]/60'
+                : 'border-[#EBD6B8] bg-[#F8F0E5]/85 text-[#103C2F] shadow-2xs hover:bg-white hover:border-[#D9BE96]'
         }`}
       >
-        <div
-          className={`relative hidden h-full shrink-0 items-center rounded-l-lg border-r ${
-            light ? 'border-white/20 bg-white/10' : 'border-[#EBD6B8] bg-[#EFE3CF]/80'
-          } pl-3 pr-2 lg:flex`}
-        >
-          <select
-            id={`${inputId}-category`}
-            name="category"
-            value={selectedCategory}
-            onChange={(event) => {
-              setSelectedCategory(event.target.value);
-              setActiveIndex(-1);
-            }}
-            className={`max-w-[78px] sm:max-w-[92px] lg:max-w-[105px] xl:max-w-[115px] cursor-pointer appearance-none truncate bg-transparent pr-3 text-[11px] sm:text-[11px] lg:text-[11.5px] font-medium ${
-              light ? 'text-white' : 'text-forest'
-            } outline-none`}
-            aria-label="Filter search by category"
+        {!pill ? (
+          <div
+            className={`relative hidden h-full shrink-0 items-center rounded-l-lg border-r ${
+              light ? 'border-white/20 bg-white/10' : 'border-[#EBD6B8] bg-[#EFE3CF]/80'
+            } pl-3 pr-2 lg:flex`}
           >
-            {categoryOptions.map((category) => (
-              <option key={category.value} value={category.value} className="bg-paper text-forest">
-                {category.label}
-              </option>
-            ))}
-          </select>
-          <svg viewBox="0 0 20 20" fill="currentColor" className={`pointer-events-none absolute right-1.5 h-3 w-3 ${light ? 'text-white/70' : 'text-muted'}`} aria-hidden>
-            <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-          </svg>
-        </div>
+            <select
+              id={`${inputId}-category`}
+              name="category"
+              value={selectedCategory}
+              onChange={(event) => {
+                setSelectedCategory(event.target.value);
+                setActiveIndex(-1);
+              }}
+              className={`max-w-[78px] sm:max-w-[92px] lg:max-w-[105px] xl:max-w-[115px] cursor-pointer appearance-none truncate bg-transparent pr-3 text-[11px] sm:text-[11px] lg:text-[11.5px] font-medium ${
+                light ? 'text-white' : 'text-forest'
+              } outline-none`}
+              aria-label="Filter search by category"
+            >
+              {categoryOptions.map((category) => (
+                <option key={category.value} value={category.value} className="bg-paper text-forest">
+                  {category.label}
+                </option>
+              ))}
+            </select>
+            <svg viewBox="0 0 20 20" fill="currentColor" className={`pointer-events-none absolute right-1.5 h-3 w-3 ${light ? 'text-white/70' : 'text-muted'}`} aria-hidden>
+              <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+            </svg>
+          </div>
+        ) : null}
 
-        <div className="relative flex h-full flex-1 min-w-0 items-center px-2.5 sm:px-3">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className={`mr-2 h-4 w-4 shrink-0 ${light ? 'text-white/70' : 'text-[#8C8275]'} sm:hidden`} aria-hidden>
+        <div className={`relative flex h-full flex-1 min-w-0 items-center ${pill ? 'pl-3 pr-2 sm:pl-4' : 'px-2.5 sm:px-3'}`}>
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            className={`mr-2 h-4 w-4 shrink-0 ${light ? 'text-white/70' : 'text-[#6A6053]'} ${pill ? '' : 'sm:hidden'}`}
+            aria-hidden
+          >
             <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="1.8" />
             <path d="M12.5 12.5 17 17" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -242,7 +254,7 @@ export function EcommerceSearchBar({
               setIsOpen(true);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search products, handmade crafts, Kullu shawls, gifts…"
+            placeholder={pill ? 'Search for authentic Himachali products…' : 'Search products, handmade crafts, Kullu shawls, gifts…'}
             autoComplete="off"
             enterKeyHint="search"
             role="combobox"
@@ -282,14 +294,27 @@ export function EcommerceSearchBar({
 
         <button
           type="submit"
-          className="flex h-full min-w-11 lg:min-w-24 shrink-0 items-center justify-center rounded-r-lg border-l border-[#103C2F]/15 bg-[#103C2F] px-3.5 lg:px-4 font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20]"
+          className={`flex h-full shrink-0 items-center justify-center bg-[#103C2F] font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20] ${
+            pill
+              ? 'rounded-full px-4 sm:px-5 text-[12px] gap-1.5'
+              : 'min-w-11 lg:min-w-24 rounded-r-lg border-l border-[#103C2F]/15 px-3.5 lg:px-4'
+          }`}
           aria-label="Submit search"
         >
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden>
-            <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="2" />
-            <path d="M12.5 12.5 17 17" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span className="ml-1.5 hidden text-[11.5px] font-semibold tracking-wide lg:inline">Search</span>
+          {pill ? (
+            <>
+              <span>Search</span>
+              <span aria-hidden="true">→</span>
+            </>
+          ) : (
+            <>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" className="h-3.5 w-3.5 lg:h-4 lg:w-4" aria-hidden>
+                <circle cx="8.5" cy="8.5" r="5.5" strokeWidth="2" />
+                <path d="M12.5 12.5 17 17" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span className="ml-1.5 hidden text-[11.5px] font-semibold tracking-wide lg:inline">Search</span>
+            </>
+          )}
         </button>
       </form>
 

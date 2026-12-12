@@ -12,7 +12,6 @@ import { SearchModal } from './SearchModal';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
 
 const CATEGORY_BAR_ITEMS = [
-  { label: 'All Categories', to: '/shop', isAll: true },
   { label: 'Handmade Crafts', to: '/categories/crafts-and-handicrafts' },
   { label: 'Shawls & Handlooms', to: '/categories/shawls-and-weaves' },
   { label: 'Winter Mufflers', to: '/categories/winter-accessories' },
@@ -386,8 +385,10 @@ function Header() {
   const cartCount = useCartCount();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [allCatsOpen, setAllCatsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const allCatsRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobilePanelRef = useRef<HTMLDivElement>(null);
   const content = useSiteContent();
@@ -406,15 +407,20 @@ function Header() {
     setMenuPath(location.pathname);
     setMobileOpen(false);
     setMoreOpen(false);
+    setAllCatsOpen(false);
   }
 
   useEffect(() => {
-    if (!moreOpen) return;
+    if (!moreOpen && !allCatsOpen) return;
     const onClick = (event: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(event.target as Node)) setMoreOpen(false);
+      if (allCatsRef.current && !allCatsRef.current.contains(event.target as Node)) setAllCatsOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+        setAllCatsOpen(false);
+      }
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKeyDown);
@@ -422,7 +428,7 @@ function Header() {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [moreOpen]);
+  }, [moreOpen, allCatsOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -498,20 +504,40 @@ function Header() {
     <>
       <HeritageAnnouncementBar customText={announcement?.active && announcement.text ? announcement.text : undefined} />
       <header
-        className={`sticky top-0 z-40 border-b border-[#EBD6B8] bg-[#FFF9F0]/95 text-[#103C2F] backdrop-blur-md transition-shadow duration-200 ${
+        className={`sticky top-0 z-40 relative border-b border-[#E6D8C3] bg-[#FBF6EE] text-[#103C2F] transition-shadow duration-200 ${
           scrolled ? 'shadow-[0_6px_24px_-8px_rgba(9,42,32,0.16)]' : 'shadow-[0_2px_10px_rgba(9,42,32,0.05)]'
         }`}
       >
-        <div className="mx-auto flex h-14 sm:h-16 md:h-[68px] max-w-[88rem] items-center gap-2 sm:gap-4 px-3.5 sm:px-6 lg:px-8">
+        {/* Subtle etched Himalayan ridge texture across header */}
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 112 L160 76 L260 94 L410 42 L530 82 L680 30 L820 78 L980 22 L1130 74 L1280 46 L1440 92 L1440 120 L0 120 Z"
+            fill="#C7B293"
+          />
+          <path
+            d="M320 118 L490 66 L610 92 L780 46 L920 88 L1090 38 L1240 86 L1440 62 L1440 120 L320 120 Z"
+            fill="#B89F7A"
+            fillOpacity="0.45"
+          />
+        </svg>
+
+        <div className="relative mx-auto flex h-16 sm:h-[70px] md:h-[74px] max-w-[88rem] items-center gap-2 sm:gap-4 px-3.5 sm:px-6 lg:px-8">
           <div className="shrink-0">
             <Wordmark />
           </div>
 
-          <div className="mx-2 hidden flex-1 min-w-0 md:flex max-w-2xl">
-            <EcommerceSearchBar inputId="site-search-desktop" />
+          <div className="hidden h-8 w-px bg-[#DFD2BD] lg:block" aria-hidden="true" />
+
+          <div className="mx-1 hidden flex-1 min-w-0 md:flex max-w-2xl">
+            <EcommerceSearchBar inputId="site-search-desktop" pill />
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
             {user?.roles.includes('admin') ? (
               <Link
                 to="/admin"
@@ -528,19 +554,22 @@ function Header() {
               </Link>
             ) : (
               <Link
-                to="/makers"
-                className="hidden whitespace-nowrap px-2.5 py-1.5 text-[12.5px] font-medium text-[#103C2F]/85 transition-colors hover:text-[#C76B46] xl:inline-flex"
+                to="/become-a-maker"
+                className="hidden lg:inline-flex flex-col items-center justify-center rounded-lg px-2 py-1 text-center text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/70 hover:text-[#C76B46]"
               >
-                Makers
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-[18px] w-[18px]" aria-hidden>
+                  <path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="mt-0.5 text-[10px] font-medium leading-tight whitespace-nowrap">Become a Seller</span>
               </Link>
             )}
 
             <Link
               to="/account/wishlist"
-              className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                 wishlistCount > 0
-                  ? 'text-[#C76B46] hover:bg-[#F8F0E5]'
-                  : 'text-[#103C2F] hover:bg-[#F8F0E5] hover:text-[#C76B46]'
+                  ? 'text-[#C76B46] hover:bg-[#F3E9D8]'
+                  : 'text-[#103C2F] hover:bg-[#F3E9D8] hover:text-[#C76B46]'
               }`}
               aria-label={`Saved wishlist (${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'})`}
             >
@@ -548,7 +577,7 @@ function Header() {
                 viewBox="0 0 24 24"
                 fill={wishlistCount > 0 ? 'currentColor' : 'none'}
                 stroke="currentColor"
-                className={`h-[20px] w-[20px] transition-transform ${wishlistCount > 0 ? 'animate-heart-pop' : ''}`}
+                className={`h-[19px] w-[19px] transition-transform ${wishlistCount > 0 ? 'animate-heart-pop' : ''}`}
                 aria-hidden
               >
                 <path
@@ -560,7 +589,7 @@ function Header() {
               {wishlistCount > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C76B46] px-1 text-[9.5px] font-bold leading-none text-white tabular-nums shadow-2xs"
+                  className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C76B46] px-1 text-[9.5px] font-bold leading-none text-white tabular-nums shadow-2xs"
                 >
                   {wishlistCount}
                 </span>
@@ -569,27 +598,31 @@ function Header() {
 
             <AccountMenu />
 
+            <div className="hidden h-7 w-px bg-[#DFD2BD] sm:block" aria-hidden="true" />
+
             <Link
               to="/cart"
               aria-label={`Shopping bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
-              className="relative inline-flex h-11 items-center gap-2 rounded-full md:rounded-lg md:border md:border-[#EBD6B8] md:bg-[#F8F0E5] px-2.5 md:px-3.5 text-[12.5px] font-semibold text-[#103C2F] transition-colors hover:border-[#C76B46]/60 hover:bg-white"
+              className="relative inline-flex h-11 items-center gap-1.5 rounded-xl px-2 sm:px-2.5 text-[12px] font-semibold text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/80"
             >
-              <Icon name="bag" className="h-[19px] w-[19px] shrink-0" />
-              <span className="hidden md:inline">Bag</span>
-              <span
-                aria-hidden="true"
-                className={`flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
-                  cartCount > 0 ? 'bg-[#C76B46] text-white' : 'bg-[#103C2F]/12 text-[#103C2F]'
-                }`}
-              >
-                {cartCount}
+              <span className="relative inline-flex">
+                <Icon name="bag" className="h-[20px] w-[20px] shrink-0" />
+                <span
+                  aria-hidden="true"
+                  className={`absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-bold tabular-nums shadow-2xs ${
+                    cartCount > 0 ? 'bg-[#C76B46] text-white' : 'bg-[#C76B46] text-white'
+                  }`}
+                >
+                  {cartCount}
+                </span>
               </span>
+              <span className="hidden sm:inline ml-1 text-[11.5px] font-medium">Cart</span>
             </Link>
 
             <button
               ref={menuButtonRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#103C2F] transition-colors hover:bg-[#F8F0E5] hover:text-[#C76B46] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#103C2F] transition-colors hover:bg-[#F3E9D8] hover:text-[#C76B46] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
@@ -600,26 +633,66 @@ function Header() {
           </div>
         </div>
 
-        <div className="px-3.5 pb-2.5 md:hidden">
-          <EcommerceSearchBar inputId="site-search-mobile" />
+        <div className="relative px-3.5 pb-2.5 md:hidden">
+          <EcommerceSearchBar inputId="site-search-mobile" pill />
         </div>
 
         <nav
           aria-label="Category navigation"
-          className="border-t border-[#EBD6B8]/80 bg-[#F8F0E5]/95 text-[#112820]"
+          className="relative border-t border-[#E6D8C3] bg-[#FFF9F0]/95 text-[#112820]"
         >
-          <div className="mx-auto flex max-w-[88rem] items-center gap-2 px-3 sm:px-6 lg:px-8">
-            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-1 lg:gap-2 overflow-x-auto whitespace-nowrap py-1 text-[12px] font-medium">
+          <div className="mx-auto flex max-w-[88rem] items-center gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8 py-1.5">
+            {/* Dark evergreen All Categories pill button + dropdown */}
+            <div className="relative shrink-0" ref={allCatsRef}>
+              <button
+                type="button"
+                onClick={() => setAllCatsOpen((v) => !v)}
+                aria-expanded={allCatsOpen}
+                aria-haspopup="menu"
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#103C2F] px-3 sm:px-3.5 py-1.5 text-[12px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#092A20]"
+              >
+                <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5" aria-hidden>
+                  <path d="M1 2h16M1 7h16M1 12h16" strokeLinecap="round" />
+                </svg>
+                <span>All Categories</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" className={`h-3.5 w-3.5 transition-transform ${allCatsOpen ? 'rotate-180' : ''}`} aria-hidden>
+                  <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                </svg>
+              </button>
+              {allCatsOpen ? (
+                <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] py-1.5 text-[#112820] shadow-xl">
+                  <Link
+                    to="/shop"
+                    role="menuitem"
+                    onClick={() => setAllCatsOpen(false)}
+                    className="flex min-h-9 items-center px-4 py-1.5 text-[12px] font-semibold text-[#103C2F] hover:bg-[#F8F0E5]"
+                  >
+                    Shop All Products
+                  </Link>
+                  <div className="my-1 border-t border-[#EBD6B8]/70" />
+                  {CATEGORY_BAR_ITEMS.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      role="menuitem"
+                      onClick={() => setAllCatsOpen(false)}
+                      className="flex min-h-9 items-center px-4 py-1.5 text-[12px] text-[#112820] transition-colors hover:bg-[#F8F0E5] hover:text-[#103C2F]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-1 lg:gap-2 overflow-x-auto whitespace-nowrap text-[12px] font-medium">
               {CATEGORY_BAR_ITEMS.map((item) => {
-                const active =
-                  item.to === '/shop'
-                    ? location.pathname === '/shop'
-                    : location.pathname === item.to;
+                const active = location.pathname === item.to;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-1.5 transition-colors ${
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-1 transition-colors ${
                       active
                         ? 'border-[#C76B46] text-[#103C2F] font-semibold'
                         : item.isGifts
@@ -627,7 +700,6 @@ function Header() {
                           : 'border-transparent text-[#112820]/85 hover:border-[#EBD6B8] hover:text-[#103C2F]'
                     }`}
                   >
-                    {item.isAll ? <Icon name="grid" className="h-3.5 w-3.5 text-[#103C2F]" /> : null}
                     {item.isGifts ? (
                       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" className="h-3.5 w-3.5 text-[#C76B46]" aria-hidden>
                         <path
@@ -643,11 +715,11 @@ function Header() {
               })}
             </div>
 
-            <div className="relative shrink-0 border-l border-[#EBD6B8] pl-2" ref={moreRef}>
+            <div className="relative shrink-0" ref={moreRef}>
               <button
                 type="button"
                 onClick={() => setMoreOpen((value) => !value)}
-                className="flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[#103C2F] hover:bg-[#FFF9F0] transition-colors"
+                className="flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium text-[#103C2F] hover:bg-[#F8F0E5] transition-colors"
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
                 aria-label="More categories and stories"
@@ -658,7 +730,7 @@ function Header() {
                 </svg>
               </button>
               {moreOpen ? (
-                <div role="menu" className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-lg border border-[#EBD6B8] bg-[#FFF9F0] py-1.5 text-[#112820] shadow-xl">
+                <div role="menu" className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] py-1.5 text-[#112820] shadow-xl">
                   {[
                     { label: 'Explore the Himalayas (Regions)', to: '/himalayan-handmade-products' },
                     { label: 'Shop by Craft', to: '/crafts/kullu-kinnauri-shawls' },
@@ -683,6 +755,18 @@ function Header() {
                 </div>
               ) : null}
             </div>
+
+            <div className="hidden h-5 w-px bg-[#DFD2BD] md:block" aria-hidden="true" />
+
+            <Link
+              to="/about"
+              className="hidden md:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C76B46] px-4 py-1.5 text-[12px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#B35B38]"
+            >
+              <svg viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-3.5 w-4" aria-hidden>
+                <path d="M1 12 L7 3 L11 8 L14 5 L19 12 Z" strokeLinejoin="round" />
+              </svg>
+              <span>Our Story</span>
+            </Link>
           </div>
         </nav>
       </header>

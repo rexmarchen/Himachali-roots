@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { BrandCrest } from '@/components/BrandMark';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ApplicationStatus,
@@ -205,18 +206,6 @@ function AdminMfaGateCard({ pending }: { pending: boolean }) {
 }
 
 /* ============================ ADMIN ICONOGRAPHY ============================ */
-
-function MountainLogoSvg({ className = 'h-8 w-auto' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 32" className={className} fill="none" aria-hidden>
-      <path d="M4 28 L18 8 L27 21 L31 15 L44 28 Z" fill="#F4E8CE" />
-      <path d="M18 8 L22 14 L14 28 L4 28 Z" fill="#CB8E8B" opacity="0.55" />
-      <path d="M31 15 L36 22 L26 28 L44 28 Z" fill="#CB8E8B" opacity="0.4" />
-      <path d="M18 8 L15 13 L21 13 Z" fill="#FFFFFF" />
-      <path d="M31 15 L29 18 L33 18 Z" fill="#FFFFFF" />
-    </svg>
-  );
-}
 
 function NavIcon({ type, className = 'h-4 w-4' }: { type: string; className?: string }) {
   const common = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, className, 'aria-hidden': true };
@@ -991,9 +980,9 @@ function AdminLayoutInner() {
       >
         <div className="flex items-center justify-between border-b border-white/15 px-5 py-5">
           <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 focus-visible:outline-offset-4">
-            <MountainLogoSvg />
+            <BrandCrest light className="h-8 w-10" />
             <span>
-              <span className="block font-serif text-[17px] font-semibold tracking-[0.1em] text-white">DEAR HILLS</span>
+              <span className="block font-serif text-[17px] font-semibold tracking-[0.06em] text-white">DearHills</span>
               <span className="mt-0.5 block text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#F4E8CE]/75">Marketplace admin</span>
             </span>
           </Link>
