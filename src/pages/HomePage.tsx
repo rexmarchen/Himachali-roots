@@ -548,10 +548,10 @@ function HighlightsSection({
     const map = new Map<string, ProductSummary>();
     for (const p of featured) map.set(p.id, p);
     for (const p of fallbackProducts) {
-      if (map.size >= 12) break;
+      if (map.size >= 10) break;
       if (!map.has(p.id)) map.set(p.id, p);
     }
-    return Array.from(map.values()).slice(0, 12);
+    return Array.from(map.values()).slice(0, 10);
   }, [featured, fallbackProducts]);
 
   return (
@@ -642,7 +642,7 @@ function HighlightsSection({
 /* Section B: Gifts for Someone Special */
 function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] }) {
   if (!gifting.length) return null;
-  const giftItems = gifting.slice(0, 12);
+  const giftItems = gifting.slice(0, 10);
 
   return (
     <section
@@ -726,7 +726,7 @@ function HandmadeWithLoveSection({
           </div>
         </div>
 
-        <ProductGrid products={products.slice(0, 12)} showAddToCart />
+        <ProductGrid products={products.slice(0, 10)} showAddToCart />
       </div>
     </section>
   );
@@ -1203,6 +1203,13 @@ export function HomePage() {
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
   });
 
+  const allCatalog = useQuery({
+    queryKey: ['products', 'home-all-published'],
+    queryFn: () => api<{ items: ProductSummary[] }>('/products?pageSize=100'),
+    enabled: Boolean(home.data),
+    staleTime: 60_000,
+  });
+
   usePageMeta({
     title: MARKETPLACE_HOME_TITLE,
     description: MARKETPLACE_HOME_DESCRIPTION,
@@ -1252,7 +1259,9 @@ export function HomePage() {
   });
 
   const homeData = home.data;
+  const allCatalogItems = allCatalog.data?.items;
   const allHomeProducts = useMemo(() => {
+    if (allCatalogItems?.length) return allCatalogItems;
     if (!homeData) return [];
     const map = new Map<string, ProductSummary>();
     for (const p of homeData.catalogPreview ?? []) map.set(p.id, p);
@@ -1261,7 +1270,7 @@ export function HomePage() {
     for (const p of homeData.gifting) map.set(p.id, p);
     for (const p of homeData.handmade ?? []) map.set(p.id, p);
     return Array.from(map.values());
-  }, [homeData]);
+  }, [allCatalogItems, homeData]);
 
   const data = home.data;
   const handmadeCategoryCount = data?.categories.find((c) => c.slug === 'crafts-and-handicrafts')?.productCount;
