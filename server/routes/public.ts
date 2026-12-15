@@ -1080,24 +1080,26 @@ export function sitemapRouter(db: Db): Router {
           `<url><loc>${escapeXml(base + entry.path)}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`,
       ),
       ...activeRegions.map((region) => {
+        const hasStock = (region.productCount ?? 0) > 0;
         const imgTag = region.heroImage
           ? `<image:image><image:loc>${escapeXml(toAbsolute(base, region.heroImage))}</image:loc><image:title>${escapeXml(region.name)}</image:title></image:image>`
           : '';
-        return `<url><loc>${escapeXml(`${base}/regions/${region.slug}`)}</loc><changefreq>weekly</changefreq><priority>0.85</priority>${imgTag}</url>`;
+        return `<url><loc>${escapeXml(`${base}/regions/${region.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
       ...activeCrafts.map((craft) => {
+        const hasStock = (craft.productCount ?? 0) > 0;
         const imgTag = craft.heroImage
           ? `<image:image><image:loc>${escapeXml(toAbsolute(base, craft.heroImage))}</image:loc><image:title>${escapeXml(craft.name)}</image:title></image:image>`
           : '';
-        return `<url><loc>${escapeXml(`${base}/crafts/${craft.slug}`)}</loc><changefreq>weekly</changefreq><priority>0.85</priority>${imgTag}</url>`;
+        return `<url><loc>${escapeXml(`${base}/crafts/${craft.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
       ...validCombos.map(
         (combo) =>
-          `<url><loc>${escapeXml(`${base}/regions/${combo.region.slug}/${combo.subjectSlug}`)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+          `<url><loc>${escapeXml(`${base}/regions/${combo.region.slug}/${combo.subjectSlug}`)}</loc><changefreq>weekly</changefreq><priority>0.80</priority></url>`,
       ),
       ...categories.map((category) => {
         const lastmod = category.last_updated ? `<lastmod>${escapeXml(category.last_updated.slice(0, 10))}</lastmod>` : '';
-        return `<url><loc>${escapeXml(`${base}/categories/${category.slug}`)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+        return `<url><loc>${escapeXml(`${base}/categories/${category.slug}`)}</loc>${lastmod}<changefreq>daily</changefreq><priority>0.90</priority></url>`;
       }),
       ...campaigns.map(
         (campaign) =>
@@ -1125,7 +1127,7 @@ export function sitemapRouter(db: Db): Router {
             `<image:image><image:loc>${escapeXml(toAbsolute(base, img.url))}</image:loc><image:title>${escapeXml(product.name)}</image:title></image:image>`,
         )
         .join('');
-      return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgTags}</url>`;
+      return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>daily</changefreq><priority>0.85</priority>${imgTags}</url>`;
     });
 
     const editorialUrlEntries = [
@@ -1134,11 +1136,11 @@ export function sitemapRouter(db: Db): Router {
         .map((post) => {
           const fullImg = toAbsolute(base, post.coverImage);
           const lastmod = (post.updatedAt || post.publishedAt).slice(0, 10);
-          return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(lastmod)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(post.title)}</image:title></image:image></url>`;
+          return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(lastmod)}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(post.title)}</image:title></image:image></url>`;
         }),
       ...HIMALAYAN_GUIDES.map((guide) => {
         const fullImg = toAbsolute(base, guide.coverImage);
-        return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(guide.title)}</image:title></image:image></url>`;
+        return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>monthly</changefreq><priority>0.55</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(guide.title)}</image:title></image:image></url>`;
       }),
     ];
 

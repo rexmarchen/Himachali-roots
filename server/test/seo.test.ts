@@ -4,12 +4,14 @@ import type { Express } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { BLOG_POSTS } from '../../shared/blog.js';
+import { CATEGORY_GUIDES } from '../../shared/categoryGuides.js';
 import {
   buildCategoryFallbackDescription,
   buildCategorySeoTitle,
   buildProductFallbackDescription,
   buildProductSeoTitle,
   buildProductShortFallback,
+  generateProductAutoSeoFields,
   isDemoProductInput,
 } from '../../shared/seo.js';
 import { closeDb, execute, queryOne, type Db } from '../db.js';
@@ -369,8 +371,8 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(out.match(/property="og:url"/gi)).toHaveLength(1);
     expect(out.match(/name="robots"/gi)).toHaveLength(1);
     expect(out.match(/id="seo-structured-data"/gi)).toHaveLength(1);
-    expect(out).toContain('content="Test Shawl — Authentic Handloom Himachal | Dear Hills"');
-    expect(out).toContain('<meta name="twitter:title" content="Test Shawl');
+    expect(out).toContain('content="Test Shawl (₹1000) | Dear Hills"');
+    expect(out).toContain('<meta name="twitter:title" content="Test Shawl (₹1000) | Dear Hills"');
     expect(out).not.toContain('</script><script>alert(1)');
     expect(out).toContain('\\u003c/script>');
   });
@@ -529,14 +531,14 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     }
 
     const applesSeo = getSeoMetadata(db, '/shop/apples', 'www.dearhills.in');
-    expect(applesSeo.title).toBe('Apples — Fresh Himachal Harvest | Dear Hills');
+    expect(applesSeo.title).toBe('Apples (₹600) | Dear Hills');
     expect(applesSeo.title.toLowerCase()).not.toContain('handcrafted');
     expect(applesSeo.description).toBe(
-      'Buy fresh Apples harvested in Kinnaur. Direct from verified Himalayan growers on Dear Hills.',
+      'Fresh Apples harvested in Kinnaur, packed in cushioned trays for crisp doorstep delivery across India on Dear Hills.',
     );
     expect(applesSeo.description.toLowerCase()).not.toContain('handcrafted');
     expect(applesSeo.title).toBe(
-      buildProductSeoTitle({ name: 'Apples', categorySlug: 'fruits-and-fresh-produce', categoryName: 'Fruits & Fresh Produce' }),
+      buildProductSeoTitle({ name: 'Apples', categorySlug: 'fruits-and-fresh-produce', categoryName: 'Fruits & Fresh Produce', pricePaise: 60000 }),
     );
     expect(applesSeo.description).toBe(
       buildProductFallbackDescription({
@@ -549,14 +551,14 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     );
 
     const teaSeo = getSeoMetadata(db, '/shop/kangra-green-tea', 'www.dearhills.in');
-    expect(teaSeo.title).toBe('Kangra valley green tea — Himachal Tea | Dear Hills');
+    expect(teaSeo.title).toBe('Kangra valley green tea (₹600) | Dear Hills');
     expect(teaSeo.title.length).toBeLessThanOrEqual(60);
     expect(teaSeo.description).toContain('Palampur, Kangra');
     expect(teaSeo.title.toLowerCase()).not.toContain('handcrafted');
     expect(teaSeo.description.toLowerCase()).not.toContain('handcrafted');
 
     const honeySeo = getSeoMetadata(db, '/shop/lahaul-honey', 'www.dearhills.in');
-    expect(honeySeo.title).toBe('Lahaul wildflower honey — Pure Himachal Pantry | Dear Hills');
+    expect(honeySeo.title).toBe('Lahaul wildflower honey (₹600) | Dear Hills');
     expect(honeySeo.description).toContain('Kullu');
     expect(honeySeo.title.toLowerCase()).not.toContain('handcrafted');
     expect(honeySeo.description.toLowerCase()).not.toContain('handcrafted');
@@ -570,20 +572,20 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
         region: null,
       }),
     ).toBe(
-      'Buy pure Lahaul wildflower honey sourced from Himachal Pradesh. Authentic Himalayan harvest from verified local producers on Dear Hills.',
+      'Natural Lahaul wildflower honey from Himachal Pradesh with transparent net weight, batch notes & 7-day support on Dear Hills India.',
     );
 
     const walnutSeo = getSeoMetadata(db, '/shop/kinnaur-walnuts', 'www.dearhills.in');
-    expect(walnutSeo.title).toBe('Kinnaur walnut kernels — Himalayan Harvest | Dear Hills');
+    expect(walnutSeo.title).toBe('Kinnaur walnut kernels (₹600) | Dear Hills');
     expect(walnutSeo.title.length).toBeLessThanOrEqual(60);
     expect(walnutSeo.title.toLowerCase()).not.toContain('handcrafted');
 
     const oilSeo = getSeoMetadata(db, '/shop/chuli-oil', 'www.dearhills.in');
-    expect(oilSeo.title).toBe('Wild apricot kernel oil — Pure Himachal Harvest | Dear Hills');
+    expect(oilSeo.title).toBe('Wild apricot kernel oil (₹600) | Dear Hills');
     expect(oilSeo.title.toLowerCase()).not.toContain('handcrafted');
 
     const craftSeo = getSeoMetadata(db, '/shop/carved-cedar-box', 'www.dearhills.in');
-    expect(craftSeo.title).toBe('Carved Cedar Box — Handcrafted Himachal | Dear Hills');
+    expect(craftSeo.title).toBe('Carved Cedar Box (₹600) | Dear Hills');
     expect(craftSeo.title.length).toBeLessThanOrEqual(60);
     expect(craftSeo.description).toContain('handcrafted in Chamba');
 
@@ -706,7 +708,7 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     const feed = await request(app).get('/feeds/google-merchant.xml').set('Host', 'www.dearhills.in');
     expect(feed.status).toBe(200);
     expect(feed.text).toContain('<g:custom_label_0>Kangra</g:custom_label_0>');
-    expect(feed.text).toContain('Buy fresh Organic Apples harvested in Kangra. Direct from verified Himalayan growers on Dear Hills.');
+    expect(feed.text).toContain('Fresh Organic Apples harvested in Kangra, packed in cushioned trays for crisp doorstep delivery across India on Dear Hills.');
   });
 
   it('keeps fallback short/full descriptions non-handcrafted for produce/food and avoids duplicated Himachal labels', () => {
@@ -878,5 +880,69 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(resolveSlugRedirect(db, '/regions/shimla')).toBe('/regions/himachal-pradesh');
     expect(resolveSlugRedirect(db, '/regions/chamba')).toBe('/regions/himachal-pradesh');
     expect(resolveSlugRedirect(db, '/regions/india')).toBe('/himalayan-handmade-products');
+  });
+
+  it('prioritizes money categories & products over 0-stock hubs in sitemap.xml, emits cross-shelf SSR links & guides, keeps price in long SEO titles, and matches verified gifting prices', async () => {
+    seedDefaultRegionsAndCrafts(db);
+    // Add a 0-stock region URL via himalayan regions sitemap emission & confirm category/product outrank 0-stock hubs
+    const sitemapRes = await request(app).get('/sitemap.xml');
+    expect(sitemapRes.status).toBe(200);
+    expect(sitemapRes.text).toMatch(/\/categories\/test-weaves<\/loc>[\s\S]*?<priority>0\.90<\/priority>/);
+    expect(sitemapRes.text).toMatch(/\/shop\/test-shawl<\/loc>[\s\S]*?<priority>0\.85<\/priority>/);
+    expect(sitemapRes.text).toMatch(/\/regions\/uttarakhand<\/loc>[\s\S]*?<priority>0\.50<\/priority>/);
+    expect(sitemapRes.text).toMatch(/\/guides\/how-to-identify-real-kashmiri-pashmina-shawl<\/loc>[\s\S]*?<priority>0\.55<\/priority>/);
+
+    // Long product name with price must keep price inside <=60 char title & avoid boilerplate fallback copy
+    const longTitle = buildProductSeoTitle({
+      name: 'Handmade Crochet Evil Eye Tassel Keychain with Pearl Beads and Brass Ring',
+      categoryName: 'Handmade Crafts',
+      pricePaise: 19800,
+    });
+    expect(longTitle.length).toBeLessThanOrEqual(60);
+    expect(longTitle).toContain('₹198');
+    expect(longTitle).toContain('| Dear Hills');
+
+    const autoSeo = generateProductAutoSeoFields({
+      name: 'Handmade Crochet Jar Cover',
+      categoryName: 'Handmade Crafts',
+      categorySlug: 'crafts-and-handicrafts',
+      pricePaise: 19800,
+      materials: 'Cotton yarn',
+    });
+    expect(autoSeo.seoMetaDescription).toContain('₹198');
+    expect(autoSeo.seoMetaDescription.toLowerCase()).not.toContain('elevate');
+    expect(autoSeo.seoMetaDescription.toLowerCase()).not.toContain('view care instructions');
+
+    const fallbackDesc = buildProductFallbackDescription({
+      name: 'Handmade Crochet Jar Cover',
+      categoryName: 'Handmade Crafts',
+      categorySlug: 'crafts-and-handicrafts',
+      materials: 'Cotton yarn',
+    });
+    expect(fallbackDesc.toLowerCase()).not.toContain('view care instructions');
+
+    // Single-SKU category gets cross-shelf related links + matching Journal guide links in product ssrHtml
+    execute(
+      db,
+      "INSERT INTO categories (id, name, slug, description, sort_order, is_active) VALUES ('cat_single_nut', 'Dry Fruit & Nuts', 'dry-fruit-and-nuts', 'Nuts', 88, 1)",
+    );
+    execute(
+      db,
+      `INSERT INTO products (id, seller_id, category_id, name, slug, short_description, description, price_paise, sku, status, is_demo, origin_verified, region)
+       VALUES ('prd_walnut_solo', ?, 'cat_single_nut', 'Chamba Thin-Shell Kagzi Akhroat (Walnuts) — 1 kg', 'chamba-thin-shell-kagzi-akhroat-walnuts-1kg', 'Unbleached walnuts.', 'Sun-dried Chamba walnuts.', 64900, 'DH-PRD-AKR-01', 'approved', 0, 1, 'Chamba')`,
+      IDS.seller,
+    );
+    execute(db, "INSERT INTO inventory (product_id, quantity) VALUES ('prd_walnut_solo', 10)");
+
+    const walnutSeo = getSeoMetadata(db, '/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg', 'www.dearhills.in');
+    expect(walnutSeo.ssrHtml).toContain('/shop/test-shawl');
+    expect(walnutSeo.ssrHtml).toContain('Buying &amp; Styling Guides');
+
+    // Verify category guide prices match live catalog facts
+    const giftingCopy = `${CATEGORY_GUIDES.gifting.sectionHeading} ${CATEGORY_GUIDES.gifting.highlights.join(' ')} ${CATEGORY_GUIDES.gifting.faqs.map((f) => f.answer).join(' ')}`;
+    expect(giftingCopy).toContain('₹145');
+    expect(giftingCopy).toContain('₹214');
+    expect(giftingCopy).toContain('₹239');
+    expect(giftingCopy).not.toContain('₹427');
   });
 });

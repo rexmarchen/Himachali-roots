@@ -14,12 +14,12 @@ export interface CategoryGuide {
 export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
   'crafts-and-handicrafts': {
     slug: 'crafts-and-handicrafts',
-    sectionHeading: 'What Makes Handmade Crochet Decor & Macrame Bags Practical',
+    sectionHeading: 'What to Check Before Buying Crochet Bouquets, Bags & Decor Online',
     highlights: [
-      'Zero-maintenance crochet sunflower, tulip, and evil eye desk pots crafted from acrylic and cotton yarn with no watering required.',
-      'Ready-to-gift pastel crochet flower bouquet delivered in a ribbon-tied keepsake box for birthdays, anniversaries, and housewarmings.',
-      'Lightweight 9.7-inch cream cotton cord macrame crossbody bag tailored for phones, keys, wallets, and college or weekend outings.',
-      'Transparent affiliated supplier sourcing clearly disclosed on every product page, with ₹19 India-wide delivery and COD above ₹400 (+₹9 COD fee).',
+      'Handmade crochet rose, tulip & daisy bouquets (from ₹185) wrapped in gift boxes or satin ribbon—lasting shelf decor with zero watering or petal drop.',
+      'Everyday crochet keychains & evil eye bag charms (₹155–₹240), including pearl-strap sunflower rings and car rearview mirror hangings.',
+      'Cotton macrame totes (₹232–₹314), woven tribal slings, pearl-beaded floral party bags (₹647–₹732), plus woolen heart door torans (₹351) and desk flower pots (from ₹145).',
+      'Indian craft studio sourcing clearly disclosed separately from Himachal-origin produce, with ₹19 India-wide delivery and COD above ₹400 (+₹9 COD fee).',
     ],
     relatedCategories: [
       { slug: 'gifting', label: 'Curated Gifting' },
@@ -28,19 +28,19 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     ],
     faqs: [
       {
-        question: 'Do Dear Hills crochet flower pots need sunlight or watering?',
+        question: 'Do Dear Hills crochet flower pots and bouquets need watering or sunlight?',
         answer:
-          'No. All crochet flower pots and boxed yarn bouquets are knitted from craft yarn with zero live plants or real soil, so you only need gentle dry dusting to keep them looking fresh indoors.',
+          'No. Crochet pots (from ₹145) and yarn bouquets (from ₹185) are crafted from knitted yarn with no live plants or damp soil—just brush off surface dust gently with a soft dry brush.',
       },
       {
-        question: 'What items fit comfortably in the 9.7-inch macrame crossbody bag?',
+        question: 'Can floral beaded party handbags and cotton totes fit everyday phones?',
         answer:
-          'The cream cotton macrame crossbody sling holds a standard smartphone, small card wallet, keys, earphones, and lip balm for everyday outings.',
+          'Yes. Totes like the Handwoven Cotton Macrame Bag (₹232) carry notebooks and wallets, while zippered beaded party handbags (₹647–₹732) and canvas slings (₹228+) hold standard smartphones securely.',
       },
       {
-        question: 'What are the delivery charges and Cash on Delivery rules for handmade crafts?',
+        question: 'What are the shipping and Cash on Delivery rules for handmade crafts?',
         answer:
-          'Handmade craft items ship across India at ₹19 delivery per eligible listing, and orders above ₹400 support Cash on Delivery (+₹9 COD handling fee) alongside prepaid UPI and cards.',
+          'Affiliated handmade craft items ship across India at ₹19 flat Own Delivery per item. Orders reaching ₹400+ unlock Cash on Delivery (+₹9 COD fee) alongside UPI and cards.',
       },
     ],
   },
@@ -48,9 +48,9 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     slug: 'gifting',
     sectionHeading: 'Choosing Lasting Birthday & Occasion Gifts on Dear Hills',
     highlights: [
-      'Everlasting crochet daisy and rose bouquets, knitted tulip stems, and desk pots priced from ₹185—ideal for birthdays, desk warmings, and thank-you gestures.',
-      'Zero wilting compared to cut florals, helping roommates, colleagues, and friends keep gifts on desks and shelves year-round.',
-      'Pair any crochet keepsake or macrame accessory with winter wool shawls or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
+      'Lasting crochet desk flower pots (from ₹145), evil eye & sunflower keychains (₹155–₹240), and gift-boxed flower bouquets (from ₹185) suited for birthdays, farewells & housewarmings.',
+      'Ready-to-gift bouquets including the Pink Tulip Happy Birthday Topper Bouquet (₹550) and 6-stem crochet rose bunches (₹413–₹448) that stay bright on shelves year-round.',
+      'Pair any mini bouquet or keychain with a beaded pearl handbag (₹396–₹732), winter wool shawl, or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
     ],
     relatedCategories: [
       { slug: 'crafts-and-handicrafts', label: 'Handmade Crafts & Crochet' },
@@ -59,19 +59,19 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     ],
     faqs: [
       {
-        question: 'Which crochet item arrives in a gift box right out of the parcel?',
+        question: 'Which crochet item arrives in a gift box or wrapper right out of the parcel?',
         answer:
-          'Gift-boxed options such as the Pastel Crochet Flower Bouquet in a ribbon-tied keepsake box (₹202) and the Crochet Daisy Bouquet with Gift Box (₹427) arrive ready for gifting.',
+          'Gift-ready picks include the Pastel Crochet Flower Bouquet in a ribbon-tied keepsake box (₹202), Knitted Pink & White Daisy Gift Box Bouquet (₹214), Pink Tulip Happy Birthday Topper Bouquet (₹550), and Wrapped Blue Daisy Bouquet (₹671).',
       },
       {
-        question: 'Are handmade birthday gifts under ₹300 available on Dear Hills?',
+        question: 'Are handmade birthday or return gifts under ₹250 available on Dear Hills?',
         answer:
-          'Yes. Crochet daisy and lavender mini bouquets (₹185), pastel boxed bouquets (₹202), tulip stems (₹214), sunflower desk pots (₹224), and woven tassel slings (₹228) are priced under ₹300 before shipping.',
+          'Yes. Mini knitted pink flower pots (₹145), evil eye woven keychains (₹155–₹198), daisy & lavender mini bouquets (₹185), sunflower keychain pairs (₹198), boxed pastel bouquets (₹202), pearl sunflower straps (₹204), and lavender tulip stems (₹239) all sit under ₹250.',
       },
       {
         question: 'Can I send a gift directly to a friend’s address in another city?',
         answer:
-          'Yes. Enter your friend’s delivery PIN code and reachable mobile number at checkout, and pay online via UPI or card so the recipient receives the parcel without door payment collection.',
+          'Yes. Enter your friend’s delivery PIN code and reachable mobile number at checkout, and pay online via UPI or card so the recipient receives the parcel directly at their door.',
       },
     ],
   },

@@ -256,30 +256,42 @@ export function productTitleSuffix(
 }
 
 export function buildProductSeoTitle(
-  input: ProductSeoInput & { seoTitle?: string | null },
+  input: ProductSeoInput & { seoTitle?: string | null; pricePaise?: number | null },
 ): string {
   if (input.seoTitle?.trim()) {
     return fitSeoTitle(input.seoTitle.trim(), 60, BRAND_NAME);
   }
   const originEligible = isHimalayanOriginEligible(input);
+  const priceBadge =
+    typeof input.pricePaise === 'number' && input.pricePaise >= 100
+      ? ` (₹${Math.round(input.pricePaise / 100)})`
+      : '';
+  const cleanedName = input.name.replace(/\s+/g, ' ').trim();
+  if (priceBadge && `${cleanedName}${priceBadge} | ${BRAND_NAME}`.length <= 60) {
+    return `${cleanedName}${priceBadge} | ${BRAND_NAME}`;
+  }
   const craftOrMaterial = (input.craftType || input.materials || '').trim();
   const region = (input.region || '').trim();
   if (
     originEligible &&
     craftOrMaterial &&
     region &&
-    `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`.length <= 60
+    `${cleanedName} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`.length <= 60
   ) {
-    return `${input.name} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`;
+    return `${cleanedName} | ${craftOrMaterial} from ${region} | ${BRAND_NAME}`;
   }
   const suffix = productTitleSuffix(input.categorySlug, input.categoryName, { originEligible });
-  const full = `${input.name} — ${suffix} | ${BRAND_NAME}`;
+  const full = `${cleanedName} — ${suffix} | ${BRAND_NAME}`;
   if (full.length <= 60) return full;
   const compactSuffix = suffix.replace(/^(?:Authentic|Fresh|Pure)\s+/i, '').trim();
-  const compact = `${input.name} — ${compactSuffix} | ${BRAND_NAME}`;
+  const compact = `${cleanedName} — ${compactSuffix} | ${BRAND_NAME}`;
   if (compact.length <= 60) return compact;
-  const plain = `${input.name} | ${BRAND_NAME}`;
+  const plain = `${cleanedName} | ${BRAND_NAME}`;
   if (plain.length <= 60) return plain;
+  const trimmedHead = trimAtWordBoundary(cleanedName, 60 - (`${priceBadge} | ${BRAND_NAME}`).length);
+  if (priceBadge && `${trimmedHead}${priceBadge} | ${BRAND_NAME}`.length <= 60) {
+    return `${trimmedHead}${priceBadge} | ${BRAND_NAME}`;
+  }
   return fitSeoTitle(plain, 60, BRAND_NAME);
 }
 
@@ -291,24 +303,24 @@ export function buildProductFallbackDescription(input: ProductSeoInput): string 
   let text: string;
   switch (group) {
     case 'raw_produce':
-      text = `Buy fresh ${input.name} harvested in ${origin}. Direct from verified Himalayan growers on Dear Hills.`;
+      text = `Fresh ${input.name} harvested in ${origin}, packed in cushioned trays for crisp doorstep delivery across India on Dear Hills.`;
       break;
     case 'food':
-      text = `Buy pure ${input.name} sourced from ${origin}. Authentic Himalayan harvest from verified local producers on Dear Hills.`;
+      text = `Natural ${input.name} from ${origin} with transparent net weight, batch notes & 7-day support on Dear Hills India.`;
       break;
     case 'textile':
-      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} sourced via ${origin}. Warm winter wool and woven shawl styling curated on Dear Hills with India delivery.`;
+      text = `${input.name}${materialClause ? ` in ${materialClause}` : ''} sourced via ${origin}. Check weave weight, wash care & India delivery on Dear Hills.`;
       break;
     case 'clothing':
-      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin}. Warm winter accessories and traditional caps delivered across India on Dear Hills.`;
+      text = `${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin} — warm fit details, care notes & India courier delivery on Dear Hills.`;
       break;
     case 'craft':
       text = originEligible
-        ? `Shop authentic ${input.name} handcrafted in ${origin}. Genuine Himalayan craft from verified local artisans on Dear Hills.`
-        : `Shop ${input.name}${materialClause ? ` made with ${materialClause}` : ''}. Explore dimensions, care notes and India-wide delivery at Dear Hills.`;
+        ? `${input.name} handcrafted in ${origin} with verified maker provenance, transparent specs & India delivery on Dear Hills.`
+        : `${input.name}${materialClause ? ` (${materialClause})` : ''}${input.dimensions ? `, ${cleanSeoText(input.dimensions, 34)}` : ''} — shipped across India with 7-day returns.`;
       break;
     default:
-      text = `Shop ${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin}. Transparent product specifications and nationwide delivery on Dear Hills.`;
+      text = `${input.name}${materialClause ? ` (${materialClause})` : ''} from ${origin} — clear sizing, honest sourcing & India delivery on Dear Hills.`;
       break;
   }
   return cleanSeoText(text, 160);
@@ -335,25 +347,27 @@ export function generateProductAutoSeoFields(
 
   const mats = cleanSeoText(input.materials, 42);
   const dims = cleanSeoText(input.dimensions, 32);
-  const priceText =
+  const priceNum =
     typeof input.pricePaise === 'number' && input.pricePaise >= 100
-      ? ` at ₹${Math.round(input.pricePaise / 100)}`
-      : '';
+      ? Math.round(input.pricePaise / 100)
+      : null;
+  const priceText = priceNum !== null ? ` — ₹${priceNum}` : '';
   const originEligible = isHimalayanOriginEligible(input);
   const origin = cleanSeoText(input.originPlace || input.region, 32);
 
   let descCandidate = '';
   const specBits = [
-    mats ? `made with ${mats}` : '',
-    dims ? `sized ${dims}` : '',
+    mats || '',
+    dims || '',
     originEligible && origin ? `from ${origin}` : '',
   ].filter(Boolean);
+  const codClause = priceNum !== null && priceNum >= 400 ? ' · COD available' : '';
 
   if (specBits.length > 0) {
-    descCandidate = `Shop ${input.name}${priceText} on Dear Hills (${specBits.join(', ')}). View care instructions, seller details and India-wide delivery.`;
+    descCandidate = `${input.name}${priceText} (${specBits.join(', ')}). Ships across India with 7-day returns${codClause} on Dear Hills.`;
   } else if (cleanSeoText(input.shortDescription, 120).length >= 75) {
-    const shortClean = cleanSeoText(input.shortDescription, 118).replace(/\.$/, '');
-    descCandidate = `${shortClean}. Check specifications${priceText} and delivery across India at Dear Hills.`;
+    const shortClean = cleanSeoText(input.shortDescription, 114).replace(/\.$/, '');
+    descCandidate = `${shortClean}${priceText}. Pan-India shipping${codClause} & 7-day returns on Dear Hills.`;
   } else {
     descCandidate = buildProductFallbackDescription(input);
   }

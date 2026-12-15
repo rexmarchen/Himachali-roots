@@ -34,9 +34,9 @@ interface CategorySeoPatch {
 const PRODUCT_SEO_UPDATES: ProductSeoPatch[] = [
   {
     sku: 'HR-APPL-2682',
-    seoTitle: 'Fresh Himalayan Red Apples Box Online | Dear Hills',
+    seoTitle: 'Himachal Fresh Red Apples Box (₹600) | Dear Hills',
     seoMetaDescription:
-      'Order crisp natural Himalayan red apples (₹600 box) direct from Himachal orchards on Dear Hills. Zero wax finish & cushioned India delivery.',
+      'Crisp natural Himachal red apples packed un-waxed in cushioned trays — ₹600 box on Dear Hills. Sweet-tart daily snacking & juicing with COD.',
     primaryKeyword: 'fresh Himalayan apples',
     shortDescription:
       'Crisp, juicy fresh Himalayan red apples packed directly for everyday fruit bowls, juicing, and healthy snacking across India.',
@@ -112,10 +112,10 @@ Dry clean or gentle cold hand wash separately in shade; do not bleach. Ships in 
   },
   {
     sku: 'DH-SEL-BKS-03',
-    seoTitle: 'Classic Black Jacquard Wool Stole ₹471 | Dear Hills',
+    seoTitle: 'Black Woven Winter Wool Stole (₹471) | Dear Hills',
     seoMetaDescription:
-      'Shop Classic Black Woven Winter Wool Stole (₹471, 300g) with tonal jacquard border, tassels & latkans for office & sarees on Dear Hills India.',
-    primaryKeyword: 'black woven winter stole',
+      'Classic jet-black woven wool winter stole (300 g, Free Size) with tonal jacquard border & tassels — ₹471 on Dear Hills. Pairs with coats & sarees.',
+    primaryKeyword: 'black winter wool stole',
     description: `Product Overview
 Curated under Dear Hills Select, this classic jet-black winter stole elevates coats, kurtas, and festive sarees with tone-on-tone jacquard motifs framed by subtle tassel and latkan border trims.
 
@@ -247,30 +247,30 @@ Dry clean or gentle cold hand wash separately; air dry flat in shade away from d
   },
   {
     sku: 'DH-OWN-BWS-02',
-    seoTitle: 'Classic Black Wool Shawl Paisley Border | Dear Hills',
+    seoTitle: 'Black Wool Shawl Beige Paisley (₹352) | Dear Hills',
     seoMetaDescription:
-      'Shop Classic Black Wool Winter Shawl with beige paisley border & fringe finish. Elegant black winter wrap at ₹352 on Dear Hills.',
+      'Black 400 g winter wool shawl with beige paisley border & short fringes — ₹352 on Dear Hills. Warm shoulder drape for sarees, coats & gifting.',
     primaryKeyword: 'black wool winter shawl',
   },
   {
     sku: 'DH-OWN-CKS-03',
-    seoTitle: 'Cream Acrylic Ethnic Border Winter Shawl | Dear Hills',
+    seoTitle: 'Cream Acrylic Border Winter Shawl ₹216 | Dear Hills',
     seoMetaDescription:
-      'Order Cream Acrylic Winter Shawl (₹216) with maroon, rust & mustard geometric border. Easy-care daily winter drape on Dear Hills.',
+      'Lightweight 300 g cream acrylic winter shawl with maroon, rust & mustard diamond border & tassels — ₹216 on Dear Hills. Easy-wash daily warmth.',
     primaryKeyword: 'cream acrylic winter shawl',
   },
   {
     sku: 'DH-OWN-CMM-04',
-    seoTitle: 'Mens Cream Wool Winter Muffler (165x30 cm) | Dear Hills',
+    seoTitle: 'Mens Cream Wool Muffler 165cm (₹225) | Dear Hills',
     seoMetaDescription:
-      'Buy Men Cream Wool Winter Muffler (165×30 cm, 192g) with colorful geometric tassel border at ₹225. Everyday neck warmth on Dear Hills.',
+      "Men's 165 × 30 cm cream wool winter muffler (200 g) with crimson & mustard geometric border & tassels — ₹225 on Dear Hills. Neat jacket layering.",
     primaryKeyword: 'mens cream wool winter muffler',
   },
   {
     sku: 'DH-OWN-BNM-05',
-    seoTitle: 'Beige Wool Neck Muffler Embroidered Border | Dear Hills',
+    seoTitle: 'Beige Wool Embroidered Muffler (₹236) | Dear Hills',
     seoMetaDescription:
-      'Shop Unisex Beige Wool Winter Neck Muffler (₹236) with embroidered diamond border and cream fringe tassels for jackets & coats.',
+      'Unisex beige wool neck muffler with red & yellow embroidered diamond end border & cream tassels — ₹236 on Dear Hills. Soft everyday neck wrap.',
     primaryKeyword: 'beige wool neck muffler embroidered border',
   },
   {
@@ -324,9 +324,9 @@ Dry clean or gentle cold hand wash separately; air dry flat in shade away from d
   },
   {
     sku: 'DH-HMD-CFB-05',
-    seoTitle: 'Pastel Crochet Flower Bouquet Gift Box | Dear Hills',
+    seoTitle: 'Pastel Crochet Flower Bouquet Box (₹202) | Dear Hills',
     seoMetaDescription:
-      'Gift handmade pastel crochet flower bouquet in pink keepsake box (₹202, lasts forever) on Dear Hills India. ₹19 shipping & COD above ₹400.',
+      'Pastel crochet flower bouquet in a pink ribbon gift box (20–25 cm) in pink, lavender & cream yarn — ₹202 on Dear Hills for birthdays & keepsake gifting.',
     primaryKeyword: 'pastel crochet flower bouquet',
   },
   {
@@ -393,23 +393,289 @@ Dry clean or gentle cold hand wash separately; air dry flat in shade away from d
     sku: 'DH-HMD-SSB-12',
     seoTitle: 'Handmade Sunflower Storage Basket (₹203) | Dear Hills',
     seoMetaDescription:
-      'Organise desk, nursery & vanity items with blue-white coiled rope sunflower storage basket (10×5.5×5 in, ₹203) on Dear Hills India.',
+      'Blue-white coiled rope sunflower storage basket (10×5.5×5 in, 250 g) for desks, vanity & nurseries — ₹203 on Dear Hills. Open-top organizer.',
     primaryKeyword: 'handmade storage basket',
     imageAlts: [
       'Pastel blue and off-white coiled rope handmade storage basket with golden yellow sunflower appliqué',
     ],
+  },
+  {
+    sku: 'DH-HMD-RPK-33',
+    seoTitle: 'Rose Pink Crochet Sunflower Keychain (₹204) | Dear Hills',
+    seoMetaDescription:
+      'Hand-knitted rose pink crochet sunflower keychain (10×6 cm) with pearl strap & metal clasp — ₹204 on Dear Hills. Bag charm or party return gift.',
+    primaryKeyword: 'rose pink crochet sunflower keychain',
+  },
+  {
+    sku: 'DH-HMD-WSK-34',
+    seoTitle: 'White Sunflower Pearl Keychain (₹204) | Dear Hills',
+    seoMetaDescription:
+      'Cream-white mini crochet sunflower keychain (10×6 cm) with pearl bead loop & clasp — ₹204 on Dear Hills. Lightweight purse & key ring charm.',
+    primaryKeyword: 'white crochet sunflower keychain',
+  },
+  {
+    sku: 'DH-HMD-EEK-35',
+    seoTitle: 'Evil Eye Tassel Pearl Keychain (₹198) | Dear Hills',
+    seoMetaDescription:
+      'Featherlight 20 g crochet Evil Eye keychain (8×6 cm) with pearl beads & hanging tassel — ₹198 on Dear Hills. Metal split ring for bags & car keys.',
+    primaryKeyword: 'evil eye tassel pearl keychain',
+  },
+  {
+    sku: 'DH-HMD-NEK-36',
+    seoTitle: 'Blue Nazar Eye Bag Charm Keychain ₹155 | Dear Hills',
+    seoMetaDescription:
+      'Circular blue, white & black woven Nazar Eye bag charm with tassel pendant & metal chain — ₹155 on Dear Hills. Fits backpacks, totes & key rings.',
+    primaryKeyword: 'nazar eye woven bag charm',
+  },
+  {
+    sku: 'DH-HMD-CEK-37',
+    seoTitle: 'Crochet Evil Eye Car & Bag Charm ₹239 | Dear Hills',
+    seoMetaDescription:
+      'Multicolor crochet Evil Eye hanging charm (6×8 cm, 50 g) with stitched strap & tassel — ₹239 on Dear Hills for car rearview mirrors & bags.',
+    primaryKeyword: 'crochet evil eye car mirror charm',
+  },
+  {
+    sku: 'DH-HMD-BEK-38',
+    seoTitle: 'Blue & Black Evil Eye Crochet Keychain (₹155) | Dear Hills',
+    seoMetaDescription:
+      'Round blue, white & black crochet Evil Eye keychain with yarn tassel drop & keyring — ₹155 on Dear Hills. Everyday purse, backpack & key charm.',
+    primaryKeyword: 'blue black evil eye crochet keychain',
+  },
+  {
+    sku: 'DH-HMD-YSK-39',
+    seoTitle: 'Crochet Flower Keychain Pack of 2 ₹198 | Dear Hills',
+    seoMetaDescription:
+      'Set of 2 soft knitted crochet floral keychains (3×3 in) with metal rings — ₹198 for the pair on Dear Hills. Pair across bags or share as gifts.',
+    primaryKeyword: 'crochet sunflower keychain pack of 2',
+  },
+  {
+    sku: 'DH-HMD-DFK-40',
+    seoTitle: 'Handmade Crochet Daisy Flower Keychain (₹240) | Dear Hills',
+    seoMetaDescription:
+      'Puff-petal knitted daisy flower keychain (6×6 cm, 20 g) with metal split ring — ₹240 on Dear Hills. Soft pocket-safe charm for totes & pouches.',
+    primaryKeyword: 'crochet daisy flower keychain',
+  },
+  {
+    sku: 'DH-HMD-PCH-41',
+    seoTitle: 'Pink Textured Handmade Crochet Handbag (₹473) | Dear Hills',
+    seoMetaDescription:
+      'Roomy 24×18×36 cm pink textured crochet bucket handbag (400 g) with single top handle & buckle closure — ₹473 on Dear Hills. COD available over ₹400.',
+    primaryKeyword: 'pink textured handmade crochet handbag',
+  },
+  {
+    sku: 'DH-HMD-MRH-42',
+    seoTitle: 'Maroon Crochet Sling Bag Chain (₹660) | Dear Hills',
+    seoMetaDescription:
+      'Round maroon crochet handbag & sling purse (10×8 in, 350 g) with gold chain, twist lock & tassel — ₹660 on Dear Hills for party & festive wear.',
+    primaryKeyword: 'maroon round crochet sling handbag',
+  },
+  {
+    sku: 'DH-HMD-RFB-43',
+    seoTitle: 'Rosy Red Handmade Floral Beaded Bag (₹647) | Dear Hills',
+    seoMetaDescription:
+      'Hand-woven red & pearl floral beaded handbag (10×5 in, 250 g) with dual top handles & zip closure — ₹647 on Dear Hills for weddings & receptions.',
+    primaryKeyword: 'red floral handmade beaded handbag',
+  },
+  {
+    sku: 'DH-HMD-GFB-44',
+    seoTitle: 'Light Green Floral Handmade Beaded Bag (₹732) | Dear Hills',
+    seoMetaDescription:
+      'Pastel light green & white beaded floral purse (12×11 in, 250 g) with single arched handle & zip — ₹732 on Dear Hills with free India shipping.',
+    primaryKeyword: 'light green floral beaded bag',
+  },
+  {
+    sku: 'DH-HMD-PCB-45',
+    seoTitle: 'Pink Floral Crystal & Pearl Beaded Bag (₹718) | Dear Hills',
+    seoMetaDescription:
+      'Pink crystal & pearl beaded handbag (10×11 in, 300 g) with soft foam-padded lining, zip & front clasp — ₹718 on Dear Hills. Free shipping above ₹699.',
+    primaryKeyword: 'pink floral crystal pearl handbag',
+  },
+  {
+    sku: 'DH-HMD-PPB-46',
+    seoTitle: 'Pink Pearl Beaded Top-Handle Purse (₹716) | Dear Hills',
+    seoMetaDescription:
+      'Structured pink pearl-beaded floral handbag (25×10×25 cm) with 2 zippered inner sections & foam padding — ₹716 on Dear Hills. Free India delivery.',
+    primaryKeyword: 'pink pearl beaded top handle purse',
+  },
+  {
+    sku: 'DH-HMD-PTB-47',
+    seoTitle: 'Handmade Pink Tulip Birthday Bouquet (₹550) | Dear Hills',
+    seoMetaDescription:
+      'Pastel pink chenille tulip bouquet wrapped in cream-pink florist paper with acrylic Happy Birthday topper — ₹550 on Dear Hills. COD available.',
+    primaryKeyword: 'handmade pink tulip birthday bouquet',
+  },
+  {
+    sku: 'DH-HMD-BCB-48',
+    seoTitle: 'Handmade Blue Crochet Flower Bouquet (₹241) | Dear Hills',
+    seoMetaDescription:
+      'Allergy-free hand-crocheted blue cotton yarn flower bunch (25×6.5 cm, 200 g) for bedside vases & gifting — ₹241 on Dear Hills. ₹19 pan-India shipping.',
+    primaryKeyword: 'blue crochet flower bouquet',
+  },
+  {
+    sku: 'DH-HMD-PFP-49',
+    seoTitle: 'Mini Pink Crochet Flower Pot Decor (₹145) | Dear Hills',
+    seoMetaDescription:
+      'Compact 6×6×6 cm knitted pink crochet flower arrangement in a matching yarn pot — ₹145 on Dear Hills. Fits study desks, bookshelves & return gifts.',
+    primaryKeyword: 'mini crochet flower pot decor',
+  },
+  {
+    sku: 'DH-HMD-PSS-50',
+    seoTitle: 'Pink Crochet Sunflower Sling Bag (₹288) | Dear Hills',
+    seoMetaDescription:
+      'Pink jute-crochet crossbody sling bag (8×5 in, 22 in strap drop) with yellow sunflower appliqué & zip — ₹288 on Dear Hills. ₹19 pan-India shipping.',
+    primaryKeyword: 'pink crochet sunflower sling bag',
+  },
+  {
+    sku: 'DH-HMD-WFT-51',
+    seoTitle: 'Handmade Woolen Flower & Heart Toran (₹351) | Dear Hills',
+    seoMetaDescription:
+      'Colourful knitted woolen flower & heart door toran (3.5×12.5 in) with pearl beads, pom-poms & tassels — ₹351 on Dear Hills for doorways & pooja rooms.',
+    primaryKeyword: 'handmade woolen flower heart toran',
+  },
+  {
+    sku: 'DH-HMD-DLB-13',
+    seoTitle: 'Handmade Mini Crochet Flower Bouquet (₹185) | Dear Hills',
+    seoMetaDescription:
+      'Woolen yellow daisy & lavender mini crochet bouquet wrapped in star-accent mesh & satin ribbon — ₹185 on Dear Hills for Secret Santa & shelf decor.',
+    primaryKeyword: 'mini crochet flower bouquet',
+  },
+  {
+    sku: 'DH-HMD-LVT-14',
+    seoTitle: 'Lavender Crochet Tulip Flower Stem (₹239) | Dear Hills',
+    seoMetaDescription:
+      'Single cupped lavender cotton-yarn crochet tulip (12×4 in) on wire stem with shaped green leaves — ₹239 on Dear Hills for slim ceramic bud vases.',
+    primaryKeyword: 'crochet tulip flower stem',
+  },
+  {
+    sku: 'DH-HMD-MCT-15',
+    seoTitle: 'White Handwoven Macrame Boho Tote Bag (₹232) | Dear Hills',
+    seoMetaDescription:
+      'Open-diamond braided white cotton macrame shoulder tote (300 g) with push-lock closure — ₹232 on Dear Hills for college, beach days & errands.',
+    primaryKeyword: 'macrame cotton tote bag',
+  },
+  {
+    sku: 'DH-HMD-BCB-16',
+    seoTitle: 'Cream Cotton Boho Basket Tote Bag (₹314) | Dear Hills',
+    seoMetaDescription:
+      'Woven cream pure-cotton bohemian basket tote (400 g) with twin straps & button closure — ₹314 on Dear Hills for notebooks, travel & office.',
+    primaryKeyword: 'boho cotton basket tote bag',
+  },
+  {
+    sku: 'DH-HMD-KMB-17',
+    seoTitle: 'Hand-Knotted Cotton Macrame Bucket Bag (₹259) | Dear Hills',
+    seoMetaDescription:
+      'Ivory-white hand-knotted cotton macrame bucket bag (10×8 in, 100 g) with dual straps & twist closure — ₹259 on Dear Hills. Folds flat for travel.',
+    primaryKeyword: 'hand knotted macrame bag',
+  },
+  {
+    sku: 'DH-HMD-WFM-18',
+    seoTitle: 'Woolen Floral Door Mat Set of 2 (₹280) | Dear Hills',
+    seoMetaDescription:
+      'Pair of purple, magenta & yellow tufted woolen petal half-round door mats (Set of 2) — ₹280 on Dear Hills for entrances & pooja spaces.',
+    primaryKeyword: 'handmade woolen flower floor mat set',
+  },
+  {
+    sku: 'DH-HMD-CMH-19',
+    seoTitle: 'Red Crochet Mini Box Sling Handbag (₹675) | Dear Hills',
+    seoMetaDescription:
+      'Crimson textured cotton-yarn box sling mini bag (16×12 cm, 490 g) with push-lock clasp & chain strap — ₹675 on Dear Hills. COD available.',
+    primaryKeyword: 'handmade crochet mini handbag',
+  },
+  {
+    sku: 'DH-HMD-MHP-20',
+    seoTitle: 'Dark Pink Handmade Beaded Mini Heart Bag (₹533) | Dear Hills',
+    seoMetaDescription:
+      'Dark-pink acrylic & pearl-edged handmade heart drawstring purse (15×15 cm, 165 g) with beaded sling — ₹533 on Dear Hills. COD eligible.',
+    primaryKeyword: 'handmade beaded heart handbag pink',
+  },
+  {
+    sku: 'DH-HMD-MHR-21',
+    seoTitle: 'Red Handmade Beaded Mini Heart Purse (₹396) | Dear Hills',
+    seoMetaDescription:
+      'Ruby-red hand-strung bead mini heart purse with creamy pearl trim & drawstring pouch (15×15 cm) — ₹396 on Dear Hills for festive & gift styling.',
+    primaryKeyword: 'red handmade beaded heart bag',
+  },
+  {
+    sku: 'DH-HMD-SYP-22',
+    seoTitle: 'Yellow Woven Rope Mini Sling Purse (₹434) | Dear Hills',
+    seoMetaDescription:
+      'Round sunshine-yellow woven rope mini sling bag (6×6×2 in, 350 g) with colourful bead trim & top zip — ₹434 on Dear Hills. COD over ₹400.',
+    primaryKeyword: 'woven rope mini sling bag',
+  },
+  {
+    sku: 'DH-HMD-GFH-23',
+    seoTitle: 'Embellished Multicolor Bridal Handbag (₹757) | Dear Hills',
+    seoMetaDescription:
+      'Structured 2-zip embroidered multicolor festive handbag (480 g, twin handles) — ₹757 on Dear Hills with free India shipping & COD.',
+    primaryKeyword: 'handmade fancy women handbag',
+  },
+  {
+    sku: 'DH-HMD-MCS-24',
+    seoTitle: 'Off-White Fringe Macrame Crossbody Bag (₹272) | Dear Hills',
+    seoMetaDescription:
+      'Hand-knotted off-white macrame crossbody sling (10×7 in body) with cascading bottom fringe & zip — ₹272 on Dear Hills. ₹19 pan-India shipping.',
+    primaryKeyword: 'fringe macrame crossbody bag',
+  },
+  {
+    sku: 'DH-HMD-TWS-26',
+    seoTitle: 'Teal Tribal Geometric Woven Sling Bag (₹287) | Dear Hills',
+    seoMetaDescription:
+      'Teal-blue & off-white striped geometric woven canvas sling (20×30 cm, 200 g) with fringe & top zip — ₹287 on Dear Hills for casual & college days.',
+    primaryKeyword: 'tribal woven sling bag',
+  },
+  {
+    sku: 'DH-HMD-LRP-27',
+    seoTitle: 'Lavender & White Crochet Rose Set of 2 (₹242) | Dear Hills',
+    seoMetaDescription:
+      'Pair of lavender & cream-white knitted wool-blend crochet rose stems with wired green leaves (5 in tall) — ₹242 on Dear Hills for vases & gifts.',
+    primaryKeyword: 'crochet lavender white rose stems',
+  },
+  {
+    sku: 'DH-HMD-RRS-28',
+    seoTitle: 'Handmade 6 Red Crochet Rose Bouquet (₹448) | Dear Hills',
+    seoMetaDescription:
+      'Pack of 6 ruby-red soft cotton crochet roses (10×3 in stems) for anniversary arrangements & bedside vases — ₹448 on Dear Hills. COD eligible.',
+    primaryKeyword: 'handmade 6 crochet red roses',
+  },
+  {
+    sku: 'DH-HMD-RRB-29',
+    seoTitle: '6 Red, Pink & White Crochet Roses (₹413) | Dear Hills',
+    seoMetaDescription:
+      'Tricolour bunch of 6 red, blush-pink & ivory knitted woolen crochet roses (14.5×15 cm) — ₹413 on Dear Hills for birthdays & long-stay decor.',
+    primaryKeyword: 'crochet rose bouquet pack of 6',
+  },
+  {
+    sku: 'DH-HMD-PTL-30',
+    seoTitle: 'Pink Tulip & Lily Forever Bouquet (₹465) | Dear Hills',
+    seoMetaDescription:
+      'Blush-pink velvet chenille tulip & lily bouquet (26×28 cm, 120 g) wrapped with satin ribbon bow — ₹465 on Dear Hills. COD available over ₹400.',
+    primaryKeyword: 'handmade pink tulip lily bouquet',
+  },
+  {
+    sku: 'DH-HMD-DBG-31',
+    seoTitle: 'Crochet Daisy Bouquet in Gift Box (₹214) | Dear Hills',
+    seoMetaDescription:
+      'Pink & white knitted wool daisy flower bouquet inside a neat presentation gift box (14.5×10 cm) — ₹214 on Dear Hills for birthdays & favors.',
+    primaryKeyword: 'crochet daisy bouquet gift box',
+  },
+  {
+    sku: 'DH-HMD-BDB-32',
+    seoTitle: 'Knitted Blue Daisy Crochet Bouquet (₹671) | Dear Hills',
+    seoMetaDescription:
+      'Full-size 40 cm sky-blue cotton crochet daisy bouquet with eucalyptus leaves & sheer organza wrap — ₹671 on Dear Hills. COD over ₹400.',
+    primaryKeyword: 'knitted blue daisy flower bouquet',
   },
 ];
 
 const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   {
     slug: 'shawls-and-weaves',
-    seoTitle: 'Winter Wool Shawls & Stoles (₹216+) | Dear Hills',
+    seoTitle: 'Winter Wool Shawls & Black Stoles ₹216+ | Dear Hills',
     seoMetaDescription:
-      'Shop winter wool shawls, black paisley wraps, cream geometric border shawls & acrylic drapes from ₹216 on Dear Hills India with 7-day returns & COD.',
-    primaryKeyword: 'winter shawls and stoles online India',
+      'Winter wool shawls, black jacquard stoles, cream geometric wraps & acrylic drapes from ₹216 on Dear Hills. Clear fabric specs & 7-day returns.',
+    primaryKeyword: 'winter wool shawls and stoles online India',
     seoIntroCopy:
-      'Explore warm woollen winter shawls, structured black jacquard stoles, woven Kullu-style border wraps, and easy-care acrylic drapes curated with clear material disclosures and transparent shipping across India.',
+      'Explore warm woollen winter shawls, classic black woven stoles, geometric Kullu-style border wraps, and easy-care acrylic drapes curated with clear material disclosures and transparent shipping across India.',
   },
   {
     slug: 'fruits-and-fresh-produce',

@@ -1634,7 +1634,14 @@ export function ProductPage() {
           (post) =>
             post.relatedProductSlugs.includes(product.slug) ||
             post.relatedCategorySlugs.includes(product.categorySlug),
-        ).slice(0, 3);
+        )
+          .sort((a, b) => {
+            const aExact = a.relatedProductSlugs.includes(product.slug) ? 1 : 0;
+            const bExact = b.relatedProductSlugs.includes(product.slug) ? 1 : 0;
+            if (bExact !== aExact) return bExact - aExact;
+            return b.publishedAt.localeCompare(a.publishedAt);
+          })
+          .slice(0, 3);
         if (!matchingGuides.length) return null;
         return (
           <section className="mt-14 border-t border-line pt-10">

@@ -519,6 +519,7 @@ export function getSeoMetadata(
       dimensions: product.dimensions,
       originVerified: product.origin_verified === 1,
       fulfilmentMethod: product.fulfilment_method,
+      pricePaise: effectivePricePaise,
       seoTitle: product.seo_title,
     });
     const description =
@@ -725,6 +726,51 @@ export function getSeoMetadata(
       product.id,
       product.category_id,
     );
+    if (relatedSiblings.length < 4) {
+      const seenSlugs = new Set([product.slug, ...relatedSiblings.map((s) => s.slug)]);
+      const crossShelves = queryAll<{
+        name: string;
+        slug: string;
+        price_paise: number;
+        promo_price_paise: number | null;
+      }>(
+        db,
+        `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
+           FROM products p
+           JOIN seller_profiles s ON s.id = p.seller_id
+           LEFT JOIN users u ON u.id = s.user_id
+           LEFT JOIN active_campaign_prices acp ON acp.product_id = p.id
+          WHERE p.id != ?
+            AND p.status = 'approved'
+            AND COALESCE(p.seo_noindex, 0) = 0
+            AND s.status = 'approved'
+            AND s.store_status = 'active'
+            AND NOT ${DEMO_PRODUCT_SQL}
+          ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
+          LIMIT 8`,
+        product.id,
+      );
+      for (const candidate of crossShelves) {
+        if (relatedSiblings.length >= 4) break;
+        if (seenSlugs.has(candidate.slug)) continue;
+        seenSlugs.add(candidate.slug);
+        relatedSiblings.push(candidate);
+      }
+    }
+    const matchingProductGuides = listBlogPosts(db)
+      .filter(
+        (post) =>
+          !post.seoNoindex &&
+          (post.relatedProductSlugs.includes(product.slug) ||
+            post.relatedCategorySlugs.includes(product.category_slug)),
+      )
+      .sort((a, b) => {
+        const aExact = a.relatedProductSlugs.includes(product.slug) ? 1 : 0;
+        const bExact = b.relatedProductSlugs.includes(product.slug) ? 1 : 0;
+        if (bExact !== aExact) return bExact - aExact;
+        return b.publishedAt.localeCompare(a.publishedAt);
+      })
+      .slice(0, 3);
 
     const shippingText = resolveShippingSummaryText(
       effectivePricePaise,
@@ -756,6 +802,16 @@ export function getSeoMetadata(
         ${product.care_instructions ? `<li>Care: ${escapeHtml(product.care_instructions)}</li>` : ''}
       </ul>
       ${product.description ? `<div>${formatStructuredTextToHtml(product.description, 2800)}</div>` : ''}
+      ${
+        matchingProductGuides.length > 0
+          ? `<section><h2>Buying &amp; Styling Guides</h2><ul>${matchingProductGuides
+              .map(
+                (guide) =>
+                  `<li><a href="/blog/${escapeHtml(guide.slug)}">${escapeHtml(guide.title)}</a></li>`,
+              )
+              .join('')}</ul></section>`
+          : ''
+      }
       ${
         relatedSiblings.length > 0
           ? `<section><h2>More in ${escapeHtml(product.category_name)}</h2><ul>${relatedSiblings
@@ -1325,7 +1381,7 @@ export function getSeoMetadata(
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
-        LIMIT 48`,
+        LIMIT 120`,
       ...categoryFilterParams,
     );
 
@@ -1449,7 +1505,7 @@ export function getSeoMetadata(
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
-        LIMIT 40`,
+        LIMIT 120`,
     );
 
     const shopSsrHtml = `<section>
@@ -1905,7 +1961,7 @@ export function getSeoMetadata(
           AND COALESCE(p.seo_noindex, 0) = 0
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC
-        LIMIT 40`,
+        LIMIT 100`,
       seller.slug,
     );
     const makerSsrHtml = `<article>
@@ -2353,7 +2409,7 @@ export function getSeoMetadata(
           AND s.store_status = 'active'
           AND NOT ${DEMO_PRODUCT_SQL}
         ORDER BY p.is_featured DESC, p.updated_at DESC, p.rowid ASC
-        LIMIT 40`,
+        LIMIT 100`,
     );
     const homeCategories = queryAll<{ name: string; slug: string }>(
       db,

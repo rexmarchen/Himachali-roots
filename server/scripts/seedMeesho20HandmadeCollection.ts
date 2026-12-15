@@ -361,9 +361,9 @@ ${AFFILIATED_FOOTER}`,
       4,
       'Set of 2 purple, pink and yellow handmade woolen floral door mats',
     ),
-    seoTitle: 'Handmade Floral Door & Floor Mat Set of 2 (₹280)',
+    seoTitle: 'Woolen Floral Door Mat Set of 2 (₹280) | Dear Hills',
     seoMetaDescription:
-      'Brighten your entrance with this handmade purple and yellow woolen floral floor mat set of 2 at ₹280 on Dear Hills. Festive home decor across India.',
+      'Pair of purple, magenta & yellow tufted woolen petal half-round door mats (Set of 2) — ₹280 on Dear Hills for entrances & pooja spaces.',
     primaryKeyword: 'handmade woolen flower floor mat set',
   },
   {
