@@ -18,7 +18,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     highlights: [
       'Handmade crochet rose, tulip & daisy bouquets (from ₹185) wrapped in gift boxes or satin ribbon—lasting shelf decor with zero watering or petal drop.',
       'Everyday crochet keychains & evil eye bag charms (₹155–₹240), including pearl-strap sunflower rings and car rearview mirror hangings.',
-      'Cotton macrame totes (₹232–₹314), woven tribal slings, pearl-beaded floral party bags (₹647–₹732), plus woolen heart door torans (₹351) and desk flower pots (from ₹145).',
+      'Cotton macrame totes (₹232–₹314), woven tribal slings, pearl-beaded floral party bags (₹647–₹732), plus crochet teddy bears, Positive Penguins, bunnies, door torans (₹351) and desk pots (from ₹145).',
       'Indian craft studio sourcing clearly disclosed separately from Himachal-origin produce, with ₹19 India-wide delivery and COD above ₹400 (+₹9 COD fee).',
     ],
     relatedCategories: [
@@ -48,7 +48,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     slug: 'gifting',
     sectionHeading: 'Choosing Lasting Birthday & Occasion Gifts on Dear Hills',
     highlights: [
-      'Lasting crochet desk flower pots (from ₹145), evil eye & sunflower keychains (₹155–₹240), and gift-boxed flower bouquets (from ₹185) suited for birthdays, farewells & housewarmings.',
+      'Lasting crochet desk flower pots (from ₹145), Positive Penguins & teddy keychains (₹201–₹321), handmade bunnies & bow-tie teddy bears (₹361–₹592), and gift-boxed bouquets (from ₹185) suited for birthdays & housewarmings.',
       'Ready-to-gift bouquets including the Pink Tulip Happy Birthday Topper Bouquet (₹550) and 6-stem crochet rose bunches (₹413–₹448) that stay bright on shelves year-round.',
       'Pair any mini bouquet or keychain with a beaded pearl handbag (₹396–₹732), winter wool shawl, or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
     ],

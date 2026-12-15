@@ -715,12 +715,12 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   },
   {
     slug: 'crafts-and-handicrafts',
-    seoTitle: 'Crochet Bouquets, Bags & Crafts (₹145+) | Dear Hills',
+    seoTitle: 'Crochet Plushies, Bouquets & Bags (₹145+) | Dear Hills',
     seoMetaDescription:
-      'Shop 51 handmade crochet flower bouquets (₹185+), sunflower & evil eye keychains (₹155+), beaded pearl bags, macrame totes & desk pots from ₹145. COD over ₹400.',
+      'Shop 63 handmade crochet teddy bears & positive penguins (₹201+), bouquets (₹185+), keychains (₹155+), macrame totes & beaded bags. COD over ₹400.',
     primaryKeyword: 'handmade crochet gifts and crafts online India',
     seoIntroCopy:
-      'Explore 51 curated handmade crafts—including everlasting crochet rose, tulip and daisy bouquets, sunflower and evil eye keychains, beaded pearl party handbags, cotton macrame totes, festive woolen door torans, floral floor mats, desk pots, and potli pouches with ₹19 pan-India delivery and Cash on Delivery above ₹400.',
+      'Explore 63 curated handmade crafts—including crochet teddy bears, bunnies and Positive Penguins, everlasting rose, tulip and daisy bouquets, sunflower and evil eye keychains, beaded pearl party handbags, cotton macrame totes, festive woolen door torans, desk pots, and potli pouches with ₹19 pan-India delivery.',
   },
   {
     slug: 'womens-winter-clothing',
@@ -733,12 +733,12 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
   },
   {
     slug: 'gifting',
-    seoTitle: 'Crochet Gifts, Keychains & Bags (₹145+) | Dear Hills',
+    seoTitle: 'Crochet Gifts, Teddy Bears & Bags (₹145+) | Dear Hills',
     seoMetaDescription:
-      'Crochet rose & tulip bouquets (₹185+), sunflower & evil eye keychains (₹155+), desk pots (₹145+) & pearl-beaded bags — ₹19 India shipping.',
+      'Crochet teddy bears & Positive Penguins (₹201+), bouquets (₹185+), keychains (₹155+), desk pots (₹145+) & pearl-beaded bags — ₹19 delivery.',
     primaryKeyword: 'handmade crochet gifts and bouquets online India',
     seoIntroCopy:
-      'Browse 38 handmade gifting picks—ready-to-gift crochet rose, daisy and Happy Birthday tulip bouquets, sunflower and evil eye bag charms, desk flower pots, beaded party purses, and potli pouches priced from ₹145 with ₹19 pan-India dispatch.',
+      'Browse 50 handmade gifting picks—ready-to-gift crochet teddy bears, bunnies and Positive Penguins, rose, daisy and Happy Birthday tulip bouquets, sunflower and evil eye bag charms, desk flower pots, beaded party purses, and potli pouches priced from ₹145 with ₹19 pan-India dispatch.',
   },
 ];
 

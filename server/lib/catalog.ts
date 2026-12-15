@@ -177,6 +177,18 @@ export const CURATED_GIFT_SKUS = [
   'DH-HMD-PFP-49',
   'DH-HMD-PSS-50',
   'DH-HMD-WFT-51',
+  'DH-HMD-CLB-52',
+  'DH-HMD-WBN-53',
+  'DH-HMD-PBN-54',
+  'DH-HMD-BPG-55',
+  'DH-HMD-GPG-56',
+  'DH-HMD-PCK-57',
+  'DH-HMD-TBK-58',
+  'DH-HMD-OTB-59',
+  'DH-HMD-SBB-60',
+  'DH-HMD-WTB-61',
+  'DH-HMD-WTW-62',
+  'DH-HMD-WTE-63',
 ] as const;
 
 export function categoryIdsFor(db: Db, slug: string): string[] {
