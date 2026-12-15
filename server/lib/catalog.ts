@@ -189,6 +189,37 @@ export const CURATED_GIFT_SKUS = [
   'DH-HMD-WTB-61',
   'DH-HMD-WTW-62',
   'DH-HMD-WTE-63',
+  'DH-HMD-COW-64',
+  'DH-HMD-OGW-65',
+  'DH-HMD-OCW-66',
+  'DH-HMD-OSW-67',
+  'DH-HMD-HCP-68',
+  'DH-HMD-HCR-69',
+  'DH-HMD-HSF-70',
+  'DH-HMD-HCM-71',
+  'DH-HMD-HLB-72',
+  'DH-HMD-HGR-73',
+  'DH-HMD-HSE-74',
+  'DH-HMD-CR3-75',
+  'DH-HMD-WRR-76',
+  'DH-HMD-PRN-77',
+] as const;
+
+export const COMBO_GIFT_SKUS = [
+  'DH-HMD-HCP-68',
+  'DH-HMD-HSF-70',
+  'DH-HMD-HLB-72',
+  'DH-HMD-OCW-66',
+  'DH-HMD-CR3-75',
+  'DH-HMD-HCR-69',
+  'DH-HMD-HGR-73',
+  'DH-HMD-HSE-74',
+  'DH-HMD-HCM-71',
+  'DH-HMD-OSW-67',
+  'DH-HMD-CFB-05',
+  'DH-HMD-YSK-39',
+  'DH-HMD-WFM-18',
+  'DH-HMD-SFT-11',
 ] as const;
 
 export function categoryIdsFor(db: Db, slug: string): string[] {
@@ -332,6 +363,8 @@ function classifyProductFamily(item: ProductSummary): string {
     return `cat:${cat}`;
   }
   const text = `${item.name} ${item.slug}`.toLowerCase();
+  if (/\b(hamper|heart.*box|teddy.*roses|gift box)\b/.test(text)) return 'craft:combo-hampers';
+  if (/\bowl\b/.test(text)) return 'craft:owl-decor';
   if (/\b(keychain|charm)\b/.test(text)) return 'craft:keychains';
   if (/\bpenguin\b/.test(text)) return 'craft:penguins';
   if (/\bteddy\b/.test(text)) return 'craft:teddy-bears';

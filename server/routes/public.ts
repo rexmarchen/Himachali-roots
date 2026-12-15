@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { execute, queryAll, queryOne, type Db } from '../db.js';
-import { CURATED_GIFT_SKUS, diversifyProductMix, getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
+import { COMBO_GIFT_SKUS, CURATED_GIFT_SKUS, diversifyProductMix, getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
 import {
   getCraftBySlug,
   getRegionBySlug,
@@ -88,6 +88,13 @@ export function publicRouter(db: Db): Router {
           ...handmadePool,
           items: diversifyProductMix(handmadePool.items).slice(0, 12),
         };
+        const comboSkuOrder = new Map<string, number>(COMBO_GIFT_SKUS.map((sku, idx) => [sku, idx]));
+        const comboPool = listProducts(db, { pageSize: 100 });
+        const comboGifts = diversifyProductMix(
+          comboPool.items
+            .filter((item) => item.sku && comboSkuOrder.has(item.sku))
+            .sort((a, b) => (comboSkuOrder.get(a.sku!) ?? 999) - (comboSkuOrder.get(b.sku!) ?? 999)),
+        ).slice(0, 10);
         const bestsellers = listBestsellerProducts(db, 90, 4);
 
         const reviews = queryAll<{
@@ -138,6 +145,7 @@ export function publicRouter(db: Db): Router {
           catalogPreview: catalogPreview.items,
           gifting: gifting.items,
           handmade: handmade.items,
+          comboGifts,
           regions: getRegions(db).slice(0, 6),
           reviews: reviews.map((review) => ({
             id: review.id,

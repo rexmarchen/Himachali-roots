@@ -46,6 +46,7 @@ interface HomeResponse {
   catalogPreview?: ProductSummary[];
   gifting: ProductSummary[];
   handmade: ProductSummary[];
+  comboGifts?: ProductSummary[];
   regions: { region: string; productCount: number }[];
   reviews: {
     id: string;
@@ -578,18 +579,26 @@ function HighlightsSection({
               Explore verified mountain orchards, winter handlooms, Himachali caps, and curated handmade creations.
             </p>
           </div>
-          <Link
-            to="/shop"
-            className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46] shrink-0"
-          >
-            <span>Browse all {totalProducts} listings</span>
-            <span aria-hidden>→</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <a
+              href="#combo-gifts"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#C76B46]/35 bg-[#F8F0E5] px-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C76B46] transition-colors hover:border-[#C76B46] hover:bg-[#FFF9F0]"
+            >
+              <span>Combo Gifts &amp; Hampers ↓</span>
+            </a>
+            <Link
+              to="/shop"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+            >
+              <span>Browse all {totalProducts} listings</span>
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
 
         {/* Category Shelves Strip */}
         {liveCategories.length ? (
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-7 mb-10 sm:mb-12">
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-3.5 md:overflow-visible md:px-0 lg:grid-cols-8 mb-8 sm:mb-10">
             {liveCategories.map((category) => {
               const visual = CATEGORY_VISUALS[category.slug] ?? {
                 image: category.imageUrl || '/images/editorial-terrace.jpg',
@@ -683,6 +692,91 @@ function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] 
 
           <div className="mt-5">
             <ProductGrid products={giftItems} showAddToCart />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Section B2: Combo Gifts, Hampers & Decor Sets */
+const COMBO_FILTERS = [
+  { id: 'all', label: 'All Combos' },
+  { id: 'hampers', label: 'Gift Hampers & Boxes' },
+  { id: 'romantic', label: 'Heart & Rose Sets' },
+  { id: 'decor', label: 'Wall Decor Sets' },
+] as const;
+
+function ComboGiftsSection({ comboGifts }: { comboGifts: ProductSummary[] }) {
+  const [filter, setFilter] = useState<(typeof COMBO_FILTERS)[number]['id']>('all');
+
+  const filteredCombos = useMemo(() => {
+    if (filter === 'all') return comboGifts;
+    return comboGifts.filter((item) => {
+      const text = `${item.name} ${item.slug}`.toLowerCase();
+      if (filter === 'hampers') return /\b(hamper|gift box|sunflower)\b/.test(text);
+      if (filter === 'romantic') return /\b(heart|rose|teddy)\b/.test(text);
+      if (filter === 'decor') return /\b(owl|wall|toran|mat|tieback)\b/.test(text);
+      return true;
+    });
+  }, [comboGifts, filter]);
+
+  if (!comboGifts.length) return null;
+
+  return (
+    <section
+      id="combo-gifts"
+      aria-labelledby="combo-gifts-heading"
+      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-10 sm:py-12"
+    >
+      <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-4 sm:p-6 shadow-xs">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+                <span className="h-px w-6 bg-[#C76B46]" aria-hidden />
+                <span>Combo Gifts &amp; Ready Hampers</span>
+              </p>
+              <h2 id="combo-gifts-heading" className="mt-2 font-serif text-[1.85rem] sm:text-[2.35rem] leading-[1.1] text-[#103C2F]">
+                Gift Boxes, Hampers &amp; Decor Sets
+              </h2>
+              <p className="mt-2 text-[13.5px] sm:text-[14.5px] leading-relaxed text-[#52635C]">
+                Ready-to-gift crochet chick &amp; bouquet hampers, heart-shaped teddy rose boxes, sunflower accessory sets, and evil-eye owl wall decor pairs — packed and shipped across India.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <LinkButton
+                to="/categories/gifting"
+                className="!border-[#103C2F] !bg-[#103C2F] !text-[#FFF9F0] hover:!bg-[#092A20] rounded-lg"
+                size="md"
+              >
+                Shop All Gift Combos →
+              </LinkButton>
+            </div>
+          </div>
+
+          <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto pb-1">
+            {COMBO_FILTERS.map((tab) => {
+              const active = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`shrink-0 inline-flex min-h-9 items-center rounded-lg border px-3.5 text-xs font-semibold transition-all ${
+                    active
+                      ? 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0]'
+                      : 'border-[#EBD6B8] bg-[#FFF9F0] text-[#103C2F] hover:border-[#C76B46]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-5">
+            <ProductGrid products={(filteredCombos.length ? filteredCombos : comboGifts).slice(0, 10)} showAddToCart />
           </div>
         </div>
       </div>
@@ -1320,6 +1414,8 @@ export function HomePage() {
             categories={data.categories}
             totalProducts={data.counts.products}
           />
+
+          <ComboGiftsSection comboGifts={data.comboGifts ?? []} />
 
           <GiftsForSomeoneSpecialSection gifting={data.gifting} />
 
