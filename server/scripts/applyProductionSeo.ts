@@ -735,10 +735,10 @@ const CATEGORY_SEO_UPDATES: CategorySeoPatch[] = [
     slug: 'gifting',
     seoTitle: 'Crochet Gifts, Keychains & Bags (₹145+) | Dear Hills',
     seoMetaDescription:
-      'Gift forever crochet rose & tulip bouquets (₹185+), sunflower & evil eye keychains (₹155+), desk pots (₹145+) & pearl-beaded heart bags across India on Dear Hills.',
+      'Crochet rose & tulip bouquets (₹185+), sunflower & evil eye keychains (₹155+), desk pots (₹145+) & pearl-beaded bags — ₹19 India shipping.',
     primaryKeyword: 'handmade crochet gifts and bouquets online India',
     seoIntroCopy:
-      'Discover 38 everlasting handmade gifting picks—ready-to-gift crochet rose, daisy and Happy Birthday tulip bouquets, sunflower and evil eye bag charms, desk flower pots, beaded party purses, and potli pouches priced from ₹145 with ₹19 pan-India dispatch.',
+      'Browse 38 handmade gifting picks—ready-to-gift crochet rose, daisy and Happy Birthday tulip bouquets, sunflower and evil eye bag charms, desk flower pots, beaded party purses, and potli pouches priced from ₹145 with ₹19 pan-India dispatch.',
   },
 ];
 
