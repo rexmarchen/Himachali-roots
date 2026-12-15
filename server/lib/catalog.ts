@@ -314,13 +314,61 @@ export function listProducts(db: Db, query: ProductQuery): Paged<ProductSummary>
     (page - 1) * pageSize,
   );
 
+  const items = attachCampaignMeta(db, rows.map(mapSummary));
+  const useDiverseOrder = (!query.sort || query.sort === 'relevance') && !query.q?.trim();
+
   return {
-    items: attachCampaignMeta(db, rows.map(mapSummary)),
+    items: useDiverseOrder ? diversifyProductMix(items) : items,
     page,
     pageSize,
     total,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+function classifyProductFamily(item: ProductSummary): string {
+  const cat = (item.categorySlug || '').toLowerCase();
+  if (cat && cat !== 'crafts-and-handicrafts' && cat !== 'gifting') {
+    return `cat:${cat}`;
+  }
+  const text = `${item.name} ${item.slug}`.toLowerCase();
+  if (/\b(keychain|charm)\b/.test(text)) return 'craft:keychains';
+  if (/\bpenguin\b/.test(text)) return 'craft:penguins';
+  if (/\bteddy\b/.test(text)) return 'craft:teddy-bears';
+  if (/\b(bunny|lamb|chick)\b/.test(text)) return 'craft:animals';
+  if (/\bpotli\b/.test(text)) return 'craft:potli';
+  if (/\bpot\b/.test(text)) return 'craft:flower-pots';
+  if (/\b(bouquet|tulip|rose|daisy)\b/.test(text)) return 'craft:bouquets';
+  if (/\b(beaded|crystal|pearl.*handbag|heart.*handbag|heart.*purse)\b/.test(text)) return 'craft:beaded-bags';
+  if (/\b(macrame|tote|sling|handbag|purse)\b/.test(text)) return 'craft:woven-bags';
+  if (/\b(toran|mat|tieback|basket)\b/.test(text)) return 'craft:home-decor';
+  return `cat:${cat || 'other'}`;
+}
+
+export function diversifyProductMix<T extends ProductSummary>(items: T[]): T[] {
+  if (items.length <= 2) return items;
+  const buckets = new Map<string, T[]>();
+  for (const item of items) {
+    const key = classifyProductFamily(item);
+    const list = buckets.get(key);
+    if (list) list.push(item);
+    else buckets.set(key, [item]);
+  }
+  const queues = Array.from(buckets.values());
+  const mixed: T[] = [];
+  let round = 0;
+  while (mixed.length < items.length) {
+    let pushed = false;
+    for (const q of queues) {
+      if (round < q.length) {
+        mixed.push(q[round]);
+        pushed = true;
+      }
+    }
+    if (!pushed) break;
+    round += 1;
+  }
+  return mixed;
 }
 
 export function getProduct(db: Db, slug: string): ProductDetail {

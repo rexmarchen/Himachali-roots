@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { execute, queryAll, queryOne, type Db } from '../db.js';
-import { CURATED_GIFT_SKUS, getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
+import { CURATED_GIFT_SKUS, diversifyProductMix, getProduct, getRegions, getSellerStorefront, listCategories, listProducts, listPublicMakers, listBestsellerProducts, listPublicSellers } from '../lib/catalog.js';
 import {
   getCraftBySlug,
   getRegionBySlug,
@@ -67,15 +67,27 @@ export function publicRouter(db: Db): Router {
         const content = getSiteContent(db);
         const categories = listCategories(db).filter((category) => !category.parentId);
         const makers = listPublicSellers(db).slice(0, 3);
-        const products = listProducts(db, { featured: true, pageSize: 8, sort: 'newest' });
-        const newArrivals = listProducts(db, { pageSize: 8, sort: 'newest' });
+        const featuredPool = listProducts(db, { featured: true, pageSize: 40, sort: 'newest' });
+        const products = {
+          ...featuredPool,
+          items: diversifyProductMix(featuredPool.items).slice(0, 12),
+        };
+        const newArrivals = listProducts(db, { pageSize: 12, sort: 'newest' });
         const catalogPreview = listProducts(db, { pageSize: 12, sort: 'popular' });
-        const gifting =
+        const giftingPool =
           content.homepage.gifting.categorySlug
-            ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 4 })
+            ? listProducts(db, { category: content.homepage.gifting.categorySlug, pageSize: 60 })
             : { items: [] };
+        const gifting = {
+          ...giftingPool,
+          items: diversifyProductMix(giftingPool.items).slice(0, 12),
+        };
 
-        const handmade = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 8, sort: 'newest' });
+        const handmadePool = listProducts(db, { category: 'crafts-and-handicrafts', pageSize: 60, sort: 'newest' });
+        const handmade = {
+          ...handmadePool,
+          items: diversifyProductMix(handmadePool.items).slice(0, 12),
+        };
         const bestsellers = listBestsellerProducts(db, 90, 4);
 
         const reviews = queryAll<{

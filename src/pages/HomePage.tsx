@@ -548,17 +548,17 @@ function HighlightsSection({
     const map = new Map<string, ProductSummary>();
     for (const p of featured) map.set(p.id, p);
     for (const p of fallbackProducts) {
-      if (map.size >= 8) break;
+      if (map.size >= 12) break;
       if (!map.has(p.id)) map.set(p.id, p);
     }
-    return Array.from(map.values()).slice(0, 8);
+    return Array.from(map.values()).slice(0, 12);
   }, [featured, fallbackProducts]);
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="highlights-heading"
-      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-12 sm:py-16 lg:py-20"
+      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-10 sm:py-12"
     >
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div
@@ -642,15 +642,15 @@ function HighlightsSection({
 /* Section B: Gifts for Someone Special */
 function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] }) {
   if (!gifting.length) return null;
-  const giftItems = gifting.slice(0, 8);
+  const giftItems = gifting.slice(0, 12);
 
   return (
     <section
       aria-labelledby="gifting-section-heading"
-      className="border-b border-[#EBD6B8] bg-[#F8F0E5] py-14 sm:py-18 lg:py-20"
+      className="border-b border-[#EBD6B8] bg-[#F8F0E5] py-10 sm:py-12"
     >
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-5 sm:p-8 shadow-xs">
+        <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-4 sm:p-6 shadow-xs">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
@@ -681,10 +681,8 @@ function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] 
             </div>
           </div>
 
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {giftItems.map((item) => (
-              <ProductCard key={item.id} product={item} showAddToCart />
-            ))}
+          <div className="mt-5">
+            <ProductGrid products={giftItems} showAddToCart />
           </div>
         </div>
       </div>
@@ -705,7 +703,7 @@ function HandmadeWithLoveSection({
   return (
     <section
       aria-labelledby="handmade-section-heading"
-      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-14 sm:py-18 lg:py-20"
+      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-10 sm:py-12"
     >
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
@@ -728,11 +726,7 @@ function HandmadeWithLoveSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-          {products.slice(0, 8).map((item) => (
-            <ProductCard key={item.id} product={item} showAddToCart />
-          ))}
-        </div>
+        <ProductGrid products={products.slice(0, 12)} showAddToCart />
       </div>
     </section>
   );

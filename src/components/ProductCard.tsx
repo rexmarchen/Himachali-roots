@@ -60,9 +60,9 @@ export function ProductCard({
   }
 
   return (
-    <article className="group relative flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(9,42,32,0.1)] hover:border-[#C76B46]/60 bg-[#FFF9F0] rounded-xl border border-[#EBD6B8] shadow-[0_2px_10px_rgba(9,42,32,0.04)] p-2.5 sm:p-3 h-full w-full min-w-0">
+    <article className="group relative flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(9,42,32,0.1)] hover:border-[#C76B46]/60 bg-[#FFF9F0] rounded-xl border border-[#EBD6B8] shadow-[0_2px_8px_rgba(9,42,32,0.04)] p-2 h-full w-full min-w-0">
       <div>
-        <div className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#F8F0E5] border border-[#EBD6B8]/70">
+        <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#F8F0E5] border border-[#EBD6B8]/70">
           <Link to={`/shop/${product.slug}`} className="block h-full w-full" aria-label={`View ${product.name}`}>
             {product.imageUrl && !imageError ? (
               <img
@@ -123,7 +123,7 @@ export function ProductCard({
             }}
             aria-pressed={isSaved}
             aria-label={isSaved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-            className={`absolute right-2 top-2 flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-90 ${
+            className={`absolute right-1.5 top-1.5 flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-90 ${
               isSaved
                 ? 'border-[#C76B46] bg-[#C76B46] text-white shadow-sm'
                 : 'border-[#EBD6B8] bg-[#FFF9F0]/95 text-[#103C2F] hover:border-[#C76B46] hover:bg-white hover:text-[#C76B46] shadow-xs'
@@ -133,7 +133,7 @@ export function ProductCard({
               viewBox="0 0 24 24"
               fill={isSaved ? 'currentColor' : 'none'}
               stroke="currentColor"
-              className={`h-[18px] w-[18px] transition-all duration-200 ${isSaved ? 'animate-heart-pop scale-105' : ''}`}
+              className={`h-4 w-4 transition-all duration-200 ${isSaved ? 'animate-heart-pop scale-105' : ''}`}
               aria-hidden
             >
               <path
@@ -146,32 +146,32 @@ export function ProductCard({
         </div>
 
         {/* Content */}
-        <div className="mt-2.5 sm:mt-3 flex flex-col px-0.5">
-          <div className="flex items-center justify-between gap-1.5 text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.1em] text-muted">
+        <div className="mt-2 flex flex-col px-0.5">
+          <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[9.5px] uppercase tracking-[0.08em] text-muted">
             <span className="min-w-0 truncate font-bold text-[#103C2F]">{product.sellerName}</span>
             {product.originVerified && product.region ? (
               <span
                 title="Verified origin"
-                className="shrink-0 truncate max-w-[52%] rounded-sm border border-[#103C2F]/20 bg-[#E6F2EC] px-2 py-0.5 text-[9px] sm:text-[9.5px] font-semibold text-[#103C2F]"
+                className="shrink-0 truncate max-w-[52%] rounded-sm border border-[#103C2F]/20 bg-[#E6F2EC] px-1.5 py-0.5 text-[8.5px] font-semibold text-[#103C2F]"
               >
                 ✓ {product.region}
               </span>
             ) : null}
           </div>
 
-          <h3 className="mt-1.5 line-clamp-2 text-[13.5px] sm:font-serif sm:text-[17px] font-semibold sm:font-medium leading-snug text-[#112820] group-hover:text-[#C76B46] transition-colors min-h-[36px] sm:min-h-[44px]">
+          <h3 className="mt-1 line-clamp-2 text-[12.5px] sm:font-serif sm:text-[14px] font-semibold sm:font-medium leading-snug text-[#112820] group-hover:text-[#C76B46] transition-colors min-h-[34px] sm:min-h-[38px]">
             <Link to={`/shop/${product.slug}`} className="hover:text-[#C76B46] transition-colors duration-150">
               {product.name}
             </Link>
           </h3>
 
-          <div className="mt-1 flex items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px] text-[#52635C]">
+          <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-[#52635C]">
             <span className="min-w-0 truncate">
               {product.categoryName}
               {product.campaignName ? <span className="text-[#C76B46] font-semibold"> · {product.campaignName}</span> : null}
             </span>
             {product.ratingCount > 0 && product.ratingAverage ? (
-              <span className="sm:hidden inline-flex items-center gap-0.5 rounded-sm bg-[#103C2F] px-1.5 py-0.5 text-[9.5px] font-bold text-[#FFF9F0] shrink-0 tabular-nums">
+              <span className="sm:hidden inline-flex items-center gap-0.5 rounded-sm bg-[#103C2F] px-1.5 py-0.5 text-[9px] font-bold text-[#FFF9F0] shrink-0 tabular-nums">
                 {product.ratingAverage.toFixed(1)} ★ <span className="font-normal opacity-90">({product.ratingCount})</span>
               </span>
             ) : null}
@@ -180,9 +180,9 @@ export function ProductCard({
       </div>
 
       <div className="mt-auto px-0.5">
-        <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-t border-[#EBD6B8] pt-2.5">
+        <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5 border-t border-[#EBD6B8] pt-1.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="text-[15.5px] sm:text-[16px] font-extrabold sm:font-bold text-[#103C2F] tabular-nums">
+            <span className="text-[14px] sm:text-[14.5px] font-extrabold sm:font-bold text-[#103C2F] tabular-nums">
               {formatINR(product.pricePaise)}
             </span>
             {strikePrice ? (
@@ -210,7 +210,7 @@ export function ProductCard({
         {!soldOut && (product.variantCount ?? 0) > 1 ? (
           <Link
             to={`/shop/${product.slug}`}
-            className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#103C2F] bg-[#103C2F] px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase text-[#FFF9F0] shadow-xs transition-all hover:bg-[#092A20] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra ${showAddToCart ? '' : 'sm:hidden'}`}
+            className={`mt-2 inline-flex min-h-9 sm:min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-[#103C2F] bg-[#103C2F] px-2.5 py-1.5 text-[10.5px] font-bold tracking-[0.06em] uppercase text-[#FFF9F0] shadow-xs transition-all hover:bg-[#092A20] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra ${showAddToCart ? '' : 'sm:hidden'}`}
             aria-label={`Choose options for ${product.name}`}
           >
             Choose Options
@@ -220,7 +220,7 @@ export function ProductCard({
             type="button"
             onClick={() => addToCart.mutate()}
             disabled={soldOut || addToCart.isPending}
-            className={`mt-2.5 inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[11.5px] font-bold tracking-[0.06em] uppercase transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-[#EBD6B8] disabled:bg-[#F8F0E5] disabled:text-[#7D8581] ${
+            className={`mt-2 inline-flex min-h-9 sm:min-h-8 w-full items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10.5px] font-bold tracking-[0.06em] uppercase transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra disabled:cursor-not-allowed disabled:border-[#EBD6B8] disabled:bg-[#F8F0E5] disabled:text-[#7D8581] ${
               qtyInCart > 0
                 ? 'border-[#103C2F] bg-[#19644A] text-white shadow-xs hover:bg-[#103C2F]'
                 : 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0] shadow-xs hover:bg-[#092A20]'
@@ -283,7 +283,7 @@ export function ProductGrid({
   prioritizeFirstRow?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:gap-x-6 sm:gap-y-11 md:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
       {products.map((product, index) => (
         <ProductGridItem
           key={product.id}
