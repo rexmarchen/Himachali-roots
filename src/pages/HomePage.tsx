@@ -200,7 +200,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
         From the Himalayas,
         <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#F4E3C9]">
           <span>with heart.</span>
-          <HandDrawnHeartStroke className="h-8 w-9 sm:h-10 sm:w-11 lg:h-12 lg:w-14 text-[#C76B46] shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />
+          <HandDrawnHeartStroke className="h-8 w-9 sm:h-10 sm:w-11 lg:h-12 lg:w-14 text-[#A24726] shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />
         </span>
       </h1>
 
@@ -212,7 +212,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
         <LinkButton
           to="/shop"
           size="lg"
-          className="w-full sm:w-auto btn-editorial-primary !border-[#C76B46] !bg-[#C76B46] !text-[#FFF9F0] hover:!bg-[#B25633] rounded-lg text-[13.5px] sm:text-[14.5px] font-semibold px-6 py-3 sm:px-7 shadow-md"
+          className="w-full sm:w-auto btn-editorial-primary !border-[#A24726] !bg-[#A24726] !text-[#FFF9F0] hover:!bg-[#8C3B1F] rounded-lg text-[13.5px] sm:text-[14.5px] font-semibold px-6 py-3 sm:px-7 shadow-md"
         >
           <span>Shop the Collection</span>
           <span aria-hidden className="ml-2 transition-transform">→</span>
@@ -229,7 +229,7 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
       {/* 3 Honest Trust Indicators */}
       <ul className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-3.5 text-[11.5px] font-medium text-[#FFF9F0] [text-shadow:0_1px_10px_rgba(0,0,0,0.75)] sm:text-[12.5px]">
         <li className="inline-flex items-center gap-2">
-          <DelicateOutlineHeart className="h-4 w-4 text-[#C76B46] shrink-0" />
+          <DelicateOutlineHeart className="h-4 w-4 text-[#A24726] shrink-0" />
           <span>Handmade with Love</span>
         </li>
         <li aria-hidden className="hidden h-3.5 w-px bg-white/30 sm:block" />
@@ -443,7 +443,7 @@ function HimalayanHeroSection() {
       <div className="relative z-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
           <div className="min-w-0 flex items-center gap-2">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#C76B46] shrink-0 stroke-2" aria-hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#A24726] shrink-0 stroke-2" aria-hidden>
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" strokeLinejoin="round" />
               <circle cx="12" cy="9" r="2.5" />
             </svg>
@@ -568,7 +568,7 @@ function HighlightsSection({
           }`}
         >
           <div>
-            <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+            <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
               <span className="h-px w-6 bg-[#C76B46]" aria-hidden />
               Our Highlights
             </p>
@@ -582,13 +582,13 @@ function HighlightsSection({
           <div className="flex flex-wrap items-center gap-4 shrink-0">
             <a
               href="#combo-gifts"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#C76B46]/35 bg-[#F8F0E5] px-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#C76B46] transition-colors hover:border-[#C76B46] hover:bg-[#FFF9F0]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#A24726]/45 bg-[#F8F0E5] px-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#A24726] transition-colors hover:border-[#C76B46] hover:bg-[#FFF9F0]"
             >
               <span>Combo Gifts &amp; Hampers ↓</span>
             </a>
             <Link
               to="/shop"
-              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#A24726]"
             >
               <span>Browse all {totalProducts} listings</span>
               <span aria-hidden>→</span>
@@ -662,8 +662,8 @@ function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] 
         <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] p-4 sm:p-6 shadow-xs">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
-                <DelicateOutlineHeart className="h-3.5 w-3.5 text-[#C76B46]" />
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
+                <DelicateOutlineHeart className="h-3.5 w-3.5 text-[#A24726]" />
                 <span>Gifts for Someone Special</span>
               </p>
               <h2 id="gifting-section-heading" className="mt-2 font-serif text-[1.95rem] sm:text-[2.5rem] lg:text-[2.85rem] leading-[1.08] text-[#103C2F]">
@@ -683,7 +683,7 @@ function GiftsForSomeoneSpecialSection({ gifting }: { gifting: ProductSummary[] 
               </LinkButton>
               <Link
                 to="/contact"
-                className="inline-flex min-h-10 items-center rounded-lg border border-[#EBD6B8] bg-[#F8F0E5] px-4 text-xs font-semibold text-[#103C2F] transition-colors hover:border-[#C76B46] hover:text-[#C76B46]"
+                className="inline-flex min-h-10 items-center rounded-lg border border-[#EBD6B8] bg-[#F8F0E5] px-4 text-xs font-semibold text-[#103C2F] transition-colors hover:border-[#C76B46] hover:text-[#A24726]"
               >
                 Request Custom Hamper
               </Link>
@@ -733,7 +733,7 @@ function ComboGiftsSection({ comboGifts }: { comboGifts: ProductSummary[] }) {
         <div className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-4 sm:p-6 shadow-xs">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
                 <span className="h-px w-6 bg-[#C76B46]" aria-hidden />
                 <span>Combo Gifts &amp; Ready Hampers</span>
               </p>
@@ -802,7 +802,7 @@ function HandmadeWithLoveSection({
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
               <span className="h-px w-6 bg-[#C76B46]" aria-hidden />
               <span>Handmade with Love</span>
             </p>
@@ -899,7 +899,7 @@ function ExploreHimalayasSection({ categories }: { categories: Category[] }) {
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-8">
           <div>
-            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C76B46]">
+            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
               <span className="h-px w-6 bg-[#C76B46]" aria-hidden />
               <span>Explore the Himalayas</span>
             </p>
@@ -912,7 +912,7 @@ function ExploreHimalayasSection({ categories }: { categories: Category[] }) {
           </div>
           <Link
             to="/himalayan-handmade-products"
-            className="text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46] shrink-0"
+            className="text-xs font-bold uppercase tracking-[0.14em] text-[#103C2F] underline underline-offset-4 hover:text-[#A24726] shrink-0"
           >
             Himalayan Craft Index →
           </Link>
@@ -938,10 +938,10 @@ function ExploreHimalayasSection({ categories }: { categories: Category[] }) {
               </div>
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
-                  <span className="inline-block rounded-sm bg-[#F8F0E5] border border-[#EBD6B8] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#C76B46]">
+                  <span className="inline-block rounded-sm bg-[#F8F0E5] border border-[#EBD6B8] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#A24726]">
                     {card.badge}
                   </span>
-                  <h3 className="mt-2 font-serif text-lg sm:text-xl font-medium text-[#103C2F] group-hover:text-[#C76B46] transition-colors leading-snug">
+                  <h3 className="mt-2 font-serif text-lg sm:text-xl font-medium text-[#103C2F] group-hover:text-[#A24726] transition-colors leading-snug">
                     {card.title}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#52635C] line-clamp-2">{card.subtitle}</p>
@@ -970,20 +970,28 @@ function CatalogShowcaseSection({
   totalCount?: number;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showAll, setShowAll] = useState<boolean>(false);
 
   const filteredProducts = useMemo(() => {
     if (selectedCategory === 'all') return products;
     return products.filter((p) => p.categorySlug === selectedCategory);
   }, [products, selectedCategory]);
 
+  const INITIAL_VISIBLE = 20;
+  const visibleProducts = showAll ? filteredProducts : filteredProducts.slice(0, INITIAL_VISIBLE);
+  const hasMore = filteredProducts.length > INITIAL_VISIBLE;
+
   if (!products.length) return null;
 
   return (
-    <section className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-14 sm:py-16 lg:py-20">
+    <section
+      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-14 sm:py-16 lg:py-20"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 900px' }}
+    >
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between mb-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C76B46]">Listed Marketplace Shelf</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A24726]">Listed Marketplace Shelf</p>
             <h2 className="mt-1.5 font-serif text-[1.9rem] sm:text-[2.4rem] text-[#103C2F]">
               Explore All Published Products
             </h2>
@@ -997,11 +1005,14 @@ function CatalogShowcaseSection({
           <div className="flex min-w-max items-center gap-2">
             <button
               type="button"
-              onClick={() => setSelectedCategory('all')}
+              onClick={() => {
+                setSelectedCategory('all');
+                setShowAll(false);
+              }}
               className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-all ${
                 selectedCategory === 'all'
                   ? 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0]'
-                  : 'border-[#EBD6B8] bg-[#F8F0E5] text-[#103C2F] hover:border-[#C76B46]'
+                  : 'border-[#EBD6B8] bg-[#F8F0E5] text-[#103C2F] hover:border-[#A24726]'
               }`}
             >
               <span>All Goods</span>
@@ -1016,11 +1027,14 @@ function CatalogShowcaseSection({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.slug)}
+                  onClick={() => {
+                    setSelectedCategory(cat.slug);
+                    setShowAll(false);
+                  }}
                   className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-all ${
                     isSelected
                       ? 'border-[#103C2F] bg-[#103C2F] text-[#FFF9F0] font-semibold'
-                      : 'border-[#EBD6B8] bg-[#F8F0E5] text-[#103C2F] hover:border-[#C76B46]'
+                      : 'border-[#EBD6B8] bg-[#F8F0E5] text-[#103C2F] hover:border-[#A24726]'
                   }`}
                 >
                   <span>{cat.name}</span>
@@ -1032,7 +1046,20 @@ function CatalogShowcaseSection({
         </div>
 
         {filteredProducts.length ? (
-          <ProductGrid products={filteredProducts} showAddToCart />
+          <>
+            <ProductGrid products={visibleProducts} showAddToCart />
+            {hasMore ? (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAll((prev) => !prev)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#103C2F] bg-[#FFF9F0] px-6 py-2.5 text-sm font-semibold text-[#103C2F] transition-colors hover:bg-[#103C2F] hover:text-[#FFF9F0]"
+                >
+                  {showAll ? 'Show fewer products' : `Show all ${filteredProducts.length} products`}
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="py-10 text-center text-sm text-[#52635C]">
             No items found in this category preview.{' '}
@@ -1055,7 +1082,11 @@ function MakersEditorialSection({
   counts: { products: number; sellers: number; regions: number };
 }) {
   return (
-    <section aria-labelledby="makers-heading" className="border-b border-[#EBD6B8] bg-[#F8F0E5] py-16 sm:py-20 lg:py-24">
+    <section
+      aria-labelledby="makers-heading"
+      className="border-b border-[#EBD6B8] bg-[#F8F0E5] py-16 sm:py-20 lg:py-24"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 700px' }}
+    >
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10 space-y-16">
         <div>
           <SectionHeading
@@ -1095,10 +1126,10 @@ function MakersEditorialSection({
                   </div>
                   <div className="mt-4 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#C76B46]">
+                      <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#A24726]">
                         {maker.region ?? 'Himachal Pradesh'}
                       </p>
-                      <h3 className="mt-0.5 truncate font-serif text-2xl text-[#103C2F] group-hover:text-[#C76B46] transition-colors">
+                      <h3 className="mt-0.5 truncate font-serif text-2xl text-[#103C2F] group-hover:text-[#A24726] transition-colors">
                         {maker.name}
                       </h3>
                       <p className="mt-1 text-xs text-[#52635C]">
@@ -1108,7 +1139,7 @@ function MakersEditorialSection({
                         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#52635C]">{maker.tagline}</p>
                       ) : null}
                     </div>
-                    <span className="font-serif text-lg text-[#103C2F] group-hover:text-[#C76B46]">↗</span>
+                    <span className="font-serif text-lg text-[#103C2F] group-hover:text-[#A24726]">↗</span>
                   </div>
                 </Link>
               </article>
@@ -1134,14 +1165,14 @@ function MakersEditorialSection({
                 </picture>
               </div>
               <div className="mt-4">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#C76B46]">Become a Maker</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#A24726]">Become a Maker</p>
                 <h3 className="mt-0.5 font-serif text-2xl text-[#103C2F]">Sell Your Mountain Craft</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#52635C]">
                   Craft in Himachal Pradesh? Apply to open your independent seller storefront with transparent KYC and direct dispatch.
                 </p>
                 <Link
                   to="/become-a-maker"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#A24726]"
                 >
                   Apply as Maker →
                 </Link>
@@ -1168,14 +1199,14 @@ function MakersEditorialSection({
                 </picture>
               </div>
               <div className="mt-4">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#C76B46]">Sourcing Standard</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#A24726]">Sourcing Standard</p>
                 <h3 className="mt-0.5 font-serif text-2xl text-[#103C2F]">What We Verify</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#52635C]">
                   GI tags and regional origin claims appear only after review. Every externally affiliated item is disclosed clearly.
                 </p>
                 <Link
                   to="/sourcing"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#A24726]"
                 >
                   Read Sourcing Standard →
                 </Link>
@@ -1189,7 +1220,7 @@ function MakersEditorialSection({
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PRINCIPLES.map((principle) => (
               <div key={principle.number} className="border-t border-[#EBD6B8] pt-4">
-                <span className="font-serif text-sm font-semibold tracking-[0.14em] text-[#C76B46]">
+                <span className="font-serif text-sm font-semibold tracking-[0.14em] text-[#A24726]">
                   {principle.number}
                 </span>
                 <h3 className="mt-1.5 font-serif text-xl text-[#103C2F]">{principle.title}</h3>
@@ -1210,10 +1241,10 @@ function BestsellersSection({ bestsellers }: { bestsellers: HomeResponse['bestse
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C76B46]">Trending Now</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A24726]">Trending Now</p>
             <h2 className="mt-1 font-serif text-[1.9rem] sm:text-[2.4rem] text-[#103C2F]">Bestsellers Right Now</h2>
           </div>
-          <Link to="/shop?sort=popular" className="text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#C76B46]">
+          <Link to="/shop?sort=popular" className="text-xs font-bold uppercase tracking-wider text-[#103C2F] underline underline-offset-4 hover:text-[#A24726]">
             Shop all →
           </Link>
         </div>
@@ -1261,7 +1292,7 @@ function ClosingMountainBanner() {
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#092A20] via-[#092A20]/65 to-[#092A20]/50" aria-hidden />
       <div className="relative z-20 mx-auto max-w-3xl px-5 text-center sm:px-8">
         <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#EBD6B8]">
-          <DelicateOutlineHeart className="h-3.5 w-3.5 text-[#C76B46]" />
+          <DelicateOutlineHeart className="h-3.5 w-3.5 text-[#A24726]" />
           <span>With Care From the Mountains</span>
         </p>
         <h2 className="mt-4 font-serif text-[2.2rem] sm:text-[3.2rem] leading-[1.1] !text-[#FFF9F0]">
@@ -1272,14 +1303,14 @@ function ClosingMountainBanner() {
           From winter shawls and orchard harvests to handcrafted crochet keepsakes — shop reviewed sellers with transparent origin records and honest pricing.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <LinkButton to="/shop" size="lg" className="!border-[#C76B46] !bg-[#C76B46] !text-[#FFF9F0] hover:!bg-[#B25633] rounded-lg">
+          <LinkButton to="/shop" size="lg" className="!border-[#A24726] !bg-[#A24726] !text-[#FFF9F0] hover:!bg-[#8C3B1F] rounded-lg">
             Shop All Collections →
           </LinkButton>
           <Link
             to="/categories/gifting"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#EBD6B8]/55 px-6 py-3 text-sm font-semibold text-[#FFF9F0] transition-colors hover:border-[#EBD6B8] hover:bg-white/10"
           >
-            <DelicateOutlineHeart className="h-4 w-4 text-[#C76B46]" />
+            <DelicateOutlineHeart className="h-4 w-4 text-[#A24726]" />
             <span>Explore Gifts</span>
           </Link>
         </div>
@@ -1510,14 +1541,14 @@ export function HomePage() {
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {data.reviews.map((review) => (
                     <blockquote key={review.id} className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-5">
-                      <p className="text-xs tracking-[0.16em] text-[#C76B46]" aria-label={`${review.rating} of 5 stars`}>
+                      <p className="text-xs tracking-[0.16em] text-[#A24726]" aria-label={`${review.rating} of 5 stars`}>
                         {'★'.repeat(review.rating)}
                         <span className="text-[#EBD6B8]">{'★'.repeat(5 - review.rating)}</span>
                       </p>
                       <p className="mt-3 font-serif text-base leading-relaxed text-[#112820]">“{review.body}”</p>
                       <footer className="mt-4 flex items-center justify-between gap-2 text-xs text-[#52635C]">
                         <span className="font-semibold text-[#103C2F]">{review.authorName}</span>
-                        <Link to={`/shop/${review.productSlug}`} className="truncate max-w-[160px] underline hover:text-[#C76B46]">
+                        <Link to={`/shop/${review.productSlug}`} className="truncate max-w-[160px] underline hover:text-[#A24726]">
                           {review.productName}
                         </Link>
                       </footer>
@@ -1556,7 +1587,11 @@ export function HomePage() {
             </div>
           </section>
 
-          <section className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-12 sm:py-14" aria-labelledby="home-faq-heading">
+          <section
+            className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-12 sm:py-14"
+            aria-labelledby="home-faq-heading"
+            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' }}
+          >
             <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
               <SectionHeading
                 eyebrow="Quick Facts & Direct Answers"

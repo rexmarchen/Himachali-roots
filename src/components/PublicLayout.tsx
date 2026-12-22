@@ -13,12 +13,12 @@ import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
 
 const CATEGORY_BAR_ITEMS = [
   { label: 'Handmade Crafts', to: '/categories/crafts-and-handicrafts' },
-  { label: 'Shawls & Handlooms', to: '/categories/shawls-and-weaves' },
-  { label: 'Winter Mufflers', to: '/categories/winter-accessories' },
-  { label: "Women's Jackets", to: '/categories/womens-winter-clothing' },
+  { label: 'Shawls', to: '/categories/shawls-and-weaves' },
+  { label: 'Mufflers', to: '/categories/winter-accessories' },
+  { label: 'Jackets', to: '/categories/womens-winter-clothing' },
   { label: 'Himachali Caps', to: '/categories/caps-and-headwear' },
-  { label: 'Fruits & Produce', to: '/categories/fruits-and-fresh-produce' },
-  { label: 'Dry Fruits & Nuts', to: '/categories/dry-fruit-and-nuts' },
+  { label: 'Produce', to: '/categories/fruits-and-fresh-produce' },
+  { label: 'Dry Fruits', to: '/categories/dry-fruit-and-nuts' },
   { label: 'Gifts', to: '/categories/gifting', isGifts: true },
 ];
 
@@ -685,18 +685,18 @@ function Header() {
               ) : null}
             </div>
 
-            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-1 lg:gap-2 overflow-x-auto whitespace-nowrap text-[12px] font-medium">
+            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-0.5 lg:gap-1.5 overflow-x-auto whitespace-nowrap text-[12px] font-medium">
               {CATEGORY_BAR_ITEMS.map((item) => {
                 const active = location.pathname === item.to;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-1 transition-colors ${
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2 py-1 transition-colors ${
                       active
-                        ? 'border-[#C76B46] text-[#103C2F] font-semibold'
+                        ? 'border-[#A24726] text-[#103C2F] font-semibold'
                         : item.isGifts
-                          ? 'border-transparent text-[#A14D2E] font-semibold hover:border-[#C76B46]/60 hover:text-[#103C2F]'
+                          ? 'border-transparent text-[#8F3B1D] font-semibold hover:border-[#A24726]/60 hover:text-[#103C2F]'
                           : 'border-transparent text-[#112820]/85 hover:border-[#EBD6B8] hover:text-[#103C2F]'
                     }`}
                   >
