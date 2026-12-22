@@ -1304,17 +1304,65 @@ export function HomePage() {
     staleTime: 60_000,
   });
 
-  usePageMeta({
-    title: MARKETPLACE_HOME_TITLE,
-    description: MARKETPLACE_HOME_DESCRIPTION,
-    canonicalPath: '/',
-    jsonLd: {
+  const homeData = home.data;
+  const allCatalogItems = allCatalog.data?.items;
+  const allHomeProducts = useMemo(() => {
+    if (allCatalogItems?.length) return allCatalogItems;
+    if (!homeData) return [];
+    const map = new Map<string, ProductSummary>();
+    for (const p of homeData.catalogPreview ?? []) map.set(p.id, p);
+    for (const p of homeData.featured) map.set(p.id, p);
+    for (const p of homeData.newArrivals) map.set(p.id, p);
+    for (const p of homeData.gifting) map.set(p.id, p);
+    for (const p of homeData.handmade ?? []) map.set(p.id, p);
+    return Array.from(map.values());
+  }, [allCatalogItems, homeData]);
+
+  const { minHomePriceInr, maxHomePriceInr } = useMemo(() => {
+    const prices = allHomeProducts
+      .map((p) => p.pricePaise)
+      .filter((v) => Number.isFinite(v) && v > 0);
+    if (!prices.length) return { minHomePriceInr: 145, maxHomePriceInr: 814 };
+    return {
+      minHomePriceInr: Math.round(Math.min(...prices) / 100),
+      maxHomePriceInr: Math.round(Math.max(...prices) / 100),
+    };
+  }, [allHomeProducts]);
+
+  const homeFaqs = useMemo(
+    () => [
+      {
+        question: 'What is DearHills (dearhills.in)?',
+        answer:
+          'DearHills is an Indian marketplace connecting buyers across India with Himachal Pradesh artisans, handloom weavers, mountain orchards, and vetted Indian handmade gift partners.',
+      },
+      {
+        question: 'What are the prices, shipping rates, and COD rules on DearHills?',
+        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Own Delivery handmade gifts ship across India for a flat ₹19 fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹9 COD fee).`,
+      },
+      {
+        question: 'How does DearHills verify product origin and handmade claims?',
+        answer:
+          'GI-tagged and verified Himachal-origin items carry explicit origin verification and regional proof, while affiliated handmade crochet flowers, bags, and gift accessories are labeled as sourced from partner Indian studios.',
+      },
+      {
+        question: 'What is the return policy for orders placed on DearHills?',
+        answer:
+          'Eligible items include a 7-day return window from delivery per item return terms, with UPI, cards, and netbanking processed via Razorpay.',
+      },
+    ],
+    [minHomePriceInr, maxHomePriceInr],
+  );
+
+  const homeJsonLd = useMemo(
+    () => ({
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'Organization',
           '@id': 'https://www.dearhills.in/#organization',
           name: BRAND_NAME,
+          legalName: 'DEAR HILLS',
           alternateName: [...BRAND_ALTERNATE_NAMES],
           url: 'https://www.dearhills.in',
           logo: {
@@ -1324,10 +1372,29 @@ export function HomePage() {
             height: 192,
           },
           description: MARKETPLACE_HOME_DESCRIPTION,
+          foundingLocation: { '@type': 'Place', name: 'Himachal Pradesh, India' },
+          areaServed: { '@type': 'Country', name: 'India' },
+          knowsAbout: [
+            'Himachali Handloom Shawls',
+            'Kullu & Kinnauri Woolens',
+            'Handmade Crochet Flower Bouquets',
+            'Traditional Himachali Topis',
+            'Kinnaur Apples',
+            'Chamba Kagzi Walnuts',
+            'Indian Artisan Gifting',
+          ],
+          publishingPrinciples: 'https://www.dearhills.in/sourcing',
           address: {
             '@type': 'PostalAddress',
             addressRegion: 'Himachal Pradesh',
             addressCountry: 'IN',
+          },
+          contactPoint: {
+            '@type': 'ContactPoint',
+            email: 'support@dearhills.in',
+            contactType: 'customer service',
+            areaServed: 'IN',
+            availableLanguage: ['en', 'hi'],
           },
         },
         {
@@ -1348,23 +1415,26 @@ export function HomePage() {
             'query-input': 'required name=search_term_string',
           },
         },
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://www.dearhills.in/#faq',
+          mainEntity: homeFaqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        },
       ],
-    },
-  });
+    }),
+    [homeFaqs],
+  );
 
-  const homeData = home.data;
-  const allCatalogItems = allCatalog.data?.items;
-  const allHomeProducts = useMemo(() => {
-    if (allCatalogItems?.length) return allCatalogItems;
-    if (!homeData) return [];
-    const map = new Map<string, ProductSummary>();
-    for (const p of homeData.catalogPreview ?? []) map.set(p.id, p);
-    for (const p of homeData.featured) map.set(p.id, p);
-    for (const p of homeData.newArrivals) map.set(p.id, p);
-    for (const p of homeData.gifting) map.set(p.id, p);
-    for (const p of homeData.handmade ?? []) map.set(p.id, p);
-    return Array.from(map.values());
-  }, [allCatalogItems, homeData]);
+  usePageMeta({
+    title: MARKETPLACE_HOME_TITLE,
+    description: MARKETPLACE_HOME_DESCRIPTION,
+    canonicalPath: '/',
+    jsonLd: homeJsonLd,
+  });
 
   const data = home.data;
   const handmadeCategoryCount = data?.categories.find((c) => c.slug === 'crafts-and-handicrafts')?.productCount;
@@ -1483,6 +1553,24 @@ export function HomePage() {
                   </Link>
                 ))}
               </div>
+            </div>
+          </section>
+
+          <section className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-12 sm:py-14" aria-labelledby="home-faq-heading">
+            <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
+              <SectionHeading
+                eyebrow="Quick Facts & Direct Answers"
+                title="About Dear Hills"
+                className="mb-8"
+              />
+              <dl id="home-faq-heading" className="grid gap-6 md:grid-cols-2">
+                {homeFaqs.map((faq) => (
+                  <div key={faq.question} className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-5">
+                    <dt className="font-serif text-lg font-medium text-[#103C2F]">{faq.question}</dt>
+                    <dd className="mt-2 text-sm leading-relaxed text-[#52635C]">{faq.answer}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </section>
 

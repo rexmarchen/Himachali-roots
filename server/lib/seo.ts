@@ -2456,24 +2456,39 @@ export function getSeoMetadata(
           'Eligible items include a 7-day return window from delivery per item return terms, with UPI, cards, and netbanking processed via Razorpay.',
       },
     ];
+    const productListsHtml =
+      homeProducts.length > 0
+        ? (() => {
+            const chunks: Array<typeof homeProducts> = [];
+            for (let i = 0; i < homeProducts.length; i += 48) {
+              chunks.push(homeProducts.slice(i, i + 48));
+            }
+            return chunks
+              .map((chunk, idx) => {
+                const heading = idx === 0 ? 'Featured &amp; Handmade Selections' : 'More Approved Selections';
+                const items = chunk
+                  .map((p) => {
+                    const eff =
+                      p.promo_price_paise !== null && p.promo_price_paise < p.price_paise
+                        ? p.promo_price_paise
+                        : p.price_paise;
+                    return `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+                  })
+                  .join('');
+                return `<h2>${heading}</h2><ul>${items}</ul>`;
+              })
+              .join('');
+          })()
+        : '';
     const homeSsrHtml = `<section>
-      <h1>${escapeHtml(DEFAULT_TITLE)}</h1>
+      <h1>From the Himalayas, with heart.</h1>
       <p>${escapeHtml(DEFAULT_DESCRIPTION)}</p>
       <h2>Quick Facts &amp; Direct Answers</h2>
       <dl>
         ${homeFaqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}
       </dl>
       ${homeCategories.length > 0 ? `<h2>Shop by Category</h2><ul>${homeCategories.map((c) => `<li><a href="/categories/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>` : ''}
-      ${
-        homeProducts.length > 0
-          ? `<h2>Featured &amp; Handmade Selections</h2><ul>${homeProducts
-              .map((p) => {
-                const eff = p.promo_price_paise !== null && p.promo_price_paise < p.price_paise ? p.promo_price_paise : p.price_paise;
-                return `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
-              })
-              .join('')}</ul>`
-          : ''
-      }
+      ${productListsHtml}
       ${homeBlogs.length > 0 ? `<h2>Mountain Journal &amp; Buying Guides</h2><ul>${homeBlogs.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
     </section>`;
 
