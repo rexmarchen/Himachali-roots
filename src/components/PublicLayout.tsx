@@ -23,10 +23,10 @@ const CATEGORY_BAR_ITEMS = [
 ];
 
 const NAV = [
-  { label: 'Shop by Region', to: '/himalayan-handmade-products' },
-  { label: 'Shop by Craft', to: '/crafts/pashmina-shawls' },
+  { label: 'Himachal Hub', to: '/regions/himachal-pradesh' },
+  { label: 'Shawls & Wool', to: '/categories/shawls-and-weaves' },
   { label: 'Fresh Fruits', to: '/categories/fruits-and-fresh-produce' },
-  { label: 'GI Tagged', to: '/gi-tagged' },
+  { label: 'Handmade', to: '/categories/crafts-and-handicrafts' },
   { label: 'Gifts', to: '/categories/gifting' },
   { label: 'Makers', to: '/makers' },
 ];
@@ -961,6 +961,7 @@ function shouldShowTabBar(pathname: string): boolean {
     '/categories',
     '/category',
     '/himalayan-handmade-products',
+    '/himachali-craft-reference',
     '/gi-tagged',
     '/regions',
     '/crafts',
@@ -1200,6 +1201,7 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
               <li><Link to="/about" className="hover:text-sand transition-colors">Our story &amp; philosophy</Link></li>
               <li><Link to="/guides" className="hover:text-sand transition-colors">Himalayan Craft Guides</Link></li>
+              <li><Link to="/himachali-craft-reference" className="hover:text-sand transition-colors">Craft &amp; Origin Reference</Link></li>
               <li><Link to="/blog" className="hover:text-sand transition-colors">Mountain Journal</Link></li>
               <li><Link to="/policies/shipping" className="hover:text-sand transition-colors">Shipping &amp; delivery</Link></li>
               <li><Link to="/policies/returns" className="hover:text-sand transition-colors">Returns &amp; refunds</Link></li>
@@ -1217,16 +1219,23 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
             <p>
               © {new Date().getFullYear()} {brandTitle}. Authentic Indian Himalayan craft &amp; mountain produce marketplace.
             </p>
+            <p className="text-paper/70">
+              Primary seller dispatch: <strong className="font-medium text-paper/90">Jaisinghpur, District Kangra, Himachal Pradesh, India</strong> · Support &amp; Grievance:{' '}
+              <a href="mailto:anshuar9065@gmail.com" className="underline underline-offset-2 hover:text-sand">
+                anshuar9065@gmail.com
+              </a>
+            </p>
+            <p className="text-paper/60">
+              Razorpay Secure Payments · GST-Inclusive Pricing · 7-Day Returns on Eligible Items · Consumer Protection (E-Commerce) Rules, 2020 Compliant
+            </p>
             <p>
               Photography is authentic and illustrative of Himachal Pradesh, sourced under creative licences listed on the{' '}
               <Link to="/credits" className="underline underline-offset-2 hover:text-paper">credits page</Link>.
             </p>
-            {config?.supportEmailIsPlaceholder && config?.devMode ? (
-              <p className="text-terra/90">Support email is configured for development. Replace with live contact before public launch.</p>
-            ) : null}
           </div>
           <div className="flex flex-wrap gap-4 text-paper/60">
             <Link to="/faq" className="hover:text-paper transition-colors">FAQ</Link>
+            <Link to="/contact#legal" className="hover:text-paper transition-colors">Legal &amp; Grievance</Link>
             <Link to="/policies/privacy" className="hover:text-paper transition-colors">Privacy Policy</Link>
             <Link to="/policies/terms" className="hover:text-paper transition-colors">Terms of Service</Link>
             <Link to="/become-a-maker" className="hover:text-paper transition-colors">Seller Registration</Link>

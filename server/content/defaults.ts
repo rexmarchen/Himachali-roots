@@ -56,8 +56,8 @@ export const DEFAULT_CONTENT: SiteContent = {
         body: 'DEAR HILLS is a young business. Seller verification, payout operations, and policy documents are being formalised. Where a claim or certification has not been documented, we do not display it. Where a process is manual, we say so.',
       },
       {
-        heading: 'Business details',
-        body: 'Legal entity: [LEGAL ENTITY NAME TO BE CONFIRMED]. Registered address: [REGISTERED ADDRESS]. GSTIN: [IF APPLICABLE]. These details must be completed before public launch.',
+        heading: 'Business details & dispatch origin',
+        body: 'Platform: Dear Hills (https://www.dearhills.in). Primary seller & dispatch location: Jaisinghpur, District Kangra, Himachal Pradesh, India. Official support & grievance email: anshuar9065@gmail.com. Applicable tax and invoice disclosures (including GST where registered) are issued on customer order invoices in accordance with Indian law. For bulk orders or verification inquiries prior to purchase, write to anshuar9065@gmail.com or submit a tracked ticket via /contact.',
       },
     ],
   },
@@ -148,6 +148,10 @@ export const DEFAULT_CONTENT: SiteContent = {
         'How orders are dispatched, what shipping costs, and what to expect when a parcel is delayed. This draft must be reviewed before launch.',
       sections: [
         {
+          heading: 'Primary seller & dispatch location',
+          body: 'Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Where a product is curated through an affiliated Indian partner hub, its sourcing details and origin are transparently disclosed on the product page.',
+        },
+        {
           heading: 'Dispatch',
           body: 'Each seller dispatches their own items. Sellers are asked to confirm and hand over an order within 2 working days of payment. Made-to-order items may take longer; the product page will say so before you buy.',
         },
@@ -205,8 +209,8 @@ export const DEFAULT_CONTENT: SiteContent = {
           body: 'Tell us within 48 hours of delivery where possible, with photographs of the item and packaging. Keep the packaging until the claim is resolved. We will arrange a replacement or refund after review.',
         },
         {
-          heading: 'Grievance contact',
-          body: 'Grievance officer: [NAME]. Email: [GRIEVANCE EMAIL]. Phone: [PHONE]. Address: [REGISTERED ADDRESS]. These details must be completed before launch, along with the response timeline required by applicable consumer protection rules.',
+          heading: 'Grievance contact & consumer protection',
+          body: 'In accordance with India’s Consumer Protection (E-Commerce) Rules, 2020:\n- Grievance Officer / Contact: Founder & Grievance Desk, Dear Hills\n- Email: anshuar9065@gmail.com (or via the tracked Contact form at /contact)\n- Operating & Dispatch Location: Jaisinghpur, District Kangra, Himachal Pradesh, India\n- Response Timeline: Complaints are acknowledged within 48 hours and resolved within 30 days of receipt.',
         },
       ],
     },
@@ -279,7 +283,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           heading: 'Liability and governing law',
-          body: 'These terms are governed by the laws of India. Disputes are subject to the courts at [CITY, HIMACHAL PRADESH], subject to any mandatory consumer forum rights. Liability wording must be reviewed and finalised by counsel before launch.',
+          body: 'These terms are governed by the laws of India. Disputes are subject to the exclusive jurisdiction of the courts at Kangra, Himachal Pradesh, India, without affecting any mandatory rights available to you before applicable consumer dispute redressal forums.',
         },
       ],
     },

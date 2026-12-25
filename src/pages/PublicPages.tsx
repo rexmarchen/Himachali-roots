@@ -810,13 +810,54 @@ export function ContactPage() {
         )}
         <aside className="space-y-5">
           <div className="rounded-2xl sm:rounded-none border border-slate-200 sm:border-line bg-white sm:bg-surface p-5 shadow-2xs sm:shadow-none">
-            <p className="eyebrow">Support email</p>
-            <p className="mt-2 break-all text-sm font-medium text-forest">{config?.supportEmail ?? 'Loading…'}</p>
-            {config?.supportEmailIsPlaceholder && config?.devMode ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-terra">
-                This is a placeholder address in the development configuration. Replace SUPPORT_EMAIL before launch.
-              </p>
-            ) : null}
+            <p className="eyebrow">Support &amp; business email</p>
+            <a
+              href={`mailto:${config?.supportEmail && !config.supportEmailIsPlaceholder ? config.supportEmail : 'anshuar9065@gmail.com'}`}
+              className="mt-2 inline-block break-all text-sm font-medium text-forest underline underline-offset-2 hover:text-terra"
+            >
+              {config?.supportEmail && !config.supportEmailIsPlaceholder ? config.supportEmail : 'anshuar9065@gmail.com'}
+            </a>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
+              Official helpdesk &amp; bulk order inquiries: <span className="font-medium text-ink">anshuar9065@gmail.com</span>
+            </p>
+          </div>
+          <div id="legal" className="rounded-2xl sm:rounded-none border border-slate-200 sm:border-line bg-white sm:bg-surface p-5 shadow-2xs sm:shadow-none">
+            <p className="eyebrow">Dispatch address &amp; legal info</p>
+            <dl className="mt-3 space-y-2.5 text-[12.5px] leading-relaxed text-muted">
+              <div>
+                <dt className="font-semibold text-ink">Platform</dt>
+                <dd>Dear Hills (dearhills.in)</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Seller Shipping &amp; Dispatch Location</dt>
+                <dd>Jaisinghpur, District Kangra, Himachal Pradesh, India</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Grievance Officer (E-Commerce Rules, 2020)</dt>
+                <dd>
+                  Founder &amp; Grievance Desk, Dear Hills ·{' '}
+                  <a href="mailto:anshuar9065@gmail.com" className="text-forest underline underline-offset-2 hover:text-terra">
+                    anshuar9065@gmail.com
+                  </a>
+                  <span className="block text-[11px]">Acknowledgement within 48 hours · Resolution within 30 days.</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Jurisdiction &amp; Tax Invoices</dt>
+                <dd>Governed by the laws of India (Kangra, Himachal Pradesh). GST-inclusive pricing is displayed before checkout, and applicable tax invoices are issued with orders.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Buyer Protection</dt>
+                <dd>Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders above ₹400, and a 7-day return window for eligible unused items.</dd>
+              </div>
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line pt-3 text-[11px]">
+              <Link to="/policies/shipping" className="text-forest underline underline-offset-2 hover:text-terra">Shipping</Link>
+              <Link to="/policies/returns" className="text-forest underline underline-offset-2 hover:text-terra">Returns</Link>
+              <Link to="/policies/authenticity" className="text-forest underline underline-offset-2 hover:text-terra">Authenticity</Link>
+              <Link to="/policies/privacy" className="text-forest underline underline-offset-2 hover:text-terra">Privacy</Link>
+              <Link to="/policies/terms" className="text-forest underline underline-offset-2 hover:text-terra">Terms</Link>
+            </div>
           </div>
           <div className="rounded-2xl sm:rounded-none border border-slate-200 sm:border-line bg-white sm:bg-surface p-5 shadow-2xs sm:shadow-none">
             <p className="eyebrow">Before you write</p>
@@ -845,6 +886,7 @@ export function CreditsPage() {
     title: 'Image Credits & Attribution | Dear Hills',
     description: 'Photography attribution and licences for images used on Dear Hills.',
     canonicalPath: '/credits',
+    noindex: true,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
