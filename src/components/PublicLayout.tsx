@@ -961,7 +961,6 @@ function shouldShowTabBar(pathname: string): boolean {
     '/categories',
     '/category',
     '/himalayan-handmade-products',
-    '/himachali-craft-reference',
     '/gi-tagged',
     '/regions',
     '/crafts',
@@ -1201,7 +1200,7 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
               <li><Link to="/about" className="hover:text-sand transition-colors">Our story &amp; philosophy</Link></li>
               <li><Link to="/guides" className="hover:text-sand transition-colors">Himalayan Craft Guides</Link></li>
-              <li><Link to="/himachali-craft-reference" className="hover:text-sand transition-colors">Craft &amp; Origin Reference</Link></li>
+              <li><Link to="/gi-tagged" className="hover:text-sand transition-colors">GI-Tagged Himalayan Goods</Link></li>
               <li><Link to="/blog" className="hover:text-sand transition-colors">Mountain Journal</Link></li>
               <li><Link to="/policies/shipping" className="hover:text-sand transition-colors">Shipping &amp; delivery</Link></li>
               <li><Link to="/policies/returns" className="hover:text-sand transition-colors">Returns &amp; refunds</Link></li>

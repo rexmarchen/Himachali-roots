@@ -795,7 +795,7 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
       width: 192,
       height: 192,
     });
-    expect(htmlHome).toContain('<h1>Dear Hills');
+    expect(htmlHome).toContain('<h1>From the Himalayas, with heart.</h1>');
     expect(htmlHome).toContain('<nav aria-label="Dear Hills primary navigation"');
 
     const noindexSeo = getSeoMetadata(db, '/cart', 'www.dearhills.in');

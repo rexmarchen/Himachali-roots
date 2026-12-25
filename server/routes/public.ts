@@ -1094,22 +1094,30 @@ export function sitemapRouter(db: Db): Router {
     const activeCrafts = listCrafts(db);
     const validCombos = listIndexableRegionCraftCombos(db);
 
+    const latestCatalogUpdate = products.reduce<string>(
+      (latest, p) => (p.updated_at && p.updated_at > latest ? p.updated_at : latest),
+      '',
+    );
+    const catalogLastmod = latestCatalogUpdate ? `<lastmod>${escapeXml(latestCatalogUpdate.slice(0, 10))}</lastmod>` : '';
+
     const staticUrlEntries = [
       ...staticEntries.map(
-        (entry) =>
-          `<url><loc>${escapeXml(base + entry.path)}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`,
+        (entry) => {
+          const lm = entry.path === '/' || entry.path === '/shop' || entry.path === '/himalayan-handmade-products' ? catalogLastmod : '';
+          return `<url><loc>${escapeXml(base + entry.path)}</loc>${lm}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`;
+        },
       ),
       ...activeRegions.map((region) => {
         const hasStock = (region.productCount ?? 0) > 0;
         const imgTag = region.heroImage
-          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, region.heroImage))}</image:loc><image:title>${escapeXml(region.name)}</image:title></image:image>`
+          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, region.heroImage))}</image:loc></image:image>`
           : '';
         return `<url><loc>${escapeXml(`${base}/regions/${region.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
       ...activeCrafts.map((craft) => {
         const hasStock = (craft.productCount ?? 0) > 0;
         const imgTag = craft.heroImage
-          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, craft.heroImage))}</image:loc><image:title>${escapeXml(craft.name)}</image:title></image:image>`
+          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, craft.heroImage))}</image:loc></image:image>`
           : '';
         return `<url><loc>${escapeXml(`${base}/crafts/${craft.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
@@ -1129,7 +1137,7 @@ export function sitemapRouter(db: Db): Router {
         const lastmod = seller.updated_at ? `<lastmod>${escapeXml(seller.updated_at.slice(0, 10))}</lastmod>` : '';
         const imgUrl = seller.cover_url ?? seller.logo_url;
         const imgTag = imgUrl
-          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, imgUrl))}</image:loc><image:title>${escapeXml(seller.business_name)}</image:title></image:image>`
+          ? `<image:image><image:loc>${escapeXml(toAbsolute(base, imgUrl))}</image:loc></image:image>`
           : '';
         return `<url><loc>${escapeXml(`${base}/makers/${seller.slug}`)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.7</priority>${imgTag}</url>`;
       }),
@@ -1144,7 +1152,7 @@ export function sitemapRouter(db: Db): Router {
       const imgTags = imgs
         .map(
           (img) =>
-            `<image:image><image:loc>${escapeXml(toAbsolute(base, img.url))}</image:loc><image:title>${escapeXml(product.name)}</image:title></image:image>`,
+            `<image:image><image:loc>${escapeXml(toAbsolute(base, img.url))}</image:loc></image:image>`,
         )
         .join('');
       return `<url><loc>${escapeXml(`${base}/shop/${product.slug}`)}</loc><lastmod>${escapeXml(product.updated_at.slice(0, 10))}</lastmod><changefreq>daily</changefreq><priority>0.85</priority>${imgTags}</url>`;
@@ -1156,11 +1164,11 @@ export function sitemapRouter(db: Db): Router {
         .map((post) => {
           const fullImg = toAbsolute(base, post.coverImage);
           const lastmod = (post.updatedAt || post.publishedAt).slice(0, 10);
-          return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(lastmod)}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(post.title)}</image:title></image:image></url>`;
+          return `<url><loc>${escapeXml(`${base}/blog/${post.slug}`)}</loc><lastmod>${escapeXml(lastmod)}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc></image:image></url>`;
         }),
       ...HIMALAYAN_GUIDES.map((guide) => {
         const fullImg = toAbsolute(base, guide.coverImage);
-        return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>monthly</changefreq><priority>0.55</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc><image:title>${escapeXml(guide.title)}</image:title></image:image></url>`;
+        return `<url><loc>${escapeXml(`${base}/guides/${guide.slug}`)}</loc><lastmod>${escapeXml(guide.publishedAt)}</lastmod><changefreq>monthly</changefreq><priority>0.55</priority><image:image><image:loc>${escapeXml(fullImg)}</image:loc></image:image></url>`;
       }),
     ];
 

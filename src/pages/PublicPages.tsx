@@ -711,19 +711,19 @@ export function ContactPage() {
   const [reference, setReference] = useState<string | null>(null);
   const { config } = useAuth();
   usePageMeta({
-    title: 'Dear Hills Helpdesk — Order & Seller Contact | DearHills.in',
+    title: 'Contact & Bulk Order Helpdesk — Kangra | Dear Hills',
     description:
-      'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.',
+      'Contact Dear Hills for order tracking, 7-day returns, bulk inquiries & maker support. Dispatched from Jaisinghpur, Kangra, Himachal Pradesh, India.',
     canonicalPath: '/contact',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'ContactPage',
-          name: 'Dear Hills Helpdesk — Indian Marketplace Contact',
+          name: 'Contact Dear Hills — Helpdesk & Bulk Orders',
           url: 'https://www.dearhills.in/contact',
           description:
-            'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.',
+            'Contact Dear Hills for order tracking, 7-day returns, bulk inquiries & maker support. Dispatched from Jaisinghpur, Kangra, Himachal Pradesh, India.',
         },
         {
           '@type': 'BreadcrumbList',

@@ -855,17 +855,28 @@ export function getSeoMetadata(
     const activeCrafts = listCrafts(db);
     const title = fitSeoTitle(`Himalayan Handmade Products & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME);
     const description = fitSeoDescription(
-      `Shop handmade crochet gifts (₹198+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD eligible.`,
+      `Shop handmade crochet gifts (₹145+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD over ₹400.`,
       158,
     );
     const pillarSsrHtml = `<section>
+      <p><a href="/">Home</a> / Himalayan Handmade Products &amp; Crafts</p>
       <h1>Authentic Indian Himalayan Handmade Products &amp; Mountain Harvests</h1>
       <p>${escapeHtml(description)}</p>
+      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Affiliated studio-crafted crochet bouquets, plushies, and select winter accessories are clearly labelled with exact material specifications and honest sourcing disclosures.</p>
+      <h2>Top Collections</h2>
+      <ul>
+        <li><a href="/categories/crafts-and-handicrafts">Handmade Crochet Plushies, Bouquets &amp; Bags (₹145+)</a></li>
+        <li><a href="/categories/gifting">Curated Gift Hampers &amp; Everlasting Bouquets (₹145+)</a></li>
+        <li><a href="/categories/shawls-and-weaves">Winter Wool Shawls &amp; Stoles (₹216+)</a></li>
+        <li><a href="/categories/caps-and-headwear">Himachali Topis &amp; Velvet Caps (₹274+)</a></li>
+        <li><a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Santra Oranges (₹429+)</a></li>
+        <li><a href="/categories/dry-fruit-and-nuts">Chamba Thin-Shell Kagzi Walnuts 1 kg (₹649)</a></li>
+      </ul>
       <h2>Explore Regional Heritage Hubs</h2>
       <ul>${activeRegions.map((r) => `<li><a href="/regions/${escapeHtml(r.slug)}">${escapeHtml(r.name)}</a>${r.productCount ? ` (${r.productCount} products)` : ''}</li>`).join('')}</ul>
       <h2>Craft Traditions &amp; GI Guides</h2>
       <ul>${activeCrafts.map((c) => `<li><a href="/crafts/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>
-      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a></p>
+      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a> · <a href="/sourcing">How We Source</a> · <a href="/contact#legal">Dispatch &amp; Legal Info</a></p>
     </section>`;
     return {
       title,
@@ -934,6 +945,20 @@ export function getSeoMetadata(
       'Explore verified Geographical Indication (GI) tagged Himalayan shawls, teas, and artisan crafts backed by approved origin documentation.',
       158,
     );
+    const giSsrHtml = `<article>
+      <p><a href="/">Home</a> / GI-Tagged Himalayan Products</p>
+      <h1>Verified GI-Tagged Himalayan Products</h1>
+      <p>${escapeHtml(description)}</p>
+      <h2>How ${escapeHtml(BRAND_NAME)} Verifies GI Claims</h2>
+      <p>Geographical Indication (GI) tags legally protect traditional mountain crafts and agricultural harvests tied to specific Indian Himalayan territories such as Kullu, Kinnaur, Kangra, and Chamba. On ${escapeHtml(BRAND_NAME)}, a GI badge is displayed solely after administrators review supporting registration proof and seller origin records.</p>
+      <p>We never place blanket GI, organic, or government certification badges across partner-sourced or unverified products. When documentation is pending, the listing omits the badge and states exact material and sourcing details plainly.</p>
+      ${
+        giItems.length > 0
+          ? `<h2>Currently Verified GI-Tagged Listings</h2><ul>${giItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>`
+          : `<h2>Explore Regional Heritage Collections</h2><p>Browse our active Himalayan craft and produce hubs while additional GI documentation records are being reviewed: <a href="/shop">All Products</a>, <a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a>, <a href="/categories/caps-and-headwear">Himachali Caps</a>, <a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Oranges</a>, and <a href="/categories/dry-fruit-and-nuts">Chamba Kagzi Walnuts</a>.</p>`
+      }
+      <p><a href="/guides/what-is-gi-tag-in-india-himalayan-crafts-list">Read: Complete Guide to GI-Tagged Himalayan Crafts →</a> · <a href="/sourcing">Our Sourcing Standard</a></p>
+    </article>`;
     return {
       title,
       description,
@@ -941,6 +966,7 @@ export function getSeoMetadata(
       imageUrl: `${origin}/images/product-shawl.jpg`,
       ogType: 'website',
       noindex: hasFilter,
+      ssrHtml: giSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1508,9 +1534,14 @@ export function getSeoMetadata(
         LIMIT 120`,
     );
 
+    const dynamicShopDescription =
+      shopItems.length >= 20
+        ? `Shop ${shopItems.length} approved items: handmade crochet gifts (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹400.`
+        : SHOP_SEO_DESCRIPTION;
+
     const shopSsrHtml = `<section>
       <h1>${escapeHtml(SHOP_SEO_COLLECTION_NAME)}</h1>
-      <p>${escapeHtml(SHOP_SEO_DESCRIPTION)}</p>
+      <p>${escapeHtml(dynamicShopDescription)}</p>
       ${
         shopItems.length > 0
           ? `<ul>${shopItems
@@ -1529,7 +1560,7 @@ export function getSeoMetadata(
 
     return {
       title: q ? fitSeoTitle(`Search “${q}” | ${BRAND_NAME}`, 60, BRAND_NAME) : SHOP_SEO_TITLE,
-      description: SHOP_SEO_DESCRIPTION,
+      description: dynamicShopDescription,
       canonicalUrl,
       imageUrl: `${origin}/images/product-shawl.jpg`,
       preloadImage: leadShopProduct?.imageUrl ?? undefined,
@@ -1543,7 +1574,7 @@ export function getSeoMetadata(
             '@type': 'CollectionPage',
             name: SHOP_SEO_COLLECTION_NAME,
             url: canonicalUrl,
-            description: SHOP_SEO_DESCRIPTION,
+            description: dynamicShopDescription,
           },
           {
             '@type': 'ItemList',
@@ -2078,16 +2109,27 @@ export function getSeoMetadata(
   // 10. About / Our Story
   if (normalizedPath === '/about' || normalizedPath === '/our-story') {
     const canonicalUrl = `${origin}/about`;
+    const aboutContent = getSiteContent(db).about;
     const description = fitSeoDescription(
       `${BRAND_NAME} connects Indian shoppers directly with reviewed Himalayan growers & handmade creators — clear origin labels, 7-day returns & COD.`,
       155,
     );
+    const aboutSsrHtml = `<article>
+      <p><a href="/">Home</a> / About ${escapeHtml(BRAND_NAME)}</p>
+      <h1>${escapeHtml(aboutContent.title || `About ${BRAND_NAME}`)}</h1>
+      <p>${escapeHtml(cleanSeoText(aboutContent.intro, 400) || description)}</p>
+      ${aboutContent.sections
+        .map((s) => `<section><h2>${escapeHtml(s.heading)}</h2><p>${escapeHtml(s.body)}</p></section>`)
+        .join('')}
+      <p><a href="/shop">Explore the Catalogue →</a> · <a href="/sourcing">How We Source</a> · <a href="/contact#legal">Dispatch &amp; Grievance Info</a></p>
+    </article>`;
     return {
       title: fitSeoTitle(`Our Story — Himalayan Heritage Marketplace | ${BRAND_NAME}`, 60, BRAND_NAME),
       description,
       canonicalUrl,
       imageUrl: `${origin}/images/editorial-terrace.jpg`,
       ogType: 'article',
+      ssrHtml: aboutSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -2109,17 +2151,27 @@ export function getSeoMetadata(
   // 11. How We Source
   if (normalizedPath === '/sourcing') {
     const canonicalUrl = `${origin}/sourcing`;
+    const sourcingContent = getSiteContent(db).sourcing;
     const description = fitSeoDescription(
-      cleanSeoText(getSiteContent(db).sourcing.intro) ||
-        'Every shawl, tea harvest, honey jar, and handloom piece is verified at source across the Indian Himalayan valleys.',
+      'See how Dear Hills checks seller KYC, materials, origin claims & product photos before listing — honest Himalayan & partner-sourced disclosures.',
       158,
     );
+    const sourcingSsrHtml = `<article>
+      <p><a href="/">Home</a> / How We Source</p>
+      <h1>${escapeHtml(sourcingContent.title || 'How We Source')}</h1>
+      <p>${escapeHtml(cleanSeoText(sourcingContent.intro, 400) || description)}</p>
+      ${sourcingContent.sections
+        .map((s) => `<section><h2>${escapeHtml(s.heading)}</h2><p>${escapeHtml(s.body)}</p></section>`)
+        .join('')}
+      <p><a href="/policies/authenticity">Read Authenticity &amp; Sourcing Policy →</a> · <a href="/gi-tagged">GI Verification Hub</a> · <a href="/shop">Shop All Products</a></p>
+    </article>`;
     return {
       title: fitSeoTitle(`How We Source — Verified Himalayan Origin | ${BRAND_NAME}`, 60, BRAND_NAME),
       description,
       canonicalUrl,
       imageUrl: `${origin}/images/weaving.jpg`,
       ogType: 'article',
+      ssrHtml: sourcingSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -2141,11 +2193,21 @@ export function getSeoMetadata(
   // 12. FAQ Page with FAQPage Structured Data
   if (normalizedPath === '/faq') {
     const canonicalUrl = `${origin}/faq`;
-    const faqItems = getSiteContent(db).faq.items;
+    const faqContent = getSiteContent(db).faq;
+    const faqItems = faqContent.items;
     const description = fitSeoDescription(
       `Answers about India-wide shipping, 7-day returns, origin checks, GI verification, and authentic Himalayan crafts on ${BRAND_NAME}.`,
       158,
     );
+    const faqSsrHtml = `<article>
+      <p><a href="/">Home</a> / Frequently Asked Questions</p>
+      <h1>${escapeHtml(faqContent.title || 'Questions, answered plainly')}</h1>
+      <p>${escapeHtml(cleanSeoText(faqContent.intro, 300) || description)}</p>
+      <dl>
+        ${faqItems.map((item) => `<dt><h2>${escapeHtml(item.question)}</h2></dt><dd><p>${escapeHtml(item.answer)}</p></dd>`).join('')}
+      </dl>
+      <p>Still have a question? <a href="/contact">Contact our Kangra support desk →</a> · <a href="/policies/shipping">Shipping Policy</a> · <a href="/policies/returns">Returns &amp; Refunds</a></p>
+    </article>`;
 
     return {
       title: fitSeoTitle(`FAQ — Shipping, Returns & Authenticity | ${BRAND_NAME}`, 60, BRAND_NAME),
@@ -2153,6 +2215,7 @@ export function getSeoMetadata(
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
+      ssrHtml: faqSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -2176,24 +2239,32 @@ export function getSeoMetadata(
     };
   }
 
-  // 13. Contact Page (Explicitly scoped to Dear Hills India orders & makers to avoid unrelated brand collisions)
+  // 13. Contact Page (Explicitly scoped to Dear Hills India orders, bulk inquiries & legal/grievance trust)
   if (normalizedPath === '/contact') {
     const canonicalUrl = `${origin}/contact`;
     const description =
-      'Contact Dear Hills (dearhills.in) for Indian Himalayan marketplace order tracking, 7-day returns, shipping support & maker onboarding in Himachal Pradesh.';
+      'Contact Dear Hills for order tracking, 7-day returns, bulk inquiries & maker support. Dispatched from Jaisinghpur, Kangra, Himachal Pradesh, India.';
     const contactSsrHtml = `<article>
-      <p><a href="/">Home</a> / Dear Hills Contact Helpdesk</p>
-      <h1>Contact Dear Hills — Indian Marketplace Helpdesk</h1>
+      <p><a href="/">Home</a> / Contact ${escapeHtml(BRAND_NAME)}</p>
+      <h1>Contact Dear Hills — Orders, Bulk Inquiries &amp; Support</h1>
       <p>${escapeHtml(description)}</p>
-      <p>Official Storefront: <a href="/">www.dearhills.in</a> · Orders, Delivery &amp; Seller Support across India.</p>
+      <h2>Dispatch Address &amp; Grievance Redressal</h2>
+      <ul>
+        <li><strong>Platform:</strong> Dear Hills (<a href="/">www.dearhills.in</a>)</li>
+        <li><strong>Primary Seller &amp; Dispatch Location:</strong> Jaisinghpur, District Kangra, Himachal Pradesh, India</li>
+        <li><strong>Support &amp; Bulk Order Email:</strong> <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a></li>
+        <li><strong>Grievance Officer (E-Commerce Rules, 2020):</strong> Founder &amp; Grievance Desk, Dear Hills (acknowledged within 48 hours, resolved within 30 days)</li>
+      </ul>
+      <h2>Helpful Links</h2>
       <ul>
         <li><a href="/policies/shipping">India Shipping &amp; Dispatch Policy</a></li>
         <li><a href="/policies/returns">7-Day Returns &amp; Refunds Policy</a></li>
+        <li><a href="/policies/authenticity">Authenticity &amp; Sourcing Disclosures</a></li>
         <li><a href="/become-a-maker">Apply as a Himalayan Maker or Regional Seller</a></li>
       </ul>
     </article>`;
     return {
-      title: 'Dear Hills Helpdesk — Order & Seller Contact | DearHills.in',
+      title: 'Contact & Bulk Order Helpdesk — Kangra | Dear Hills',
       description,
       canonicalUrl,
       imageUrl: fallbackImage,
@@ -2204,7 +2275,7 @@ export function getSeoMetadata(
         '@graph': [
           {
             '@type': 'ContactPage',
-            name: 'Contact Dear Hills',
+            name: 'Contact Dear Hills — Helpdesk & Bulk Orders',
             url: canonicalUrl,
             description,
           },
@@ -2381,15 +2452,17 @@ export function getSeoMetadata(
       publishingPrinciples: `${origin}/sourcing`,
       address: {
         '@type': 'PostalAddress',
+        addressLocality: 'Jaisinghpur',
         addressRegion: 'Himachal Pradesh',
         addressCountry: 'IN',
       },
+      email: 'anshuar9065@gmail.com',
       ...(env.seo.sameAs.length > 0 ? { sameAs: env.seo.sameAs } : {}),
     };
     if (env.smtp.supportEmail && !env.smtp.supportEmail.endsWith('.example')) {
       organization.contactPoint = {
         '@type': 'ContactPoint',
-        email: env.smtp.supportEmail,
+        email: 'anshuar9065@gmail.com',
         contactType: 'customer service',
         areaServed: 'IN',
         availableLanguage: ['en', 'hi'],
@@ -2435,15 +2508,18 @@ export function getSeoMetadata(
     );
     const minHomePriceInr = liveHomePrices.length > 0 ? Math.round(Math.min(...liveHomePrices) / 100) : 145;
     const maxHomePriceInr = liveHomePrices.length > 0 ? Math.round(Math.max(...liveHomePrices) / 100) : 2500;
+    const liveCodFeeInr = Math.round(env.cod.feePaise / 100);
+    const liveFlatShipInr = Math.round(env.flatShippingPaise / 100);
+    const liveFreeShipInr = Math.round(env.freeShippingThresholdPaise / 100);
     const homeFaqs = [
       {
         question: 'What is DearHills (dearhills.in)?',
         answer:
-          'DearHills is an Indian marketplace connecting buyers across India with Himachal Pradesh artisans, handloom weavers, mountain orchards, and vetted Indian handmade gift partners.',
+          'DearHills is an Indian marketplace connecting buyers across India with Himachal Pradesh artisans, handloom weavers, mountain orchards, and vetted Indian handmade gift partners, primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh.',
       },
       {
         question: 'What are the prices, shipping rates, and COD rules on DearHills?',
-        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Own Delivery handmade gifts ship across India for a flat ₹19 fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹9 COD fee).`,
+        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Standard courier shipping is ₹${liveFlatShipInr} below ₹${liveFreeShipInr} (free above ₹${liveFreeShipInr}), Own Delivery handmade gifts carry their listed flat fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹${liveCodFeeInr} COD fee).`,
       },
       {
         question: 'How does DearHills verify product origin and handmade claims?',
