@@ -141,11 +141,11 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   policies: {
     shipping: {
-      title: 'Shipping policy',
+      title: 'Shipping, Dispatch & COD Policy',
       status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
+      lastUpdated: '25 December 2026',
       summary:
-        'How orders are dispatched, what shipping costs, and what to expect when a parcel is delayed. This draft must be reviewed before launch.',
+        'Dispatched from Jaisinghpur, Kangra (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD above ₹400 (₹9 fee).',
       sections: [
         {
           heading: 'Primary seller & dispatch location',
@@ -178,11 +178,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     returns: {
-      title: 'Returns, refunds and cancellations',
+      title: 'Returns, Refunds & Cancellations',
       status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
+      lastUpdated: '25 December 2026',
       summary:
-        'The 7-day return window, what cannot be returned, and how cancellations and refunds are processed.',
+        '7-day return window, cancellation rules, refund timelines, and Grievance Officer contact (48-hour acknowledgement) on Dear Hills India.',
       sections: [
         {
           heading: 'Cancelling before dispatch',
@@ -215,11 +215,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     privacy: {
-      title: 'Privacy policy',
+      title: 'Privacy Policy & Data Protection',
       status: 'published',
       lastUpdated: '2 December 2026',
       summary:
-        'How DEAR HILLS collects, uses, secures, mirrors, and retains personal data up to 2 December 2026 under India’s Digital Personal Data Protection Act, 2023 (DPDPA) and applicable e-commerce rules.',
+        'How Dear Hills collects, secures, and retains personal data under India’s DPDPA 2023 — zero data sales, encrypted storage, and deletion rights.',
       sections: [
         {
           heading: '1. Scope & effective date (current up to 2 December 2026)',
@@ -252,10 +252,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     terms: {
-      title: 'Terms of service',
+      title: 'Terms of Service & Buyer Rights',
       status: 'draft',
-      lastUpdated: 'Draft — legal review pending',
-      summary: 'The contract between you and DEAR HILLS when you use the marketplace.',
+      lastUpdated: '25 December 2026',
+      summary:
+        'Terms governing orders, pricing, payments, 7-day returns, seller duties, and consumer rights on Dear Hills (Kangra, Himachal Pradesh, India).',
       sections: [
         {
           heading: 'The marketplace',
@@ -333,7 +334,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       status: 'published',
       lastUpdated: '2 December 2026',
       summary:
-        'Not all products on DEAR HILLS are original in-house creations—our catalogue clearly separates direct regional harvests and workshop goods from affiliated and partner-sourced products.',
+        'Honest disclosure of direct Himalayan harvests vs. affiliated Indian studio products — how Dear Hills verifies materials, origin, and claims.',
       sections: [
         {
           heading: '1. Honest catalog disclosure: not every product is original',

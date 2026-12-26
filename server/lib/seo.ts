@@ -2078,7 +2078,15 @@ export function getSeoMetadata(
               .join('')}</ul>`
           : `<p><a href="/shop">Explore curated Himalayan crafts &amp; orchard produce &rarr;</a></p>`
       }
-      <p>Are you an orchardist, weaver, or artisan? <a href="/become-a-maker">Apply to become a seller on Dear Hills</a>.</p>
+      <h2>How Sellers Are Reviewed Before Listing</h2>
+      <ul>
+        <li>Identity, business address, and payout bank details are verified prior to storefront approval.</li>
+        <li>Every product listing undergoes material, dimension, weight, and pricing review before going live.</li>
+        <li>Origin badges appear only where regional documentation is reviewed; affiliated Indian studio products are disclosed plainly on each product page.</li>
+      </ul>
+      <h2>Primary Dispatch Origin &amp; Key Collections</h2>
+      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Browse <a href="/categories/crafts-and-handicrafts">Handmade Crochet &amp; Crafts</a>, <a href="/categories/shawls-and-weaves">Winter Shawls &amp; Stoles</a>, <a href="/categories/caps-and-headwear">Himachali Caps</a>, <a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Oranges</a>, and <a href="/categories/dry-fruit-and-nuts">Chamba Kagzi Walnuts</a>.</p>
+      <p>Are you an orchardist, weaver, or artisan? <a href="/become-a-maker">Apply to become a seller on Dear Hills</a> · <a href="/sourcing">Read our Sourcing Standard</a> · <a href="/policies/seller-terms">Seller Terms &amp; KYC</a>.</p>
     </section>`;
     return {
       title: MAKERS_SEO_TITLE,
@@ -2253,13 +2261,18 @@ export function getSeoMetadata(
         <li><strong>Platform:</strong> Dear Hills (<a href="/">www.dearhills.in</a>)</li>
         <li><strong>Primary Seller &amp; Dispatch Location:</strong> Jaisinghpur, District Kangra, Himachal Pradesh, India</li>
         <li><strong>Support &amp; Bulk Order Email:</strong> <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a></li>
-        <li><strong>Grievance Officer (E-Commerce Rules, 2020):</strong> Founder &amp; Grievance Desk, Dear Hills (acknowledged within 48 hours, resolved within 30 days)</li>
+        <li><strong>Grievance Officer (Consumer Protection E-Commerce Rules, 2020):</strong> Founder &amp; Grievance Desk, Dear Hills — complaints acknowledged within 48 hours and resolved within 30 days of receipt.</li>
+        <li><strong>Payments &amp; Buyer Protection:</strong> Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders above ₹400, and 7-day returns on eligible unused items.</li>
       </ul>
-      <h2>Helpful Links</h2>
+      <h2>Bulk Order &amp; Verification Inquiries</h2>
+      <p>For wedding favors, festive gift hampers, corporate orders, or wholesale quantities, email <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> with the product name(s), approximate quantity, and delivery city/PIN code. We share exact dispatch details, bulk pricing, photos, and shipping timelines before you place any order.</p>
+      <h2>Order Help &amp; Legal Policies</h2>
       <ul>
-        <li><a href="/policies/shipping">India Shipping &amp; Dispatch Policy</a></li>
-        <li><a href="/policies/returns">7-Day Returns &amp; Refunds Policy</a></li>
+        <li><a href="/policies/shipping">India Shipping, Dispatch &amp; COD Policy</a></li>
+        <li><a href="/policies/returns">7-Day Returns, Refunds &amp; Cancellations Policy</a></li>
         <li><a href="/policies/authenticity">Authenticity &amp; Sourcing Disclosures</a></li>
+        <li><a href="/policies/privacy">Privacy Policy &amp; DPDPA 2023 Data Rights</a></li>
+        <li><a href="/policies/terms">Terms of Service &amp; Buyer Rights</a></li>
         <li><a href="/become-a-maker">Apply as a Himalayan Maker or Regional Seller</a></li>
       </ul>
     </article>`;
@@ -2307,6 +2320,13 @@ export function getSeoMetadata(
         <li>Complete payout bank details and verification documents so customer trust stays protected.</li>
         <li>Publish approved listings with clear materials, origin classification, and pan-India dispatch.</li>
       </ol>
+      <h2>Transparent Fees, Settlements &amp; Compliance</h2>
+      <ul>
+        <li><strong>Platform fee:</strong> Default 12% of product value after discounts (excluding shipping and taxes), snapshotted transparently on every order.</li>
+        <li><strong>Payout schedule:</strong> Delivered order earnings become eligible for settlement after the 7-day return window and are paid via bank/UPI with a recorded reference.</li>
+        <li><strong>Compliance &amp; honesty:</strong> Food sellers must hold registrations legally required for their scale of operation, and sellers must back origin, GI, or organic claims with verifiable documentation.</li>
+        <li><strong>Seller support:</strong> Write to <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> for onboarding help from our Jaisinghpur, Kangra team.</li>
+      </ul>
       <p><a href="/seller/onboarding">Start Seller Application &rarr;</a> · <a href="/policies/seller-terms">Read Seller Terms</a> · <a href="/makers">Explore Verified Makers</a></p>
     </article>`;
     return {
