@@ -1561,4 +1561,92 @@ All crochet and ribbon-tied eternal bouquets in this collection are sourced from
       },
     ],
   },
+  {
+    id: 'post_18',
+    slug: 'valentine-day-crochet-gift-ideas-under-500-india',
+    title: 'Unique Valentine’s Day Crochet Gift Ideas Under ₹500 in India: Rose Day, Teddy Day & Everlasting Keepsakes',
+    metaTitle: 'Valentine Crochet Gifts Under ₹500 India | Dear Hills',
+    metaDescription:
+      'Everlasting Valentine crochet roses, satin bouquets, bags & desk pots from ₹145. Use WELCOME10 (₹299+) or VALENTINE15 (₹599+). COD over ₹249 in India.',
+    category: 'Birthday & Occasion Gifts',
+    author: {
+      name: 'Dear Hills Gifting Desk',
+      role: 'Gifting & Occasion Curation Desk',
+      avatar: '/images/handmade/pink-pipe-cleaner-tulip-birthday-bouquet-1.jpg',
+    },
+    publishedAt: '2026-12-28',
+    readTime: '6 min read',
+    coverImage: '/images/handmade/pink-pipe-cleaner-tulip-birthday-bouquet-1.jpg',
+    coverAlt: 'Handmade evergreen rose and tulip flower bouquet gift under ₹500 in India on Dear Hills',
+    summary:
+      'Skip wilted ₹800 florist roses this February. Hand-knitted crochet bouquets, pearl-wrapped satin roses, desk flower pots & sunflower bags start at ₹145 with COD over ₹249 and up to 15% off.',
+    relatedProductSlugs: [
+      'pink-handmade-knitted-crochet-flower-pot-desk-decor',
+      'handmade-crochet-daisy-lavender-mini-bouquet-pack-1',
+      'pink-crochet-sling-bag-yellow-sunflower-applique',
+      'handmade-pink-satin-rose-bouquet-pearl-net-wrap',
+      'handmade-knitted-red-crochet-6-roses-bouquet',
+      'handmade-red-pink-white-crochet-rose-bunch-6',
+      'handmade-pink-tulip-lily-forever-bouquet-satin-ribbon',
+      'handmade-knitted-lavender-white-crochet-rose-set-2',
+    ],
+    relatedCategorySlugs: ['gifting', 'crafts-and-handicrafts'],
+    tags: [
+      'valentine crochet gifts under 500 india',
+      'rose day everlasting bouquet online india',
+      'handmade valentine gifts for girlfriend',
+      'affordable crochet roses under 300',
+      'teddy and crochet flower hamper india',
+    ],
+    content: `Fresh Valentine’s Week roses double in price every February and fade before the weekend ends. **Handmade crochet flowers, satin rose bouquets, and knitted desk keepsakes** keep their shape and colour for years—and on Dear Hills they start at **₹145**, roughly half the price of mainstream online gifting portals.
+
+Browse the full edit inside [Curated Gifting](/categories/gifting) or [Handmade Crafts & Handicrafts](/categories/crafts-and-handicrafts). **Cash on Delivery (COD)** unlocks on orders **over ₹249** (+₹9 COD fee), and you can save instantly with **WELCOME10** (10% off ₹299+) or **VALENTINE15** (15% off ₹599+).
+
+## 1. Best Valentine’s Week Picks Under ₹500
+
+| Valentine’s Day Occasion | Recommended Gift on Dear Hills | Price | Why They’ll Keep It |
+|---|---|---:|---|
+| **Rose Day (Feb 7)** | [Handmade Pink Satin Rose Bouquet with Pearl Centers & Net Wrap](/shop/handmade-pink-satin-rose-bouquet-pearl-net-wrap) | ₹300 | Soft pearl accents + net wrap; ready to gift & COD-eligible |
+| **Rose Day Classic** | [Handmade Knitted Red Crochet 6 Roses Bouquet](/shop/handmade-knitted-red-crochet-6-roses-bouquet) | ₹448 | Six deep crimson everlasting roses for bedside vases |
+| **Propose Day (Feb 8)** | [Handmade Lavender & White Crochet Rose Set of 2](/shop/handmade-knitted-lavender-white-crochet-rose-set-2) | ₹242 | Minimalist, subtle two-stem keepsake under ₹250 |
+| **Pocket-Friendly Desk Gift** | [Pink Handmade Knitted Crochet Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor) | ₹145 | Compact blush flower pot for laptop corners & shelves |
+| **Cute Mini Wrap** | [Crochet Daisy & Lavender Mini Bouquet](/shop/handmade-crochet-daisy-lavender-mini-bouquet-pack-1) | ₹185 | Cheerful daisy-and-lavender wrap tied with ribbon |
+| **Everyday Wearable Gift** | [Pink Crochet Crossbody Sling Bag with Sunflower Appliqué](/shop/pink-crochet-sling-bag-yellow-sunflower-applique) | ₹288 | Practical phone-and-wallet crossbody sling; COD-eligible |
+| **Showstopper Bouquet** | [Handmade Pink Tulip & Lily Forever Bouquet](/shop/handmade-pink-tulip-lily-forever-bouquet-satin-ribbon) | ₹465 | Sculpted tulip-and-lily arrangement finished with satin ribbon |
+
+## 2. Build a Complete ₹599+ Valentine Hamper (Unlock 15% Off!)
+
+Pairing two handmade pieces creates a thoughtful box **and** unlocks **VALENTINE15 (15% off orders ₹599+)** plus **free standard courier eligibility or single-parcel delivery**:
+
+- **The Cozy Desk Duo (₹445 before discount):** [Pink Satin Rose Bouquet](/shop/handmade-pink-satin-rose-bouquet-pearl-net-wrap) (₹300) + [Pink Knitted Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor) (₹145) → apply **WELCOME10** to drop to ~₹400!
+- **The Full Rose & Sling Combo (₹588 → add a ₹145 Flower Pot = ₹733):** [Pink Satin Rose Bouquet](/shop/handmade-pink-satin-rose-bouquet-pearl-net-wrap) (₹300) + [Pink Sunflower Sling Bag](/shop/pink-crochet-sling-bag-yellow-sunflower-applique) (₹288) + [Pink Flower Pot](/shop/pink-handmade-knitted-crochet-flower-pot-desk-decor) (₹145) → apply **VALENTINE15** for 15% off!
+- **Tri-Colour Rose + Tulip Keepsake (₹655):** [Red, Pink & White 6-Rose Bunch](/shop/handmade-red-pink-white-crochet-rose-bunch-6) (₹413) + [Lavender & White 2-Rose Set](/shop/handmade-knitted-lavender-white-crochet-rose-set-2) (₹242) → apply **VALENTINE15**!
+
+## 3. Simple Care Tips So Your Gift Lasts Years
+
+Unlike cut flowers that need cold water and trimmings every morning, yarn and satin keepsakes stay fresh with minimal care: keep them away from direct bathroom steam, never submerge them in water, and brush petals gently every few weeks with a soft dry brush or cool low-airflow dryer.
+
+## 4. When to Order & Transparent Sourcing Note
+
+To arrive comfortably before **Rose Day (Feb 7)** and **Valentine’s Day (Feb 14)** across India, place orders by **1–5 February** (typical transit is 3–7 working days after dispatch).
+
+All crochet flowers, satin rose wraps, and crossbody bags are curated from **affiliated Indian handmade craft studios**—distinct from our verified Himachal Pradesh handloom woollens and Kinnaur/Chamba orchard harvests—and inspected before dispatch with **7-day returns** on eligible unused items. Have a bulk gifting or custom inquiry? Write to **anshuar9065@gmail.com**.`,
+    faqs: [
+      {
+        question: 'Can I pay Cash on Delivery for Valentine crochet bouquets under ₹500?',
+        answer:
+          'Yes! Cash on Delivery is available on all eligible orders over ₹249 (+₹9 COD fee), which covers our Pink Satin Rose Bouquet (₹300), Pink Sunflower Sling Bag (₹288), 6-Rose Crochet Bouquets (₹413–₹448), and Pink Tulip & Lily Bouquet (₹465).',
+      },
+      {
+        question: 'Which discount codes work on Valentine’s Day orders on Dear Hills?',
+        answer:
+          'Use WELCOME10 for 10% off orders ₹299 and above, or VALENTINE15 for 15% off orders ₹599 and above at checkout.',
+      },
+      {
+        question: 'When should I order so my gift arrives before February 14 in India?',
+        answer:
+          'Standard pan-India delivery takes 3–7 working days after dispatch. Order at least 8–10 days ahead (around February 1–5) for stress-free arrival before Valentine’s Week.',
+      },
+    ],
+  },
 ];

@@ -49,11 +49,11 @@ export const BRAND_ALTERNATE_NAMES = ['DEAR HILLS', 'DearHills', 'dearhills', 'd
 export const BRAND_LOGO_URL = `${MARKETPLACE_DEFAULT_ORIGIN}/favicon-192x192.png`;
 export const MARKETPLACE_HOME_TITLE = 'Crochet Gifts, Shawls & Himachali Goods | DearHills.in';
 export const MARKETPLACE_HOME_DESCRIPTION =
-  'Shop handmade crochet gifts (₹145+), winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts on DearHills.in. COD eligible above ₹400.';
+  'Shop handmade crochet gifts (₹145+), winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts on DearHills.in. COD eligible over ₹249.';
 export const SHOP_SEO_TITLE = `Shop Crochet Gifts, Shawls & Produce (₹145+) | ${BRAND_NAME}`;
 export const SHOP_SEO_COLLECTION_NAME = 'Dear Hills Catalogue — Winter Shawls, Caps, Crochet Gifts & Produce';
 export const SHOP_SEO_DESCRIPTION =
-  'Shop 90+ approved items: handmade crochet bouquets & plushies (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹400.';
+  'Shop 90+ approved items: handmade crochet bouquets & plushies (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹249.';
 export const MAKERS_SEO_TITLE = `Himalayan Makers & Workshops | ${BRAND_NAME}`;
 export const MAKERS_SEO_DESCRIPTION =
   'Explore reviewed sellers, orchardists, wool weavers, and growers partnered with Dear Hills across Himachal Pradesh and the Indian Himalayas.';
@@ -361,7 +361,7 @@ export function generateProductAutoSeoFields(
     dims || '',
     originEligible && origin ? `from ${origin}` : '',
   ].filter(Boolean);
-  const codClause = priceNum !== null && priceNum >= 400 ? ' · COD available' : '';
+  const codClause = priceNum !== null && priceNum > 249 ? ' · COD available' : '';
 
   if (specBits.length > 0) {
     descCandidate = `${input.name}${priceText} (${specBits.join(', ')}). Ships across India with 7-day returns${codClause} on Dear Hills.`;

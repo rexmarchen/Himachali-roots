@@ -95,7 +95,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       {
         question: 'Where do you deliver and what payment methods are supported?',
         answer:
-          'We currently deliver within India only. Standard courier listings are normally dispatched within 2 working days (3–7 working days transit). Orders can be paid via Razorpay (UPI, cards, net-banking), and eligible orders over ₹400 also support Cash on Delivery (+₹9 COD handling fee, subject to verification).',
+          'We currently deliver within India only. Standard courier listings are normally dispatched within 2 working days (3–7 working days transit). Orders can be paid via Razorpay (UPI, cards, net-banking), and eligible orders over ₹249 also support Cash on Delivery (+₹9 COD handling fee, subject to verification).',
       },
       {
         question: 'Who ships my order if it contains items from two makers?',
@@ -145,7 +145,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       status: 'draft',
       lastUpdated: '25 December 2026',
       summary:
-        'Dispatched from Jaisinghpur, Kangra (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD above ₹400 (₹9 fee).',
+        'Dispatched from Jaisinghpur, Kangra (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD over ₹249 (₹9 fee).',
       sections: [
         {
           heading: 'Primary seller & dispatch location',
@@ -157,7 +157,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           heading: 'Charges',
-          body: 'Standard courier-dispatched listings carry a flat ₹29 shipping fee below ₹699 after discounts, and ship free at ₹699 or more. Items fulfilling via Direct Local Delivery carry the flat ₹12 local delivery fee shown on their product page. Cash on Delivery (COD) orders above ₹400 include a ₹9 COD handling fee. The exact total is shown before confirmation.',
+          body: 'Standard courier-dispatched listings carry a flat ₹29 shipping fee below ₹699 after discounts, and ship free at ₹699 or more. Items fulfilling via Direct Local Delivery carry the flat ₹12 local delivery fee shown on their product page. Cash on Delivery (COD) orders over ₹249 include a ₹9 COD handling fee. The exact total is shown before confirmation.',
         },
         {
           heading: 'Delivery estimates',
@@ -289,7 +289,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     'seller-terms': {
-      title: 'Seller terms',
+      title: 'Seller Terms, Fees & KYC Rules',
       status: 'draft',
       lastUpdated: 'Draft — legal review pending',
       summary:
@@ -363,7 +363,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
     },
     cookies: {
-      title: 'Cookie notice',
+      title: 'Cookie Notice & Privacy Choices',
       status: 'published',
       lastUpdated: '2 December 2026',
       summary: 'Essential cookies keep login sessions and your shopping bag working; optional analytics events run only when storefront analytics measurement is enabled.',

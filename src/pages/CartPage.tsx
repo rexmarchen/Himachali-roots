@@ -20,7 +20,7 @@ import {
   LoadingBlock,
 } from '@/components/ui';
 
-const COD_MIN_ORDER_PAISE = 40000;
+const DEFAULT_COD_MIN_ORDER_PAISE = 24900;
 
 export function CartPage() {
   const cartQuery = useCartQuery();
@@ -177,8 +177,19 @@ export function CartPage() {
       ? Math.min(100, Math.round((cart.subtotalPaise / cart.freeShippingThresholdPaise) * 100))
       : 0;
   const hasLines = Boolean(cart && cart.lines.length > 0);
-  const codUnlocked = Boolean(cart && cart.subtotalPaise > COD_MIN_ORDER_PAISE);
-  const remainingForCod = cart ? Math.max(0, COD_MIN_ORDER_PAISE + 100 - cart.subtotalPaise) : 0;
+  const codMinOrderPaise = config?.cod?.minOrderPaise ?? DEFAULT_COD_MIN_ORDER_PAISE;
+  const codStrictOverMin = config?.cod?.strictOverMin ?? true;
+  const codFeePaise = config?.cod?.feePaise ?? 900;
+  const codMinInr = Math.round(codMinOrderPaise / 100);
+  const codFeeInr = Math.round(codFeePaise / 100);
+  const codUnlocked = Boolean(
+    cart && (codStrictOverMin ? cart.subtotalPaise > codMinOrderPaise : cart.subtotalPaise >= codMinOrderPaise),
+  );
+  const remainingForCod = cart
+    ? Math.max(0, codMinOrderPaise + (codStrictOverMin ? 100 : 0) - cart.subtotalPaise)
+    : 0;
+  const remainingForWelcome = cart ? Math.max(0, 29900 - cart.subtotalPaise) : 0;
+  const remainingForValentine = cart ? Math.max(0, 59900 - cart.subtotalPaise) : 0;
   const totalSavingsPaise = cart
     ? cart.lines.reduce(
         (sum, line) =>
@@ -486,8 +497,26 @@ export function CartPage() {
                   }`}
                 >
                   {codUnlocked
-                    ? 'Eligible for Cash on Delivery (₹9 COD fee on checkout)'
-                    : `Add ${formatINR(remainingForCod)} more to unlock Cash on Delivery (> ₹400)`}
+                    ? `Eligible for Cash on Delivery (₹${codFeeInr} COD fee on checkout)`
+                    : `Add ${formatINR(remainingForCod)} more to unlock Cash on Delivery (> ₹${codMinInr})`}
+                </div>
+
+                <div className="rounded-xl border border-[#C76B46]/30 bg-[#FFF4EE] px-3.5 py-2.5 text-[11.5px] leading-snug text-[#7d3d28]">
+                  {remainingForValentine === 0 ? (
+                    <span>
+                      Use code <strong className="font-bold text-[#103C2F]">VALENTINE15</strong> at checkout for <strong>15% off</strong> (₹599+).
+                    </span>
+                  ) : remainingForWelcome === 0 ? (
+                    <span>
+                      Use code <strong className="font-bold text-[#103C2F]">WELCOME10</strong> for <strong>10% off</strong> — or add{' '}
+                      <strong>{formatINR(remainingForValentine)}</strong> for <strong>15% off</strong> (VALENTINE15).
+                    </span>
+                  ) : (
+                    <span>
+                      Add <strong>{formatINR(remainingForWelcome)}</strong> more to unlock{' '}
+                      <strong className="font-bold text-[#103C2F]">WELCOME10</strong> (10% off orders ₹299+).
+                    </span>
+                  )}
                 </div>
               </div>
 

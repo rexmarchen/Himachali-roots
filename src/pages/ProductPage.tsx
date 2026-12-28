@@ -1196,6 +1196,21 @@ export function ProductPage() {
                     )}
                   </button>
                 </div>
+
+                {/* High-trust conversion strip right under Buy Now / Add to Bag */}
+                <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-emerald-950">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
+                    <span>✓ Dispatched from Jaisinghpur, Kangra</span>
+                    <span>✓ 7-Day Returns</span>
+                    <span>✓ Razorpay Secure</span>
+                    <span>
+                      ✓ COD over ₹{Math.round((config?.cod?.minOrderPaise ?? 24900) / 100)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[10.5px] text-emerald-900/90">
+                    Extra savings at checkout: <strong>WELCOME10</strong> (10% off ₹299+) · <strong>VALENTINE15</strong> (15% off ₹599+)
+                  </p>
+                </div>
               </div>
             )}
 

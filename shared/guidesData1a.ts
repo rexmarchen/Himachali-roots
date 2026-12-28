@@ -286,7 +286,7 @@ Modern weavers shape identical sacred *nalki* shuttle geometry across three prac
     slug: 'how-to-spot-fake-powerloom-kullu-shawls',
     title: '5 Signs a "Kullu Shawl" Was Actually Made on a Factory Powerloom',
     metaTitle: 'How to Spot Fake Powerloom Kullu Shawls | Dear Hills',
-    metaDescription: 'Protect yourself from acrylic factory knockoffs disguised as Kullu handloom. Use 5 weaver-backed checks on border stitching, reverse floats, wool grip & price.',
+    metaDescription: 'Spot acrylic factory knockoffs disguised as Kullu handloom using 5 weaver-backed checks: border stitching, reverse floats, wool grip & pricing.',
     publishedAt: '2026-11-12',
     readTime: '7 min read',
     author: { name: 'Sunita Sharma', role: 'Pahadi Heritage & Craft Curator', avatar: '/images/editorial-spinning.jpg' },

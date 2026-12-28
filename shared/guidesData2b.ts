@@ -6,7 +6,7 @@ export const GUIDES_PART_2B: GuidePost[] = [
     slug: 'what-is-gi-tag-in-india-himalayan-crafts-list',
     title: 'What Is a Geographical Indication (GI) Tag? Himalayan Craft Guide',
     metaTitle: 'GI Tag in India: Himalayan Crafts Explained | Dear Hills',
-    metaDescription: 'Learn how India’s GI Registry protects authentic Kullu shawls, Kangra tea, Pashmina, Aipan, Darjeeling tea & Ladakh seabuckthorn—plus marketplace verification.',
+    metaDescription: 'How India’s GI Registry protects Kullu shawls, Kangra tea, Pashmina, Aipan & Darjeeling tea — plus how Dear Hills verifies origin claims.',
     publishedAt: '2026-11-12',
     readTime: '8 min read',
     author: { name: 'Sunita Sharma', role: 'Pahadi Heritage & Craft Curator', avatar: '/images/editorial-spinning.jpg' },

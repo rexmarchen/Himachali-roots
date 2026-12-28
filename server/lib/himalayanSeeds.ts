@@ -277,7 +277,7 @@ export const DEFAULT_HIMALAYAN_CRAFTS: SeedCraftDef[] = [
     history:
       'Traditional log hives (*kothis*) and migratory boxes harness short bursts of wild white-clover, acacia, buckwheat, and rhododendron blossom nectar.',
     howToIdentify:
-      'Unheated raw honey retains fine pollen flecks and often crystallizes smoothly in cold winters—crystallization signals minimal heat processing, not sugar adulteration.',
+      'Unheated raw honey retains fine pollen flecks and often crystallizes smoothly in cold winters—crystallization signals minimal heat processing, not sugar adulteration. Look for named harvest belt, single-origin floral season (multiflora, acacia, or wildflower), and glass-jar bottling rather than opaque syrup blends. Store raw jars sealed away from direct sunlight at room temperature, and never microwave or boil above 45°C if you want to preserve natural floral aroma and delicate enzymes.',
     faqs: [
       {
         question: 'Why does pure Himalayan honey crystallize in winter?',
@@ -297,7 +297,7 @@ export const DEFAULT_HIMALAYAN_CRAFTS: SeedCraftDef[] = [
     history:
       'Practiced for generations by women across Almora, Nainital, and Pithoragarh courtyards for festivals and ceremonies, Aipan received Geographical Indication recognition to protect community livelihoods.',
     howToIdentify:
-      'True hand-painted Aipan features crisp hand-drawn concentric mandalas, conch shells, footsteps of Lakshmi, and delicate white dots showing subtle brush stroke rhythm.',
+      'True hand-painted Aipan features crisp hand-drawn concentric mandalas, conch shells, footsteps of Lakshmi, and delicate white dots showing subtle brush stroke rhythm. Check the terracotta base for natural matte warmth instead of shiny plastic vinyl film, and inspect edges for slight handmade stroke variation that proves brush-and-rice-paste craft rather than flat CNC-printed MDF souvenir plaques. Keep finished trays dry and wipe gently with a soft cotton cloth rather than soaking in dishwater.',
     faqs: [
       {
         question: 'What surfaces do artisans create authentic Aipan art on today?',
@@ -317,7 +317,7 @@ export const DEFAULT_HIMALAYAN_CRAFTS: SeedCraftDef[] = [
     history:
       'Patronised since the 17th century by Chamba hill ateliers alongside Pahari miniature painters, artists first outline compositions in fine charcoal before master embroiders fill unbroken silk threads.',
     howToIdentify:
-      'Flip the unframed muslin cloth over: true *do-rukha* Chamba Rumal reveals virtually mirror-image silk motifs with zero messy knotted threads on the reverse.',
+      'Flip the unframed muslin cloth over: true *do-rukha* Chamba Rumal reveals virtually mirror-image silk motifs with zero messy knotted threads on the reverse. Examine thread sheen under natural daylight—authentic untwisted *pat* silk shows subtle pearlescent lustre, while narrative figures preserve balanced Pahadi miniature proportions around floral borders. Frame finished rumals over acid-free cotton backing with UV-protective glass away from humid concrete walls or direct harsh afternoon sunlight.',
     faqs: [
       {
         question: 'Why does genuine Chamba Rumal look identical on both sides?',
@@ -337,7 +337,7 @@ export const DEFAULT_HIMALAYAN_CRAFTS: SeedCraftDef[] = [
     history:
       'Rooted in monastic iconographic proportion grids (*thig-tse*), master painters prepare gessoed cotton stretched inside wooden frames and grind stone azurite, malachite, and vermilion pigments.',
     howToIdentify:
-      'Genuine hand-painted Thangkas reveal raised brush layers, ultra-fine gold shading lines, and uneven woven cloth backing rather than flat glossy inkjet dots.',
+      'Genuine hand-painted Thangkas reveal raised brush layers, ultra-fine gold shading lines, and uneven woven cloth backing rather than flat glossy inkjet dots. Tilt the canvas gently under soft side light to spot mineral pigment matte texture against gleaming gold linework and subtle hand-brushed tonal gradients around halos and clouds. Hang finished scrolls in dry indoor spaces away from damp monsoon walls, kitchen smoke, and prolonged direct UV window glare.',
     faqs: [
       {
         question: 'How long does it take to paint an authentic Thangka?',

@@ -83,7 +83,7 @@ Once *sakhta* shells turn porcelain-smooth, *naqqash* masters sketch flowing tra
     slug: 'kashmir-sozni-ari-kani-embroidery-differences',
     title: 'Sozni vs Aari vs Kani: Decoding Three Kashmiri Shawl Crafts',
     metaTitle: 'Sozni vs Aari vs Kani Craft Differences | Dear Hills',
-    metaDescription: 'Separate Kashmiri Sozni needlework, hooked Aari crewel embroidery & Kani bobbin tapestry weaving cleanly via reverse checks, loom hours & honest price brackets.',
+    metaDescription: 'Compare Kashmiri Sozni needlework, Aari crewel embroidery & Kani bobbin weaving using reverse-side checks, loom hours & honest price ranges.',
     publishedAt: '2026-11-12',
     readTime: '8 min read',
     author: { name: 'Firdous Ahmad Mir', role: 'Textile Conservation Researcher', avatar: '/images/editorial-spinning.jpg' },

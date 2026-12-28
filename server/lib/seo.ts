@@ -777,10 +777,11 @@ export function getSeoMetadata(
       product.fulfilment_method,
       product.shipping_config_json,
     );
+    const codMinInrPdp = Math.round(env.cod.minOrderPaise / 100);
     const codText =
-      effectivePricePaise >= 40000
-        ? 'Eligible for Cash on Delivery (> ₹400) & Razorpay online payments.'
-        : 'Add ₹400+ to unlock Cash on Delivery or pay instantly via UPI & cards.';
+      effectivePricePaise > env.cod.minOrderPaise
+        ? `Eligible for Cash on Delivery (> ₹${codMinInrPdp}) & Razorpay online payments.`
+        : `Add ₹${codMinInrPdp}+ to unlock Cash on Delivery or pay instantly via UPI & cards.`;
 
     const productSsrHtml = `<article>
       <p><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></p>
@@ -855,7 +856,7 @@ export function getSeoMetadata(
     const activeCrafts = listCrafts(db);
     const title = fitSeoTitle(`Himalayan Handmade Products & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME);
     const description = fitSeoDescription(
-      `Shop handmade crochet gifts (₹145+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD over ₹400.`,
+      `Shop handmade crochet gifts (₹145+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD over ₹${Math.round(env.cod.minOrderPaise / 100)}.`,
       158,
     );
     const pillarSsrHtml = `<section>
@@ -1536,7 +1537,7 @@ export function getSeoMetadata(
 
     const dynamicShopDescription =
       shopItems.length >= 20
-        ? `Shop ${shopItems.length} approved items: handmade crochet gifts (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹400.`
+        ? `Shop ${shopItems.length} approved items: handmade crochet gifts (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹${Math.round(env.cod.minOrderPaise / 100)}.`
         : SHOP_SEO_DESCRIPTION;
 
     const shopSsrHtml = `<section>
@@ -2262,7 +2263,7 @@ export function getSeoMetadata(
         <li><strong>Primary Seller &amp; Dispatch Location:</strong> Jaisinghpur, District Kangra, Himachal Pradesh, India</li>
         <li><strong>Support &amp; Bulk Order Email:</strong> <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a></li>
         <li><strong>Grievance Officer (Consumer Protection E-Commerce Rules, 2020):</strong> Founder &amp; Grievance Desk, Dear Hills — complaints acknowledged within 48 hours and resolved within 30 days of receipt.</li>
-        <li><strong>Payments &amp; Buyer Protection:</strong> Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders above ₹400, and 7-day returns on eligible unused items.</li>
+        <li><strong>Payments &amp; Buyer Protection:</strong> Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders over ₹${Math.round(env.cod.minOrderPaise / 100)}, and 7-day returns on eligible unused items.</li>
       </ul>
       <h2>Bulk Order &amp; Verification Inquiries</h2>
       <p>For wedding favors, festive gift hampers, corporate orders, or wholesale quantities, email <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> with the product name(s), approximate quantity, and delivery city/PIN code. We share exact dispatch details, bulk pricing, photos, and shipping timelines before you place any order.</p>
@@ -2539,7 +2540,7 @@ export function getSeoMetadata(
       },
       {
         question: 'What are the prices, shipping rates, and COD rules on DearHills?',
-        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Standard courier shipping is ₹${liveFlatShipInr} below ₹${liveFreeShipInr} (free above ₹${liveFreeShipInr}), Own Delivery handmade gifts carry their listed flat fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹${liveCodFeeInr} COD fee).`,
+        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Standard courier shipping is ₹${liveFlatShipInr} below ₹${liveFreeShipInr} (free above ₹${liveFreeShipInr}), Own Delivery handmade gifts carry their listed flat fee, and Cash on Delivery (COD) is available on eligible orders over ₹${Math.round(env.cod.minOrderPaise / 100)} (₹${liveCodFeeInr} COD fee).`,
       },
       {
         question: 'How does DearHills verify product origin and handmade claims?',
