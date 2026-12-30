@@ -55,11 +55,11 @@ export function BrandLogo({
   to?: string;
 }) {
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 sm:gap-2.5" aria-label="DearHills home">
-      <BrandCrest light={light} className="h-9 w-12 sm:h-11 sm:w-14" />
+    <Link to={to} className="group inline-flex items-center gap-2" aria-label="DearHills home">
+      <BrandCrest light={light} className="h-8 w-10 sm:h-9 sm:w-12" />
       <span className="leading-none">
         <span
-          className={`inline-flex items-baseline font-serif text-[20px] min-[360px]:text-[22px] sm:text-[26px] lg:text-[28px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
+          className={`inline-flex items-baseline font-serif text-[19px] min-[360px]:text-[20px] sm:text-[22px] lg:text-[24px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
             light ? 'text-[#FFF9F0] group-hover:text-[#EBD6B8]' : 'text-[#103C2F] group-hover:text-[#C76B46]'
           }`}
         >
@@ -69,7 +69,7 @@ export function BrandLogo({
             {/* Sprouting dual mountain leaves above the i */}
             <svg
               viewBox="0 0 18 14"
-              className="pointer-events-none absolute -top-2.5 left-1/2 h-3 w-4 -translate-x-1/2"
+              className="pointer-events-none absolute -top-2 left-1/2 h-2.5 w-3.5 -translate-x-1/2"
               aria-hidden="true"
             >
               <path d="M8 12 C4 10, 1 6, 2 2 C6 2, 9 6, 8 12 Z" fill={light ? '#EBD6B8' : '#2D6A4F'} />
@@ -80,15 +80,15 @@ export function BrandLogo({
         </span>
         {!compact ? (
           <span className="mt-0.5 flex items-center gap-1.5">
-            <span className={`h-[1px] w-2.5 sm:w-3 ${light ? 'bg-[#EBD6B8]/60' : 'bg-[#103C2F]/45'}`} aria-hidden="true" />
+            <span className={`h-[1px] w-2 sm:w-2.5 ${light ? 'bg-[#EBD6B8]/60' : 'bg-[#103C2F]/45'}`} aria-hidden="true" />
             <span
-              className={`block whitespace-nowrap text-[7.5px] sm:text-[8.5px] lg:text-[9px] font-medium tracking-[0.06em] transition-colors duration-200 ${
+              className={`block whitespace-nowrap text-[7px] sm:text-[8px] font-medium tracking-[0.06em] transition-colors duration-200 ${
                 light ? 'text-[#EBD6B8]/90' : 'text-[#52635C]'
               }`}
             >
               Discover the heart of the hills
             </span>
-            <span className={`hidden sm:block h-[1px] w-2.5 sm:w-3 ${light ? 'bg-[#EBD6B8]/60' : 'bg-[#103C2F]/45'}`} aria-hidden="true" />
+            <span className={`hidden sm:block h-[1px] w-2 sm:w-2.5 ${light ? 'bg-[#EBD6B8]/60' : 'bg-[#103C2F]/45'}`} aria-hidden="true" />
           </span>
         ) : null}
       </span>

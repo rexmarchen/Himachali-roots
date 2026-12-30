@@ -86,7 +86,7 @@ function AccountMenu({ light = false }: { light?: boolean }) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={`flex min-h-11 lg:min-h-12 items-center gap-2 px-1.5 text-[12.5px] sm:text-xs lg:text-[13px] font-medium transition-colors ${
+        className={`flex min-h-9 lg:min-h-10 items-center gap-1.5 px-1.5 text-[12px] font-medium transition-colors ${
           light ? 'text-white hover:text-sand' : 'text-ink hover:text-terra'
         }`}
         aria-expanded={open}
@@ -477,7 +477,7 @@ function Header() {
             {config.payments.devPaymentsEnabled ? ' · simulated payments enabled' : ''}
           </div>
         ) : null}
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-12 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-14 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Wordmark />
             <span className="hidden border-l border-line pl-3 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-muted sm:inline">
@@ -502,7 +502,9 @@ function Header() {
 
   return (
     <>
-      <HeritageAnnouncementBar customText={announcement?.active && announcement.text ? announcement.text : undefined} />
+      {announcement?.active && announcement.text ? (
+        <HeritageAnnouncementBar customText={announcement.text} />
+      ) : null}
       <header
         className={`sticky top-0 z-40 relative border-b border-[#E6D8C3] bg-[#FBF6EE] text-[#103C2F] transition-shadow duration-200 ${
           scrolled ? 'shadow-[0_6px_24px_-8px_rgba(9,42,32,0.16)]' : 'shadow-[0_2px_10px_rgba(9,42,32,0.05)]'
@@ -526,47 +528,47 @@ function Header() {
           />
         </svg>
 
-        <div className="relative mx-auto flex h-16 sm:h-[70px] md:h-[74px] max-w-[88rem] items-center gap-2 sm:gap-4 px-3.5 sm:px-6 lg:px-8">
+        <div className="relative mx-auto flex h-14 sm:h-[56px] md:h-[58px] max-w-[88rem] items-center gap-2 sm:gap-3.5 px-3.5 sm:px-6 lg:px-8">
           <div className="shrink-0">
             <Wordmark />
           </div>
 
-          <div className="hidden h-8 w-px bg-[#DFD2BD] lg:block" aria-hidden="true" />
+          <div className="hidden h-6 w-px bg-[#DFD2BD] lg:block" aria-hidden="true" />
 
           <div className="mx-1 hidden flex-1 min-w-0 md:flex max-w-2xl">
             <EcommerceSearchBar inputId="site-search-desktop" pill />
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-2.5">
             {user?.roles.includes('admin') ? (
               <Link
                 to="/admin"
-                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#103C2F]/25 bg-[#E6F2EC] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#103C2F] transition-colors hover:bg-[#103C2F] hover:text-[#FFF9F0] xl:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#103C2F]/25 bg-[#E6F2EC] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#103C2F] transition-colors hover:bg-[#103C2F] hover:text-[#FFF9F0] xl:inline-flex"
               >
                 Admin
               </Link>
             ) : user?.roles.includes('seller') ? (
               <Link
                 to="/seller"
-                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C76B46]/40 bg-[#F8F0E5] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9E472A] transition-colors hover:bg-[#C76B46] hover:text-white xl:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap rounded-md border border-[#C76B46]/40 bg-[#F8F0E5] px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#9E472A] transition-colors hover:bg-[#C76B46] hover:text-white xl:inline-flex"
               >
                 Seller Studio
               </Link>
             ) : (
               <Link
                 to="/become-a-maker"
-                className="hidden lg:inline-flex flex-col items-center justify-center rounded-lg px-2 py-1 text-center text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/70 hover:text-[#C76B46]"
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/70 hover:text-[#C76B46]"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-[18px] w-[18px]" aria-hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-[17px] w-[17px]" aria-hidden>
                   <path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span className="mt-0.5 text-[10px] font-medium leading-tight whitespace-nowrap">Become a Seller</span>
+                <span className="text-[11.5px] font-medium leading-none whitespace-nowrap">Become a Seller</span>
               </Link>
             )}
 
             <Link
               to="/account/wishlist"
-              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                 wishlistCount > 0
                   ? 'text-[#C76B46] hover:bg-[#F3E9D8]'
                   : 'text-[#103C2F] hover:bg-[#F3E9D8] hover:text-[#C76B46]'
@@ -577,7 +579,7 @@ function Header() {
                 viewBox="0 0 24 24"
                 fill={wishlistCount > 0 ? 'currentColor' : 'none'}
                 stroke="currentColor"
-                className={`h-[19px] w-[19px] transition-transform ${wishlistCount > 0 ? 'animate-heart-pop' : ''}`}
+                className={`h-[18px] w-[18px] transition-transform ${wishlistCount > 0 ? 'animate-heart-pop' : ''}`}
                 aria-hidden
               >
                 <path
@@ -598,20 +600,18 @@ function Header() {
 
             <AccountMenu />
 
-            <div className="hidden h-7 w-px bg-[#DFD2BD] sm:block" aria-hidden="true" />
+            <div className="hidden h-5 w-px bg-[#DFD2BD] sm:block" aria-hidden="true" />
 
             <Link
               to="/cart"
               aria-label={`Shopping bag (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
-              className="relative inline-flex h-11 items-center gap-1.5 rounded-xl px-2 sm:px-2.5 text-[12px] font-semibold text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/80"
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-xl px-2 sm:px-2.5 text-[12px] font-semibold text-[#103C2F] transition-colors hover:bg-[#F3E9D8]/80"
             >
               <span className="relative inline-flex">
-                <Icon name="bag" className="h-[20px] w-[20px] shrink-0" />
+                <Icon name="bag" className="h-[19px] w-[19px] shrink-0" />
                 <span
                   aria-hidden="true"
-                  className={`absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-bold tabular-nums shadow-2xs ${
-                    cartCount > 0 ? 'bg-[#C76B46] text-white' : 'bg-[#C76B46] text-white'
-                  }`}
+                  className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C76B46] px-1 text-[9.5px] font-bold text-white tabular-nums shadow-2xs"
                 >
                   {cartCount}
                 </span>
@@ -622,7 +622,7 @@ function Header() {
             <button
               ref={menuButtonRef}
               type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#103C2F] transition-colors hover:bg-[#F3E9D8] hover:text-[#C76B46] lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#103C2F] transition-colors hover:bg-[#F3E9D8] hover:text-[#C76B46] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
@@ -633,7 +633,7 @@ function Header() {
           </div>
         </div>
 
-        <div className="relative px-3.5 pb-2.5 md:hidden">
+        <div className="relative px-3.5 pb-2 md:hidden">
           <EcommerceSearchBar inputId="site-search-mobile" pill />
         </div>
 
@@ -641,7 +641,7 @@ function Header() {
           aria-label="Category navigation"
           className="relative border-t border-[#E6D8C3] bg-[#FFF9F0]/95 text-[#112820]"
         >
-          <div className="mx-auto flex max-w-[88rem] items-center gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8 py-1.5">
+          <div className="mx-auto flex max-w-[88rem] items-center gap-2 sm:gap-2.5 px-3 sm:px-6 lg:px-8 py-1">
             {/* Dark evergreen All Categories pill button + dropdown */}
             <div className="relative shrink-0" ref={allCatsRef}>
               <button
@@ -649,7 +649,7 @@ function Header() {
                 onClick={() => setAllCatsOpen((v) => !v)}
                 aria-expanded={allCatsOpen}
                 aria-haspopup="menu"
-                className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#103C2F] px-3 sm:px-3.5 py-1.5 text-[12px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#092A20]"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-[#103C2F] px-3 py-1 text-[11.5px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#092A20]"
               >
                 <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5" aria-hidden>
                   <path d="M1 2h16M1 7h16M1 12h16" strokeLinecap="round" />
@@ -685,14 +685,14 @@ function Header() {
               ) : null}
             </div>
 
-            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-0.5 lg:gap-1.5 overflow-x-auto whitespace-nowrap text-[12px] font-medium">
+            <div className="no-scrollbar flex flex-1 min-w-0 items-center gap-0.5 lg:gap-1.5 overflow-x-auto whitespace-nowrap text-[11.5px] font-medium">
               {CATEGORY_BAR_ITEMS.map((item) => {
                 const active = location.pathname === item.to;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-2 py-1 transition-colors ${
+                    className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 border-b-2 px-2 py-0.5 transition-colors ${
                       active
                         ? 'border-[#A24726] text-[#103C2F] font-semibold'
                         : item.isGifts
@@ -719,7 +719,7 @@ function Header() {
               <button
                 type="button"
                 onClick={() => setMoreOpen((value) => !value)}
-                className="flex min-h-9 items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium text-[#103C2F] hover:bg-[#F8F0E5] transition-colors"
+                className="flex min-h-8 items-center gap-1 rounded-md px-2.5 py-0.5 text-[11.5px] font-medium text-[#103C2F] hover:bg-[#F8F0E5] transition-colors"
                 aria-expanded={moreOpen}
                 aria-haspopup="menu"
                 aria-label="More categories and stories"
@@ -760,7 +760,7 @@ function Header() {
 
             <Link
               to="/about"
-              className="hidden md:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C76B46] px-4 py-1.5 text-[12px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#B35B38]"
+              className="hidden md:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C76B46] px-3.5 py-1 text-[11.5px] font-semibold text-[#FFF9F0] shadow-2xs transition-colors hover:bg-[#B35B38]"
             >
               <svg viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-3.5 w-4" aria-hidden>
                 <path d="M1 12 L7 3 L11 8 L14 5 L19 12 Z" strokeLinejoin="round" />

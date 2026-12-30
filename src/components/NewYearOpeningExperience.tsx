@@ -286,6 +286,15 @@ export function NewYearOpeningExperience() {
     };
   }, []);
 
+  useEffect(() => {
+    if (phase !== 'curtain' && phase !== 'revealing') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [phase]);
+
   if (phase === 'hidden') return null;
 
   const isOpening = phase === 'revealing' || phase === 'sky';
@@ -301,7 +310,7 @@ export function NewYearOpeningExperience() {
       <svg
         viewBox="0 0 1440 740"
         preserveAspectRatio="xMidYMin slice"
-        className="pointer-events-none absolute inset-x-0 top-[156px] h-[calc(100%-156px)] w-full overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-[99px] h-[calc(100%-99px)] w-full overflow-hidden"
       >
         {SKY_BURSTS.map((b) => (
           <CurtainStarburst
@@ -318,7 +327,7 @@ export function NewYearOpeningExperience() {
       </svg>
 
       {/* Layer 2: Floating Greeting Pill over open Kinnaur Kailash sky */}
-      <div className="pointer-events-none absolute inset-x-0 top-[172px] flex justify-center px-4 sm:top-[178px]">
+      <div className="pointer-events-none absolute inset-x-0 top-[116px] flex justify-center px-4 sm:top-[120px]">
         <div className="dh-ny-sky-pill inline-flex items-center gap-2 rounded-full border border-[#EFD28C]/60 bg-[#0F2A22]/92 px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#F8E3AB] shadow-[0_14px_30px_rgba(0,0,0,0.34)] backdrop-blur-sm sm:px-5 sm:text-[12.5px]">
           <span className="text-[#E7C068]">✦</span>
           <span>Happy New Year 2027</span>
@@ -412,7 +421,12 @@ export function NewYearOpeningExperience() {
               isOpening ? 'scale-105 opacity-0' : 'scale-100 opacity-100'
             }`}
           >
-            <div className="relative flex flex-col items-center rounded-[36px] bg-[radial-gradient(ellipse_at_center,rgba(16,42,34,0.97)_54%,rgba(16,42,34,0.88)_74%,rgba(16,42,34,0)_100%)] px-10 py-8 text-center sm:px-14 sm:py-10">
+            <div className="relative flex flex-col items-center px-10 py-8 text-center sm:px-14 sm:py-10">
+              {/* Seamless feathered circular halo hiding the seam directly behind the lockup (zero rectangular edge) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-12 -inset-y-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,42,34,0.98)_0%,rgba(16,42,34,0.92)_42%,rgba(16,42,34,0)_70%)]"
+              />
               {/* Two delicate mini golden sparkles flanking the medallion */}
               <svg
                 viewBox="0 0 360 220"

@@ -188,7 +188,7 @@ export function EcommerceSearchBar({
       <form
         onSubmit={handleSubmit}
         role="search"
-        className={`group flex ${pill ? 'h-11 sm:h-[46px] rounded-full p-1' : 'h-11 rounded-lg'} w-full items-center border transition-all duration-200 ${
+        className={`group flex ${pill ? 'h-9 sm:h-[38px] rounded-full p-0.5' : 'h-10 rounded-lg'} w-full items-center border transition-all duration-200 ${
           isOpen
             ? 'border-[#C76B46] bg-white shadow-md ring-2 ring-[#C76B46]/20 text-ink'
             : light
@@ -296,7 +296,7 @@ export function EcommerceSearchBar({
           type="submit"
           className={`flex h-full shrink-0 items-center justify-center bg-[#103C2F] font-semibold text-[#FFF9F0] transition-colors hover:bg-[#092A20] ${
             pill
-              ? 'rounded-full px-4 sm:px-5 text-[12px] gap-1.5'
+              ? 'rounded-full px-3.5 sm:px-4 text-[11.5px] gap-1.5'
               : 'min-w-11 lg:min-w-24 rounded-r-lg border-l border-[#103C2F]/15 px-3.5 lg:px-4'
           }`}
           aria-label="Submit search"
