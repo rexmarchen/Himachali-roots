@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { CartView } from '@shared/types';
 import { formatINR } from '@shared/types';
 import { Input } from '@/components/ui';
+import { SummaryMountainPeaks } from '@/components/HimalayanAtmosphere';
 import { CheckoutAction, ProductThumb } from './CheckoutParts';
 import type { AppliedCoupon, Totals } from './checkoutUtils';
 
@@ -27,12 +28,13 @@ export function OrderSummary({
   onRemoveCoupon: () => void;
 }) {
   return (
-    <div className="border border-line bg-white">
-      <div className="flex items-baseline justify-between gap-3 border-b border-line px-5 py-4">
-        <h2 className="font-serif text-[22px] text-forest">Order summary</h2>
+    <div className="relative overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] shadow-[0_14px_38px_-22px_rgba(19,46,38,0.22)]">
+      <div className="relative flex items-baseline justify-between gap-3 border-b border-[#E5DDD0] px-5 py-4">
+        <SummaryMountainPeaks className="absolute right-0 top-0 h-[78px] w-[195px] opacity-90" />
+        <h2 className="relative font-serif text-[25px] leading-none text-[#132E26]">Order Summary</h2>
         <Link
           to="/cart"
-          className="text-[11.5px] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-forest"
+          className="relative text-[11.5px] font-medium text-[#55615B] underline decoration-[#D4C9B8] underline-offset-4 transition-colors hover:text-[#132E26]"
         >
           Edit bag
         </Link>
@@ -178,12 +180,12 @@ export function OrderSummary({
       </dl>
 
       {totals.savingsPaise > 0 ? (
-        <p className="border-t border-emerald-200 bg-emerald-50 px-5 py-3 text-[11.5px] font-semibold text-emerald-800">
-          🎉 You save {formatINR(totals.savingsPaise)} on this order.
+        <p className="border-t border-[#C4D9CA] bg-[#E7F0E9] px-5 py-3 text-[11.5px] font-semibold text-[#184234]">
+          You save {formatINR(totals.savingsPaise)} on this order.
         </p>
       ) : null}
 
-      <p className="border-t border-line bg-paper px-5 py-3 text-[10px] leading-relaxed text-muted">
+      <p className="border-t border-[#E5DDD0] bg-[#F7F1E8] px-5 py-3 text-[10.5px] leading-relaxed text-[#5C6660]">
         Totals shown are an estimate. The server recalculates stock, the coupon, shipping and the final payable amount when
         the order is created.
       </p>

@@ -1332,7 +1332,7 @@ export function PublicLayout() {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const isCheckout = pathname.startsWith('/checkout');
   const showTabBar = shouldShowTabBar(pathname);
-  const hasFlushFooter = pathname === '/' || pathname === '/makers';
+  const hasFlushFooter = pathname === '/' || pathname === '/makers' || pathname === '/cart' || pathname.startsWith('/checkout');
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />

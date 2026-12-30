@@ -10,6 +10,7 @@ import { useToast } from '@/lib/toast';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
 import { Alert, ErrorState, LoadingBlock, Modal } from '@/components/ui';
+import { HimalayanHorizonBackdrop } from '@/components/HimalayanAtmosphere';
 import { CheckoutAction, CheckoutProgress } from './checkout/CheckoutParts';
 import { DeliveryStep, AddressFields } from './checkout/DeliveryStep';
 import { OrderSummary } from './checkout/OrderSummary';
@@ -47,8 +48,9 @@ function normalizeAddressFields(fields: Record<string, string>): FieldErrors {
 
 function CheckoutShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-paper">
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:py-14">{children}</div>
+    <div className="relative min-h-[75vh] overflow-x-clip bg-[#FBF5EC]">
+      <HimalayanHorizonBackdrop className="absolute inset-x-0 bottom-0 z-0 h-[220px] sm:h-[280px] opacity-85" />
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 py-10 pb-28 sm:px-6 lg:py-14 lg:pb-36">{children}</div>
     </div>
   );
 }
@@ -730,8 +732,9 @@ export function CheckoutPage() {
   const cartEmpty = cart.lines.length === 0;
 
   return (
-    <div className="min-h-screen bg-paper">
-      <div className={`mx-auto w-full max-w-[1200px] px-4 ${keyboardOpen ? 'pb-6' : 'pb-28'} pt-7 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10`}>
+    <div className="relative min-h-[78vh] overflow-x-clip bg-[#FBF5EC]">
+      <HimalayanHorizonBackdrop className="absolute inset-x-0 bottom-0 z-0 h-[220px] sm:h-[280px] lg:h-[320px] opacity-80" />
+      <div className={`relative z-10 mx-auto w-full max-w-[1200px] px-4 ${keyboardOpen ? 'pb-6' : 'pb-28'} pt-7 sm:px-6 lg:px-8 lg:pb-36 lg:pt-10`}>
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terra">Secure checkout</p>
@@ -766,18 +769,18 @@ export function CheckoutPage() {
             type="button"
             onClick={() => setMobileSummaryOpen((open) => !open)}
             aria-expanded={mobileSummaryOpen}
-            className="mt-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-left shadow-2xs lg:hidden"
+            className="mt-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-[#E5DDD0] bg-[#FFFDF9] px-4 py-2.5 text-left shadow-[0_4px_14px_-8px_rgba(19,46,38,0.18)] lg:hidden"
           >
-            <span className="text-xs font-semibold text-[#0F766E]">
+            <span className="text-xs font-semibold text-[#132E26]">
               {mobileSummaryOpen
                 ? 'Hide order summary & promo code'
                 : `Order summary · ${cart.itemCount} item${cart.itemCount === 1 ? '' : 's'} · Coupon`}
             </span>
-            <span className="flex items-center gap-2 font-serif text-lg font-bold text-slate-950 tabular-nums">
+            <span className="flex items-center gap-2 font-serif text-lg font-bold text-[#132E26] tabular-nums">
               {formatINR(totals.totalPaise)}
               <svg
                 viewBox="0 0 20 20"
-                className={`h-4 w-4 text-[#0F766E] transition-transform ${mobileSummaryOpen ? 'rotate-180' : ''}`}
+                className={`h-4 w-4 text-[#132E26] transition-transform ${mobileSummaryOpen ? 'rotate-180' : ''}`}
                 fill="none"
                 stroke="currentColor"
                 aria-hidden
@@ -881,21 +884,21 @@ export function CheckoutPage() {
         <div
           className={
             keyboardOpen
-              ? 'mx-auto w-full max-w-[1200px] border-t border-slate-200 bg-white px-4 pb-8 pt-3 sm:px-6 lg:hidden'
-              : 'fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/98 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] backdrop-blur lg:hidden'
+              ? 'mx-auto w-full max-w-[1200px] border-t border-[#E5DDD0] bg-[#FFFDF9] px-4 pb-8 pt-3 sm:px-6 lg:hidden'
+              : 'fixed inset-x-0 bottom-0 z-30 border-t border-[#E5DDD0] bg-[#FFFDF9]/98 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_24px_rgba(19,46,38,0.12)] backdrop-blur lg:hidden'
           }
         >
           <div className="mx-auto flex max-w-[1200px] items-center gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-emerald-700">Total payable</p>
-              <p className="font-serif text-[21px] font-bold leading-tight text-slate-950 tabular-nums">{formatINR(totals.totalPaise)}</p>
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#1D573F]">Total payable</p>
+              <p className="font-serif text-[21px] font-bold leading-tight text-[#132E26] tabular-nums">{formatINR(totals.totalPaise)}</p>
             </div>
             {stage === 1 ? (
               <CheckoutAction
                 type="button"
                 onClick={() => void continueFromDelivery()}
                 loading={savingAddress || addressesQuery.isLoading}
-                className="shrink-0 !rounded-xl !border-[#F59E0B] !bg-gradient-to-r !from-[#FF9F00] !to-[#F59E0B] !text-slate-950 font-bold shadow-xs"
+                className="shrink-0"
               >
                 Continue →
               </CheckoutAction>
@@ -905,7 +908,7 @@ export function CheckoutPage() {
                 onClick={() => void continueToReview()}
                 loading={couponChecking}
                 disabled={!effectiveMethod || unavailable}
-                className="shrink-0 !rounded-xl !border-[#F59E0B] !bg-gradient-to-r !from-[#FF9F00] !to-[#F59E0B] !text-slate-950 font-bold shadow-xs"
+                className="shrink-0"
               >
                 Review order →
               </CheckoutAction>
@@ -915,7 +918,7 @@ export function CheckoutPage() {
                 onClick={() => void placeOrder()}
                 loading={submitting}
                 disabled={unavailable}
-                className="shrink-0 !rounded-xl !border-[#0F766E] !bg-[#0F766E] !text-white font-bold shadow-xs"
+                className="shrink-0"
               >
                 Place order
               </CheckoutAction>
