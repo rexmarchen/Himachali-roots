@@ -85,7 +85,7 @@ Always inspect eligible unused items upon delivery—Dear Hills offers a clear *
     id: 'post_32',
     slug: 'mothers-day-handmade-gifts-shawls-bouquets-india',
     title: "Mother's Day Handmade Gifts in India: Woven Shawls, Bouquets & Home Decor",
-    metaTitle: "Mother's Day Handmade Gifts India | Dear Hills",
+    metaTitle: "Mother's Day Gift Guide: Shawls & Bouquets | Dear Hills",
     metaDescription:
       "Give Maa useful keepsakes: woven winter shawls (₹216+), forever crochet bouquets, macrame bags & Chamba walnuts. Free shipping ₹399+ & COD > ₹249.",
     summary:
@@ -315,7 +315,7 @@ Rather than transferring a flat envelope every year, many siblings now pair one 
     id: 'post_35',
     slug: 'diwali-handmade-gifts-torans-hampers-india',
     title: 'Diwali Handmade Gifts & Reusable Decor in India: Door Torans, Floor Mats & Hampers',
-    metaTitle: 'Diwali Handmade Gifts & Torans India | Dear Hills',
+    metaTitle: 'Diwali Decor & Toran Gift Guide India | Dear Hills',
     metaDescription:
       'Upgrade Diwali gifting with reusable woolen door torans (₹351), floor mats, evil eye hangings & Chamba walnuts. Bulk quotes & free shipping ₹399+.',
     summary:
@@ -468,7 +468,7 @@ Office organizers usually enforce strict ₹200, ₹300, or ₹500 rules. Always
     id: 'post_37',
     slug: 'teachers-day-handmade-keepsake-gifts-india',
     title: "Teacher's Day Handmade Keepsake Gifts in India: Desk Pots, Tulips & Woven Stoles",
-    metaTitle: "Teacher's Day Handmade Gifts India | Dear Hills",
+    metaTitle: "Teacher's Day Keepsake Gift Guide | Dear Hills",
     metaDescription:
       "Thank teachers with lasting handmade gifts: knitted flower pots (₹145+), yarn tulip stems, woven stoles & walnut boxes. Free ship ₹399+ & bulk quotes.",
     summary:
