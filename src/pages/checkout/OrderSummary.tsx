@@ -29,12 +29,12 @@ export function OrderSummary({
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] shadow-[0_14px_38px_-22px_rgba(19,46,38,0.22)]">
-      <div className="relative flex items-baseline justify-between gap-3 border-b border-[#E5DDD0] px-5 py-4">
-        <SummaryMountainPeaks className="absolute right-0 top-0 h-[78px] w-[195px] opacity-90" />
-        <h2 className="relative font-serif text-[25px] leading-none text-[#132E26]">Order Summary</h2>
+      <div className="relative flex items-baseline justify-between gap-3 overflow-hidden border-b border-[#E5DDD0] px-5 py-4">
+        <SummaryMountainPeaks className="absolute right-0 top-0 h-[62px] w-[166px] opacity-90" />
+        <h2 className="relative z-10 font-serif text-[25px] leading-none text-[#132E26]">Order Summary</h2>
         <Link
           to="/cart"
-          className="relative text-[11.5px] font-medium text-[#55615B] underline decoration-[#D4C9B8] underline-offset-4 transition-colors hover:text-[#132E26]"
+          className="relative z-10 text-[11.5px] font-medium text-[#55615B] underline decoration-[#D4C9B8] underline-offset-4 transition-colors hover:text-[#132E26]"
         >
           Edit bag
         </Link>
@@ -173,7 +173,7 @@ export function OrderSummary({
         </div>
         <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3">
           <dt className="text-[13px] font-semibold text-forest">Total payable</dt>
-          <dd className="font-serif text-[24px] leading-none text-forest" data-testid="checkout-total">
+          <dd className="font-sans text-[22px] font-bold leading-none tabular-nums text-forest" data-testid="checkout-total">
             {formatINR(totals.totalPaise)}
           </dd>
         </div>

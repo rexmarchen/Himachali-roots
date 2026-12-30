@@ -29,7 +29,7 @@ export function AddressFields({
         />
       </Field>
 
-      <Field label="Mobile number" required error={errors.phone} hint="+91">
+      <Field label="Mobile number" required error={errors.phone}>
         <div className="flex">
           <span className="inline-flex items-center border border-r-0 border-sand bg-paper px-3 text-[13px] text-muted">
             +91

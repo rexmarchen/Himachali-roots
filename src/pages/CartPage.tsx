@@ -642,6 +642,7 @@ export function CartPage() {
                   <div className="mt-2.5 flex gap-2">
                     <input
                       id="cart-coupon-input"
+                      name="couponCode"
                       type="text"
                       value={couponInput}
                       onChange={(event) => {
