@@ -530,15 +530,20 @@ function HimalayanHeroSection() {
           </div>
         </div>
 
-        {/* Organic Parchment Wave Divider flowing straight into Shop by Region */}
+        {/* Sculpted layered parchment wave divider flowing smoothly into Shop by Region */}
         <svg
-          viewBox="0 0 1440 54"
+          viewBox="0 0 1440 96"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="block h-7 w-full sm:h-10 lg:h-12"
+          className="block h-11 w-full sm:h-16 lg:h-[74px]"
         >
           <path
-            d="M0 32 C220 4, 430 48, 720 18 C1010 -8, 1220 42, 1440 16 L1440 54 L0 54 Z"
+            d="M0 54 C210 10, 420 92, 700 44 C980 -2, 1200 76, 1440 28 L1440 96 L0 96 Z"
+            fill="#FBF5EC"
+            fillOpacity="0.42"
+          />
+          <path
+            d="M0 38 C185 96, 375 8, 635 44 C895 80, 1105 4, 1315 36 C1375 45, 1414 38, 1440 26 L1440 96 L0 96 Z"
             fill="#FBF5EC"
           />
         </svg>
@@ -1515,14 +1520,14 @@ function ClosingMountainBanner() {
           From winter shawls and orchard harvests to handcrafted crochet keepsakes — shop reviewed sellers with transparent origin records and honest pricing.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <LinkButton to="/shop" size="lg" className="!border-[#A24726] !bg-[#A24726] !text-[#FFF9F0] hover:!bg-[#8C3B1F] rounded-lg">
+          <LinkButton to="/shop" size="lg" className="!rounded-full !border-[#C96B45] !bg-[#C96B45] !text-[#FFFDF9] hover:!bg-[#B35A36] px-7">
             Shop All Collections →
           </LinkButton>
           <Link
             to="/categories/gifting"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#EBD6B8]/55 px-6 py-3 text-sm font-semibold text-[#FFF9F0] transition-colors hover:border-[#EBD6B8] hover:bg-white/10"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#EBD6B8]/55 bg-[#0C221B]/45 px-7 py-3 text-sm font-semibold text-[#FFFDF9] backdrop-blur-xs transition-colors hover:border-[#F4D8B9] hover:bg-[#0C221B]/75"
           >
-            <DelicateOutlineHeart className="h-4 w-4 text-[#A24726]" />
+            <DelicateOutlineHeart className="h-4 w-4 text-[#C96B45]" />
             <span>Explore Gifts</span>
           </Link>
         </div>

@@ -1245,7 +1245,7 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
               <Link to="/credits" className="underline underline-offset-2 hover:text-paper">credits page</Link>.
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-paper/60">
+          <div className="flex flex-wrap gap-4 text-paper/60 md:pr-36">
             <Link to="/faq" className="hover:text-paper transition-colors">FAQ</Link>
             <Link to="/contact#legal" className="hover:text-paper transition-colors">Legal &amp; Grievance</Link>
             <Link to="/policies/privacy" className="hover:text-paper transition-colors">Privacy Policy</Link>
