@@ -26,7 +26,7 @@ export function CartPage() {
   const cartQuery = useCartQuery();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const { user, config } = useAuth();
+  const { config } = useAuth();
   const keyboardOpen = useKeyboardOpen();
 
   const recomputeCart = (prev: CartView, nextLines: CartLine[]): CartView => {
@@ -520,24 +520,12 @@ export function CartPage() {
                 </div>
               </div>
 
-              {user ? (
-                <LinkButton to="/checkout" size="lg" className="mt-5 w-full rounded-xl !bg-[#103C2F] hover:!bg-[#092A20] !text-[#FFF9F0]">
-                  Continue to checkout →
-                </LinkButton>
-              ) : (
-                <>
-                  <LinkButton
-                    to={`/login?next=${encodeURIComponent('/checkout')}`}
-                    size="lg"
-                    className="mt-5 w-full rounded-xl !bg-[#103C2F] hover:!bg-[#092A20] !text-[#FFF9F0]"
-                  >
-                    Sign in to checkout →
-                  </LinkButton>
-                  <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
-                    Sign in or create an account to save delivery details, track your order, and receive email updates.
-                  </p>
-                </>
-              )}
+              <LinkButton to="/checkout" size="lg" className="mt-5 w-full rounded-xl !bg-[#103C2F] hover:!bg-[#092A20] !text-[#FFF9F0]">
+                Continue to checkout →
+              </LinkButton>
+              <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted">
+                No account needed — checkout quickly as a guest.
+              </p>
 
               <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#EBD6B8] pt-4 text-[10.5px] text-muted">
                 <div className="rounded-lg bg-[#F8F0E5]/70 px-2.5 py-2">
@@ -552,7 +540,16 @@ export function CartPage() {
                 </div>
               </div>
               <p className="mt-3 text-center text-[11px] text-muted">
-                Need help? <Link to="/contact" className="font-medium text-[#103C2F] underline underline-offset-2">Contact support</Link>
+                Questions?{' '}
+                <a
+                  href={`https://wa.me/919317932859?text=${encodeURIComponent(`Namaste Dear Hills, I need help with my bag (${cart.itemCount} item${cart.itemCount === 1 ? '' : 's'}, ${formatINR(cart.subtotalPaise)}).`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#15803D] underline underline-offset-2"
+                >
+                  Chat on WhatsApp
+                </a>{' '}
+                · <Link to="/contact" className="font-medium text-[#103C2F] underline underline-offset-2">Contact support</Link>
               </p>
             </div>
           </aside>
@@ -596,15 +593,9 @@ export function CartPage() {
                 {formatINR(cart.subtotalPaise + cart.shippingEstimatePaise)}
               </p>
             </div>
-            {user ? (
-              <LinkButton to="/checkout" size="md" className="shrink-0 rounded-xl !bg-[#103C2F] !text-[#FFF9F0] font-semibold shadow-sm">
-                Continue to Checkout →
-              </LinkButton>
-            ) : (
-              <LinkButton to={`/login?next=${encodeURIComponent('/checkout')}`} size="md" className="shrink-0 rounded-xl !bg-[#103C2F] !text-[#FFF9F0] font-semibold shadow-sm">
-                Sign in &amp; Checkout →
-              </LinkButton>
-            )}
+            <LinkButton to="/checkout" size="md" className="shrink-0 rounded-xl !bg-[#103C2F] !text-[#FFF9F0] font-semibold shadow-sm">
+              Checkout →
+            </LinkButton>
           </div>
         </div>
       ) : null}

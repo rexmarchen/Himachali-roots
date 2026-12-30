@@ -2,12 +2,12 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../env.js';
-import { execute, queryOne, type Db } from '../db.js';
-import { requireAuth } from '../lib/auth.js';
+import { execute, queryOne, tx, type Db } from '../db.js';
+import { createSession, NO_PASSWORD_MARKER, normalizeEmail, requireAuth, setSessionCookie } from '../lib/auth.js';
 import { addToCart, CART_COOKIE, ensureCart, getCartView, removeCartItem, setCartCookie, updateCartItem } from '../lib/cart.js';
 import { AppError, badRequest, clientIp, conflict, notFound, parse, unauthorized } from '../lib/http.js';
 import { newId } from '../lib/ids.js';
-import { createOrder, getOrderView, initializeOrderPayment, markOrderPaid, notifyAdminNewOrder, notifyOrderPaid, recordOrderEvent } from '../lib/orders.js';
+import { createOrder, getOrderView, initializeOrderPayment, markOrderPaid, notifyAdminNewOrder, notifyOrderPaid, recordOrderEvent, validateAddress } from '../lib/orders.js';
 import { evaluateCoupon } from '../lib/pricing.js';
 import { fetchRazorpayPayment, type RazorpayPayment, verifyCheckoutSignature, verifyShippingWebhook, verifyWebhookSignature } from '../lib/payments.js';
 import { escapeHtml, notify } from '../lib/email.js';
@@ -137,6 +137,86 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
     });
   });
 
+  router.post('/guest/coupons/validate', couponLimiter, (req, res) => {
+    const input = parse(z.object({ code: z.string().trim().min(2).max(40) }), req.body);
+    const { cart, token } = ensureCart(db, req.user?.id ?? null, cartTokenFrom(req));
+    setCartCookie(res, token, req);
+    const view = getCartView(db, cart.id);
+    if (view.lines.length === 0) throw badRequest('Your bag is empty.');
+    const result = evaluateCoupon(db, input.code, req.user?.id ?? '__guest__', view.subtotalPaise);
+    res.json({
+      code: result.coupon.code,
+      description: result.coupon.description,
+      discountPaise: result.discountPaise,
+      subtotalPaise: view.subtotalPaise,
+    });
+  });
+
+  async function respondAfterOrderCreated(
+    res: import('express').Response,
+    params: {
+      userId: string;
+      email: string;
+      created: ReturnType<typeof createOrder>;
+      isGuestCreated?: boolean;
+    },
+  ) {
+    const { userId, email, created, isGuestCreated } = params;
+    if (created.paymentMethod === 'cod') {
+      await runPostCommitSideEffect('cod_order_notifications', async () => {
+        const accountNote = isGuestCreated
+          ? `<p>We created a lightweight Dear Hills order account for <strong>${escapeHtml(email)}</strong> so you can track this shipment anytime. You can set a password anytime via “Forgot password” or sign in with Google if using Gmail.</p>`
+          : '';
+        await notify(db, {
+          userId,
+          email,
+          type: 'cod_order_placed',
+          subject: `COD order ${created.orderNumber} received — awaiting confirmation`,
+          body: `<p>Thank you for your order! We have received your Cash on Delivery order.</p>
+          <p><strong>Order:</strong> ${created.orderNumber}<br/><strong>Payable on delivery:</strong> ₹${(created.totalPaise / 100).toLocaleString('en-IN')} (includes ₹${(created.codFeePaise / 100).toLocaleString('en-IN')} COD fee)</p>
+          <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket or Dear Hills Own Delivery.</p>${accountNote}`,
+          dedupeKey: `cod-placed:${created.orderId}`,
+        });
+        await notifyAdminNewOrder(db, created.orderId);
+      });
+      const order = getOrderView(db, created.orderId);
+      res.status(201).json({
+        order,
+        payment: {
+          provider: 'cod' as const,
+          amountPaise: created.totalPaise,
+          orderNumber: created.orderNumber,
+          devPaymentsEnabled: false,
+        },
+      });
+      return;
+    }
+
+    let payment;
+    try {
+      payment = await initializeOrderPayment(db, created.orderId, userId);
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          msg: 'checkout_payment_init_failed',
+          orderId: created.orderId,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
+      payment = {
+        provider: 'unconfigured' as const,
+        amountPaise: created.totalPaise,
+        orderNumber: created.orderNumber,
+        devPaymentsEnabled: env.allowDevPayments || env.simulatedCheckoutEnabled,
+        message: 'Order saved, but online payment could not be started right now. Please retry from your order page.',
+      };
+    }
+
+    const order = getOrderView(db, created.orderId);
+    res.status(201).json({ order, payment });
+  }
+
   router.post('/checkout', checkoutLimiter, requireAuth, async (req, res) => {
     const input = parse(
       z.object({
@@ -166,56 +246,158 @@ export function shopRouter(db: Db, deps: Partial<ShopRouterDeps> = {}): Router {
             : undefined,
     });
 
-    if (created.paymentMethod === 'cod') {
-      await runPostCommitSideEffect('cod_order_notifications', async () => {
-        await notify(db, {
-          userId: req.user!.id,
-          email: req.user!.email,
-          type: 'cod_order_placed',
-          subject: `COD order ${created.orderNumber} received — awaiting confirmation`,
-          body: `<p>Thank you for your order! We have received your Cash on Delivery order.</p>
-          <p><strong>Order:</strong> ${created.orderNumber}<br/><strong>Payable on delivery:</strong> ₹${(created.totalPaise / 100).toLocaleString('en-IN')} (includes ₹${(created.codFeePaise / 100).toLocaleString('en-IN')} COD fee)</p>
-          <p>Our team will verify and confirm your COD order shortly before dispatching it via Shiprocket or Dear Hills Own Delivery.</p>`,
-          dedupeKey: `cod-placed:${created.orderId}`,
-        });
-        await notifyAdminNewOrder(db, created.orderId);
+    await respondAfterOrderCreated(res, {
+      userId: req.user!.id,
+      email: req.user!.email,
+      created,
+    });
+  });
+
+  router.post('/guest/checkout', checkoutLimiter, async (req, res) => {
+    const input = parse(
+      z.object({
+        email: z.string().trim().email('Enter a valid email address.').max(200),
+        address: addressSchema,
+        couponCode: z.string().trim().max(40).optional(),
+        customerNote: z.string().trim().max(500).optional(),
+        idempotencyKey: z.string().trim().min(16, 'Missing checkout key. Refresh and try again.').max(100),
+        paymentMethod: z.enum(['razorpay', 'cod']).default('razorpay'),
+      }),
+      req.body,
+    );
+    validateAddress(input.address);
+
+    if (req.user) {
+      const { cart } = ensureCart(db, req.user.id, cartTokenFrom(req));
+      const created = createOrder(db, {
+        userId: req.user.id,
+        email: req.user.email,
+        cartId: cart.id,
+        address: input.address,
+        couponCode: input.couponCode || undefined,
+        customerNote: input.customerNote,
+        idempotencyKey: input.idempotencyKey,
+        paymentMethod: input.paymentMethod,
+        isDemo:
+          input.paymentMethod === 'cod'
+            ? false
+            : !env.razorpay.configured && (env.simulatedCheckoutEnabled || env.allowDevPayments)
+              ? true
+              : undefined,
       });
-      const order = getOrderView(db, created.orderId);
-      res.status(201).json({
-        order,
-        payment: {
-          provider: 'cod' as const,
-          amountPaise: created.totalPaise,
-          orderNumber: created.orderNumber,
-          devPaymentsEnabled: false,
-        },
-      });
+      await respondAfterOrderCreated(res, { userId: req.user.id, email: req.user.email, created });
       return;
     }
 
-    let payment;
-    try {
-      payment = await initializeOrderPayment(db, created.orderId, req.user!.id);
-    } catch (error) {
-      console.error(
-        JSON.stringify({
-          level: 'error',
-          msg: 'checkout_payment_init_failed',
-          orderId: created.orderId,
-          error: error instanceof Error ? error.message : String(error),
-        }),
+    const guestEmail = normalizeEmail(input.email);
+    const existingUser = queryOne<{ id: string }>(
+      db,
+      'SELECT id FROM users WHERE email = ? COLLATE NOCASE',
+      guestEmail,
+    );
+    if (existingUser) {
+      throw new AppError(
+        409,
+        'account_exists',
+        'An account already exists with this email. Please sign in to complete your order.',
+        { email: 'Account already exists. Please sign in.' },
       );
-      payment = {
-        provider: 'unconfigured' as const,
-        amountPaise: created.totalPaise,
-        orderNumber: created.orderNumber,
-        devPaymentsEnabled: env.allowDevPayments || env.simulatedCheckoutEnabled,
-        message: 'Order saved, but online payment could not be started right now. Please retry from your order page.',
-      };
     }
 
-    const order = getOrderView(db, created.orderId);
-    res.status(201).json({ order, payment });
+    const incomingCartToken = cartTokenFrom(req);
+    const { cart: guestCart } = ensureCart(db, null, incomingCartToken);
+    const preView = getCartView(db, guestCart.id);
+    if (preView.lines.length === 0) {
+      throw badRequest('Your bag is empty.');
+    }
+    if (preView.hasUnavailable) {
+      throw conflict('One or more items in your bag are unavailable.', 'item_unavailable');
+    }
+
+    const cleanPhone = input.address.phone.replace(/\D/g, '');
+    const userId = newId('usr_');
+    let result: { created: ReturnType<typeof createOrder>; nextCartToken: string };
+    try {
+      result = tx(db, () => {
+        execute(
+          db,
+          'INSERT INTO users (id, email, password_hash, email_verified) VALUES (?, ?, ?, 0)',
+          userId,
+          guestEmail,
+          NO_PASSWORD_MARKER,
+        );
+        execute(
+          db,
+          'INSERT INTO profiles (id, full_name, phone) VALUES (?, ?, ?)',
+          userId,
+          input.address.fullName.trim(),
+          cleanPhone,
+        );
+        execute(
+          db,
+          "INSERT INTO user_roles (user_id, role) VALUES (?, 'customer')",
+          userId,
+        );
+        execute(
+          db,
+          `INSERT INTO addresses (id, user_id, label, full_name, phone, line1, line2, city, state, pincode, country, is_default)
+           VALUES (?, ?, 'Home', ?, ?, ?, ?, ?, ?, ?, 'India', 1)`,
+          newId('addr_'),
+          userId,
+          input.address.fullName.trim(),
+          cleanPhone,
+          input.address.line1.trim(),
+          input.address.line2?.trim() || null,
+          input.address.city.trim(),
+          input.address.state.trim(),
+          input.address.pincode.trim(),
+        );
+        const { cart: userCart, token: nextCartToken } = ensureCart(db, userId, incomingCartToken);
+        const created = createOrder(db, {
+          userId,
+          email: guestEmail,
+          cartId: userCart.id,
+          address: input.address,
+          couponCode: input.couponCode || undefined,
+          customerNote: input.customerNote,
+          idempotencyKey: input.idempotencyKey,
+          paymentMethod: input.paymentMethod,
+          isDemo:
+            input.paymentMethod === 'cod'
+              ? false
+              : !env.razorpay.configured && (env.simulatedCheckoutEnabled || env.allowDevPayments)
+                ? true
+                : undefined,
+        });
+        return { created, nextCartToken };
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.includes('UNIQUE constraint failed: users.email')) {
+        throw new AppError(
+          409,
+          'account_exists',
+          'An account already exists with this email. Please sign in to complete your order.',
+          { email: 'Account already exists. Please sign in.' },
+        );
+      }
+      throw error;
+    }
+
+    const sessionToken = createSession(db, userId, {
+      scope: 'standard',
+      userAgent: req.get('user-agent') ?? null,
+      ipAddress: clientIp(req),
+    });
+    setSessionCookie(req, res, sessionToken);
+    setCartCookie(res, result.nextCartToken, req);
+
+    await respondAfterOrderCreated(res, {
+      userId,
+      email: guestEmail,
+      created: result.created,
+      isGuestCreated: true,
+    });
   });
 
   router.get('/orders/:orderNumber', requireAuth, (req, res) => {

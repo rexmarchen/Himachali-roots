@@ -863,7 +863,7 @@ export function getSeoMetadata(
       <p><a href="/">Home</a> / Himalayan Handmade Products &amp; Crafts</p>
       <h1>Authentic Indian Himalayan Handmade Products &amp; Mountain Harvests</h1>
       <p>${escapeHtml(description)}</p>
-      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Affiliated studio-crafted crochet bouquets, plushies, and select winter accessories are clearly labelled with exact material specifications and honest sourcing disclosures.</p>
+      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Affiliated studio-crafted crochet bouquets, plushies, and select winter accessories are clearly labelled with exact material specifications and honest sourcing disclosures.</p>
       <h2>Top Collections</h2>
       <ul>
         <li><a href="/categories/crafts-and-handicrafts">Handmade Crochet Plushies, Bouquets &amp; Bags (₹145+)</a></li>
@@ -2086,7 +2086,7 @@ export function getSeoMetadata(
         <li>Origin badges appear only where regional documentation is reviewed; affiliated Indian studio products are disclosed plainly on each product page.</li>
       </ul>
       <h2>Primary Dispatch Origin &amp; Key Collections</h2>
-      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Browse <a href="/categories/crafts-and-handicrafts">Handmade Crochet &amp; Crafts</a>, <a href="/categories/shawls-and-weaves">Winter Shawls &amp; Stoles</a>, <a href="/categories/caps-and-headwear">Himachali Caps</a>, <a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Oranges</a>, and <a href="/categories/dry-fruit-and-nuts">Chamba Kagzi Walnuts</a>.</p>
+      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Browse <a href="/categories/crafts-and-handicrafts">Handmade Crochet &amp; Crafts</a>, <a href="/categories/shawls-and-weaves">Winter Shawls &amp; Stoles</a>, <a href="/categories/caps-and-headwear">Himachali Caps</a>, <a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Oranges</a>, and <a href="/categories/dry-fruit-and-nuts">Chamba Kagzi Walnuts</a>.</p>
       <p>Are you an orchardist, weaver, or artisan? <a href="/become-a-maker">Apply to become a seller on Dear Hills</a> · <a href="/sourcing">Read our Sourcing Standard</a> · <a href="/policies/seller-terms">Seller Terms &amp; KYC</a>.</p>
     </section>`;
     return {
@@ -2260,7 +2260,8 @@ export function getSeoMetadata(
       <h2>Dispatch Address &amp; Grievance Redressal</h2>
       <ul>
         <li><strong>Platform:</strong> Dear Hills (<a href="/">www.dearhills.in</a>)</li>
-        <li><strong>Primary Seller &amp; Dispatch Location:</strong> Jaisinghpur, District Kangra, Himachal Pradesh, India</li>
+        <li><strong>Primary Seller &amp; Dispatch Location:</strong> Jaisinghpur, District Kangra, Himachal Pradesh 176095, India</li>
+        <li><strong>Phone &amp; WhatsApp Support:</strong> <a href="https://wa.me/919317932859">+91 9317932859</a></li>
         <li><strong>Support &amp; Bulk Order Email:</strong> <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a></li>
         <li><strong>Grievance Officer (Consumer Protection E-Commerce Rules, 2020):</strong> Founder &amp; Grievance Desk, Dear Hills — complaints acknowledged within 48 hours and resolved within 30 days of receipt.</li>
         <li><strong>Payments &amp; Buyer Protection:</strong> Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders over ₹${Math.round(env.cod.minOrderPaise / 100)}, and 7-day returns on eligible unused items.</li>
@@ -2475,14 +2476,17 @@ export function getSeoMetadata(
         '@type': 'PostalAddress',
         addressLocality: 'Jaisinghpur',
         addressRegion: 'Himachal Pradesh',
+        postalCode: '176095',
         addressCountry: 'IN',
       },
+      telephone: '+91-9317932859',
       email: 'anshuar9065@gmail.com',
       ...(env.seo.sameAs.length > 0 ? { sameAs: env.seo.sameAs } : {}),
     };
     if (env.smtp.supportEmail && !env.smtp.supportEmail.endsWith('.example')) {
       organization.contactPoint = {
         '@type': 'ContactPoint',
+        telephone: '+91-9317932859',
         email: 'anshuar9065@gmail.com',
         contactType: 'customer service',
         areaServed: 'IN',

@@ -123,6 +123,10 @@ export function AddressFields({
 }
 
 export function DeliveryStep({
+  isGuest = false,
+  guestEmail = '',
+  guestEmailError = null,
+  onGuestEmailChange,
   addresses,
   addressesLoading,
   addressesError,
@@ -139,6 +143,10 @@ export function DeliveryStep({
   onContinue,
   saving,
 }: {
+  isGuest?: boolean;
+  guestEmail?: string;
+  guestEmailError?: string | null;
+  onGuestEmailChange?: (value: string) => void;
   addresses: Address[];
   addressesLoading: boolean;
   addressesError?: string | null;
@@ -162,16 +170,64 @@ export function DeliveryStep({
       <SectionHeading
         step="Step one"
         title="Where should it go?"
-        description="Choose a saved address or enter a new one. We use the mobile number only for delivery updates about this order."
+        description={
+          isGuest
+            ? 'No account needed — enter your email for order tracking updates and your delivery address below.'
+            : 'Choose a saved address or enter a new one. We use the mobile number only for delivery updates about this order.'
+        }
         action={
-          <Link
-            to="/account/addresses"
-            className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-forest"
-          >
-            Manage addresses
-          </Link>
+          isGuest ? (
+            <Link
+              to={`/login?next=${encodeURIComponent('/checkout')}`}
+              className="text-[11px] font-medium text-forest underline decoration-forest/35 underline-offset-4 hover:text-terra"
+            >
+              Already have an account? Sign in
+            </Link>
+          ) : (
+            <Link
+              to="/account/addresses"
+              className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-forest"
+            >
+              Manage addresses
+            </Link>
+          )
         }
       />
+
+      {isGuest ? (
+        <div className="mt-5 border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5">
+          <Field
+            label="Email address for order updates"
+            required
+            error={guestEmailError ?? undefined}
+            hint="Confirmation & tracking"
+          >
+            <Input
+              type="email"
+              value={guestEmail}
+              onChange={(event) => onGuestEmailChange?.(event.target.value)}
+              autoComplete="email"
+              placeholder="you@example.com"
+              invalid={Boolean(guestEmailError)}
+              maxLength={200}
+            />
+          </Field>
+          {guestEmailError && guestEmailError.toLowerCase().includes('already exists') ? (
+            <p className="mt-2 text-[11.5px] text-forest">
+              <Link
+                to={`/login?next=${encodeURIComponent('/checkout')}`}
+                className="font-semibold underline underline-offset-2 hover:text-terra"
+              >
+                Sign in with your account →
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[10.5px] text-muted">
+              We create a lightweight order tracking record for your email so you can view status anytime — no password needed right now.
+            </p>
+          )}
+        </div>
+      ) : null}
 
       {addressesError && !addressesLoading ? (
         <div className="mt-5">
@@ -273,20 +329,22 @@ export function DeliveryStep({
           <div className="mt-4">
             <AddressFields draft={draft} errors={errors} onChange={onChangeDraft} />
           </div>
-          <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[11.5px] leading-relaxed text-muted">
-            <input
-              type="checkbox"
-              checked={saveNewAddress}
-              onChange={(event) => onSaveNewAddressChange(event.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-forest"
-            />
-            <span>
-              Save this address to my account for future orders.
-              <span className="block text-[10.5px] text-muted">
-                You can edit or remove saved addresses from your account at any time.
+          {!isGuest ? (
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[11.5px] leading-relaxed text-muted">
+              <input
+                type="checkbox"
+                checked={saveNewAddress}
+                onChange={(event) => onSaveNewAddressChange(event.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-forest"
+              />
+              <span>
+                Save this address to my account for future orders.
+                <span className="block text-[10.5px] text-muted">
+                  You can edit or remove saved addresses from your account at any time.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          ) : null}
         </div>
       ) : null}
 

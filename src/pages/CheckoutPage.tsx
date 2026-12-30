@@ -61,7 +61,8 @@ export function CheckoutPage() {
     noindex: true,
   });
 
-  const { config } = useAuth();
+  const { user, loading: authLoading, config, refresh } = useAuth();
+  const isGuest = !user;
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -74,6 +75,7 @@ export function CheckoutPage() {
   const addressesQuery = useQuery({
     queryKey: ['addresses'],
     queryFn: () => api<{ addresses: Address[] }>('/account/addresses'),
+    enabled: Boolean(user),
   });
 
   const resumeOrderQuery = useQuery({
@@ -96,6 +98,8 @@ export function CheckoutPage() {
   });
 
   const [stage, setStage] = useState<CheckoutStage>(1);
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestEmailError, setGuestEmailError] = useState<string | null>(null);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const keyboardOpen = useKeyboardOpen();
   const [selectedAddressId, setSelectedAddressId] = useState<string | 'new' | null>(null);
@@ -122,10 +126,11 @@ export function CheckoutPage() {
   const cart = cartQuery.data?.cart;
 
   useEffect(() => {
-    if (autoAppliedCoupon.current || !initialCouponCode || !cart || cart.lines.length === 0) return;
+    if (authLoading || autoAppliedCoupon.current || !initialCouponCode || !cart || cart.lines.length === 0) return;
     autoAppliedCoupon.current = true;
     setCouponInput(initialCouponCode);
-    void api<AppliedCoupon>('/coupons/validate', { method: 'POST', body: { code: initialCouponCode } })
+    const endpoint = user ? '/coupons/validate' : '/guest/coupons/validate';
+    void api<AppliedCoupon>(endpoint, { method: 'POST', body: { code: initialCouponCode } })
       .then((res) => {
         setCoupon(res);
         setCouponInput(res.code);
@@ -133,7 +138,7 @@ export function CheckoutPage() {
       .catch(() => {
         setCouponError(`Coupon ${initialCouponCode} could not be applied automatically.`);
       });
-  }, [initialCouponCode, cart]);
+  }, [authLoading, initialCouponCode, cart, user]);
   const addressList = useMemo(() => addressesQuery.data?.addresses ?? [], [addressesQuery.data]);
   const preferredAddressId = addressList.find((address) => address.isDefault)?.id ?? addressList[0]?.id;
   const selectedAddress = addressList.find((address) => address.id === selectedAddressId);
@@ -247,6 +252,15 @@ export function CheckoutPage() {
       setOrderError('One or more items in your bag are no longer available. Edit your bag before continuing.');
       return;
     }
+    if (isGuest) {
+      const trimmedEmail = guestEmail.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        setGuestEmailError('Enter a valid email address for order updates.');
+        setOrderError('Enter a valid email address and delivery address to continue.');
+        return;
+      }
+      setGuestEmailError(null);
+    }
     if (effectiveAddressId === 'new') {
       const errors = validateAddressDraft(draft);
       setFieldErrors(errors);
@@ -256,7 +270,7 @@ export function CheckoutPage() {
       }
     }
 
-    if (effectiveAddressId === 'new' && saveNewAddress) {
+    if (!isGuest && effectiveAddressId === 'new' && saveNewAddress) {
       setSavingAddress(true);
       try {
         const result = await api<{ id: string }>('/account/addresses', {
@@ -306,7 +320,8 @@ export function CheckoutPage() {
     setCouponChecking(true);
     setCouponError(null);
     try {
-      const result = await api<AppliedCoupon>('/coupons/validate', { method: 'POST', body: { code } });
+      const endpoint = user ? '/coupons/validate' : '/guest/coupons/validate';
+      const result = await api<AppliedCoupon>(endpoint, { method: 'POST', body: { code } });
       setCoupon(result);
       setCouponInput(result.code);
       setOrderError(null);
@@ -342,19 +357,20 @@ export function CheckoutPage() {
     if (coupon) {
       setCouponChecking(true);
       try {
-        const result = await api<AppliedCoupon>('/coupons/validate', {
-        method: 'POST',
-        body: { code: coupon.code },
-      });
-      setCoupon(result);
-      if (effectiveMethod === 'cod' && !codEligibility(cart, result.discountPaise, config).eligible) {
-        setPaymentMethod(options.razorpay ? 'razorpay' : null);
-        setOrderError(
-          `Coupon discount brought the product total to ${formatINR(config?.cod?.minOrderPaise ?? 40000)} or below, so COD is no longer eligible. Switched to online payment.`,
-        );
-        setCouponChecking(false);
-        return;
-      }
+        const endpoint = user ? '/coupons/validate' : '/guest/coupons/validate';
+        const result = await api<AppliedCoupon>(endpoint, {
+          method: 'POST',
+          body: { code: coupon.code },
+        });
+        setCoupon(result);
+        if (effectiveMethod === 'cod' && !codEligibility(cart, result.discountPaise, config).eligible) {
+          setPaymentMethod(options.razorpay ? 'razorpay' : null);
+          setOrderError(
+            `Coupon discount brought the product total to ${formatINR(config?.cod?.minOrderPaise ?? 24900)} or below, so COD is no longer eligible. Switched to online payment.`,
+          );
+          setCouponChecking(false);
+          return;
+        }
       } catch (error) {
         setCoupon(null);
         setCouponError(errorMessage(error));
@@ -389,9 +405,11 @@ export function CheckoutPage() {
     setOrderError(null);
     setFieldErrors({});
     try {
-      const result = await api<{ order: OrderView; payment: PaymentInit }>('/checkout', {
+      const endpoint = isGuest ? '/guest/checkout' : '/checkout';
+      const result = await api<{ order: OrderView; payment: PaymentInit }>(endpoint, {
         method: 'POST',
         body: {
+          ...(isGuest ? { email: guestEmail.trim() } : {}),
           address: {
             ...orderAddress,
             line2: orderAddress.line2 || undefined,
@@ -402,6 +420,10 @@ export function CheckoutPage() {
           paymentMethod: effectiveMethod === 'cod' ? 'cod' : 'razorpay',
         },
       });
+      if (isGuest) {
+        await refresh();
+        void queryClient.invalidateQueries({ queryKey: ['addresses'] });
+      }
       void queryClient.invalidateQueries({ queryKey: ['cart'] });
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
       if (result.order.paymentMethod === 'cod' || result.payment.provider === 'cod') {
@@ -413,9 +435,18 @@ export function CheckoutPage() {
       const message = errorMessage(error);
       setOrderError(message);
       const rawFields = errorFields(error);
+      if (error instanceof ApiError && error.code === 'account_exists') {
+        setGuestEmailError('An account already exists with this email. Sign in to complete your order.');
+        goToStage(1);
+        return;
+      }
       const addressErrors = normalizeAddressFields(rawFields);
       if (Object.keys(addressErrors).length > 0) {
         setFieldErrors(addressErrors);
+        goToStage(1);
+      }
+      if (rawFields.email) {
+        setGuestEmailError(rawFields.email);
         goToStage(1);
       }
       if (rawFields.coupon) {
@@ -763,8 +794,16 @@ export function CheckoutPage() {
 
             {stage === 1 ? (
               <DeliveryStep
+                isGuest={isGuest}
+                guestEmail={guestEmail}
+                guestEmailError={guestEmailError}
+                onGuestEmailChange={(value) => {
+                  setGuestEmail(value);
+                  if (guestEmailError) setGuestEmailError(null);
+                  if (orderError) setOrderError(null);
+                }}
                 addresses={addressList}
-                addressesLoading={addressesQuery.isLoading}
+                addressesLoading={Boolean(user) && addressesQuery.isLoading}
                 addressesError={addressesQuery.isError ? errorMessage(addressesQuery.error) : null}
                 selectedId={activeAddressId}
                 onSelect={(id) => {
@@ -804,6 +843,7 @@ export function CheckoutPage() {
               <ReviewStep
                 cart={cart}
                 address={orderAddress}
+                guestEmail={isGuest ? guestEmail.trim() : undefined}
                 method={effectiveMethod ?? 'razorpay'}
                 config={config}
                 coupon={coupon}

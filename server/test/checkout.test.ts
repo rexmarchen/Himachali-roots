@@ -44,6 +44,60 @@ function inventory(productId: string) {
 }
 
 describe('checkout', () => {
+  it('supports guest coupon validation and guest COD checkout without hijacking existing accounts', async () => {
+    // 1. Existing user email is rejected with 409 account_exists and no session cookie is set
+    const guest1 = request.agent(app);
+    await mutate(guest1.post('/api/cart/items')).send({ productId: IDS.product, quantity: 1 });
+    const dupRes = await mutate(guest1.post('/api/guest/checkout')).send({
+      email: 'customer@test.local',
+      address: ADDRESS,
+      idempotencyKey: crypto.randomUUID(),
+      paymentMethod: 'cod',
+    });
+    expect(dupRes.status).toBe(409);
+    expect(dupRes.body.error.code).toBe('account_exists');
+    const setCookiesDup = dupRes.headers['set-cookie'];
+    expect(Array.isArray(setCookiesDup) ? setCookiesDup.join(';') : String(setCookiesDup ?? '')).not.toContain('pr_session=');
+
+    // 2. Guest coupon validation works using the cart cookie
+    execute(
+      db,
+      `INSERT OR IGNORE INTO coupons (id, code, type, value, min_order_paise, per_user_limit, is_active)
+       VALUES ('cpn_guest10', 'GUEST10', 'percent', 10, 29900, 1, 1)`,
+    );
+    const couponRes = await mutate(guest1.post('/api/guest/coupons/validate')).send({ code: 'GUEST10' });
+    expect(couponRes.status).toBe(200);
+    expect(couponRes.body.code).toBe('GUEST10');
+    expect(couponRes.body.discountPaise).toBe(10_000);
+
+    // 3. New guest email completes COD checkout, creates customer account + session cookie, reserves stock
+    const guestEmail = 'firsttime-guest@test.local';
+    const orderRes = await mutate(guest1.post('/api/guest/checkout')).send({
+      email: guestEmail,
+      address: ADDRESS,
+      couponCode: 'GUEST10',
+      idempotencyKey: crypto.randomUUID(),
+      paymentMethod: 'cod',
+    });
+    expect(orderRes.status).toBe(201);
+    expect(orderRes.body.order.paymentMethod).toBe('cod');
+    expect(orderRes.body.order.email).toBe(guestEmail);
+    expect(orderRes.body.order.discountPaise).toBe(10_000);
+    expect(orderRes.body.payment.provider).toBe('cod');
+    const setCookiesOk = orderRes.headers['set-cookie'];
+    expect(Array.isArray(setCookiesOk) ? setCookiesOk.join(';') : String(setCookiesOk ?? '')).toContain('pr_session=');
+
+    const createdUser = queryOne<{ id: string }>(db, 'SELECT id FROM users WHERE email = ?', guestEmail);
+    expect(createdUser?.id).toBeTruthy();
+    const roleRow = queryOne<{ role: string }>(db, 'SELECT role FROM user_roles WHERE user_id = ?', createdUser!.id);
+    expect(roleRow?.role).toBe('customer');
+
+    // Follow-up authenticated order fetch works immediately with the newly issued session cookie
+    const fetchOrder = await guest1.get(`/api/orders/${encodeURIComponent(orderRes.body.order.orderNumber)}`);
+    expect(fetchOrder.status).toBe(200);
+    expect(fetchOrder.body.order.orderNumber).toBe(orderRes.body.order.orderNumber);
+  });
+
   it('requires authentication', async () => {
     const response = await mutate(request(app).post('/api/checkout')).send({
       address: ADDRESS,

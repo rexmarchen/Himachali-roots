@@ -1219,7 +1219,11 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
               © {new Date().getFullYear()} {brandTitle}. Authentic Indian Himalayan craft &amp; mountain produce marketplace.
             </p>
             <p className="text-paper/70">
-              Primary seller dispatch: <strong className="font-medium text-paper/90">Jaisinghpur, District Kangra, Himachal Pradesh, India</strong> · Support &amp; Grievance:{' '}
+              Primary seller dispatch: <strong className="font-medium text-paper/90">Jaisinghpur, District Kangra, Himachal Pradesh 176095, India</strong> · WhatsApp:{' '}
+              <a href="https://wa.me/919317932859?text=Namaste%20Dear%20Hills%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-sand">
+                +91 9317932859
+              </a>{' '}
+              · Support &amp; Grievance:{' '}
               <a href="mailto:anshuar9065@gmail.com" className="underline underline-offset-2 hover:text-sand">
                 anshuar9065@gmail.com
               </a>
@@ -1277,6 +1281,43 @@ function ScrollToTop() {
   return null;
 }
 
+function FloatingWhatsApp() {
+  const { pathname } = useLocation();
+  const keyboardOpen = useKeyboardOpen();
+  const hide =
+    keyboardOpen ||
+    pathname.startsWith('/checkout') ||
+    pathname.startsWith('/seller') ||
+    pathname.startsWith('/admin') ||
+    AUTH_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  if (hide) return null;
+
+  const isCart = pathname === '/cart';
+  const isProduct = pathname.startsWith('/shop/') || pathname.startsWith('/products/');
+  const prefill = isCart
+    ? 'Namaste Dear Hills, I need help completing my order on dearhills.in.'
+    : isProduct
+      ? `Namaste Dear Hills, I have a question about this product: https://www.dearhills.in${pathname}`
+      : 'Namaste Dear Hills, I have a question about your products.';
+  const href = `https://wa.me/919317932859?text=${encodeURIComponent(prefill)}`;
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp (+91 9317932859)"
+      title="Chat on WhatsApp (+91 9317932859)"
+      className="fixed bottom-24 right-4 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803D] text-white shadow-[0_8px_24px_rgba(21,128,61,0.35)] ring-1 ring-white/25 transition-all hover:scale-105 hover:bg-[#166534] focus:outline-none focus:ring-2 focus:ring-[#15803D] focus:ring-offset-2 sm:w-auto sm:gap-2 sm:px-4 md:bottom-6 md:right-6"
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-current" aria-hidden="true">
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.58 0 11.94-5.36 11.94-11.95 0-3.19-1.24-6.19-3.49-8.43ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.6-.23-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.85-9.93 9.85Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.27.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
+      </svg>
+      <span className="hidden text-[12.5px] font-semibold tracking-wide sm:inline">WhatsApp</span>
+    </a>
+  );
+}
+
 export function PublicLayout() {
   const { pathname } = useLocation();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -1291,6 +1332,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       {isCheckout ? <CheckoutFooter /> : <Footer flushTop={hasFlushFooter} extraBottomPad={showTabBar} />}
+      <FloatingWhatsApp />
       <MobileTabBar onOpenSearch={() => setSearchModalOpen(true)} />
       <SearchModal open={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
     </div>

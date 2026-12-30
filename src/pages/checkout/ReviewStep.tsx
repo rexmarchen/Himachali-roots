@@ -21,6 +21,7 @@ function EditButton({ onClick }: { onClick: () => void }) {
 export function ReviewStep({
   cart,
   address,
+  guestEmail,
   method,
   config,
   coupon,
@@ -35,6 +36,7 @@ export function ReviewStep({
 }: {
   cart: CartView;
   address: OrderAddress;
+  guestEmail?: string;
   method: PaymentMethod;
   config: SiteConfig | null;
   coupon: AppliedCoupon | null;
@@ -78,6 +80,12 @@ export function ReviewStep({
             {address.city}, {address.state} {address.pincode}
             <br />
             +91 {address.phone}
+            {guestEmail ? (
+              <>
+                <br />
+                {guestEmail}
+              </>
+            ) : null}
           </p>
         </div>
 

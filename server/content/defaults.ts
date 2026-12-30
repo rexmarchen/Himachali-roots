@@ -57,7 +57,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       },
       {
         heading: 'Business details & dispatch origin',
-        body: 'Platform: Dear Hills (https://www.dearhills.in). Primary seller & dispatch location: Jaisinghpur, District Kangra, Himachal Pradesh, India. Official support & grievance email: anshuar9065@gmail.com. Applicable tax and invoice disclosures (including GST where registered) are issued on customer order invoices in accordance with Indian law. For bulk orders or verification inquiries prior to purchase, write to anshuar9065@gmail.com or submit a tracked ticket via /contact.',
+        body: 'Platform: Dear Hills (https://www.dearhills.in). Primary seller & dispatch location: Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Phone & WhatsApp: +91 9317932859. Official support & grievance email: anshuar9065@gmail.com. Applicable tax and invoice disclosures (including GST where registered) are issued on customer order invoices in accordance with Indian law. For bulk orders or verification inquiries prior to purchase, message +91 9317932859 on WhatsApp, write to anshuar9065@gmail.com, or submit a tracked ticket via /contact.',
       },
     ],
   },
@@ -145,11 +145,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       status: 'draft',
       lastUpdated: '25 December 2026',
       summary:
-        'Dispatched from Jaisinghpur, Kangra (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD over ₹249 (₹9 fee).',
+        'Dispatched from Jaisinghpur, Kangra 176095 (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD over ₹249 (₹9 fee).',
       sections: [
         {
           heading: 'Primary seller & dispatch location',
-          body: 'Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh, India. Where a product is curated through an affiliated Indian partner hub, its sourcing details and origin are transparently disclosed on the product page.',
+          body: 'Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Where a product is curated through an affiliated Indian partner hub, its sourcing details and origin are transparently disclosed on the product page.',
         },
         {
           heading: 'Dispatch',
@@ -210,7 +210,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           heading: 'Grievance contact & consumer protection',
-          body: 'In accordance with India’s Consumer Protection (E-Commerce) Rules, 2020:\n- Grievance Officer / Contact: Founder & Grievance Desk, Dear Hills\n- Email: anshuar9065@gmail.com (or via the tracked Contact form at /contact)\n- Operating & Dispatch Location: Jaisinghpur, District Kangra, Himachal Pradesh, India\n- Response Timeline: Complaints are acknowledged within 48 hours and resolved within 30 days of receipt.',
+          body: 'In accordance with India’s Consumer Protection (E-Commerce) Rules, 2020:\n- Grievance Officer / Contact: Founder & Grievance Desk, Dear Hills\n- Email: anshuar9065@gmail.com (or via the tracked Contact form at /contact)\n- Phone & WhatsApp: +91 9317932859\n- Operating & Dispatch Location: Jaisinghpur, District Kangra, Himachal Pradesh 176095, India\n- Response Timeline: Complaints are acknowledged within 48 hours and resolved within 30 days of receipt.',
         },
       ],
     },

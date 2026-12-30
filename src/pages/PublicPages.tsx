@@ -820,6 +820,19 @@ export function ContactPage() {
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
               Official helpdesk &amp; bulk order inquiries: <span className="font-medium text-ink">anshuar9065@gmail.com</span>
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[12px]">
+              <a
+                href="https://wa.me/919317932859?text=Namaste%20Dear%20Hills%2C%20I%20have%20an%20inquiry."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#15803D] underline underline-offset-2 hover:text-forest"
+              >
+                WhatsApp: +91 9317932859
+              </a>
+              <a href="tel:+919317932859" className="text-muted underline underline-offset-2 hover:text-forest">
+                Call
+              </a>
+            </div>
           </div>
           <div id="legal" className="rounded-2xl sm:rounded-none border border-slate-200 sm:border-line bg-white sm:bg-surface p-5 shadow-2xs sm:shadow-none">
             <p className="eyebrow">Dispatch address &amp; legal info</p>
@@ -830,7 +843,20 @@ export function ContactPage() {
               </div>
               <div>
                 <dt className="font-semibold text-ink">Seller Shipping &amp; Dispatch Location</dt>
-                <dd>Jaisinghpur, District Kangra, Himachal Pradesh, India</dd>
+                <dd>Jaisinghpur, District Kangra, Himachal Pradesh 176095, India</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-ink">Phone &amp; WhatsApp Support</dt>
+                <dd>
+                  <a
+                    href="https://wa.me/919317932859?text=Namaste%20Dear%20Hills%2C%20I%20have%20a%20question."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-forest underline underline-offset-2 hover:text-terra"
+                  >
+                    +91 9317932859
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt className="font-semibold text-ink">Grievance Officer (E-Commerce Rules, 2020)</dt>
@@ -848,7 +874,7 @@ export function ContactPage() {
               </div>
               <div>
                 <dt className="font-semibold text-ink">Buyer Protection</dt>
-                <dd>Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders above ₹400, and a 7-day return window for eligible unused items.</dd>
+                <dd>Razorpay-verified UPI, cards &amp; net-banking (zero card/UPI PIN storage), COD on eligible orders over ₹{Math.round((config?.cod?.minOrderPaise ?? 24900) / 100)}, and a 7-day return window for eligible unused items.</dd>
               </div>
             </dl>
             <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line pt-3 text-[11px]">

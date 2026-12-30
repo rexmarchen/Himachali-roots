@@ -263,7 +263,7 @@ export function ProductPage() {
         );
       }
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
-      navigate(user ? '/checkout' : `/login?next=${encodeURIComponent('/checkout')}`);
+      navigate('/checkout');
     },
     onError: (error) => toast.push(errorMessage(error), 'error'),
   });
@@ -1200,16 +1200,26 @@ export function ProductPage() {
                 {/* High-trust conversion strip right under Buy Now / Add to Bag */}
                 <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-emerald-950">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
-                    <span>✓ Dispatched from Jaisinghpur, Kangra</span>
+                    <span>✓ Dispatched from Jaisinghpur, Kangra 176095</span>
                     <span>✓ 7-Day Returns</span>
                     <span>✓ Razorpay Secure</span>
                     <span>
                       ✓ COD over ₹{Math.round((config?.cod?.minOrderPaise ?? 24900) / 100)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[10.5px] text-emerald-900/90">
-                    Extra savings at checkout: <strong>WELCOME10</strong> (10% off ₹299+) · <strong>VALENTINE15</strong> (15% off ₹599+)
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-emerald-900/90">
+                    <span>
+                      Extra savings: <strong>WELCOME10</strong> (10% off ₹299+) · <strong>VALENTINE15</strong> (15% off ₹599+)
+                    </span>
+                    <a
+                      href={`https://wa.me/919317932859?text=${encodeURIComponent(`Namaste Dear Hills, I have a question about ${product.name} (${formatINR(currentItemPrice)}): https://www.dearhills.in/shop/${product.slug}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#15803D] underline underline-offset-2 hover:text-forest"
+                    >
+                      Ask on WhatsApp
+                    </a>
+                  </div>
                 </div>
               </div>
             )}

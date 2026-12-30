@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicLayout } from '@/components/PublicLayout';
-import { RequireAdmin, RequireAuth, RequireSellerAccount } from '@/components/guards';
+import { RequireAdmin, RequireSellerAccount } from '@/components/guards';
 import { trackPageView } from '@/lib/analytics';
 import { lazyRoute } from '@/lib/lazyRoute';
 
@@ -156,9 +156,7 @@ export function App() {
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
 
-        <Route element={<RequireAuth />}>
-          <Route path="checkout" element={<CheckoutPage />} />
-        </Route>
+        <Route path="checkout" element={<CheckoutPage />} />
         <Route path="account" element={<AccountLayout />}>
           <Route index element={<AccountOverviewPage />} />
           <Route path="profile" element={<ProfilePage />} />
