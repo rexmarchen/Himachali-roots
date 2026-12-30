@@ -17,6 +17,7 @@ import { useInView } from '@/lib/useInView';
 import { ProductCard, ProductGrid } from '@/components/ProductCard';
 import { CampaignBanner } from '@/components/CampaignBanner';
 import { OrganicGiftingBanner } from '@/components/OrganicGiftingBanner';
+import { NewYearOpeningExperience } from '@/components/NewYearOpeningExperience';
 import {
   Badge,
   EmptyState,
@@ -1472,6 +1473,7 @@ export function HomePage() {
 
   return (
     <div className="w-full overflow-x-hidden">
+      <NewYearOpeningExperience />
       <HimalayanHeroSection />
 
       {home.isLoading ? (
