@@ -18,6 +18,7 @@ import { ProductCard, ProductGrid } from '@/components/ProductCard';
 import { CampaignBanner } from '@/components/CampaignBanner';
 import { OrganicGiftingBanner } from '@/components/OrganicGiftingBanner';
 import { NewYearOpeningExperience } from '@/components/NewYearOpeningExperience';
+import { HimalayanHorizonBackdrop } from '@/components/HimalayanAtmosphere';
 import {
   Badge,
   EmptyState,
@@ -192,28 +193,28 @@ function DelicateOutlineHeart({ className = 'h-4 w-4' }: { className?: string })
 const HeroEditorialContent = memo(function HeroEditorialContent() {
   return (
     <div className="min-w-0 animate-hero-fade-up">
-      <div className="inline-flex items-center gap-2 rounded-full border border-[#EBD6B8]/40 bg-black/30 px-3.5 py-1.5 text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F0] shadow-xs backdrop-blur-xs">
-        <span className="h-2 w-2 rounded-full bg-[#C76B46]" aria-hidden />
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#FFFDF9]/35 bg-[#0D231C]/55 px-4 py-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFFDF9] shadow-xs backdrop-blur-sm">
+        <span className="h-2 w-2 rounded-full bg-[#C96B45]" aria-hidden />
         <span>Indian Himalayan Marketplace</span>
       </div>
 
-      <h1 className="mt-4 font-serif text-[2.3rem] min-[375px]:text-[2.6rem] sm:text-5xl md:text-[2.85rem] lg:text-[3.95rem] xl:text-[4.55rem] font-normal leading-[1.04] tracking-[-0.02em] !text-[#FFF9F0] [text-shadow:0_2px_18px_rgba(0,0,0,0.72),0_1px_3px_rgba(0,0,0,0.55)]">
+      <h1 className="mt-5 font-serif text-[2.45rem] min-[375px]:text-[2.75rem] sm:text-[3.4rem] md:text-[3.1rem] lg:text-[4.2rem] xl:text-[4.75rem] font-normal leading-[1.02] tracking-[-0.02em] !text-[#FFFDF9] [text-shadow:0_4px_24px_rgba(7,22,17,0.68),0_1px_4px_rgba(7,22,17,0.5)]">
         From the Himalayas,
-        <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#F4E3C9]">
+        <span className="mt-1 flex flex-wrap items-center gap-x-3 font-normal italic text-[#F4D8B9]">
           <span>with heart.</span>
-          <HandDrawnHeartStroke className="h-8 w-9 sm:h-10 sm:w-11 lg:h-12 lg:w-14 text-[#A24726] shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />
+          <HandDrawnHeartStroke className="h-8 w-9 sm:h-10 sm:w-11 lg:h-12 lg:w-14 text-[#C96B45] shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]" />
         </span>
       </h1>
 
-      <p className="mt-3.5 sm:mt-4 max-w-xl text-[14px] sm:text-[16px] lg:text-[17px] font-normal leading-relaxed text-[#FFF9F0] [text-shadow:0_1px_14px_rgba(0,0,0,0.78),0_1px_2px_rgba(0,0,0,0.6)]">
+      <p className="mt-4 max-w-xl text-[14.5px] sm:text-[16px] lg:text-[17px] font-normal leading-[1.6] text-[#FFFDF9]/95 [text-shadow:0_2px_16px_rgba(7,22,17,0.75)]">
         Curated winter wool shawls, stoles, mufflers, traditional Himachali topis, crisp Kinnaur apples, Kangra Santra oranges, and Chamba Kagzi walnuts — direct from the makers to your doorstep.
       </p>
 
-      <div className="mt-5 sm:mt-7 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
+      <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3.5">
         <LinkButton
           to="/shop"
           size="lg"
-          className="w-full sm:w-auto btn-editorial-primary !border-[#A24726] !bg-[#A24726] !text-[#FFF9F0] hover:!bg-[#8C3B1F] rounded-lg text-[13.5px] sm:text-[14.5px] font-semibold px-6 py-3 sm:px-7 shadow-md"
+          className="btn-editorial-primary !rounded-full !border-[#C96B45] !bg-[#C96B45] !text-[#FFFDF9] hover:!bg-[#B35A36] hover:!border-[#B35A36] text-[13.5px] sm:text-[14.5px] font-semibold px-7 py-3 shadow-[0_12px_28px_-10px_rgba(201,107,69,0.7)]"
         >
           <span>Shop the Collection</span>
           <span aria-hidden className="ml-2 transition-transform">→</span>
@@ -221,34 +222,16 @@ const HeroEditorialContent = memo(function HeroEditorialContent() {
 
         <Link
           to="/makers"
-          className="btn-editorial-secondary inline-flex min-h-11 sm:min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#FFF9F0]/55 bg-black/30 px-5 sm:px-6 py-2.5 text-[13.5px] sm:text-[14.5px] font-semibold text-[#FFF9F0] backdrop-blur-xs hover:border-[#EBD6B8] hover:bg-black/45"
+          className="btn-editorial-secondary inline-flex min-h-11 sm:min-h-12 items-center justify-center gap-2 rounded-full border border-[#EBD6B8]/55 bg-[#0C221B]/55 px-6 py-2.5 text-[13.5px] sm:text-[14.5px] font-semibold text-[#FFFDF9] backdrop-blur-md transition-colors hover:border-[#F4D8B9] hover:bg-[#0C221B]/78"
         >
-          Meet the Makers
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 text-[#F4D8B9]" aria-hidden="true">
+            <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" strokeLinecap="round" />
+            <circle cx="10" cy="8.5" r="3" />
+            <path d="M20 19v-1a3 3 0 0 0-2.2-2.9M15.5 5.8a3 3 0 0 1 0 5.4" strokeLinecap="round" />
+          </svg>
+          <span>Meet the Makers</span>
         </Link>
       </div>
-
-      {/* 3 Honest Trust Indicators */}
-      <ul className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-3.5 text-[11.5px] font-medium text-[#FFF9F0] [text-shadow:0_1px_10px_rgba(0,0,0,0.75)] sm:text-[12.5px]">
-        <li className="inline-flex items-center gap-2">
-          <DelicateOutlineHeart className="h-4 w-4 text-[#A24726] shrink-0" />
-          <span>Handmade with Love</span>
-        </li>
-        <li aria-hidden className="hidden h-3.5 w-px bg-white/30 sm:block" />
-        <li className="inline-flex items-center gap-2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
-            <path d="m3 19 6.5-12 4.5 7.5 3-4.5L21 19H3Z" strokeWidth="1.75" strokeLinejoin="round" />
-          </svg>
-          <span>Authentic Himachali Products</span>
-        </li>
-        <li aria-hidden className="hidden h-3.5 w-px bg-white/30 sm:block" />
-        <li className="inline-flex items-center gap-2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-4 w-4 shrink-0 text-[#EBD6B8]" aria-hidden>
-            <path d="M12 2.5 19.5 5.6v5.8c0 4.8-3.3 8.5-7.5 10.1-4.2-1.6-7.5-5.3-7.5-10.1V5.6L12 2.5Z" strokeWidth="1.75" strokeLinejoin="round" />
-            <path d="m8.8 12 2.2 2.2 4.3-4.3" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>Secure Shopping</span>
-        </li>
-      </ul>
     </div>
   );
 });
@@ -342,7 +325,7 @@ function HimalayanHeroSection() {
 
   return (
     <section
-      className="relative isolate flex w-full flex-col justify-between overflow-hidden bg-[#151816] text-[#FFF9F0] min-h-[calc(100svh-140px)] md:min-h-[calc(100svh-98px)] lg:min-h-[calc(100svh-99px)]"
+      className="relative isolate flex w-full flex-col justify-between overflow-hidden bg-[#10261F] text-[#FFFDF9] min-h-[calc(100svh-140px)] md:min-h-[calc(100svh-98px)] lg:min-h-[calc(100svh-99px)]"
       aria-roledescription="carousel"
       aria-label="Photographs from Himachal Pradesh and gifting showcase"
       onKeyDown={onKeyDown}
@@ -413,12 +396,12 @@ function HimalayanHeroSection() {
         })}
       </div>
 
-      {/* Layer 2: Ultra-Light Localized Readability Scrim (Left text only; mountains & right sky stay 100% clear) */}
+      {/* Layer 2: Cinematic Deep-Pine Left Scrim (keeps text crisp over every rotating slide while right sky glows) */}
       <div
         className="pointer-events-none absolute inset-0 z-10 hidden md:block"
         style={{
           background:
-            'linear-gradient(90deg, rgba(10, 12, 11, 0.28) 0%, rgba(10, 12, 11, 0.14) 36%, rgba(10, 12, 11, 0) 56%, rgba(10, 12, 11, 0) 100%)',
+            'linear-gradient(90deg, rgba(8, 25, 20, 0.72) 0%, rgba(10, 29, 23, 0.44) 38%, rgba(10, 29, 23, 0.08) 64%, rgba(10, 29, 23, 0) 100%)',
         }}
         aria-hidden
       />
@@ -426,13 +409,13 @@ function HimalayanHeroSection() {
         className="pointer-events-none absolute inset-0 z-10 md:hidden"
         style={{
           background:
-            'linear-gradient(180deg, rgba(10, 12, 11, 0.30) 0%, rgba(10, 12, 11, 0.14) 44%, rgba(10, 12, 11, 0) 70%, rgba(10, 12, 11, 0.18) 100%)',
+            'linear-gradient(180deg, rgba(8, 25, 20, 0.56) 0%, rgba(10, 29, 23, 0.34) 48%, rgba(10, 29, 23, 0.14) 75%, rgba(8, 25, 20, 0.48) 100%)',
         }}
         aria-hidden
       />
 
-      {/* Layer 3: Foreground Content — Editorial Story + Organic Stitched Gifting Banner (~420-520px on Desktop) */}
-      <div className="relative z-20 mx-auto my-auto grid w-full max-w-[88rem] items-center gap-6 px-4 py-6 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:grid-cols-[minmax(0,1.25fr)_440px] lg:gap-8 lg:px-10 lg:py-10 xl:grid-cols-[minmax(0,1.32fr)_508px] xl:gap-10">
+      {/* Layer 3: Foreground Content — Editorial Story + Organic Stitched Gifting Banner */}
+      <div className="relative z-20 mx-auto my-auto grid w-full max-w-[88rem] items-center gap-6 px-4 pt-8 pb-4 sm:px-8 sm:pt-10 md:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:grid-cols-[minmax(0,1.25fr)_440px] lg:gap-8 lg:px-10 xl:grid-cols-[minmax(0,1.32fr)_508px] xl:gap-10">
         <HeroEditorialContent />
 
         <div className="min-w-0 w-full md:self-center">
@@ -440,73 +423,125 @@ function HimalayanHeroSection() {
         </div>
       </div>
 
-      {/* Landscape Location & Slide Controls (feather-blended without an opaque strip slicing the landscape) */}
-      <div className="relative z-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent pt-3">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 md:pr-44 lg:px-10 lg:pr-48">
-          <div className="min-w-0 flex items-center gap-2">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#A24726] shrink-0 stroke-2" aria-hidden>
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" strokeLinejoin="round" />
-              <circle cx="12" cy="9" r="2.5" />
-            </svg>
-            <p className="truncate text-[11.5px] text-[#F8F0E5]/90">
-              <span className="font-serif text-[13.5px] font-medium text-[#FFF9F0]">{slide.place}</span>
-              <span className="hidden sm:inline text-[#EBD6B8]/75"> · {slide.caption}</span>
-            </p>
+      {/* Layer 4: Floating Dark-Pine Glass 4-Item Trust Capsule + Location/Dots + Organic Cream Wave */}
+      <div className="relative z-20 mt-auto pt-4">
+        <div className="mx-auto max-w-[88rem] px-4 sm:px-8 lg:px-10">
+          {/* Sleek Floating Trust Capsule matching mockup */}
+          <div className="mx-auto max-w-4xl rounded-2xl sm:rounded-full border border-[#EBD6B8]/28 bg-[#0C211B]/72 px-4 py-3 text-[#FFFDF9] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.48)] backdrop-blur-md sm:px-7">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[11.5px] font-medium sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-y-2 sm:text-[12.5px]">
+              <li className="inline-flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0 text-[#E8C77F]" aria-hidden="true">
+                  <path d="m3 19 6.5-12 4.5 7.5 3-4.5L21 19H3Z" strokeLinejoin="round" />
+                </svg>
+                <span>Handmade with Love</span>
+              </li>
+              <li aria-hidden className="hidden h-4 w-px bg-[#EBD6B8]/25 sm:block" />
+              <li className="inline-flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0 text-[#E8C77F]" aria-hidden="true">
+                  <path d="M12 2.5 19.5 5.6v5.8c0 4.8-3.3 8.5-7.5 10.1-4.2-1.6-7.5-5.3-7.5-10.1V5.6L12 2.5Z" strokeLinejoin="round" />
+                  <path d="m8.8 12 2.2 2.2 4.3-4.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Authentic Himachali</span>
+              </li>
+              <li aria-hidden className="hidden h-4 w-px bg-[#EBD6B8]/25 sm:block" />
+              <li className="inline-flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0 text-[#E8C77F]" aria-hidden="true">
+                  <path d="M1 4h14v12H1zM15 8h4l3 3.5V16h-7V8Z" strokeLinejoin="round" />
+                  <circle cx="5.5" cy="17.5" r="2" />
+                  <circle cx="17.5" cy="17.5" r="2" />
+                </svg>
+                <span>Secure Shipping</span>
+              </li>
+              <li aria-hidden className="hidden h-4 w-px bg-[#EBD6B8]/25 sm:block" />
+              <li className="inline-flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0 text-[#E8C77F]" aria-hidden="true">
+                  <path d="M12 21c-4-4-7-7.5-7-11.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 7 3.5c0 4-3 7.5-7 11.5Z" strokeLinejoin="round" />
+                </svg>
+                <span>Supporting Local Artisans</span>
+              </li>
+            </ul>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3">
-            <div className="flex items-center gap-1" aria-label="Choose a landscape slide">
-              {HERO_SLIDES.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={index === current ? 'true' : undefined}
-                  aria-label={`${item.place}: ${item.caption}`}
-                  onClick={() => goTo(index)}
-                  className="group flex h-8 min-w-5 items-center justify-center px-0.5"
-                >
-                  <span
-                    className={`relative block h-[3px] overflow-hidden rounded-full transition-all duration-300 ${
-                      index === current ? 'w-9 sm:w-11 bg-white/30' : 'w-4 bg-white/25 group-hover:bg-white/50'
-                    }`}
-                  >
-                    {index === current ? (
-                      <span
-                        key={current}
-                        className="hero-progress absolute inset-y-0 left-0 bg-[#EBD6B8]"
-                        style={{
-                          animationDuration: `${HERO_INTERVAL_MS}ms`,
-                          animationPlayState: playing ? 'running' : 'paused',
-                        }}
-                        onAnimationEnd={() => goTo(current + 1)}
-                      />
-                    ) : null}
-                  </span>
-                </button>
-              ))}
+          {/* Slide Location & Controls sitting cleanly above the cream wave */}
+          <div className="mt-2.5 flex flex-col gap-1.5 pb-1.5 sm:flex-row sm:items-center sm:justify-between md:pr-40 lg:pr-44">
+            <div className="min-w-0 flex items-center gap-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#E8C77F] shrink-0 stroke-2" aria-hidden>
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" strokeLinejoin="round" />
+                <circle cx="12" cy="9" r="2.5" />
+              </svg>
+              <p className="truncate text-[11px] text-[#FFFDF9]/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)]">
+                <span className="font-serif text-[13px] font-medium text-[#FFFDF9]">{slide.place}</span>
+                <span className="hidden sm:inline text-[#EBD6B8]/85"> · {slide.caption}</span>
+              </p>
             </div>
 
-            {!reducedMotion ? (
-              <button
-                type="button"
-                onClick={() => setManualPause((value) => !value)}
-                aria-label={manualPause ? 'Resume landscape sequence' : 'Pause landscape sequence'}
-                aria-pressed={manualPause}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#EBD6B8]/35 text-[#F8F0E5]/85 transition-colors hover:border-[#EBD6B8] hover:text-white"
-              >
-                {manualPause ? (
-                  <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden>
-                    <path d="M4 3l9 5-9 5V3z" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden>
-                    <path d="M4 3h2.5v10H4V3zm5.5 0H12v10H9.5V3z" />
-                  </svg>
-                )}
-              </button>
-            ) : null}
+            <div className="flex items-center justify-between sm:justify-end gap-2.5">
+              <div className="flex items-center gap-1" aria-label="Choose a landscape slide">
+                {HERO_SLIDES.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={index === current ? 'true' : undefined}
+                    aria-label={`${item.place}: ${item.caption}`}
+                    onClick={() => goTo(index)}
+                    className="group flex h-7 min-w-5 items-center justify-center px-0.5"
+                  >
+                    <span
+                      className={`relative block h-[3px] overflow-hidden rounded-full transition-all duration-300 ${
+                        index === current ? 'w-9 sm:w-11 bg-white/35' : 'w-4 bg-white/30 group-hover:bg-white/60'
+                      }`}
+                    >
+                      {index === current ? (
+                        <span
+                          key={current}
+                          className="hero-progress absolute inset-y-0 left-0 bg-[#E8C77F]"
+                          style={{
+                            animationDuration: `${HERO_INTERVAL_MS}ms`,
+                            animationPlayState: playing ? 'running' : 'paused',
+                          }}
+                          onAnimationEnd={() => goTo(current + 1)}
+                        />
+                      ) : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {!reducedMotion ? (
+                <button
+                  type="button"
+                  onClick={() => setManualPause((value) => !value)}
+                  aria-label={manualPause ? 'Resume landscape sequence' : 'Pause landscape sequence'}
+                  aria-pressed={manualPause}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EBD6B8]/40 bg-[#0C211B]/55 text-[#FFFDF9]/90 backdrop-blur-xs transition-colors hover:border-[#E8C77F] hover:text-white"
+                >
+                  {manualPause ? (
+                    <svg viewBox="0 0 16 16" fill="currentColor" className="h-2.5 w-2.5" aria-hidden>
+                      <path d="M4 3l9 5-9 5V3z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 16 16" fill="currentColor" className="h-2.5 w-2.5" aria-hidden>
+                      <path d="M4 3h2.5v10H4V3zm5.5 0H12v10H9.5V3z" />
+                    </svg>
+                  )}
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
+
+        {/* Organic Parchment Wave Divider flowing straight into Shop by Region */}
+        <svg
+          viewBox="0 0 1440 54"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="block h-7 w-full sm:h-10 lg:h-12"
+        >
+          <path
+            d="M0 32 C220 4, 430 48, 720 18 C1010 -8, 1220 42, 1440 16 L1440 54 L0 54 Z"
+            fill="#FBF5EC"
+          />
+        </svg>
       </div>
 
       <p className="sr-only" aria-live="polite">
@@ -531,6 +566,182 @@ const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
   'cold-pressed-oils': { image: '/images/product-oil.jpg', tag: 'Cold-Pressed' },
   gifting: { image: '/images/home/himalayan-gifting-banner-640.webp', tag: 'Curated Gifts' },
 };
+
+const REGION_MEDALLIONS = [
+  {
+    name: 'Kinnaur',
+    sub: 'Orchards & Peaks',
+    image: '/images/home/snow-peaks-720.webp',
+    to: '/regions/himachal-pradesh',
+  },
+  {
+    name: 'Kullu Valley',
+    sub: 'Winter Shawls',
+    image: '/images/home/himalayan-cottage-sunrise-closing-640.webp',
+    to: '/categories/shawls-and-weaves',
+  },
+  {
+    name: 'Kangra',
+    sub: 'Tea & Santra',
+    image: '/images/home/himalayan-ridges-morning-720.webp',
+    to: '/categories/fruits-and-fresh-produce',
+  },
+  {
+    name: 'Kotgarh',
+    sub: 'Fresh Apples',
+    image: '/images/home/apple-orchard-720.webp',
+    to: '/shop/kinnaur-royal-gala-apples-2kg-orchard-box',
+  },
+  {
+    name: 'Chamba',
+    sub: 'Kagzi Walnuts',
+    image: '/images/home/kalpa-dawn-720.webp',
+    to: '/categories/dry-fruit-and-nuts',
+  },
+  {
+    name: 'Spiti & Kalpa',
+    sub: 'Mountain Goods',
+    image: '/images/home/kinnaur-ridge-720.webp',
+    to: '/regions/himachal-pradesh',
+  },
+  {
+    name: 'Craft Hubs',
+    sub: 'Handmade Gifts',
+    image: '/images/home/himalayan-kathkuni-village-720.webp',
+    to: '/categories/crafts-and-handicrafts',
+  },
+];
+
+const CURATED_MOODS = [
+  {
+    tag: 'From ₹145',
+    title: 'Handmade Crochet & Gifts',
+    desc: 'Everlasting rose bouquets, desk flower pots & keepsake hampers.',
+    image: '/images/handmade/pastel-crochet-bouquet.jpg',
+    to: '/categories/crafts-and-handicrafts',
+  },
+  {
+    tag: 'From ₹216',
+    title: 'Winter Shawls & Stoles',
+    desc: 'Warm woven wraps, geometric borders & everyday winter layers.',
+    image: '/images/own/dh-own-ows-01-1.jpg',
+    to: '/categories/shawls-and-weaves',
+  },
+  {
+    tag: 'From ₹274',
+    title: 'Himachali Topis & Warmers',
+    desc: 'Traditional patterned caps, wool mufflers & valley essentials.',
+    image: '/images/select/dh-sel-gmk-05-1.jpg',
+    to: '/categories/caps-and-headwear',
+  },
+  {
+    tag: 'Direct Harvest',
+    title: 'Apples, Citrus & Walnuts',
+    desc: 'Kinnaur Royal Gala boxes, Kangra Santra & Chamba Kagzi nuts.',
+    image: '/images/produce/apples.jpg',
+    to: '/categories/fruits-and-fresh-produce',
+  },
+];
+
+/* New Editorial Scroll Entry: Circular Shop by Region Medallions + 4-Card Mood Strip */
+function ShopByRegionSection() {
+  const { ref: sectionRef, isInView } = useInView<HTMLElement>({ threshold: 0.05, rootMargin: '60px 0px' });
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-labelledby="shop-by-region-heading"
+      className="relative border-b border-[#E5DDD0] bg-[#FBF5EC] pt-2 pb-12 sm:pt-4 sm:pb-16"
+    >
+      <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
+        {/* Decorative serif centered heading matching mockup */}
+        <div
+          className={`flex items-center justify-center gap-4 sm:gap-6 transition-all duration-700 ease-out ${
+            isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
+          <span className="h-px w-12 bg-[#D6CBB8] sm:w-28" aria-hidden="true" />
+          <h2
+            id="shop-by-region-heading"
+            className="text-center font-serif text-[2rem] font-medium leading-none tracking-[-0.015em] text-[#132E26] sm:text-[2.65rem]"
+          >
+            Shop by Region
+          </h2>
+          <span className="h-px w-12 bg-[#D6CBB8] sm:w-28" aria-hidden="true" />
+        </div>
+        <p className="mx-auto mt-2.5 max-w-xl text-center text-[13px] text-[#55615B] sm:text-[14px]">
+          Discover crafts, winter weaves, and seasonal orchard harvests across the valleys of the Himalayas.
+        </p>
+
+        {/* Circular Mountain Medallion Row */}
+        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mt-10 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-7 lg:gap-5">
+          {REGION_MEDALLIONS.map((region) => (
+            <Link
+              key={region.name}
+              to={region.to}
+              className="group flex w-[112px] shrink-0 snap-start flex-col items-center text-center md:w-auto"
+            >
+              <span className="relative block aspect-square w-full max-w-[144px] overflow-hidden rounded-full border-[4px] border-[#FFFDF9] bg-[#E8E0D3] ring-1 ring-[#DFD5C5] shadow-[0_14px_28px_-14px_rgba(19,46,38,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:ring-[#C96B45] group-hover:shadow-[0_20px_34px_-14px_rgba(19,46,38,0.34)]">
+                <img
+                  src={region.image}
+                  alt={`${region.name} — ${region.sub}`}
+                  width={220}
+                  height={220}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                />
+              </span>
+              <span className="mt-3 font-serif text-[17.5px] font-medium leading-tight text-[#132E26] transition-colors group-hover:text-[#C96B45]">
+                {region.name}
+              </span>
+              <span className="mt-0.5 text-[11px] font-medium text-[#5C6660]">{region.sub}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* 4 Editorial Curated Mood Cards */}
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
+          {CURATED_MOODS.map((card) => (
+            <Link
+              key={card.title}
+              to={card.to}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] shadow-[0_10px_28px_-18px_rgba(19,46,38,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C96B45]/70 hover:shadow-[0_18px_36px_-18px_rgba(19,46,38,0.28)]"
+            >
+              <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EFE8DC]">
+                <img
+                  src={withProductImageRevision(card.image) ?? card.image}
+                  alt={card.title}
+                  width={480}
+                  height={330}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D231C]/35 via-transparent to-transparent" />
+                <span className="absolute left-3 top-3 rounded-full border border-[#FFFDF9]/50 bg-[#132E26]/88 px-3 py-1 text-[10.5px] font-semibold tracking-wide text-[#FFFDF9] backdrop-blur-xs">
+                  {card.tag}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                <div>
+                  <h3 className="font-serif text-[21px] font-medium leading-snug text-[#132E26] transition-colors group-hover:text-[#C96B45]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#55615B]">{card.desc}</p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#132E26] transition-colors group-hover:text-[#C96B45]">
+                  <span>Explore Collection</span>
+                  <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /* Section A: Our Highlights (Featured Products + Active Category Shelves) */
 function HighlightsSection({
@@ -1472,9 +1683,10 @@ export function HomePage() {
   const handmadeCategoryCount = data?.categories.find((c) => c.slug === 'crafts-and-handicrafts')?.productCount;
 
   return (
-    <div className="w-full overflow-x-hidden">
+    <div className="w-full overflow-x-hidden bg-[#FBF5EC]">
       <NewYearOpeningExperience />
       <HimalayanHeroSection />
+      <ShopByRegionSection />
 
       {home.isLoading ? (
         <div
@@ -1612,6 +1824,9 @@ export function HomePage() {
           </section>
 
           <ClosingMountainBanner />
+          <div className="relative bg-[#FBF5EC] pt-8">
+            <HimalayanHorizonBackdrop className="block h-[160px] w-full sm:h-[210px] lg:h-[240px]" />
+          </div>
         </>
       )}
     </div>
