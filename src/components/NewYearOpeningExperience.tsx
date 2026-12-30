@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { BrandCrest } from './BrandMark';
 
-const SESSION_KEY = 'dh_ny2027_opening_seen_v1';
+const SESSION_KEY = 'dh_ny2027_opening_seen_v2';
 const EXPIRES_AT_MS = Date.parse('2027-01-08T00:00:00+05:30');
 
 interface StarSpec {
@@ -14,85 +14,69 @@ interface StarSpec {
 }
 
 const NIGHT_STARS: StarSpec[] = [
-  { x: 6, y: 12, r: 1.6, delay: '0s', dur: '1.8s', color: '#FFFDF5' },
-  { x: 14, y: 24, r: 1.1, delay: '0.3s', dur: '2.2s', color: '#F2D388' },
-  { x: 22, y: 9, r: 1.8, delay: '0.5s', dur: '1.6s', color: '#FFFDF5' },
-  { x: 28, y: 31, r: 1.2, delay: '0.1s', dur: '2.4s', color: '#ECC97C' },
-  { x: 35, y: 17, r: 1.4, delay: '0.4s', dur: '1.9s', color: '#FFFDF5' },
-  { x: 42, y: 28, r: 1.1, delay: '0.7s', dur: '2.0s', color: '#F2D388' },
-  { x: 9, y: 40, r: 1.3, delay: '0.2s', dur: '2.1s', color: '#ECC97C' },
-  { x: 19, y: 46, r: 1.0, delay: '0.6s', dur: '1.7s', color: '#FFFDF5' },
-  { x: 32, y: 42, r: 1.5, delay: '0.25s', dur: '2.3s', color: '#F5E2B3' },
-  { x: 58, y: 16, r: 1.5, delay: '0.2s', dur: '1.9s', color: '#FFFDF5' },
-  { x: 66, y: 29, r: 1.1, delay: '0.55s', dur: '2.1s', color: '#F2D388' },
-  { x: 74, y: 11, r: 1.8, delay: '0.15s', dur: '1.7s', color: '#FFFDF5' },
-  { x: 81, y: 25, r: 1.2, delay: '0.45s', dur: '2.3s', color: '#ECC97C' },
-  { x: 88, y: 14, r: 1.4, delay: '0.35s', dur: '1.8s', color: '#FFFDF5' },
-  { x: 93, y: 34, r: 1.1, delay: '0.6s', dur: '2.2s', color: '#F2D388' },
-  { x: 63, y: 41, r: 1.3, delay: '0.1s', dur: '2.0s', color: '#F5E2B3' },
-  { x: 77, y: 45, r: 1.0, delay: '0.5s', dur: '1.9s', color: '#FFFDF5' },
-  { x: 86, y: 39, r: 1.5, delay: '0.3s', dur: '2.2s', color: '#ECC97C' },
-  { x: 48, y: 11, r: 1.2, delay: '0.4s', dur: '1.8s', color: '#F2D388' },
-  { x: 53, y: 22, r: 1.0, delay: '0.7s', dur: '2.0s', color: '#FFFDF5' },
+  { x: 6, y: 12, r: 1.5, delay: '0s', dur: '1.3s', color: '#FFFDF5' },
+  { x: 13, y: 26, r: 1.1, delay: '0.2s', dur: '1.6s', color: '#F5D689' },
+  { x: 21, y: 9, r: 1.7, delay: '0.35s', dur: '1.2s', color: '#FFFDF5' },
+  { x: 28, y: 31, r: 1.2, delay: '0.08s', dur: '1.7s', color: '#ECC97C' },
+  { x: 35, y: 16, r: 1.4, delay: '0.3s', dur: '1.4s', color: '#FFFDF5' },
+  { x: 42, y: 27, r: 1.1, delay: '0.5s', dur: '1.5s', color: '#F5D689' },
+  { x: 9, y: 41, r: 1.3, delay: '0.15s', dur: '1.4s', color: '#ECC97C' },
+  { x: 24, y: 45, r: 1.0, delay: '0.45s', dur: '1.3s', color: '#FFFDF5' },
+  { x: 58, y: 15, r: 1.5, delay: '0.12s', dur: '1.35s', color: '#FFFDF5' },
+  { x: 66, y: 29, r: 1.1, delay: '0.4s', dur: '1.5s', color: '#F5D689' },
+  { x: 74, y: 10, r: 1.8, delay: '0.1s', dur: '1.25s', color: '#FFFDF5' },
+  { x: 81, y: 24, r: 1.2, delay: '0.32s', dur: '1.6s', color: '#ECC97C' },
+  { x: 89, y: 13, r: 1.5, delay: '0.24s', dur: '1.3s', color: '#FFFDF5' },
+  { x: 94, y: 33, r: 1.1, delay: '0.48s', dur: '1.5s', color: '#F5D689' },
+  { x: 63, y: 41, r: 1.3, delay: '0.05s', dur: '1.45s', color: '#F5E2B3' },
+  { x: 85, y: 42, r: 1.5, delay: '0.2s', dur: '1.4s', color: '#ECC97C' },
 ];
 
-interface PineSpec {
-  x: number;
-  baseY: number;
-  h: number;
+interface LanternSpec {
+  id: string;
+  left: string;
+  top: string;
   w: number;
-  fill: string;
+  delay: string;
+  dur: string;
+  sway: string;
+  blur?: boolean;
+  /** Keep visible after curtain split floating over the real homepage */
+  linger?: boolean;
 }
 
-function pinePath(x: number, baseY: number, h: number, w: number): string {
-  const t = baseY - h;
-  const hw = w * 0.5;
-  return [
-    `M ${x} ${t}`,
-    `L ${x + hw * 0.42} ${t + h * 0.24}`,
-    `L ${x + hw * 0.22} ${t + h * 0.22}`,
-    `L ${x + hw * 0.68} ${t + h * 0.48}`,
-    `L ${x + hw * 0.34} ${t + h * 0.46}`,
-    `L ${x + hw * 0.9} ${t + h * 0.74}`,
-    `L ${x + hw * 0.46} ${t + h * 0.72}`,
-    `L ${x + hw} ${baseY - 4}`,
-    `L ${x + hw * 0.14} ${baseY - 4}`,
-    `L ${x + hw * 0.14} ${baseY}`,
-    `L ${x - hw * 0.14} ${baseY}`,
-    `L ${x - hw * 0.14} ${baseY - 4}`,
-    `L ${x - hw} ${baseY - 4}`,
-    `L ${x - hw * 0.46} ${t + h * 0.72}`,
-    `L ${x - hw * 0.9} ${t + h * 0.74}`,
-    `L ${x - hw * 0.34} ${t + h * 0.46}`,
-    `L ${x - hw * 0.68} ${t + h * 0.48}`,
-    `L ${x - hw * 0.22} ${t + h * 0.22}`,
-    `L ${x - hw * 0.42} ${t + h * 0.24}`,
-    'Z',
-  ].join(' ');
-}
-
-const LEFT_PINES: PineSpec[] = [
-  { x: 42, baseY: 360, h: 170, w: 68, fill: '#06140F' },
-  { x: 108, baseY: 360, h: 128, w: 54, fill: '#0A1E17' },
-  { x: 174, baseY: 360, h: 152, w: 62, fill: '#071711' },
-  { x: 244, baseY: 360, h: 102, w: 46, fill: '#0C241B' },
-  { x: 312, baseY: 360, h: 118, w: 50, fill: '#0A1F18' },
-  { x: 386, baseY: 360, h: 86, w: 38, fill: '#0F2A20' },
-  { x: 454, baseY: 360, h: 74, w: 34, fill: '#123126' },
-  { x: 640, baseY: 360, h: 66, w: 32, fill: '#0F2A20' },
-  { x: 695, baseY: 360, h: 90, w: 42, fill: '#0B221A' },
+const SKY_LANTERNS: LanternSpec[] = [
+  { id: 'ln1', left: '7%', top: '62%', w: 46, delay: '0s', dur: '2.9s', sway: '22px' },
+  { id: 'ln2', left: '15%', top: '72%', w: 34, delay: '0.14s', dur: '2.8s', sway: '-18px', linger: true },
+  { id: 'ln3', left: '22%', top: '54%', w: 26, delay: '0.06s', dur: '2.6s', sway: '14px', blur: true },
+  { id: 'ln4', left: '11%', top: '42%', w: 20, delay: '0.2s', dur: '2.4s', sway: '-12px', blur: true },
+  { id: 'ln5', left: '31%', top: '68%', w: 24, delay: '0.28s', dur: '2.7s', sway: '16px', blur: true },
+  { id: 'ln6', left: '68%', top: '66%', w: 26, delay: '0.12s', dur: '2.65s', sway: '-18px', blur: true },
+  { id: 'ln7', left: '76%', top: '74%', w: 36, delay: '0.04s', dur: '2.95s', sway: '20px', linger: true },
+  { id: 'ln8', left: '84%', top: '58%', w: 50, delay: '0s', dur: '3.05s', sway: '-24px' },
+  { id: 'ln9', left: '91%', top: '68%', w: 28, delay: '0.22s', dur: '2.75s', sway: '14px', linger: true },
+  { id: 'ln10', left: '89%', top: '44%', w: 22, delay: '0.16s', dur: '2.5s', sway: '-14px', blur: true },
 ];
 
-const RIGHT_PINES: PineSpec[] = [
-  { x: 24, baseY: 360, h: 88, w: 40, fill: '#0B221A' },
-  { x: 88, baseY: 360, h: 66, w: 32, fill: '#0F2A20' },
-  { x: 266, baseY: 360, h: 78, w: 36, fill: '#123126' },
-  { x: 334, baseY: 360, h: 92, w: 42, fill: '#0F2A20' },
-  { x: 408, baseY: 360, h: 124, w: 54, fill: '#0A1F18' },
-  { x: 478, baseY: 360, h: 106, w: 46, fill: '#0C241B' },
-  { x: 548, baseY: 360, h: 158, w: 64, fill: '#071711' },
-  { x: 616, baseY: 360, h: 132, w: 56, fill: '#0A1E17' },
-  { x: 682, baseY: 360, h: 176, w: 70, fill: '#06140F' },
+interface EmberSpec {
+  left: string;
+  top: string;
+  size: number;
+  delay: string;
+  drift: string;
+}
+
+const GOLDEN_EMBERS: EmberSpec[] = [
+  { left: '8%', top: '78%', size: 4, delay: '0.1s', drift: '28px' },
+  { left: '18%', top: '84%', size: 3, delay: '0.32s', drift: '-18px' },
+  { left: '27%', top: '74%', size: 5, delay: '0.05s', drift: '22px' },
+  { left: '38%', top: '80%', size: 3, delay: '0.24s', drift: '-24px' },
+  { left: '46%', top: '72%', size: 4, delay: '0.15s', drift: '-14px' },
+  { left: '54%', top: '76%', size: 4, delay: '0.18s', drift: '16px' },
+  { left: '63%', top: '82%', size: 3, delay: '0.28s', drift: '24px' },
+  { left: '72%', top: '73%', size: 5, delay: '0.08s', drift: '-20px' },
+  { left: '82%', top: '85%', size: 4, delay: '0.35s', drift: '-26px' },
+  { left: '92%', top: '77%', size: 3, delay: '0.12s', drift: '18px' },
 ];
 
 interface BurstSpec {
@@ -106,33 +90,60 @@ interface BurstSpec {
   tip: string;
 }
 
-// Carefully placed in open sky above the real Kinnaur Kailash peaks (below header y=160px)
 const SKY_BURSTS: BurstSpec[] = [
-  { id: 'b1', cx: 455, cy: 135, r: 78, rays: 16, delay: '1.92s', main: '#E7C068', tip: '#FFFDF5' },
-  { id: 'b2', cx: 1278, cy: 118, r: 96, rays: 18, delay: '2.10s', main: '#E5BC64', tip: '#FFFDF5' },
-  { id: 'b3', cx: 295, cy: 102, r: 62, rays: 12, delay: '2.45s', main: '#E2A27A', tip: '#FFF8E3' },
-  { id: 'b4', cx: 1062, cy: 96, r: 72, rays: 14, delay: '2.68s', main: '#F0CE7D', tip: '#FFFDF5' },
-  { id: 'b5', cx: 610, cy: 94, r: 58, rays: 12, delay: '3.05s', main: '#EBC975', tip: '#FFFDF5' },
-  { id: 'b6', cx: 1208, cy: 175, r: 74, rays: 14, delay: '3.22s', main: '#E2A27A', tip: '#FFFDF5' },
+  { id: 'b1', cx: 430, cy: 132, r: 78, rays: 16, delay: '1.36s', main: '#E7C068', tip: '#FFFDF5' },
+  { id: 'b2', cx: 1278, cy: 118, r: 94, rays: 18, delay: '1.5s', main: '#E5BC64', tip: '#FFFDF5' },
+  { id: 'b3', cx: 280, cy: 96, r: 62, rays: 12, delay: '1.78s', main: '#E2A27A', tip: '#FFF8E3' },
+  { id: 'b4', cx: 1068, cy: 94, r: 72, rays: 14, delay: '1.92s', main: '#F0CE7D', tip: '#FFFDF5' },
+  { id: 'b5', cx: 615, cy: 92, r: 58, rays: 12, delay: '2.16s', main: '#EBC975', tip: '#FFFDF5' },
+  { id: 'b6', cx: 1205, cy: 174, r: 70, rays: 14, delay: '2.3s', main: '#E2A27A', tip: '#FFFDF5' },
 ];
 
-function CurtainStarburst({
-  cx,
-  cy,
-  r,
-  rays,
-  delay,
-  main,
-  tip,
-}: {
-  cx: number;
-  cy: number;
-  r: number;
-  rays: number;
-  delay: string;
-  main: string;
-  tip: string;
-}) {
+function SkyLanternSvg({ spec }: { spec: LanternSpec }) {
+  const h = Math.round(spec.w * 1.28);
+  const style: CSSProperties = {
+    left: spec.left,
+    top: spec.top,
+    width: `${spec.w}px`,
+    height: `${h}px`,
+    animationDelay: spec.delay,
+    animationDuration: spec.dur,
+    filter: spec.blur ? 'blur(0.7px)' : undefined,
+    ['--sway' as string]: spec.sway,
+  };
+
+  return (
+    <div className="dh-ny-lantern pointer-events-none absolute" style={style} aria-hidden="true">
+      {/* Warm outer bokeh aura */}
+      <div className="dh-ny-lantern-glow absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,204,104,0.52)_0%,rgba(232,140,68,0.18)_45%,transparent_72%)]" />
+      <svg viewBox="0 0 48 62" className="relative h-full w-full overflow-visible">
+        <defs>
+          <radialGradient id={`dh-lan-${spec.id}`} cx="50%" cy="68%" r="58%">
+            <stop offset="0%" stopColor="#FFFBE2" />
+            <stop offset="34%" stopColor="#FFD275" />
+            <stop offset="72%" stopColor="#DC8542" />
+            <stop offset="100%" stopColor="#9B4D25" />
+          </radialGradient>
+        </defs>
+        {/* Sculpted sky-lantern paper dome */}
+        <path
+          d="M11 8 Q24 2 37 8 L43 27 Q43 44 33 53 L15 53 Q5 44 5 27 Z"
+          fill={`url(#dh-lan-${spec.id})`}
+          fillOpacity="0.96"
+        />
+        {/* Vertical paper ribs */}
+        <path d="M18 6 Q15 30 19 52" fill="none" stroke="#9B4D25" strokeOpacity="0.24" strokeWidth="0.9" />
+        <path d="M30 6 Q33 30 29 52" fill="none" stroke="#9B4D25" strokeOpacity="0.24" strokeWidth="0.9" />
+        <path d="M24 5 L24 52" fill="none" stroke="#FFF4CC" strokeOpacity="0.32" strokeWidth="0.8" />
+        {/* Bottom wooden ring & bright candle core */}
+        <ellipse cx="24" cy="52" rx="9" ry="2.6" fill="#6F3416" fillOpacity="0.72" />
+        <ellipse cx="24" cy="49" rx="5.2" ry="6.2" fill="#FFFDF0" fillOpacity="0.9" />
+      </svg>
+    </div>
+  );
+}
+
+function CurtainStarburst({ cx, cy, r, rays, delay, main, tip }: BurstSpec) {
   return (
     <g
       className="dh-ny-burst"
@@ -181,78 +192,13 @@ function CurtainStarburst({
   );
 }
 
-function MountainDoorSvg({ side }: { side: 'left' | 'right' }) {
-  const isLeft = side === 'left';
-  const pines = isLeft ? LEFT_PINES : RIGHT_PINES;
-  // Seamless mirrored peak silhouettes meeting smoothly at the center seam (x=720 left / x=0 right)
-  const farPeak = isLeft
-    ? 'M0 245 L75 182 L152 214 L250 132 L348 198 L452 108 L545 178 L630 88 L720 42 L720 360 L0 360 Z'
-    : 'M0 42 L88 94 L176 176 L278 112 L386 196 L484 134 L578 212 L652 178 L720 240 L720 360 L0 360 Z';
-  const snowFacet = isLeft
-    ? 'M630 88 L646 130 L618 144 L604 118 Z M452 108 L472 152 L440 162 Z M720 42 L720 112 L688 124 L676 92 Z'
-    : 'M0 42 L44 96 L28 124 L0 112 Z M88 94 L112 134 L82 146 Z M278 112 L302 154 L268 164 Z';
-  const midRidge = isLeft
-    ? 'M0 282 Q92 222 190 264 T410 226 Q545 192 648 232 L720 202 L720 360 L0 360 Z'
-    : 'M0 202 L82 234 Q202 194 332 230 T550 264 Q648 226 720 282 L720 360 L0 360 Z';
-  const mistPath = isLeft
-    ? 'M0 302 Q140 266 290 294 T580 280 L720 272 L720 360 L0 360 Z'
-    : 'M0 272 L140 282 Q290 298 440 270 T720 302 L720 360 L0 360 Z';
-
-  return (
-    <svg
-      viewBox="0 0 720 360"
-      preserveAspectRatio={isLeft ? 'xMaxYMax slice' : 'xMinYMax slice'}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[44vh] min-h-[260px] w-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`dh-ny-far-${side}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#355E50" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#122C23" stopOpacity="0.98" />
-        </linearGradient>
-        <linearGradient id={`dh-ny-mid-${side}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1B3E33" />
-          <stop offset="100%" stopColor="#0C211A" />
-        </linearGradient>
-        <linearGradient id={`dh-ny-mist-${side}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#EBD6B8" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#102921" stopOpacity="0.06" />
-        </linearGradient>
-      </defs>
-      {/* Distant snow-kissed Himalayan peaks */}
-      <path d={farPeak} fill={`url(#dh-ny-far-${side})`} />
-      {/* Subtle golden moonlight / dawn snow highlights */}
-      <path d={snowFacet} fill="#F4DFAD" fillOpacity="0.22" />
-      {/* Soft ridge rim highlight */}
-      <path
-        d={
-          isLeft
-            ? 'M0 245 L75 182 L152 214 L250 132 L348 198 L452 108 L545 178 L630 88 L720 42'
-            : 'M0 42 L88 94 L176 176 L278 112 L386 196 L484 134 L578 212 L652 178 L720 240'
-        }
-        fill="none"
-        stroke="#E8C77F"
-        strokeWidth="1.2"
-        strokeOpacity="0.48"
-      />
-      {/* Mid forested ridge */}
-      <path d={midRidge} fill={`url(#dh-ny-mid-${side})`} />
-      {/* Drifting valley mist */}
-      <path d={mistPath} fill={`url(#dh-ny-mist-${side})`} className="dh-ny-mist" />
-      {/* Foreground deodar pines */}
-      {pines.map((p, idx) => (
-        <path key={idx} d={pinePath(p.x, p.baseY, p.h, p.w)} fill={p.fill} />
-      ))}
-    </svg>
-  );
-}
-
 /**
- * Combined B + C Himalayan New Year 2027 Opening Animation.
- * - Plays once per browser session on `/` only (auto-expires after 7 Jan 2027).
- * - Supports `?preview=ny2027` to replay anytime.
- * - Skips automatically for reduced-motion preferences and headless crawlers.
- * - Pure CSS/SVG GPU transforms, zero external libraries, unmounts cleanly after ~4.9s.
+ * Option 1: Midnight Dhauladhar & Golden Lanterns NY2027 Opening Animation.
+ * - Real photorealistic Milky Way + moonlit Dhauladhar peaks WebP split cleanly down the center.
+ * - Fast luxury pacing (~1.08s hold → 880ms split reveal → homepage live at ~1.96s → unmounts at ~3.65s).
+ * - Rich layered animation: rising glowing sky lanterns, twinkling stars, 2 shooting stars, drifting valley mist,
+ *   metallic gold shimmer across 2027, rotating medallion halo, golden embers & celebratory starbursts.
+ * - Once per session on `/` only (auto-expires 8 Jan 2027). Replayable anytime via `?preview=ny2027`.
  */
 export function NewYearOpeningExperience() {
   const [phase, setPhase] = useState<'hidden' | 'curtain' | 'revealing' | 'sky'>('hidden');
@@ -275,9 +221,9 @@ export function NewYearOpeningExperience() {
     }
 
     setPhase('curtain');
-    const tOpen = window.setTimeout(() => setPhase('revealing'), 1250);
-    const tSky = window.setTimeout(() => setPhase('sky'), 2500);
-    const tDone = window.setTimeout(() => setPhase('hidden'), 4950);
+    const tOpen = window.setTimeout(() => setPhase('revealing'), 1080);
+    const tSky = window.setTimeout(() => setPhase('sky'), 1980);
+    const tDone = window.setTimeout(() => setPhase('hidden'), 3680);
 
     return () => {
       window.clearTimeout(tOpen);
@@ -306,29 +252,20 @@ export function NewYearOpeningExperience() {
       style={{ pointerEvents: phase === 'curtain' ? 'auto' : 'none' }}
       aria-hidden="true"
     >
-      {/* Layer 1: Option B Champagne-Gold Sky Starbursts over the real revealed homepage */}
+      {/* Layer 1: Champagne-gold celebratory starbursts over the real revealed homepage sky */}
       <svg
         viewBox="0 0 1440 740"
         preserveAspectRatio="xMidYMin slice"
         className="pointer-events-none absolute inset-x-0 top-[99px] h-[calc(100%-99px)] w-full overflow-hidden"
       >
         {SKY_BURSTS.map((b) => (
-          <CurtainStarburst
-            key={b.id}
-            cx={b.cx}
-            cy={b.cy}
-            r={b.r}
-            rays={b.rays}
-            delay={b.delay}
-            main={b.main}
-            tip={b.tip}
-          />
+          <CurtainStarburst key={b.id} {...b} />
         ))}
       </svg>
 
-      {/* Layer 2: Floating Greeting Pill over open Kinnaur Kailash sky */}
+      {/* Layer 2: Floating greeting pill over open Himalayan sky */}
       <div className="pointer-events-none absolute inset-x-0 top-[116px] flex justify-center px-4 sm:top-[120px]">
-        <div className="dh-ny-sky-pill inline-flex items-center gap-2 rounded-full border border-[#EFD28C]/60 bg-[#0F2A22]/92 px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#F8E3AB] shadow-[0_14px_30px_rgba(0,0,0,0.34)] backdrop-blur-sm sm:px-5 sm:text-[12.5px]">
+        <div className="dh-ny-sky-pill inline-flex items-center gap-2 rounded-full border border-[#EFD28C]/65 bg-[#0A221B]/92 px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#F8E3AB] shadow-[0_14px_30px_rgba(0,0,0,0.38)] backdrop-blur-sm sm:px-5 sm:text-[12.5px]">
           <span className="text-[#E7C068]">✦</span>
           <span>Happy New Year 2027</span>
           <span className="hidden text-[#E7C068] sm:inline">·</span>
@@ -337,33 +274,44 @@ export function NewYearOpeningExperience() {
         </div>
       </div>
 
-      {/* Layer 3: Subtle warm dawn flash as doors glide apart */}
+      {/* Layer 3: Warm golden mist flash as curtains part open */}
       {showCurtain ? (
         <div
-          className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(244,216,144,0.34)_0%,rgba(244,216,144,0.06)_48%,transparent_72%)] transition-opacity duration-1000 ${
+          className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,222,145,0.44)_0%,rgba(244,198,112,0.12)_42%,transparent_72%)] transition-opacity duration-[850ms] ${
             isOpening ? 'opacity-0' : 'opacity-100'
           }`}
         />
       ) : null}
 
-      {/* Layer 4: Option C Layered Himalayan Mountain Split Curtains */}
+      {/* Layer 4: Split photoreal Midnight Dhauladhar Curtains */}
       {showCurtain ? (
         <>
-          {/* Left Curtain Door */}
+          {/* Left Curtain Panel */}
           <div
-            className="absolute inset-y-0 left-0 w-[50.4%] overflow-hidden bg-[linear-gradient(135deg,#081914_0%,#122D25_58%,#1A3B30_100%)] border-r-[1.5px] border-[#DFB969]/85 shadow-[12px_0_40px_rgba(0,0,0,0.45)] transition-transform duration-[1220ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
+            className="absolute inset-y-0 left-0 w-[50.15%] overflow-hidden bg-[#071712] border-r border-[#E6C374]/85 shadow-[14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[880ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
             style={{ transform: isOpening ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           >
-            {/* Architectural gold hairline corner frame */}
-            <div className="pointer-events-none absolute inset-y-5 left-5 right-0 rounded-l-2xl border-y border-l border-[#D9B266]/28 sm:inset-y-7 sm:left-7" />
-            {/* Sunrise glow rising at the center seam horizon */}
-            <div className="dh-ny-sun pointer-events-none absolute -right-40 bottom-[26%] h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(235,193,104,0.34)_0%,rgba(201,107,69,0.14)_45%,transparent_72%)]" />
-            {/* Night stars */}
-            <svg className="pointer-events-none absolute inset-0 h-[62%] w-full" viewBox="0 0 100 60" preserveAspectRatio="none">
-              {NIGHT_STARS.filter((s) => s.x <= 52).map((s, idx) => (
+            <img
+              src="/images/home/ny2027-midnight-peaks.webp"
+              srcSet="/images/home/ny2027-midnight-peaks-960.webp 960w, /images/home/ny2027-midnight-peaks.webp 1600w"
+              sizes="100vw"
+              alt=""
+              decoding="sync"
+              fetchPriority="high"
+              className="dh-ny-photo-drift pointer-events-none absolute left-0 top-0 h-full max-w-none w-[100vw] object-cover object-bottom"
+            />
+            {/* Soft readability vignette & pine tint */}
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,22,17,0.56)_0%,rgba(6,22,17,0.16)_52%,rgba(5,18,14,0.34)_100%)]" />
+            {/* Thin antique gold inset border frame */}
+            <div className="pointer-events-none absolute inset-y-4 left-4 right-0 rounded-l-xl border-y border-l border-[#E6C374]/38 sm:inset-y-6 sm:left-6" />
+            {/* Drifting valley mist */}
+            <div className="dh-ny-mist pointer-events-none absolute -bottom-8 -left-16 h-44 w-[130%] bg-[radial-gradient(ellipse_at_50%_75%,rgba(235,240,232,0.22)_0%,rgba(235,240,232,0)_68%)]" />
+            {/* Twinkling stars */}
+            <svg className="pointer-events-none absolute inset-0 h-[56%] w-full" viewBox="0 0 100 60" preserveAspectRatio="none">
+              {NIGHT_STARS.filter((s) => s.x <= 50).map((s, idx) => (
                 <circle
                   key={idx}
-                  cx={s.x * 1.92}
+                  cx={s.x * 2}
                   cy={s.y}
                   r={s.r * 0.36}
                   fill={s.color}
@@ -372,24 +320,39 @@ export function NewYearOpeningExperience() {
                 />
               ))}
             </svg>
-            <MountainDoorSvg side="left" />
+            {/* Shooting star 1 */}
+            <div
+              className="dh-ny-shooting-star pointer-events-none absolute left-[18%] top-[18%] h-[2px] w-28 rounded-full bg-gradient-to-r from-transparent via-[#FFF0C2] to-white shadow-[0_0_10px_rgba(255,235,175,0.9)]"
+              style={{ animationDelay: '0.12s' }}
+            />
           </div>
 
-          {/* Right Curtain Door */}
+          {/* Right Curtain Panel */}
           <div
-            className="absolute inset-y-0 right-0 w-[50.4%] overflow-hidden bg-[linear-gradient(225deg,#081914_0%,#122D25_58%,#1A3B30_100%)] border-l-[1.5px] border-[#DFB969]/85 shadow-[-12px_0_40px_rgba(0,0,0,0.45)] transition-transform duration-[1220ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
+            className="absolute inset-y-0 right-0 w-[50.15%] overflow-hidden bg-[#071712] border-l border-[#E6C374]/85 shadow-[-14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[880ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
             style={{ transform: isOpening ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           >
-            {/* Architectural gold hairline corner frame */}
-            <div className="pointer-events-none absolute inset-y-5 left-0 right-5 rounded-r-2xl border-y border-r border-[#D9B266]/28 sm:inset-y-7 sm:right-7" />
-            {/* Sunrise glow rising at the center seam horizon */}
-            <div className="dh-ny-sun pointer-events-none absolute -left-40 bottom-[26%] h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(235,193,104,0.34)_0%,rgba(201,107,69,0.14)_45%,transparent_72%)]" />
-            {/* Night stars */}
-            <svg className="pointer-events-none absolute inset-0 h-[62%] w-full" viewBox="0 0 100 60" preserveAspectRatio="none">
-              {NIGHT_STARS.filter((s) => s.x > 52).map((s, idx) => (
+            <img
+              src="/images/home/ny2027-midnight-peaks.webp"
+              srcSet="/images/home/ny2027-midnight-peaks-960.webp 960w, /images/home/ny2027-midnight-peaks.webp 1600w"
+              sizes="100vw"
+              alt=""
+              decoding="sync"
+              fetchPriority="high"
+              className="dh-ny-photo-drift pointer-events-none absolute right-0 top-0 h-full max-w-none w-[100vw] object-cover object-bottom"
+            />
+            {/* Soft readability vignette & pine tint */}
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(6,22,17,0.56)_0%,rgba(6,22,17,0.16)_52%,rgba(5,18,14,0.34)_100%)]" />
+            {/* Thin antique gold inset border frame */}
+            <div className="pointer-events-none absolute inset-y-4 left-0 right-4 rounded-r-xl border-y border-r border-[#E6C374]/38 sm:inset-y-6 sm:right-6" />
+            {/* Drifting valley mist */}
+            <div className="dh-ny-mist pointer-events-none absolute -bottom-8 -right-16 h-44 w-[130%] bg-[radial-gradient(ellipse_at_50%_75%,rgba(235,240,232,0.22)_0%,rgba(235,240,232,0)_68%)]" />
+            {/* Twinkling stars */}
+            <svg className="pointer-events-none absolute inset-0 h-[56%] w-full" viewBox="0 0 100 60" preserveAspectRatio="none">
+              {NIGHT_STARS.filter((s) => s.x > 50).map((s, idx) => (
                 <circle
                   key={idx}
-                  cx={(s.x - 50) * 1.92}
+                  cx={(s.x - 50) * 2}
                   cy={s.y}
                   r={s.r * 0.36}
                   fill={s.color}
@@ -398,89 +361,124 @@ export function NewYearOpeningExperience() {
                 />
               ))}
             </svg>
-            {/* Tiny soaring Himalayan birds near the golden horizon */}
-            <svg
-              viewBox="0 0 140 50"
-              className="dh-ny-birds pointer-events-none absolute left-[6%] top-[34%] h-10 w-28 opacity-75"
-            >
-              <path
-                d="M12 24q7-9 14 0q7-9 14 0M56 14q6-7 12 0q6-7 12 0M96 28q5-6 10 0q5-6 10 0"
-                fill="none"
-                stroke="#F0D48D"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <MountainDoorSvg side="right" />
+            {/* Shooting star 2 */}
+            <div
+              className="dh-ny-shooting-star pointer-events-none absolute left-[24%] top-[14%] h-[2px] w-32 rounded-full bg-gradient-to-r from-transparent via-[#FFE8AA] to-white shadow-[0_0_12px_rgba(255,235,175,0.92)]"
+              style={{ animationDelay: '0.46s' }}
+            />
           </div>
 
-          {/* Center Medallion Lockup (crosses seam cleanly inside its own deep-pine halo) */}
+          {/* Charged glowing center vertical gold seam */}
           <div
-            className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 transition-all duration-[420ms] ease-out ${
-              isOpening ? 'scale-105 opacity-0' : 'scale-100 opacity-100'
+            className={`pointer-events-none absolute inset-y-0 left-1/2 z-[5] w-[2px] -translate-x-1/2 transition-opacity duration-200 ${
+              isOpening ? 'opacity-0' : 'opacity-100'
             }`}
           >
-            <div className="relative flex flex-col items-center px-10 py-8 text-center sm:px-14 sm:py-10">
-              {/* Seamless feathered circular halo hiding the seam directly behind the lockup (zero rectangular edge) */}
+            <div className="dh-ny-seam-charge h-full w-full bg-gradient-to-b from-transparent via-[#F7DF9C] to-transparent shadow-[0_0_18px_rgba(255,214,120,0.9)]" />
+          </div>
+
+          {/* Floating golden embers rising from the valley */}
+          <div
+            className={`pointer-events-none absolute inset-0 z-[6] transition-opacity duration-500 ${
+              isOpening ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+            {GOLDEN_EMBERS.map((e, i) => (
+              <span
+                key={i}
+                className="dh-ny-ember absolute rounded-full bg-[#FFE8A8] shadow-[0_0_10px_2px_rgba(255,204,96,0.85)]"
+                style={
+                  {
+                    left: e.left,
+                    top: e.top,
+                    width: `${e.size}px`,
+                    height: `${e.size}px`,
+                    animationDelay: e.delay,
+                    ['--drift']: e.drift,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+
+          {/* Center Medallion & Shimmering 2027 Lockup */}
+          <div
+            className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 pb-16 transition-all duration-[340ms] ease-out sm:pb-20 ${
+              isOpening ? 'scale-110 opacity-0' : 'scale-100 opacity-100'
+            }`}
+          >
+            <div className="relative flex flex-col items-center px-8 py-6 text-center sm:px-14 sm:py-8">
+              {/* Soft feathered radial darkness directly behind typography so sky stars never clash */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-12 -inset-y-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,42,34,0.98)_0%,rgba(16,42,34,0.92)_42%,rgba(16,42,34,0)_70%)]"
+                className="pointer-events-none absolute -inset-x-14 -inset-y-8 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(6,22,17,0.72)_0%,rgba(6,22,17,0.34)_48%,transparent_76%)]"
               />
-              {/* Two delicate mini golden sparkles flanking the medallion */}
+              {/* Delicate flanking sparkles */}
               <svg
                 viewBox="0 0 360 220"
                 className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
               >
-                <g className="dh-ny-spark-a" style={{ transformOrigin: '38px 72px' }}>
-                  <path d="M38 56 L41 69 L54 72 L41 75 L38 88 L35 75 L22 72 L35 69 Z" fill="#F2D388" />
+                <g className="dh-ny-spark-a" style={{ transformOrigin: '34px 66px' }}>
+                  <path d="M34 50 L37 63 L50 66 L37 69 L34 82 L31 69 L18 66 L31 63 Z" fill="#F5D78A" />
                 </g>
-                <g className="dh-ny-spark-b" style={{ transformOrigin: '322px 136px' }}>
-                  <path d="M322 122 L324.5 133.5 L336 136 L324.5 138.5 L322 150 L319.5 138.5 L308 136 L319.5 133.5 Z" fill="#F7E4AE" />
+                <g className="dh-ny-spark-b" style={{ transformOrigin: '326px 132px' }}>
+                  <path d="M326 118 L328.5 129.5 L340 132 L328.5 134.5 L326 146 L323.5 134.5 L312 132 L323.5 129.5 Z" fill="#F9E7B6" />
                 </g>
-                <g className="dh-ny-spark-c" style={{ transformOrigin: '308px 46px' }}>
-                  <path d="M308 38 L310 44 L316 46 L310 48 L308 54 L306 48 L300 46 L306 44 Z" fill="#E2A27A" />
+                <g className="dh-ny-spark-c" style={{ transformOrigin: '310px 42px' }}>
+                  <path d="M310 34 L312 40 L318 42 L312 44 L310 50 L308 44 L302 42 L308 40 Z" fill="#E6A97E" />
                 </g>
               </svg>
 
-              <div className="dh-ny-medallion flex h-24 w-28 items-center justify-center rounded-full border border-[#DFB969]/55 bg-[#0F2A22] shadow-[0_0_48px_rgba(223,185,105,0.22)]">
-                <BrandCrest light className="h-14 w-20" />
+              {/* Medallion with subtle rotating dashed gold orbit ring */}
+              <div className="dh-ny-medallion relative flex h-24 w-24 items-center justify-center rounded-full border border-[#E6C374]/65 bg-[#0A221B]/90 shadow-[0_0_52px_rgba(235,192,102,0.34)] sm:h-28 sm:w-28">
+                <span
+                  aria-hidden="true"
+                  className="dh-ny-ring-spin pointer-events-none absolute -inset-2 rounded-full border border-dashed border-[#F2D388]/42"
+                />
+                <BrandCrest light className="h-12 w-16 sm:h-14 sm:w-20" />
               </div>
 
-              <p className="dh-ny-fade-up mt-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#ECC97C] sm:text-[12px]">
+              <p className="dh-ny-fade-up mt-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#F1D289] sm:text-[12.5px]">
                 Dear Hills · Happy New Year
               </p>
 
               <div
-                className="dh-ny-fade-up mt-1 font-serif text-[72px] font-medium leading-[0.95] tracking-[0.08em] text-[#FFFDF9] sm:text-[96px]"
+                className="dh-ny-year-shimmer mt-1 font-serif text-[78px] font-medium leading-[0.94] tracking-[0.06em] sm:text-[108px]"
                 style={{
                   fontVariantNumeric: 'lining-nums tabular-nums',
-                  textShadow: '0 4px 28px rgba(235, 193, 104, 0.25)',
+                  filter: 'drop-shadow(0 6px 26px rgba(235, 193, 104, 0.35))',
                 }}
               >
                 2027
               </div>
 
-              <div className="dh-ny-line mt-3 h-px w-36 bg-gradient-to-r from-transparent via-[#DFB969] to-transparent sm:w-44" />
+              <div className="dh-ny-line mt-3 h-px w-40 bg-gradient-to-r from-transparent via-[#E6C374] to-transparent sm:w-52" />
 
-              <p className="dh-ny-fade-up mt-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[#FFFDF9]/80 sm:text-[12.5px]">
+              <p className="dh-ny-fade-up mt-3 text-[11px] font-medium uppercase tracking-[0.2em] text-[#FFFDF9]/88 sm:text-[12.5px]">
                 From the Himalayas, with heart
               </p>
             </div>
           </div>
 
-          {/* Always-accessible top-right Skip button */}
+          {/* Discreet always-clickable top-right Skip button */}
           {!isOpening ? (
             <button
               type="button"
               onClick={() => setPhase('hidden')}
-              className="pointer-events-auto absolute right-5 top-5 z-20 rounded-full border border-[#DFB969]/45 bg-[#0A1D17]/75 px-4 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#F5E2B3] backdrop-blur-sm transition-colors hover:bg-[#16382E] hover:text-white"
+              className="pointer-events-auto absolute right-6 top-6 z-20 rounded-full border border-[#E6C374]/58 bg-[#081C16]/72 px-4 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#F7E4B2] backdrop-blur-sm transition-colors hover:bg-[#16382E] hover:text-white sm:right-9 sm:top-9"
             >
               Skip →
             </button>
           ) : null}
         </>
       ) : null}
+
+      {/* Layer 5: Floating glowing golden sky lanterns (3 linger softly upward over the revealed homepage!) */}
+      <div className="pointer-events-none absolute inset-0 z-[15] overflow-hidden">
+        {SKY_LANTERNS.filter((l) => showCurtain || l.linger).map((l) => (
+          <SkyLanternSvg key={l.id} spec={l} />
+        ))}
+      </div>
     </div>
   );
 }

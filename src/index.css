@@ -925,121 +925,190 @@
     background: linear-gradient(135deg, #fff9f0 0%, #f6e7d8 100%);
   }
 
-  /* Combined B+C New Year 2027 Himalayan opening animation */
+  /* Option 1: Midnight Dhauladhar & Golden Lanterns NY2027 opening animation */
   .dh-ny-star {
-    animation: dh-ny-twinkle 2s ease-in-out infinite;
+    animation: dh-ny-twinkle 1.45s ease-in-out infinite;
   }
 
-  .dh-ny-sun {
-    animation: dh-ny-sun-rise 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .dh-ny-photo-drift {
+    animation: dh-ny-photo-zoom 2.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh-ny-lantern {
+    animation: dh-ny-lantern-rise 2.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dh-ny-lantern-glow {
+    animation: dh-ny-candle-flicker 0.9s ease-in-out infinite alternate;
+  }
+
+  .dh-ny-ember {
+    animation: dh-ny-ember-float 2.4s ease-out both;
+    will-change: transform, opacity;
+  }
+
+  .dh-ny-shooting-star {
+    opacity: 0;
+    animation: dh-ny-shoot 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .dh-ny-seam-charge {
+    transform-origin: center center;
+    animation: dh-ny-seam-glow 0.95s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .dh-ny-mist {
-    animation: dh-ny-mist-drift 4s ease-in-out infinite alternate;
+    animation: dh-ny-mist-drift 3.2s ease-in-out infinite alternate;
   }
 
-  .dh-ny-birds {
-    animation: dh-ny-birds-glide 2.2s ease-out both;
+  .dh-ny-ring-spin {
+    animation: dh-ny-ring-rotate 8s linear infinite;
   }
 
   .dh-ny-medallion {
-    animation: dh-ny-pop-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dh-ny-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .dh-ny-fade-up {
-    animation: dh-ny-fade-up 0.6s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dh-ny-fade-up 0.42s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh-ny-year-shimmer {
+    background: linear-gradient(110deg, #fffdf9 28%, #f8df9c 46%, #fffdf9 64%);
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: dh-ny-fade-up 0.45s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both, dh-ny-text-sheen 1.15s 0.25s ease-in-out both;
   }
 
   .dh-ny-line {
-    animation: dh-ny-line-draw 0.55s 0.25s ease-out both;
+    animation: dh-ny-line-draw 0.42s 0.16s ease-out both;
   }
 
   .dh-ny-spark-a {
-    animation: dh-ny-spark-pop 1.2s 0.2s ease-in-out both;
+    animation: dh-ny-spark-pop 0.9s 0.12s ease-in-out both;
   }
 
   .dh-ny-spark-b {
-    animation: dh-ny-spark-pop 1.2s 0.42s ease-in-out both;
+    animation: dh-ny-spark-pop 0.9s 0.26s ease-in-out both;
   }
 
   .dh-ny-spark-c {
-    animation: dh-ny-spark-pop 1.1s 0.58s ease-in-out both;
+    animation: dh-ny-spark-pop 0.85s 0.38s ease-in-out both;
   }
 
   .dh-ny-burst {
     opacity: 0;
-    animation: dh-ny-burst-bloom 1.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dh-ny-burst-bloom 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .dh-ny-burst-core {
     opacity: 0;
-    animation: dh-ny-core-flash 0.85s ease-out both;
+    animation: dh-ny-core-flash 0.65s ease-out both;
   }
 
   .dh-ny-sky-pill {
     opacity: 0;
-    animation: dh-ny-pill-seq 2.75s 1.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dh-ny-pill-seq 2.15s 1.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
 @keyframes dh-ny-twinkle {
-  0%, 100% { opacity: 0.28; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.18); }
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
 }
 
-@keyframes dh-ny-sun-rise {
-  from { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.84); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes dh-ny-photo-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.055); }
+}
+
+@keyframes dh-ny-lantern-rise {
+  0% { opacity: 0; transform: translate3d(0, 68px, 0) scale(0.88) rotate(-3deg); }
+  14% { opacity: 0.98; }
+  50% { transform: translate3d(var(--sway, 16px), -95px, 0) scale(1.02) rotate(3deg); }
+  85% { opacity: 0.92; }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway, 16px) * -0.5), -260px, 0) scale(0.76) rotate(-2deg); }
+}
+
+@keyframes dh-ny-candle-flicker {
+  from { opacity: 0.72; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes dh-ny-ember-float {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.5); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 20px), -180px, 0) scale(1.15); }
+}
+
+@keyframes dh-ny-shoot {
+  0% { opacity: 0; transform: translate3d(-120px, -45px, 0) scaleX(0.3) rotate(22deg); }
+  28% { opacity: 1; transform: translate3d(40px, 18px, 0) scaleX(1.2) rotate(22deg); }
+  100% { opacity: 0; transform: translate3d(260px, 108px, 0) scaleX(0.25) rotate(22deg); }
+}
+
+@keyframes dh-ny-seam-glow {
+  0% { opacity: 0.15; transform: scaleY(0.18); }
+  65% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 1; transform: scaleY(1); }
 }
 
 @keyframes dh-ny-mist-drift {
-  from { transform: translate3d(-12px, 0, 0); }
-  to { transform: translate3d(12px, 0, 0); }
+  from { transform: translate3d(-18px, 0, 0); opacity: 0.65; }
+  to { transform: translate3d(18px, 0, 0); opacity: 0.95; }
 }
 
-@keyframes dh-ny-birds-glide {
-  from { opacity: 0; transform: translate3d(-22px, 12px, 0); }
-  to { opacity: 0.82; transform: translate3d(14px, -6px, 0); }
+@keyframes dh-ny-ring-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dh-ny-text-sheen {
+  0% { background-position: 100% 50%; }
+  100% { background-position: -30% 50%; }
 }
 
 @keyframes dh-ny-pop-in {
-  from { opacity: 0; transform: scale(0.86) translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: scale(0.84) translate3d(0, 8px, 0); }
   to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
 }
 
 @keyframes dh-ny-fade-up {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes dh-ny-line-draw {
   from { opacity: 0; transform: scaleX(0); }
-  to { opacity: 0.9; transform: scaleX(1); }
+  to { opacity: 0.95; transform: scaleX(1); }
 }
 
 @keyframes dh-ny-spark-pop {
   0% { opacity: 0; transform: scale(0.2) rotate(-18deg); }
-  45% { opacity: 1; transform: scale(1.1) rotate(8deg); }
-  100% { opacity: 0.15; transform: scale(0.65) rotate(22deg); }
+  45% { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  100% { opacity: 0.12; transform: scale(0.6) rotate(22deg); }
 }
 
 @keyframes dh-ny-burst-bloom {
   0% { opacity: 0; transform: scale(0.14); }
-  22% { opacity: 0.96; transform: scale(0.95); }
-  62% { opacity: 0.86; transform: scale(1.1) translate3d(0, 8px, 0); }
-  100% { opacity: 0; transform: scale(1.24) translate3d(0, 32px, 0); }
+  22% { opacity: 0.98; transform: scale(0.95); }
+  62% { opacity: 0.88; transform: scale(1.1) translate3d(0, 8px, 0); }
+  100% { opacity: 0; transform: scale(1.24) translate3d(0, 30px, 0); }
 }
 
 @keyframes dh-ny-core-flash {
   0% { opacity: 0; transform: scale(0.2); }
-  28% { opacity: 0.9; transform: scale(1.3); }
+  28% { opacity: 0.95; transform: scale(1.3); }
   100% { opacity: 0; transform: scale(2.2); }
 }
 
 @keyframes dh-ny-pill-seq {
   0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.95); }
-  16% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  82% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  18% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  80% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   100% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.98); }
 }
 
