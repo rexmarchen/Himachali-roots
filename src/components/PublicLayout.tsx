@@ -19,7 +19,7 @@ const CATEGORY_BAR_ITEMS = [
   { label: 'Himachali Caps', to: '/categories/caps-and-headwear' },
   { label: 'Produce', to: '/categories/fruits-and-fresh-produce' },
   { label: 'Dry Fruits', to: '/categories/dry-fruit-and-nuts' },
-  { label: 'Gifts', to: '/categories/gifting', isGifts: true },
+  { label: 'Gifts', to: '/gifts', isGifts: true },
 ];
 
 const NAV = [
@@ -961,6 +961,10 @@ function shouldShowTabBar(pathname: string): boolean {
     '/categories',
     '/category',
     '/himalayan-handmade-products',
+    '/gifts',
+    '/collections',
+    '/bulk-orders',
+    '/himachali-gifts',
     '/gi-tagged',
     '/regions',
     '/crafts',
@@ -1182,23 +1186,28 @@ function Footer({ flushTop = false, extraBottomPad = false }: { flushTop?: boole
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand/80">Explore the shelves</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
               <li><Link to="/shop" className="hover:text-sand transition-colors">All products</Link></li>
-              <li><Link to="/categories/crafts-and-handicrafts" className="hover:text-sand transition-colors">Handmade Crochet &amp; Crafts</Link></li>
-              <li><Link to="/categories/gifting" className="hover:text-sand transition-colors">Curated Gift Boxes</Link></li>
+              <li><Link to="/gifts" className="hover:text-sand transition-colors">Gift Ideas (Under ₹199–₹999)</Link></li>
+              <li><Link to="/gifts/valentines" className="hover:text-sand transition-colors">Valentine’s Day Crochet Gifts</Link></li>
+              <li><Link to="/collections/crochet-bouquets" className="hover:text-sand transition-colors">Crochet Flower Bouquets</Link></li>
+              <li><Link to="/collections/crochet-and-beaded-bags" className="hover:text-sand transition-colors">Crochet &amp; Beaded Bags</Link></li>
+              <li><Link to="/collections/crochet-plushies" className="hover:text-sand transition-colors">Crochet Plushies &amp; Teddies</Link></li>
+              <li><Link to="/collections/crochet-keychains" className="hover:text-sand transition-colors">Evil Eye &amp; Sunflower Keychains</Link></li>
+              <li><Link to="/collections/crochet-home-decor" className="hover:text-sand transition-colors">Flower Pots &amp; Door Torans</Link></li>
               <li><Link to="/categories/shawls-and-weaves" className="hover:text-sand transition-colors">Winter Shawls &amp; Stoles</Link></li>
-              <li><Link to="/categories/womens-winter-clothing" className="hover:text-sand transition-colors">Women&apos;s Winter Jackets</Link></li>
-              <li><Link to="/categories/winter-accessories" className="hover:text-sand transition-colors">Wool Mufflers &amp; Warmers</Link></li>
               <li><Link to="/categories/caps-and-headwear" className="hover:text-sand transition-colors">Himachali Topis &amp; Caps</Link></li>
               <li><Link to="/categories/fruits-and-fresh-produce" className="hover:text-sand transition-colors">Kinnaur Apples &amp; Oranges</Link></li>
               <li><Link to="/categories/dry-fruit-and-nuts" className="hover:text-sand transition-colors">Chamba Kagzi Walnuts</Link></li>
               <li><Link to="/makers" className="hover:text-sand transition-colors">Meet the sellers</Link></li>
-              <li><Link to="/sourcing" className="hover:text-sand transition-colors">The Sourcing Standard</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand/80">Information &amp; Trust</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-paper/75">
+              <li><Link to="/offers" className="hover:text-sand transition-colors">Coupons &amp; Offers</Link></li>
+              <li><Link to="/bulk-orders" className="hover:text-sand transition-colors">Bulk &amp; Wedding Return Gifts</Link></li>
               <li><Link to="/about" className="hover:text-sand transition-colors">Our story &amp; philosophy</Link></li>
+              <li><Link to="/sourcing" className="hover:text-sand transition-colors">The Sourcing Standard</Link></li>
               <li><Link to="/guides" className="hover:text-sand transition-colors">Himalayan Craft Guides</Link></li>
               <li><Link to="/gi-tagged" className="hover:text-sand transition-colors">GI-Tagged Himalayan Goods</Link></li>
               <li><Link to="/blog" className="hover:text-sand transition-colors">Mountain Journal</Link></li>

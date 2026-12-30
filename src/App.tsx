@@ -27,6 +27,10 @@ const CraftHubPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) =>
 const RegionCraftComboPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.RegionCraftComboPage);
 const GiTaggedHubPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.GiTaggedHubPage);
 const HimalayanPillarPage = lazyRoute(() => import('@/pages/HimalayanHubPages'), (m) => m.HimalayanPillarPage);
+const GiftsIndexPage = lazyRoute(() => import('@/pages/IntentHubPages'), (m) => m.GiftsIndexPage);
+const IntentHubDetailPage = lazyRoute(() => import('@/pages/IntentHubPages'), (m) => m.IntentHubDetailPage);
+const OffersHubPage = lazyRoute(() => import('@/pages/IntentHubPages'), (m) => m.OffersHubPage);
+const BulkOrdersPage = lazyRoute(() => import('@/pages/IntentHubPages'), (m) => m.BulkOrdersPage);
 const AboutPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.AboutPage);
 const SourcingPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.SourcingPage);
 const FaqPage = lazyRoute(() => import('@/pages/PublicPages'), (m) => m.FaqPage);
@@ -122,8 +126,15 @@ export function App() {
         <Route path="category/:slug" element={<ShopPage />} />
         <Route path="categories/:slug" element={<ShopPage />} />
         <Route path="shop/:slug" element={<ProductPage />} />
-        <Route path="offers" element={<Navigate to="/offers/pahadi-festive-glow" replace />} />
+        <Route path="offers" element={<OffersHubPage />} />
         <Route path="offers/:slug" element={<OfferPage />} />
+        <Route path="gifts" element={<GiftsIndexPage />} />
+        <Route path="gifts/for/:slug" element={<IntentHubDetailPage kind="gifts-for" />} />
+        <Route path="gifts/:slug" element={<IntentHubDetailPage kind="gifts" />} />
+        <Route path="collections/:slug" element={<IntentHubDetailPage kind="collections" />} />
+        <Route path="himachali-gifts/:city" element={<IntentHubDetailPage kind="cities" />} />
+        <Route path="bulk-orders" element={<BulkOrdersPage />} />
+        <Route path="custom-order" element={<Navigate to="/bulk-orders" replace />} />
         <Route path="products/:slug" element={<ProductPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="makers" element={<MakersPage />} />

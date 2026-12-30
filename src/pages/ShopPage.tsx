@@ -271,13 +271,43 @@ export function ShopPage() {
         <span className="hidden sm:inline-flex items-center gap-2 text-[11px] font-medium text-[#52635C]">
           {freeShippingThreshold > 0 ? <span>Free shipping {formatINR(freeShippingThreshold)}+</span> : null}
           {freeShippingThreshold > 0 ? <span aria-hidden>·</span> : null}
-          <span>COD &gt; ₹400</span>
+          <span>COD &gt; ₹{Math.round((config?.cod?.minOrderPaise ?? 24900) / 100)}</span>
+          <span aria-hidden>·</span>
+          <Link to="/offers" className="text-[#0F766E] hover:underline">
+            Offers
+          </Link>
           <span aria-hidden>·</span>
           <Link to="/policies/authenticity" className="text-[#C76B46] hover:underline">
             Sourcing
           </Link>
         </span>
       </div>
+
+      {/* Quick Gift, Budget & Collection internal-link strip */}
+      <nav aria-label="Popular gift collections" className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 text-[11.5px] font-medium no-scrollbar">
+        {[
+          { to: '/gifts/under-199', label: 'Under ₹199' },
+          { to: '/gifts/under-299', label: 'Under ₹299' },
+          { to: '/gifts/under-499', label: 'Under ₹499' },
+          { to: '/gifts/valentines', label: "Valentine's" },
+          { to: '/gifts/birthday', label: 'Birthday' },
+          { to: '/gifts/for/her', label: 'For Her' },
+          { to: '/gifts/for/him', label: 'For Him' },
+          { to: '/collections/crochet-bouquets', label: 'Crochet Bouquets' },
+          { to: '/collections/crochet-and-beaded-bags', label: 'Bags & Totes' },
+          { to: '/collections/crochet-plushies', label: 'Plushies' },
+          { to: '/collections/crochet-keychains', label: 'Keychains' },
+          { to: '/bulk-orders', label: 'Bulk Orders' },
+        ].map((chip) => (
+          <Link
+            key={chip.to}
+            to={chip.to}
+            className="shrink-0 rounded-full border border-[#E3D9C9] bg-white px-3 py-1 text-forest transition hover:border-forest hover:bg-forest hover:text-paper"
+          >
+            {chip.label}
+          </Link>
+        ))}
+      </nav>
 
       {/* Compact Product-First Header + Desktop Sort + Filter Chips */}
       <div className="rounded-xl border border-[#EBD6B8] bg-[#FFF9F0] px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-2xs">

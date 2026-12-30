@@ -1369,7 +1369,7 @@ export function HomePage() {
       },
       {
         question: 'What are the prices, shipping rates, and COD rules on DearHills?',
-        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Own Delivery handmade gifts ship across India for a flat ₹19 fee, and Cash on Delivery (COD) is available on eligible orders above ₹400 (₹9 COD fee).`,
+        answer: `Live approved products start from ₹${minHomePriceInr.toLocaleString('en-IN')} up to ₹${maxHomePriceInr.toLocaleString('en-IN')} (GST included). Standard pan-India courier shipping is ₹29 below ₹699 and free at ₹699+, and Cash on Delivery (COD) is available on eligible orders over ₹249 (+₹9 COD fee). Use WELCOME10 (10% off ₹299+) or VALENTINE15 (15% off ₹599+).`,
       },
       {
         question: 'How does DearHills verify product origin and handmade claims?',

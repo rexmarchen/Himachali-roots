@@ -114,9 +114,18 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(res.text).not.toMatch(/^Disallow:\s*\/api\/\s*$/m);
     expect(res.text).toContain('Disallow: /api/admin/');
     expect(res.text).toContain('Disallow: /api/checkout');
+    expect(res.text).toContain('Disallow: /api/guest/');
+    expect(res.text).toContain('Disallow: /api/orders/');
+    expect(res.text).toContain('Disallow: /api/coupons/');
+    expect(res.text).toContain('Disallow: /api/health');
     expect(res.text).toContain('Disallow: /admin');
-    expect(res.text).toContain('Disallow: /seller');
+    expect(res.text).toContain('Disallow: /seller$');
+    expect(res.text).toContain('Disallow: /seller/');
     expect(res.text).toContain('Disallow: /cart');
+    expect(res.text).toContain('Allow: /gifts');
+    expect(res.text).toContain('Allow: /collections/');
+    expect(res.text).toContain('Allow: /offers');
+    expect(res.text).toContain('Allow: /bulk-orders');
     expect(res.text).not.toMatch(/^Disallow:\s*\/sell\s*$/m);
     expect(res.text).toContain('Sitemap:');
 
@@ -318,6 +327,22 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
 
     const missing = getSeoMetadata(db, '/shop/does-not-exist', 'www.dearhills.in');
     expect(missing.noindex).toBe(true);
+
+    const giftsSeo = getSeoMetadata(db, '/gifts', 'www.dearhills.in');
+    expect(giftsSeo.noindex).toBeFalsy();
+    expect(giftsSeo.canonicalUrl).toBe('https://www.dearhills.in/gifts');
+    expect(giftsSeo.ssrHtml).toContain('<h1>');
+
+    const offersSeo = getSeoMetadata(db, '/offers', 'www.dearhills.in');
+    expect(offersSeo.noindex).toBeFalsy();
+    expect(offersSeo.canonicalUrl).toBe('https://www.dearhills.in/offers');
+    expect(offersSeo.ssrHtml).toContain('Active Coupon Codes');
+
+    const bulkSeo = getSeoMetadata(db, '/bulk-orders', 'www.dearhills.in');
+    expect(bulkSeo.noindex).toBeFalsy();
+    expect(bulkSeo.canonicalUrl).toBe('https://www.dearhills.in/bulk-orders');
+    expect(bulkSeo.ssrHtml).toContain('176095');
+    expect(bulkSeo.ssrHtml).toContain('+91 9317932859');
     expect(missing.statusCode).toBe(404);
 
     const httpDemo = await request(app).get('/shop/demo-shawl');

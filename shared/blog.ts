@@ -1,3 +1,5 @@
+import { BLOG_GROWTH_POSTS } from './blogGrowthPosts.js';
+
 export interface BlogFaq {
   question: string;
   answer: string;
@@ -1649,4 +1651,5 @@ All crochet flowers, satin rose wraps, and crossbody bags are curated from **aff
       },
     ],
   },
+  ...BLOG_GROWTH_POSTS,
 ];

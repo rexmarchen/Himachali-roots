@@ -6,6 +6,14 @@ import { HIMALAYAN_GUIDES, findJournalPostBySlug, isGuidePost } from '../../shar
 import { getBlogPostBySlug, listBlogPosts } from './blogStore.js';
 import { POLICY_KEYS } from '../../shared/content.js';
 import {
+  BULK_ORDERS_META,
+  GIFTS_INDEX_META,
+  INTENT_HUBS,
+  OFFERS_HUB_META,
+  findIntentHubByPath,
+  matchProductsForHub,
+} from '../../shared/intentHubs.js';
+import {
   BECOME_MAKER_SEO_DESCRIPTION,
   BECOME_MAKER_SEO_TITLE,
   BRAND_ALTERNATE_NAMES,
@@ -1595,8 +1603,8 @@ export function getSeoMetadata(
     };
   }
 
-  // 5. Seasonal Offers: /offers or /offers/:slug
-  const offerMatch = normalizedPath.match(/^\/offers(?:\/([^/]+))?$/);
+  // 5. Seasonal Offers: /offers/:slug (exact /offers renders the Coupons & Offers Hub below)
+  const offerMatch = normalizedPath.match(/^\/offers\/([^/]+)$/);
   if (offerMatch) {
     const requestedSlug = offerMatch[1] ? safeDecodeURIComponent(offerMatch[1]) : 'pahadi-festive-glow';
     const offerPageNum = Number(queryStr(queryParams, 'page')) || 1;
@@ -2248,6 +2256,294 @@ export function getSeoMetadata(
     };
   }
 
+  // 12b. Gifts Master Hub: /gifts
+  if (normalizedPath === '/gifts') {
+    const canonicalUrl = `${origin}/gifts`;
+    const allReal = listProducts(db, { excludeDemo: true, pageSize: 200, sort: 'popular' }).items.filter(
+      (p) => !p.isDemo && p.stock > 0,
+    );
+    const activeHubs = INTENT_HUBS.filter((h) => matchProductsForHub(h, allReal).length >= 3);
+    const giftsSsrHtml = `<article>
+      <p><a href="/">Home</a> / Gifts</p>
+      <h1>${escapeHtml(GIFTS_INDEX_META.h1)}</h1>
+      <p>${escapeHtml(GIFTS_INDEX_META.intro)}</p>
+      <h2>Browse Gifts by Budget, Occasion, Recipient &amp; Collection</h2>
+      <ul>${activeHubs.map((h) => `<li><a href="${escapeHtml(h.path)}">${escapeHtml(h.h1)}</a> (${escapeHtml(h.groupLabel)})</li>`).join('')}</ul>
+      <h2>Extra Savings &amp; Bulk Gifting</h2>
+      <p>Use <strong>WELCOME10</strong> (10% off ₹299+), <strong>VALENTINE15</strong> (15% off ₹599+), or <strong>HIMALAYA250</strong> (₹250 off ₹1,199+). Cash on Delivery unlocks on eligible orders over ₹${Math.round(env.cod.minOrderPaise / 100)}. See <a href="/offers">all active offers</a> or request custom wedding/corporate quotes at <a href="/bulk-orders">Bulk Orders</a>.</p>
+      <h2>Frequently Asked Questions</h2>
+      ${GIFTS_INDEX_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
+    </article>`;
+    return {
+      title: GIFTS_INDEX_META.title,
+      description: GIFTS_INDEX_META.description,
+      canonicalUrl,
+      imageUrl: `${origin}/images/handmade/handmade-pink-rose-pearl-net-bouquet-1.jpg`,
+      ogType: 'website',
+      ssrHtml: giftsSsrHtml,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: GIFTS_INDEX_META.h1,
+            url: canonicalUrl,
+            description: GIFTS_INDEX_META.description,
+          },
+          {
+            '@type': 'ItemList',
+            name: 'Dear Hills Gift Hubs & Collections',
+            itemListElement: activeHubs.map((h, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: h.label,
+              url: `${origin}${h.path}`,
+            })),
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: GIFTS_INDEX_META.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+          breadcrumbList(origin, [
+            { name: 'Home', path: '' },
+            { name: 'Gifts', path: '/gifts' },
+          ]),
+        ],
+      },
+    };
+  }
+
+  // 12c. Active Offers & Coupons Hub: /offers
+  if (normalizedPath === '/offers') {
+    const canonicalUrl = `${origin}/offers`;
+    const now = new Date().toISOString();
+    const liveCoupons = queryAll<{
+      code: string;
+      description: string | null;
+      type: 'percent' | 'fixed';
+      value: number;
+      min_order_paise: number;
+    }>(
+      db,
+      `SELECT code, description, type, value, min_order_paise
+         FROM coupons
+        WHERE is_active = 1
+          AND (starts_at IS NULL OR starts_at <= ?)
+          AND (ends_at IS NULL OR ends_at >= ?)
+        ORDER BY min_order_paise ASC`,
+      now,
+      now,
+    );
+    const offersSsrHtml = `<article>
+      <p><a href="/">Home</a> / Offers &amp; Coupons</p>
+      <h1>${escapeHtml(OFFERS_HUB_META.h1)}</h1>
+      <p>${escapeHtml(OFFERS_HUB_META.intro)}</p>
+      <h2>Active Coupon Codes</h2>
+      <ul>
+        ${
+          liveCoupons.length > 0
+            ? liveCoupons
+                .map(
+                  (c) =>
+                    `<li><strong>${escapeHtml(c.code)}</strong> — ${c.type === 'percent' ? `${c.value}% off` : `₹${Math.round(c.value / 100)} off`} on orders ₹${Math.round(c.min_order_paise / 100)}+${c.description ? ` (${escapeHtml(c.description)})` : ''}</li>`,
+                )
+                .join('')
+            : '<li>Check checkout for active seasonal discounts.</li>'
+        }
+      </ul>
+      <h2>Shipping &amp; Cash on Delivery Perks</h2>
+      <ul>
+        <li>Free standard courier shipping on orders ₹${Math.round(env.freeShippingThresholdPaise / 100)}+ (flat ₹${Math.round(env.flatShippingPaise / 100)} below).</li>
+        <li>Cash on Delivery (COD) available on eligible orders strictly over ₹${Math.round(env.cod.minOrderPaise / 100)} (+₹${Math.round(env.cod.feePaise / 100)} handling fee).</li>
+        <li>Fast guest checkout with Razorpay UPI, cards &amp; netbanking — zero password needed.</li>
+      </ul>
+      <h2>Shop Popular Deal Collections</h2>
+      <ul>
+        <li><a href="/gifts/under-199">Gifts Under ₹199</a></li>
+        <li><a href="/gifts/under-299">Gifts Under ₹299</a></li>
+        <li><a href="/gifts/under-499">Gifts Under ₹499</a></li>
+        <li><a href="/gifts/valentines">Valentine’s Day Crochet Gifts (15% Off ₹599+)</a></li>
+        <li><a href="/bulk-orders">Bulk, Wedding &amp; Corporate Orders</a></li>
+      </ul>
+      <h2>Frequently Asked Questions</h2>
+      ${OFFERS_HUB_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
+    </article>`;
+    return {
+      title: OFFERS_HUB_META.title,
+      description: OFFERS_HUB_META.description,
+      canonicalUrl,
+      imageUrl: fallbackImage,
+      ogType: 'website',
+      ssrHtml: offersSsrHtml,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: OFFERS_HUB_META.h1,
+            url: canonicalUrl,
+            description: OFFERS_HUB_META.description,
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: OFFERS_HUB_META.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+          breadcrumbList(origin, [
+            { name: 'Home', path: '' },
+            { name: 'Offers & Coupons', path: '/offers' },
+          ]),
+        ],
+      },
+    };
+  }
+
+  // 12d. Bulk, Wedding Return Gifts & Corporate Hampers: /bulk-orders & /custom-order
+  if (normalizedPath === '/bulk-orders' || normalizedPath === '/custom-order') {
+    const canonicalUrl = `${origin}/bulk-orders`;
+    const returnItems = listProducts(db, { excludeDemo: true, pageSize: 100, sort: 'price_asc' }).items.filter(
+      (p) => !p.isDemo && p.stock > 0 && p.pricePaise <= 30000,
+    ).slice(0, 12);
+    const bulkSsrHtml = `<article>
+      <p><a href="/">Home</a> / Bulk Orders &amp; Wedding Return Gifts</p>
+      <h1>${escapeHtml(BULK_ORDERS_META.h1)}</h1>
+      <p>${escapeHtml(BULK_ORDERS_META.intro)}</p>
+      <h2>How to Get a Custom Bulk Quote</h2>
+      <ol>
+        <li>Shortlist your favourite favors, bouquets, potli bags, shawls, or walnut boxes (10+ pieces or ₹3,000+ mixed hamper).</li>
+        <li>WhatsApp <a href="https://wa.me/919317932859">+91 9317932859</a> or email <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> with product name(s), quantity, and delivery PIN code.</li>
+        <li>Receive real photos, stock availability, lead time, honest sourcing note, and GST-inclusive quote before paying.</li>
+      </ol>
+      <h2>Primary Dispatch &amp; Verification</h2>
+      <p>Support &amp; primary Himalayan dispatch hub: <strong>Jaisinghpur, District Kangra, Himachal Pradesh 176095, India</strong>. Review full policies at <a href="/contact#legal">Contact &amp; Legal Info</a>.</p>
+      <h2>Popular Under-₹300 Return-Gift Picks</h2>
+      <ul>${returnItems.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(p.pricePaise / 100).toLocaleString('en-IN')}</li>`).join('')}</ul>
+      <h2>Frequently Asked Questions</h2>
+      ${BULK_ORDERS_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
+    </article>`;
+    return {
+      title: BULK_ORDERS_META.title,
+      description: BULK_ORDERS_META.description,
+      canonicalUrl,
+      imageUrl: `${origin}/images/handmade/crochet-potli-pink-brown-flower.jpg`,
+      ogType: 'website',
+      ssrHtml: bulkSsrHtml,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            name: BULK_ORDERS_META.h1,
+            url: canonicalUrl,
+            description: BULK_ORDERS_META.description,
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: BULK_ORDERS_META.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+          breadcrumbList(origin, [
+            { name: 'Home', path: '' },
+            { name: 'Bulk Orders', path: '/bulk-orders' },
+          ]),
+        ],
+      },
+    };
+  }
+
+  // 12e. Programmatic Intent Hubs (/gifts/:slug, /gifts/for/:slug, /collections/:slug, /himachali-gifts/:city)
+  const intentHub = findIntentHubByPath(normalizedPath);
+  if (intentHub) {
+    const canonicalUrl = `${origin}${intentHub.path}`;
+    const allReal = listProducts(db, { excludeDemo: true, pageSize: 200, sort: 'popular' }).items.filter(
+      (p) => !p.isDemo && p.stock > 0,
+    );
+    const matched = matchProductsForHub(intentHub, allReal);
+    const topProducts = matched.slice(0, 16);
+    const parentCrumb =
+      intentHub.kind === 'gifts' || intentHub.kind === 'gifts-for'
+        ? { name: 'Gifts', path: '/gifts' }
+        : intentHub.kind === 'collections'
+          ? { name: 'Shop', path: '/shop' }
+          : { name: 'Himalayan Products', path: '/himalayan-handmade-products' };
+    const siblingLinks = intentHub.relatedHubPaths
+      .map((p) => INTENT_HUBS.find((h) => h.path === p))
+      .filter((h): h is NonNullable<typeof h> => Boolean(h));
+    const blogLinks = intentHub.relatedBlogSlugs
+      .map((slug) => getBlogPostBySlug(db, slug))
+      .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+    const hubSsrHtml = `<article>
+      <p><a href="/">Home</a> / <a href="${escapeHtml(parentCrumb.path)}">${escapeHtml(parentCrumb.name)}</a> / ${escapeHtml(intentHub.label)}</p>
+      <h1>${escapeHtml(intentHub.h1)}</h1>
+      <p>${escapeHtml(intentHub.intro)}</p>
+      <h2>Featured Picks (${matched.length} in stock)</h2>
+      <ul>${topProducts.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(p.pricePaise / 100).toLocaleString('en-IN')}</li>`).join('')}</ul>
+      ${intentHub.buyingGuide.map((sec) => `<h2>${escapeHtml(sec.heading)}</h2><p>${escapeHtml(sec.body)}</p>`).join('')}
+      <h2>Frequently Asked Questions</h2>
+      ${intentHub.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
+      ${siblingLinks.length > 0 ? `<h2>Explore Related Hubs</h2><ul>${siblingLinks.map((h) => `<li><a href="${escapeHtml(h.path)}">${escapeHtml(h.label)}</a></li>`).join('')}</ul>` : ''}
+      ${blogLinks.length > 0 ? `<h2>Buying Guides</h2><ul>${blogLinks.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
+      <p>Questions? WhatsApp <a href="https://wa.me/919317932859">+91 9317932859</a> · <a href="/offers">View Coupons (WELCOME10, VALENTINE15)</a> · <a href="/bulk-orders">Bulk Quotes</a>.</p>
+    </article>`;
+
+    return {
+      title: intentHub.seoTitle,
+      description: intentHub.metaDescription,
+      canonicalUrl,
+      imageUrl: toAbsoluteUrl(origin, intentHub.heroImage),
+      ogType: 'website',
+      noindex: matched.length < 3,
+      ssrHtml: hubSsrHtml,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: intentHub.h1,
+            url: canonicalUrl,
+            description: intentHub.metaDescription,
+            image: toAbsoluteUrl(origin, intentHub.heroImage),
+          },
+          {
+            '@type': 'ItemList',
+            name: intentHub.h1,
+            numberOfItems: topProducts.length,
+            itemListElement: topProducts.slice(0, 12).map((p, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              url: `${origin}/shop/${p.slug}`,
+              name: p.name,
+            })),
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: intentHub.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+          breadcrumbList(origin, [
+            { name: 'Home', path: '' },
+            parentCrumb,
+            { name: intentHub.label, path: intentHub.path },
+          ]),
+        ],
+      },
+    };
+  }
+
   // 13. Contact Page (Explicitly scoped to Dear Hills India orders, bulk inquiries & legal/grievance trust)
   if (normalizedPath === '/contact') {
     const canonicalUrl = `${origin}/contact`;
@@ -2589,6 +2885,16 @@ export function getSeoMetadata(
         ${homeFaqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}
       </dl>
       ${homeCategories.length > 0 ? `<h2>Shop by Category</h2><ul>${homeCategories.map((c) => `<li><a href="/categories/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>` : ''}
+      <h2>Popular Gift Hubs, Collections &amp; Offers</h2>
+      <ul>
+        <li><a href="/gifts">All Handmade &amp; Himalayan Gift Ideas</a></li>
+        <li><a href="/gifts/under-199">Gifts Under ₹199</a> · <a href="/gifts/under-299">Under ₹299</a> · <a href="/gifts/under-499">Under ₹499</a> · <a href="/gifts/under-999">Under ₹999</a></li>
+        <li><a href="/gifts/valentines">Valentine’s Day Crochet Gifts</a> · <a href="/gifts/birthday">Birthday Gifts</a> · <a href="/gifts/anniversary">Anniversary Gifts</a> · <a href="/gifts/wedding-return-gifts">Wedding Return Gifts</a> · <a href="/gifts/winter-gifts">Winter Gifts</a></li>
+        <li><a href="/gifts/for/her">Gifts for Her</a> · <a href="/gifts/for/him">For Him</a> · <a href="/gifts/for/girlfriend">For Girlfriend</a> · <a href="/gifts/for/mom">For Mom</a> · <a href="/gifts/for/friends">For Friends</a></li>
+        <li><a href="/collections/crochet-bouquets">Crochet Bouquets</a> · <a href="/collections/crochet-and-beaded-bags">Crochet &amp; Beaded Bags</a> · <a href="/collections/crochet-plushies">Crochet Plushies</a> · <a href="/collections/crochet-keychains">Crochet Keychains</a> · <a href="/collections/crochet-home-decor">Flower Pots &amp; Door Torans</a> · <a href="/collections/gift-hampers-and-boxes">Gift Hampers</a></li>
+        <li><a href="/offers">Active Coupons &amp; Offers (WELCOME10, VALENTINE15, HIMALAYA250)</a> · <a href="/bulk-orders">Bulk &amp; Wedding Return Gifts</a></li>
+        <li><a href="/himachali-gifts/delhi-ncr">Delhi NCR</a> · <a href="/himachali-gifts/chandigarh">Chandigarh</a> · <a href="/himachali-gifts/mumbai">Mumbai</a> · <a href="/himachali-gifts/bengaluru">Bengaluru</a> · <a href="/himachali-gifts/pune">Pune</a></li>
+      </ul>
       ${productListsHtml}
       ${homeBlogs.length > 0 ? `<h2>Mountain Journal &amp; Buying Guides</h2><ul>${homeBlogs.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
     </section>`;

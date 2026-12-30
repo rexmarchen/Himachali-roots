@@ -39,6 +39,12 @@ import {
 import { buildProductFallbackDescription, withProductImageRevision } from '../../shared/seo.js';
 import { getBlogPostBySlug, listBlogPosts } from '../lib/blogStore.js';
 import { HIMALAYAN_GUIDES } from '../../shared/guides.js';
+import {
+  INTENT_HUBS,
+  findIntentHub,
+  matchProductsForHub,
+  type IntentHubKind,
+} from '../../shared/intentHubs.js';
 import { getMongoSyncStatus } from '../lib/mongoSync.js';
 import { checkProductPincodeDelivery, isValidIndianPinShape } from '../lib/pincodeService.js';
 import { getOrComputeCachedString, sendCachedPublicResponse } from '../lib/publicCache.js';
@@ -717,6 +723,155 @@ export function publicRouter(db: Db): Router {
     );
   });
 
+  router.get('/hubs/overview', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'hubs:overview:v1',
+      () => {
+        const allProducts = listProducts(db, { excludeDemo: true, pageSize: 200, sort: 'popular' }).items.filter(
+          (p) => !p.isDemo && p.stock > 0,
+        );
+        const hubs = INTENT_HUBS.map((hub) => {
+          const matched = matchProductsForHub(hub, allProducts);
+          return {
+            kind: hub.kind,
+            slug: hub.slug,
+            path: hub.path,
+            groupLabel: hub.groupLabel,
+            eyebrow: hub.eyebrow,
+            label: hub.label,
+            h1: hub.h1,
+            heroImage: hub.heroImage,
+            heroAlt: hub.heroAlt,
+            productCount: matched.length,
+            minPricePaise: matched.length ? Math.min(...matched.map((p) => p.pricePaise)) : null,
+            cityMeta: hub.cityMeta ?? null,
+          };
+        }).filter((h) => h.productCount >= 3);
+        return { hubs };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
+  });
+
+  router.get('/hubs/:kind/:slug', (req, res) => {
+    const kind = String(req.params.kind) as IntentHubKind;
+    const slug = String(req.params.slug);
+    const sort = str(req.query.sort) ?? 'popular';
+    const maxPriceInr = Number(req.query.maxPrice ?? 0) || 0;
+    if (!['gifts', 'gifts-for', 'collections', 'cities'].includes(kind)) {
+      throw notFound('Hub not found.');
+    }
+    const hub = findIntentHub(kind, slug);
+    if (!hub) throw notFound('Hub not found.');
+
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      `hub:${kind}:${slug}:${sort}:${maxPriceInr}`,
+      () => {
+        const allProducts = listProducts(db, { excludeDemo: true, pageSize: 200, sort: 'popular' }).items.filter(
+          (p) => !p.isDemo && p.stock > 0,
+        );
+        let matched = matchProductsForHub(hub, allProducts);
+        if (maxPriceInr > 0) {
+          matched = matched.filter((p) => p.pricePaise <= maxPriceInr * 100);
+        }
+        const sorted = [...matched];
+        if (sort === 'price_asc') sorted.sort((a, b) => a.pricePaise - b.pricePaise);
+        else if (sort === 'price_desc') sorted.sort((a, b) => b.pricePaise - a.pricePaise);
+        else if (sort === 'newest') sorted.sort((a, b) => (b.id > a.id ? 1 : -1));
+
+        const relatedHubs = hub.relatedHubPaths
+          .map((p) => INTENT_HUBS.find((h) => h.path === p))
+          .filter((h): h is NonNullable<typeof h> => Boolean(h))
+          .map((h) => ({ path: h.path, label: h.label, groupLabel: h.groupLabel, heroImage: h.heroImage }));
+
+        const allBlogs = listBlogPosts(db);
+        const relatedPosts = hub.relatedBlogSlugs
+          .map((bSlug) => allBlogs.find((b) => b.slug === bSlug))
+          .filter((b): b is NonNullable<typeof b> => Boolean(b))
+          .map((b) => ({
+            slug: b.slug,
+            title: b.title,
+            summary: b.summary,
+            coverImage: b.coverImage,
+            readTime: b.readTime,
+          }));
+
+        return {
+          hub,
+          products: sorted,
+          total: sorted.length,
+          minPricePaise: matched.length ? Math.min(...matched.map((p) => p.pricePaise)) : null,
+          maxPricePaise: matched.length ? Math.max(...matched.map((p) => p.pricePaise)) : null,
+          relatedHubs,
+          relatedPosts,
+        };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
+  });
+
+  router.get('/offers/summary', (req, res) => {
+    sendCachedPublicResponse(
+      req,
+      res,
+      db,
+      'offers:summary:v1',
+      () => {
+        const now = new Date().toISOString();
+        const coupons = queryAll<{
+          code: string;
+          description: string | null;
+          type: 'percent' | 'fixed';
+          value: number;
+          min_order_paise: number;
+          max_discount_paise: number | null;
+          ends_at: string | null;
+        }>(
+          db,
+          `SELECT code, description, type, value, min_order_paise, max_discount_paise, ends_at
+             FROM coupons
+            WHERE is_active = 1
+              AND (starts_at IS NULL OR starts_at <= ?)
+              AND (ends_at IS NULL OR ends_at >= ?)
+            ORDER BY min_order_paise ASC`,
+          now,
+          now,
+        ).map((c) => ({
+          code: c.code,
+          description: c.description,
+          type: c.type,
+          value: c.value,
+          minOrderPaise: c.min_order_paise,
+          maxDiscountPaise: c.max_discount_paise,
+          endsAt: c.ends_at,
+        }));
+
+        const featured = diversifyProductMix(
+          listProducts(db, { excludeDemo: true, pageSize: 60, sort: 'popular' }).items.filter(
+            (p) => !p.isDemo && p.stock > 0,
+          ),
+        ).slice(0, 12);
+
+        return {
+          coupons,
+          shipping: {
+            flatRatePaise: env.flatShippingPaise,
+            freeThresholdPaise: env.freeShippingThresholdPaise,
+          },
+          cod: env.cod,
+          products: featured,
+        };
+      },
+      { ttlMs: 60_000, cacheControl: 'public, max-age=120, stale-while-revalidate=600' },
+    );
+  });
+
   router.get('/config', (_req, res) => {
     const payments = paymentProviderStatus();
     res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
@@ -980,6 +1135,9 @@ export function sitemapRouter(db: Db): Router {
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/himalayan-handmade-products', priority: '0.95', changefreq: 'daily' },
       { path: '/shop', priority: '0.9', changefreq: 'daily' },
+      { path: '/gifts', priority: '0.92', changefreq: 'daily' },
+      { path: '/offers', priority: '0.88', changefreq: 'daily' },
+      { path: '/bulk-orders', priority: '0.82', changefreq: 'weekly' },
       { path: '/gi-tagged', priority: '0.85', changefreq: 'weekly' },
       { path: '/blog', priority: '0.8', changefreq: 'daily' },
       { path: '/guides', priority: '0.8', changefreq: 'daily' },
@@ -1100,13 +1258,33 @@ export function sitemapRouter(db: Db): Router {
     );
     const catalogLastmod = latestCatalogUpdate ? `<lastmod>${escapeXml(latestCatalogUpdate.slice(0, 10))}</lastmod>` : '';
 
+    const realCatalogForHubs = listProducts(db, { excludeDemo: true, pageSize: 200 }).items.filter(
+      (p) => !p.isDemo && p.stock > 0,
+    );
+    const intentHubEntries = INTENT_HUBS.filter(
+      (hub) => matchProductsForHub(hub, realCatalogForHubs).length >= 3,
+    ).map((hub) => {
+      const imgTag = hub.heroImage
+        ? `<image:image><image:loc>${escapeXml(toAbsolute(base, hub.heroImage))}</image:loc></image:image>`
+        : '';
+      return `<url><loc>${escapeXml(base + hub.path)}</loc>${catalogLastmod}<changefreq>weekly</changefreq><priority>${hub.priority}</priority>${imgTag}</url>`;
+    });
+
     const staticUrlEntries = [
       ...staticEntries.map(
         (entry) => {
-          const lm = entry.path === '/' || entry.path === '/shop' || entry.path === '/himalayan-handmade-products' ? catalogLastmod : '';
+          const lm =
+            entry.path === '/' ||
+            entry.path === '/shop' ||
+            entry.path === '/himalayan-handmade-products' ||
+            entry.path === '/gifts' ||
+            entry.path === '/offers'
+              ? catalogLastmod
+              : '';
           return `<url><loc>${escapeXml(base + entry.path)}</loc>${lm}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`;
         },
       ),
+      ...intentHubEntries,
       ...activeRegions.map((region) => {
         const hasStock = (region.productCount ?? 0) > 0;
         const imgTag = region.heroImage
