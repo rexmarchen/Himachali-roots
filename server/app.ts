@@ -314,6 +314,38 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         next();
         return;
       }
+      // RFC 9116 security contact metadata (trust signal)
+      if (req.path === '/.well-known/security.txt') {
+        const host = env.isProduction ? 'https://www.dearhills.in' : `https://${req.get('host') || 'www.dearhills.in'}`;
+        res
+          .type('text/plain; charset=utf-8')
+          .set('Cache-Control', 'public, max-age=86400')
+          .send(
+            [
+              'Contact: mailto:anshuar9065@gmail.com',
+              'Contact: https://www.dearhills.in/contact',
+              `Canonical: ${host}/.well-known/security.txt`,
+              'Preferred-Languages: en, hi',
+              'Expires: 2027-12-30T00:00:00.000Z',
+              '',
+            ].join('\n'),
+          );
+        return;
+      }
+      // Normalize non-root trailing slashes (e.g. /shop/ -> 301 /shop) on HTML routes only
+      if (
+        req.path.length > 1 &&
+        req.path.endsWith('/') &&
+        !req.path.startsWith('/assets/') &&
+        !req.path.startsWith('/images/') &&
+        !req.path.startsWith('/videos/') &&
+        !req.path.includes('.')
+      ) {
+        const stripped = req.path.replace(/\/+$/, '') || '/';
+        const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        res.redirect(301, `${stripped}${qs}`);
+        return;
+      }
       const redirectTarget = resolveSlugRedirect(db, req.path);
       if (redirectTarget) {
         res.redirect(301, redirectTarget);
@@ -321,6 +353,10 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
       }
       // Clean canonical 301 redirects for legacy plural/singular URL variants
       const legacyPath = req.path.replace(/\/+$/, '') || '/';
+      if (legacyPath === '/custom-order') {
+        res.redirect(301, '/bulk-orders');
+        return;
+      }
       if (legacyPath === '/blogs' || legacyPath === '/journal') {
         res.redirect(301, '/blog');
         return;

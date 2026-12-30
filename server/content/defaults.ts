@@ -293,7 +293,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       status: 'draft',
       lastUpdated: 'Draft — legal review pending',
       summary:
-        'The commercial terms for selling on DEAR HILLS, including platform fee, dispatch, refunds, settlements, and suspension.',
+        'Commercial terms for selling on Dear Hills: 12% default platform fee, KYC review, 2-day dispatch, 7-day returns, payouts, and suspension rules.',
       sections: [
         {
           heading: 'Eligibility and approval',

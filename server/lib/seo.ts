@@ -795,7 +795,7 @@ export function getSeoMetadata(
       <p><a href="/">Home</a> / <a href="/shop">Shop</a> / <a href="/categories/${escapeHtml(product.category_slug)}">${escapeHtml(product.category_name)}</a></p>
       <h1>${escapeHtml(product.name)}</h1>
       <p><strong>Price: ₹${(effectivePricePaise / 100).toFixed(2)}</strong> · ${product.stock > 0 ? 'In Stock' : 'Out of Stock'} · ${escapeHtml(shippingText)} · 7-day returns · Sold by <a href="/makers/${escapeHtml(product.seller_slug)}">${escapeHtml(product.business_name)}</a></p>
-      <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(primaryImageAlt)}" width="800" height="800" />
+      <img src="${escapeHtml(imageUrls[0])}" alt="${escapeHtml(primaryImageAlt)}" width="800" height="800" loading="eager" fetchpriority="high" decoding="async" />
       <p>${escapeHtml(cleanSeoText(product.short_description, 260) || description)}</p>
       <p>${escapeHtml(codText)}</p>
       <h2>Product Details &amp; Specifications</h2>
@@ -885,7 +885,18 @@ export function getSeoMetadata(
       <ul>${activeRegions.map((r) => `<li><a href="/regions/${escapeHtml(r.slug)}">${escapeHtml(r.name)}</a>${r.productCount ? ` (${r.productCount} products)` : ''}</li>`).join('')}</ul>
       <h2>Craft Traditions &amp; GI Guides</h2>
       <ul>${activeCrafts.map((c) => `<li><a href="/crafts/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul>
-      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a> · <a href="/sourcing">How We Source</a> · <a href="/contact#legal">Dispatch &amp; Legal Info</a></p>
+      <h2>Regional Heritage &amp; Origin Comparison</h2>
+      <table>
+        <thead><tr><th>Collection Type</th><th>Origin Status</th><th>Typical Price</th><th>Shipping &amp; COD</th></tr></thead>
+        <tbody>
+          <tr><td>Orchard Harvests (Kinnaur, Kangra, Chamba)</td><td>Regional Himachal Produce</td><td>₹429–₹649</td><td>Free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+ · COD &gt; ₹${Math.round(env.cod.minOrderPaise / 100)}</td></tr>
+          <tr><td>Winter Shawls, Stoles &amp; Himachali Caps</td><td>Select &amp; Regional Partner Looms</td><td>₹216–₹814</td><td>Flat ₹${Math.round(env.flatShippingPaise / 100)} below ₹${Math.round(env.freeShippingThresholdPaise / 100)}</td></tr>
+          <tr><td>Handmade Crochet Flowers, Plushies &amp; Bags</td><td>Affiliated Indian Craft Studios</td><td>₹145–₹757</td><td>Own Delivery / Pan-India Courier</td></tr>
+        </tbody>
+      </table>
+      <h2>Popular Gift Hubs</h2>
+      <p><a href="/gifts">All Gift Ideas</a> · <a href="/gifts/under-199">Under ₹199</a> · <a href="/gifts/under-299">Under ₹299</a> · <a href="/gifts/under-499">Under ₹499</a> · <a href="/gifts/valentines">Valentine’s Day</a> · <a href="/gifts/birthday">Birthdays</a> · <a href="/gifts/winter-gifts">Winter Gifts</a> · <a href="/offers">Active Coupons</a> · <a href="/bulk-orders">Bulk Return Gifts</a></p>
+      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a> · <a href="/sourcing">How We Source</a> · <a href="/guides">Read All 30 Himalayan Guides</a> · <a href="/contact#legal">Dispatch &amp; Legal Info</a></p>
     </section>`;
     return {
       title,
@@ -961,6 +972,23 @@ export function getSeoMetadata(
       <h2>How ${escapeHtml(BRAND_NAME)} Verifies GI Claims</h2>
       <p>Geographical Indication (GI) tags legally protect traditional mountain crafts and agricultural harvests tied to specific Indian Himalayan territories such as Kullu, Kinnaur, Kangra, and Chamba. On ${escapeHtml(BRAND_NAME)}, a GI badge is displayed solely after administrators review supporting registration proof and seller origin records.</p>
       <p>We never place blanket GI, organic, or government certification badges across partner-sourced or unverified products. When documentation is pending, the listing omits the badge and states exact material and sourcing details plainly.</p>
+      <h2>Major Registered Himalayan GI Traditions</h2>
+      <table>
+        <thead><tr><th>GI Heritage Tradition</th><th>Region</th><th>What Buyers Should Check</th></tr></thead>
+        <tbody>
+          <tr><td><a href="/crafts/kullu-kinnauri-shawls">Kullu &amp; Kinnauri Shawls</a></td><td>Himachal Pradesh</td><td>Handloom selvedge, geometric motifs, woven wool vs acrylic disclosure</td></tr>
+          <tr><td><a href="/crafts/himalayan-tea">Kangra Tea</a></td><td>Kangra, Himachal Pradesh</td><td>Orthodox whole-leaf grades, harvest flush, estate or cooperative lot</td></tr>
+          <tr><td><a href="/crafts/chamba-rumal">Chamba Rumal</a></td><td>Chamba, Himachal Pradesh</td><td>Double-sided satin-stitch embroidery with identical front and back motifs</td></tr>
+          <tr><td><a href="/crafts/pashmina-shawls">Kashmiri &amp; Ladakh Pashmina</a></td><td>J&amp;K / Ladakh</td><td>Changthangi fleece micron count, GI hologram, hand-spun warp clarity</td></tr>
+        </tbody>
+      </table>
+      <h2>Recommended Origin Guides</h2>
+      <ul>
+        <li><a href="/guides/what-is-gi-tag-in-india-himalayan-crafts-list">Complete Guide to GI-Tagged Himalayan Crafts</a></li>
+        <li><a href="/guides/how-to-spot-fake-powerloom-kullu-shawls">How to Spot Fake Powerloom Kullu Shawls</a></li>
+        <li><a href="/guides/how-to-identify-real-kashmiri-pashmina-shawl">How to Identify Real Kashmiri Pashmina</a></li>
+        <li><a href="/guides/kangra-tea-gi-tag-orthodox-brewing-guide">Kangra Tea GI Tag &amp; Orthodox Brewing Guide</a></li>
+      </ul>
       ${
         giItems.length > 0
           ? `<h2>Currently Verified GI-Tagged Listings</h2><ul>${giItems.map((item) => `<li><a href="/shop/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></li>`).join('')}</ul>`
@@ -1187,6 +1215,9 @@ export function getSeoMetadata(
           : `<p><a href="/shop">Explore available shawls, caps, crochet gifts &amp; orchard boxes on Dear Hills →</a></p>`
       }
       ${region.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${region.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+      <h2>Pan-India Shipping, Origin Clarity &amp; Related Guides</h2>
+      <p>Every product ordered on ${escapeHtml(BRAND_NAME)} is backed by honest origin disclosures, GST-inclusive pricing, flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), Cash on Delivery over ₹${Math.round(env.cod.minOrderPaise / 100)}, and a 7-day return window on eligible unused items. Direct Himalayan stock ships from Jaisinghpur, District Kangra, Himachal Pradesh 176095.</p>
+      <p>Explore more: <a href="/himalayan-handmade-products">All Himalayan Regions</a> · <a href="/gi-tagged">GI-Tagged Verification</a> · <a href="/guides">30 Craft &amp; Origin Guides</a> · <a href="/gifts">Handmade Gift Hubs</a> · <a href="/offers">Active Coupons</a></p>
     </section>`;
     return {
       title,
@@ -1293,6 +1324,9 @@ export function getSeoMetadata(
           : `<p><a href="/shop">Browse All Live Winter Woollens, Caps &amp; Crafts →</a></p>`
       }
       ${craft.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${craft.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
+      <h2>Buying, Verification &amp; Pan-India Delivery</h2>
+      <p>Before buying ${escapeHtml(craft.name)} online in India, check exact fibre or raw-material specifications, honest origin vs partner-sourcing labels, dimensions, and care instructions. Dear Hills ships across India with flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), COD over ₹${Math.round(env.cod.minOrderPaise / 100)}, and 7-day returns on eligible unused items.</p>
+      <p>Continue exploring: <a href="/himalayan-handmade-products">All Himalayan Crafts</a> · <a href="/gi-tagged">GI Verification Standards</a> · <a href="/guides">Read All 30 Heritage Guides</a> · <a href="/gifts">Shop Gift Collections</a> · <a href="/sourcing">How We Source</a></p>
     </section>`;
     return {
       title,
@@ -1485,6 +1519,8 @@ export function getSeoMetadata(
               .join(' · ')}</p>`
           : ''
       }
+      <h2>Pan-India Shipping, COD &amp; Curated Gift Hubs</h2>
+      <p>Every order on ${escapeHtml(BRAND_NAME)} carries GST-inclusive pricing, flat ₹${Math.round(env.flatShippingPaise / 100)} standard shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), Cash on Delivery on eligible orders strictly over ₹${Math.round(env.cod.minOrderPaise / 100)} (+₹${Math.round(env.cod.feePaise / 100)} fee), and 7-day returns on eligible unused items. Explore <a href="/gifts">All Gift Hubs</a>, <a href="/collections/himachali-caps-and-topis">Himachali Caps</a>, <a href="/collections/shawls-and-stoles">Shawls &amp; Stoles</a>, <a href="/collections/crochet-bouquets">Crochet Bouquets</a>, <a href="/offers">Active Coupons</a>, and <a href="/bulk-orders">Bulk Orders</a>.</p>
     </section>`;
 
     const leadCategoryProduct = !hasFilteredQuery
@@ -1832,6 +1868,7 @@ export function getSeoMetadata(
       <p><a href="/">Home</a> / <a href="/${canonicalPrefix}">${useGuideCanonical ? 'Himalayan Guides' : 'Mountain Journal'}</a></p>
       <h1>${escapeHtml(post.title)}</h1>
       <p>By ${escapeHtml(post.author.name)} (${escapeHtml(post.author.role)}) · Published ${escapeHtml(post.publishedAt)}</p>
+      <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(post.title)}" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
       <p>${escapeHtml(post.summary)}</p>
       <div>${formatStructuredTextToHtml(post.content, 4200)}</div>
       ${
@@ -1894,13 +1931,12 @@ export function getSeoMetadata(
       <h1>${escapeHtml(isGuides ? 'Himalayan Craft & Origin Buying Guides' : 'Dear Hills Mountain Journal & Buying Guides')}</h1>
       <p>${escapeHtml(indexDesc)}</p>
       <ul>${blogIndexEntries
-        .slice(0, 24)
         .map(
           (entry) =>
             `<li><a href="/${escapeHtml(entry.prefix)}/${escapeHtml(entry.slug)}">${escapeHtml(entry.title)}</a> — ${escapeHtml(cleanSeoText(entry.summary, 140))}</li>`,
         )
         .join('')}</ul>
-      <p><a href="/shop">Explore the Dear Hills Storefront &rarr;</a> · <a href="/himalayan-handmade-products">Himalayan Regional Crafts Pillar &rarr;</a></p>
+      <p><a href="/shop">Explore the Dear Hills Storefront &rarr;</a> · <a href="/gifts">Browse All Gift Hubs &rarr;</a> · <a href="/${isGuides ? 'blog' : 'guides'}">${isGuides ? 'Read Mountain Journal &amp; Buying Guides' : 'Read 30 Himalayan Heritage Guides'} &rarr;</a> · <a href="/himalayan-handmade-products">Himalayan Regional Crafts Pillar &rarr;</a></p>
     </section>`;
     return {
       title: fitSeoTitle(indexTitle, 60, BRAND_NAME),
@@ -1975,13 +2011,13 @@ export function getSeoMetadata(
       };
     }
 
-    const title = fitSeoTitle(`${seller.business_name} — Artisan Story | ${BRAND_NAME}`, 60, BRAND_NAME);
-    const description = fitSeoDescription(
-      cleanSeoText(seller.tagline) ||
-        cleanSeoText(seller.story) ||
-        `Meet ${seller.business_name} from ${seller.region || 'the Indian Himalayas'}. Authentic craft & direct sourcing on ${BRAND_NAME}.`,
-      158,
-    );
+    const title = fitSeoTitle(`${seller.business_name} — Maker Store & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME);
+    const rawMakerDesc = cleanSeoText(seller.tagline) || cleanSeoText(seller.story) || '';
+    const enrichedMakerDesc =
+      rawMakerDesc.length >= 120
+        ? rawMakerDesc
+        : `${rawMakerDesc ? `${rawMakerDesc.replace(/[.]+$/, '')}. ` : ''}Shop reviewed crafts, winter wear & gifts from ${seller.business_name} in ${seller.region || 'Himachal Pradesh'} on ${BRAND_NAME}. COD & 7-day returns.`;
+    const description = fitSeoDescription(enrichedMakerDesc, 158);
     const canonicalUrl = `${origin}/makers/${seller.slug}`;
     const imageUrl = toAbsoluteUrl(origin, seller.cover_url ?? seller.logo_url, fallbackImage);
     const isDemo = isDemoSellerInput({
@@ -2095,6 +2131,15 @@ export function getSeoMetadata(
       </ul>
       <h2>Primary Dispatch Origin &amp; Key Collections</h2>
       <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Browse <a href="/categories/crafts-and-handicrafts">Handmade Crochet &amp; Crafts</a>, <a href="/categories/shawls-and-weaves">Winter Shawls &amp; Stoles</a>, <a href="/categories/caps-and-headwear">Himachali Caps</a>, <a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Oranges</a>, and <a href="/categories/dry-fruit-and-nuts">Chamba Kagzi Walnuts</a>.</p>
+      <h2>Frequently Asked Questions for Shoppers &amp; Artisans</h2>
+      <dl>
+        <dt>How do I verify a seller before placing a bulk order?</dt>
+        <dd>Email anshuar9065@gmail.com or message WhatsApp +91 9317932859 for live photos, origin details, dispatch location, and GST-inclusive invoice quotes prior to paying.</dd>
+        <dt>Are all items on Dear Hills made in Himachal Pradesh?</dt>
+        <dd>No. Orchard boxes and verified Himalayan listings carry explicit regional proof, while curated crochet flowers, plushies, and select woollens are honestly labelled as affiliated Indian partner products.</dd>
+        <dt>Can independent Himalayan makers apply to sell online?</dt>
+        <dd>Yes. We welcome weavers, farms, SHGs, and handmade studios across Himachal Pradesh and India. Read our <a href="/blog/himachali-handmade-products-online-kaise-beche">seller onboarding guide (Hinglish)</a> or start at <a href="/become-a-maker">Become a Maker</a>.</dd>
+      </dl>
       <p>Are you an orchardist, weaver, or artisan? <a href="/become-a-maker">Apply to become a seller on Dear Hills</a> · <a href="/sourcing">Read our Sourcing Standard</a> · <a href="/policies/seller-terms">Seller Terms &amp; KYC</a>.</p>
     </section>`;
     return {
@@ -2275,8 +2320,8 @@ export function getSeoMetadata(
       ${GIFTS_INDEX_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
     </article>`;
     return {
-      title: GIFTS_INDEX_META.title,
-      description: GIFTS_INDEX_META.description,
+      title: fitSeoTitle(GIFTS_INDEX_META.title, 60, BRAND_NAME),
+      description: fitSeoDescription(GIFTS_INDEX_META.description, 158),
       canonicalUrl,
       imageUrl: `${origin}/images/handmade/handmade-pink-rose-pearl-net-bouquet-1.jpg`,
       ogType: 'website',
@@ -2373,8 +2418,8 @@ export function getSeoMetadata(
       ${OFFERS_HUB_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
     </article>`;
     return {
-      title: OFFERS_HUB_META.title,
-      description: OFFERS_HUB_META.description,
+      title: fitSeoTitle(OFFERS_HUB_META.title, 60, BRAND_NAME),
+      description: fitSeoDescription(OFFERS_HUB_META.description, 158),
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'website',
@@ -2429,8 +2474,8 @@ export function getSeoMetadata(
       ${BULK_ORDERS_META.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
     </article>`;
     return {
-      title: BULK_ORDERS_META.title,
-      description: BULK_ORDERS_META.description,
+      title: fitSeoTitle(BULK_ORDERS_META.title, 60, BRAND_NAME),
+      description: fitSeoDescription(BULK_ORDERS_META.description, 158),
       canonicalUrl,
       imageUrl: `${origin}/images/handmade/crochet-potli-pink-brown-flower.jpg`,
       ogType: 'website',
@@ -2486,9 +2531,10 @@ export function getSeoMetadata(
     const hubSsrHtml = `<article>
       <p><a href="/">Home</a> / <a href="${escapeHtml(parentCrumb.path)}">${escapeHtml(parentCrumb.name)}</a> / ${escapeHtml(intentHub.label)}</p>
       <h1>${escapeHtml(intentHub.h1)}</h1>
+      <img src="${escapeHtml(toAbsoluteUrl(origin, intentHub.heroImage))}" alt="${escapeHtml(intentHub.heroAlt)}" width="800" height="800" loading="eager" fetchpriority="high" decoding="async" />
       <p>${escapeHtml(intentHub.intro)}</p>
       <h2>Featured Picks (${matched.length} in stock)</h2>
-      <ul>${topProducts.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(p.pricePaise / 100).toLocaleString('en-IN')}</li>`).join('')}</ul>
+      <ul>${topProducts.map((p) => `<li><a href="/shop/${escapeHtml(p.slug)}">${p.imageUrl ? `<img src="${escapeHtml(toAbsoluteUrl(origin, p.imageUrl))}" alt="${escapeHtml(p.name)}" width="240" height="240" loading="lazy" decoding="async" /> ` : ''}${escapeHtml(p.name)}</a> — ₹${Math.round(p.pricePaise / 100).toLocaleString('en-IN')}</li>`).join('')}</ul>
       ${intentHub.buyingGuide.map((sec) => `<h2>${escapeHtml(sec.heading)}</h2><p>${escapeHtml(sec.body)}</p>`).join('')}
       <h2>Frequently Asked Questions</h2>
       ${intentHub.faqs.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}
@@ -2498,8 +2544,8 @@ export function getSeoMetadata(
     </article>`;
 
     return {
-      title: intentHub.seoTitle,
-      description: intentHub.metaDescription,
+      title: fitSeoTitle(intentHub.seoTitle, 60, BRAND_NAME),
+      description: fitSeoDescription(intentHub.metaDescription, 158),
       canonicalUrl,
       imageUrl: toAbsoluteUrl(origin, intentHub.heroImage),
       ogType: 'website',
@@ -2512,7 +2558,7 @@ export function getSeoMetadata(
             '@type': 'CollectionPage',
             name: intentHub.h1,
             url: canonicalUrl,
-            description: intentHub.metaDescription,
+            description: fitSeoDescription(intentHub.metaDescription, 158),
             image: toAbsoluteUrl(origin, intentHub.heroImage),
           },
           {
@@ -2564,6 +2610,16 @@ export function getSeoMetadata(
       </ul>
       <h2>Bulk Order &amp; Verification Inquiries</h2>
       <p>For wedding favors, festive gift hampers, corporate orders, or wholesale quantities, email <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> with the product name(s), approximate quantity, and delivery city/PIN code. We share exact dispatch details, bulk pricing, photos, and shipping timelines before you place any order.</p>
+      <h2>Support Channels &amp; SLA Overview</h2>
+      <table>
+        <thead><tr><th>Inquiry Type</th><th>Channel</th><th>Typical Response</th></tr></thead>
+        <tbody>
+          <tr><td>Order tracking, returns &amp; exchanges</td><td>Contact form / WhatsApp +91 9317932859</td><td>Same business day</td></tr>
+          <tr><td>Bulk, wedding &amp; corporate return quotes</td><td>Email anshuar9065@gmail.com or <a href="/bulk-orders">Bulk Orders</a></td><td>Within 24 hours</td></tr>
+          <tr><td>Grievance Officer (E-Commerce Rules, 2020)</td><td>Founder &amp; Grievance Desk, Dear Hills</td><td>Ack 48 hrs · Resolve 30 days</td></tr>
+          <tr><td>Seller onboarding &amp; KYC help</td><td><a href="/become-a-maker">Become a Maker</a> / anshuar9065@gmail.com</td><td>Within 24–48 hours</td></tr>
+        </tbody>
+      </table>
       <h2>Order Help &amp; Legal Policies</h2>
       <ul>
         <li><a href="/policies/shipping">India Shipping, Dispatch &amp; COD Policy</a></li>
@@ -2625,7 +2681,14 @@ export function getSeoMetadata(
         <li><strong>Compliance &amp; honesty:</strong> Food sellers must hold registrations legally required for their scale of operation, and sellers must back origin, GI, or organic claims with verifiable documentation.</li>
         <li><strong>Seller support:</strong> Write to <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a> for onboarding help from our Jaisinghpur, Kangra team.</li>
       </ul>
-      <p><a href="/seller/onboarding">Start Seller Application &rarr;</a> · <a href="/policies/seller-terms">Read Seller Terms</a> · <a href="/makers">Explore Verified Makers</a></p>
+      <p><a href="/seller/onboarding">Start Seller Application &rarr;</a> · <a href="/policies/seller-terms">Read Seller Terms</a> · <a href="/makers">Explore Verified Makers</a> · <a href="/blog/himachali-handmade-products-online-kaise-beche">Seller Guide (Hinglish)</a></p>
+      <h2>Seller FAQs</h2>
+      <dl>
+        <dt>Is there a monthly listing fee to join Dear Hills?</dt>
+        <dd>No monthly listing fee. A default 12% platform fee applies only when an order is completed (excluding shipping and taxes).</dd>
+        <dt>How are shipping and Cash on Delivery handled?</dt>
+        <dd>Approved sellers ship via courier or configured local delivery across India. Eligible orders over ₹${Math.round(env.cod.minOrderPaise / 100)} support Cash on Delivery automatically.</dd>
+      </dl>
     </article>`;
     return {
       title: BECOME_MAKER_SEO_TITLE,
@@ -2678,10 +2741,16 @@ export function getSeoMetadata(
             `<section><h2>${escapeHtml(sec.heading)}</h2><p>${escapeHtml(sec.body)}</p></section>`,
         )
         .join('')}
+      ${
+        key === 'cookies'
+          ? `<section><h2>Summary of Essential Cookies Used on Dear Hills</h2><table><thead><tr><th>Cookie / Storage</th><th>Purpose</th><th>Duration</th></tr></thead><tbody><tr><td><code>pr_session</code></td><td>Signed-in account authentication (HttpOnly, Secure)</td><td>Session / 30 days</td></tr><tr><td><code>pr_cart</code></td><td>Keeps guest and customer shopping cart items intact</td><td>30 days</td></tr><tr><td>CSRF &amp; Preferences</td><td>Protects checkout forms and stores UI/theme choices</td><td>Session</td></tr></tbody></table><p>We do not sell personal browsing profiles to third-party ad brokers. Manage account privacy rights anytime under our <a href="/policies/privacy">Privacy Policy</a> or reach <a href="mailto:anshuar9065@gmail.com">anshuar9065@gmail.com</a>.</p></section>`
+          : ''
+      }
+      <p>All Policies: <a href="/policies/shipping">Shipping</a> · <a href="/policies/returns">Returns</a> · <a href="/policies/privacy">Privacy</a> · <a href="/policies/terms">Terms</a> · <a href="/policies/authenticity">Authenticity</a> · <a href="/policies/seller-terms">Seller Terms</a> · <a href="/policies/cookies">Cookies</a></p>
     </article>`;
     return {
-      title: `${policy.title} | Dear Hills`,
-      description: cleanSeoText(policy.summary) || 'Shipping, returns, privacy and marketplace policy documents for Dear Hills.',
+      title: fitSeoTitle(`${policy.title} | Dear Hills`, 60, BRAND_NAME),
+      description: fitSeoDescription(cleanSeoText(policy.summary) || 'Shipping, returns, privacy and marketplace policy documents for Dear Hills.', 158),
       canonicalUrl,
       imageUrl: fallbackImage,
       ogType: 'article',
@@ -2790,9 +2859,16 @@ export function getSeoMetadata(
       };
     }
 
-    const homeProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
+    const homeProducts = queryAll<{
+      name: string;
+      slug: string;
+      price_paise: number;
+      promo_price_paise: number | null;
+      img_url: string | null;
+    }>(
       db,
-      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
+      `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise,
+              (SELECT pi.url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort_order ASC LIMIT 1) AS img_url
          FROM products p
          JOIN seller_profiles s ON s.id = p.seller_id
          LEFT JOIN users u ON u.id = s.user_id
@@ -2864,12 +2940,16 @@ export function getSeoMetadata(
               .map((chunk, idx) => {
                 const heading = idx === 0 ? 'Featured &amp; Handmade Selections' : 'More Approved Selections';
                 const items = chunk
-                  .map((p) => {
+                  .map((p, pIdx) => {
                     const eff =
                       p.promo_price_paise !== null && p.promo_price_paise < p.price_paise
                         ? p.promo_price_paise
                         : p.price_paise;
-                    return `<li><a href="/shop/${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
+                    const imgHtml =
+                      idx === 0 && pIdx < 12 && p.img_url
+                        ? `<img src="${escapeHtml(toAbsoluteUrl(origin, p.img_url))}" alt="${escapeHtml(p.name)}" width="240" height="240" loading="lazy" decoding="async" /> `
+                        : '';
+                    return `<li><a href="/shop/${escapeHtml(p.slug)}">${imgHtml}${escapeHtml(p.name)}</a> — ₹${Math.round(eff / 100)}</li>`;
                   })
                   .join('');
                 return `<h2>${heading}</h2><ul>${items}</ul>`;
@@ -2889,11 +2969,11 @@ export function getSeoMetadata(
       <ul>
         <li><a href="/gifts">All Handmade &amp; Himalayan Gift Ideas</a></li>
         <li><a href="/gifts/under-199">Gifts Under ₹199</a> · <a href="/gifts/under-299">Under ₹299</a> · <a href="/gifts/under-499">Under ₹499</a> · <a href="/gifts/under-999">Under ₹999</a></li>
-        <li><a href="/gifts/valentines">Valentine’s Day Crochet Gifts</a> · <a href="/gifts/birthday">Birthday Gifts</a> · <a href="/gifts/anniversary">Anniversary Gifts</a> · <a href="/gifts/wedding-return-gifts">Wedding Return Gifts</a> · <a href="/gifts/winter-gifts">Winter Gifts</a></li>
-        <li><a href="/gifts/for/her">Gifts for Her</a> · <a href="/gifts/for/him">For Him</a> · <a href="/gifts/for/girlfriend">For Girlfriend</a> · <a href="/gifts/for/mom">For Mom</a> · <a href="/gifts/for/friends">For Friends</a></li>
-        <li><a href="/collections/crochet-bouquets">Crochet Bouquets</a> · <a href="/collections/crochet-and-beaded-bags">Crochet &amp; Beaded Bags</a> · <a href="/collections/crochet-plushies">Crochet Plushies</a> · <a href="/collections/crochet-keychains">Crochet Keychains</a> · <a href="/collections/crochet-home-decor">Flower Pots &amp; Door Torans</a> · <a href="/collections/gift-hampers-and-boxes">Gift Hampers</a></li>
+        <li><a href="/gifts/valentines">Valentine’s Day Crochet Gifts</a> · <a href="/gifts/womens-day">Women’s Day</a> · <a href="/gifts/mothers-day">Mother’s Day</a> · <a href="/gifts/rakhi">Rakhi</a> · <a href="/gifts/diwali">Diwali</a> · <a href="/gifts/christmas">Christmas</a> · <a href="/gifts/birthday">Birthdays</a> · <a href="/gifts/anniversary">Anniversaries</a> · <a href="/gifts/secret-santa">Secret Santa</a> · <a href="/gifts/wedding-return-gifts">Wedding Return Gifts</a> · <a href="/gifts/winter-gifts">Winter Gifts</a></li>
+        <li><a href="/gifts/for/her">Gifts for Her</a> · <a href="/gifts/for/him">For Him</a> · <a href="/gifts/for/girlfriend">For Girlfriend</a> · <a href="/gifts/for/boyfriend">For Boyfriend</a> · <a href="/gifts/for/wife">For Wife</a> · <a href="/gifts/for/sister">For Sister</a> · <a href="/gifts/for/mom">For Mom</a> · <a href="/gifts/for/best-friend">For Best Friend</a> · <a href="/gifts/for/friends">For Friends</a></li>
+        <li><a href="/collections/crochet-bouquets">Crochet Bouquets</a> · <a href="/collections/rose-bouquets">Rose Bouquets</a> · <a href="/collections/sunflower-gifts">Sunflower Gifts</a> · <a href="/collections/evil-eye-gifts">Evil Eye Gifts</a> · <a href="/collections/crochet-and-beaded-bags">Crochet &amp; Beaded Bags</a> · <a href="/collections/pearl-and-beaded-bags">Pearl Bags</a> · <a href="/collections/crochet-plushies">Plushies</a> · <a href="/collections/crochet-keychains">Keychains</a> · <a href="/collections/crochet-home-decor">Home Decor</a> · <a href="/collections/gift-hampers-and-boxes">Gift Hampers</a> · <a href="/collections/himachali-caps-and-topis">Himachali Caps</a> · <a href="/collections/shawls-and-stoles">Shawls &amp; Stoles</a> · <a href="/collections/mufflers-and-winter-wear">Mufflers &amp; Winter Wear</a></li>
         <li><a href="/offers">Active Coupons &amp; Offers (WELCOME10, VALENTINE15, HIMALAYA250)</a> · <a href="/bulk-orders">Bulk &amp; Wedding Return Gifts</a></li>
-        <li><a href="/himachali-gifts/delhi-ncr">Delhi NCR</a> · <a href="/himachali-gifts/chandigarh">Chandigarh</a> · <a href="/himachali-gifts/mumbai">Mumbai</a> · <a href="/himachali-gifts/bengaluru">Bengaluru</a> · <a href="/himachali-gifts/pune">Pune</a></li>
+        <li><a href="/himachali-gifts/delhi-ncr">Delhi NCR</a> · <a href="/himachali-gifts/chandigarh">Chandigarh</a> · <a href="/himachali-gifts/mumbai">Mumbai</a> · <a href="/himachali-gifts/bengaluru">Bengaluru</a> · <a href="/himachali-gifts/pune">Pune</a> · <a href="/himachali-gifts/hyderabad">Hyderabad</a> · <a href="/himachali-gifts/kolkata">Kolkata</a> · <a href="/himachali-gifts/jaipur">Jaipur</a> · <a href="/himachali-gifts/lucknow">Lucknow</a></li>
       </ul>
       ${productListsHtml}
       ${homeBlogs.length > 0 ? `<h2>Mountain Journal &amp; Buying Guides</h2><ul>${homeBlogs.map((b) => `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul>` : ''}
@@ -3061,7 +3141,7 @@ export function injectSeoIntoHtml(html: string, seo: SeoMetadata, preloadHints: 
 
   if (!seo.noindex && result.includes('<div id="root"></div>')) {
     const bodyLead = seo.ssrHtml ?? `<h1>${escapeHtml(seo.title)}</h1><p>${escapeHtml(seo.description)}</p>`;
-    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321">${bodyLead}<nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/womens-winter-clothing">Winter Jackets</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/crafts-and-handicrafts">Handmade Crafts</a><a href="/categories/gifting">Gift Picks</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a></nav></main></div>`;
+    const ssrFallback = `<div id="root"><main style="max-width:72rem;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#172321">${bodyLead}<nav aria-label="Dear Hills primary navigation" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem"><a href="/">Home</a><a href="/shop">Shop</a><a href="/gifts">Gifts Hub</a><a href="/offers">Offers &amp; Coupons</a><a href="/bulk-orders">Bulk Orders</a><a href="/himalayan-handmade-products">Himalayan Crafts</a><a href="/gi-tagged">GI Verified</a><a href="/categories/shawls-and-weaves">Shawls &amp; Stoles</a><a href="/categories/winter-accessories">Winter Accessories</a><a href="/categories/womens-winter-clothing">Winter Jackets</a><a href="/categories/caps-and-headwear">Himachali Caps</a><a href="/categories/crafts-and-handicrafts">Handmade Crafts</a><a href="/categories/gifting">Gift Picks</a><a href="/categories/fruits-and-fresh-produce">Orchard Produce</a><a href="/categories/dry-fruit-and-nuts">Walnuts &amp; Dry Fruit</a><a href="/makers">Makers</a><a href="/blog">Mountain Journal</a><a href="/guides">Buying Guides</a><a href="/become-a-maker">Become a Maker</a><a href="/about">About DearHills</a><a href="/sourcing">How We Source</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/policies/shipping">Shipping Policy</a><a href="/policies/returns">Returns Policy</a><a href="/policies/privacy">Privacy Policy</a><a href="/policies/terms">Terms</a><a href="/policies/authenticity">Authenticity</a><a href="/policies/seller-terms">Seller Terms</a><a href="/policies/cookies">Cookies Policy</a></nav></main></div>`;
     result = result.replace('<div id="root"></div>', () => ssrFallback);
   }
 

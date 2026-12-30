@@ -24,6 +24,7 @@ import {
 } from '../lib/campaigns.js';
 import { clientIp, notFound, parse } from '../lib/http.js';
 import { newId } from '../lib/ids.js';
+import { DEFAULT_CONTENT } from '../content/defaults.js';
 import { getPolicy, getSiteContent } from '../lib/site.js';
 import { buildLlmsFullTxt, buildLlmsTxt, buildRobotsTxt } from '../lib/geo.js';
 import { paymentProviderStatus } from '../lib/payments.js';
@@ -1149,9 +1150,15 @@ export function sitemapRouter(db: Db): Router {
       { path: '/faq', priority: '0.6', changefreq: 'monthly' },
     ];
 
-    const policyPaths = ['shipping', 'returns', 'privacy', 'terms', 'seller-terms', 'authenticity', 'cookies'].map(
-      (key) => `/policies/${key}`,
-    );
+    const policyPaths = ['shipping', 'returns', 'privacy', 'terms', 'seller-terms', 'authenticity', 'cookies'] as const;
+    const parseHumanDateToIso = (raw: string | undefined, fallback: string): string => {
+      if (!raw) return fallback;
+      const parsed = Date.parse(raw);
+      if (Number.isFinite(parsed)) {
+        return new Date(parsed).toISOString().slice(0, 10);
+      }
+      return fallback;
+    };
 
     const giftSkuPlaceholders = CURATED_GIFT_SKUS.map(() => '?').join(',');
     const categories = queryAll<{ slug: string; last_updated: string | null }>(
@@ -1256,7 +1263,27 @@ export function sitemapRouter(db: Db): Router {
       (latest, p) => (p.updated_at && p.updated_at > latest ? p.updated_at : latest),
       '',
     );
-    const catalogLastmod = latestCatalogUpdate ? `<lastmod>${escapeXml(latestCatalogUpdate.slice(0, 10))}</lastmod>` : '';
+    const blogPostsForSitemap = listBlogPosts(db).filter((post) => !post.seoNoindex);
+    const latestBlogUpdate = blogPostsForSitemap.reduce<string>(
+      (latest, p) => {
+        const d = (p.updatedAt || p.publishedAt || '').slice(0, 10);
+        return d > latest ? d : latest;
+      },
+      '',
+    );
+    const latestGuideUpdate = HIMALAYAN_GUIDES.reduce<string>(
+      (latest, g) => {
+        const d = (g.publishedAt || '').slice(0, 10);
+        return d > latest ? d : latest;
+      },
+      '',
+    );
+    const contentRefreshDate = '2026-12-30';
+    const maxIso = (a: string, b: string) => (a >= b ? a : b);
+    const catalogDateStr = maxIso(latestCatalogUpdate ? latestCatalogUpdate.slice(0, 10) : contentRefreshDate, contentRefreshDate);
+    const catalogLastmod = `<lastmod>${escapeXml(catalogDateStr)}</lastmod>`;
+    const blogLastmod = `<lastmod>${escapeXml(maxIso(latestBlogUpdate, catalogDateStr))}</lastmod>`;
+    const guideLastmod = `<lastmod>${escapeXml(maxIso(latestGuideUpdate, contentRefreshDate))}</lastmod>`;
 
     const realCatalogForHubs = listProducts(db, { excludeDemo: true, pageSize: 200 }).items.filter(
       (p) => !p.isDemo && p.stock > 0,
@@ -1271,58 +1298,57 @@ export function sitemapRouter(db: Db): Router {
     });
 
     const staticUrlEntries = [
-      ...staticEntries.map(
-        (entry) => {
-          const lm =
-            entry.path === '/' ||
-            entry.path === '/shop' ||
-            entry.path === '/himalayan-handmade-products' ||
-            entry.path === '/gifts' ||
-            entry.path === '/offers'
-              ? catalogLastmod
-              : '';
-          return `<url><loc>${escapeXml(base + entry.path)}</loc>${lm}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`;
-        },
-      ),
+      ...staticEntries.map((entry) => {
+        const lm =
+          entry.path === '/blog'
+            ? blogLastmod
+            : entry.path === '/guides'
+              ? guideLastmod
+              : catalogLastmod;
+        return `<url><loc>${escapeXml(base + entry.path)}</loc>${lm}<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`;
+      }),
       ...intentHubEntries,
       ...activeRegions.map((region) => {
         const hasStock = (region.productCount ?? 0) > 0;
         const imgTag = region.heroImage
           ? `<image:image><image:loc>${escapeXml(toAbsolute(base, region.heroImage))}</image:loc></image:image>`
           : '';
-        return `<url><loc>${escapeXml(`${base}/regions/${region.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
+        return `<url><loc>${escapeXml(`${base}/regions/${region.slug}`)}</loc><lastmod>${contentRefreshDate}</lastmod><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
       ...activeCrafts.map((craft) => {
         const hasStock = (craft.productCount ?? 0) > 0;
         const imgTag = craft.heroImage
           ? `<image:image><image:loc>${escapeXml(toAbsolute(base, craft.heroImage))}</image:loc></image:image>`
           : '';
-        return `<url><loc>${escapeXml(`${base}/crafts/${craft.slug}`)}</loc><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
+        return `<url><loc>${escapeXml(`${base}/crafts/${craft.slug}`)}</loc><lastmod>${contentRefreshDate}</lastmod><changefreq>${hasStock ? 'weekly' : 'monthly'}</changefreq><priority>${hasStock ? '0.80' : '0.50'}</priority>${imgTag}</url>`;
       }),
       ...validCombos.map(
         (combo) =>
-          `<url><loc>${escapeXml(`${base}/regions/${combo.region.slug}/${combo.subjectSlug}`)}</loc><changefreq>weekly</changefreq><priority>0.80</priority></url>`,
+          `<url><loc>${escapeXml(`${base}/regions/${combo.region.slug}/${combo.subjectSlug}`)}</loc><lastmod>${catalogDateStr}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority></url>`,
       ),
       ...categories.map((category) => {
-        const lastmod = category.last_updated ? `<lastmod>${escapeXml(category.last_updated.slice(0, 10))}</lastmod>` : '';
-        return `<url><loc>${escapeXml(`${base}/categories/${category.slug}`)}</loc>${lastmod}<changefreq>daily</changefreq><priority>0.90</priority></url>`;
+        const lmDate = maxIso(category.last_updated ? category.last_updated.slice(0, 10) : '', contentRefreshDate);
+        return `<url><loc>${escapeXml(`${base}/categories/${category.slug}`)}</loc><lastmod>${escapeXml(lmDate)}</lastmod><changefreq>daily</changefreq><priority>0.90</priority></url>`;
       }),
       ...campaigns.map(
         (campaign) =>
-          `<url><loc>${escapeXml(`${base}/offers/${campaign.slug}`)}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`,
+          `<url><loc>${escapeXml(`${base}/offers/${campaign.slug}`)}</loc><lastmod>${catalogDateStr}</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>`,
       ),
       ...sellers.map((seller) => {
-        const lastmod = seller.updated_at ? `<lastmod>${escapeXml(seller.updated_at.slice(0, 10))}</lastmod>` : '';
+        const lastmod = seller.updated_at ? `<lastmod>${escapeXml(seller.updated_at.slice(0, 10))}</lastmod>` : `<lastmod>${contentRefreshDate}</lastmod>`;
         const imgUrl = seller.cover_url ?? seller.logo_url;
         const imgTag = imgUrl
           ? `<image:image><image:loc>${escapeXml(toAbsolute(base, imgUrl))}</image:loc></image:image>`
           : '';
         return `<url><loc>${escapeXml(`${base}/makers/${seller.slug}`)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.7</priority>${imgTag}</url>`;
       }),
-      ...policyPaths.map(
-        (path) =>
-          `<url><loc>${escapeXml(base + path)}</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
-      ),
+      ...policyPaths.map((key) => {
+        const policyLastUpdated = parseHumanDateToIso(
+          DEFAULT_CONTENT.policies[key]?.lastUpdated,
+          contentRefreshDate,
+        );
+        return `<url><loc>${escapeXml(`${base}/policies/${key}`)}</loc><lastmod>${escapeXml(policyLastUpdated)}</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>`;
+      }),
     ];
 
     const productUrlEntries = products.map((product) => {
@@ -1727,6 +1753,15 @@ export function sitemapRouter(db: Db): Router {
       .set('Cache-Control', 'public, max-age=86400')
       .send(buildRobotsTxt(base));
   });
+
+  if (env.seo.indexNowKey && /^[a-zA-Z0-9-]{8,128}$/.test(env.seo.indexNowKey)) {
+    router.get(`/${env.seo.indexNowKey}.txt`, (_req, res) => {
+      res
+        .type('text/plain; charset=utf-8')
+        .set('Cache-Control', 'public, max-age=86400')
+        .send(env.seo.indexNowKey);
+    });
+  }
 
   return router;
 }

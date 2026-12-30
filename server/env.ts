@@ -176,6 +176,7 @@ export const env = {
     googleSiteVerification: (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim(),
     sameAs: list(process.env.ORGANIZATION_SAME_AS),
     gaMeasurementId: (process.env.GA_MEASUREMENT_ID ?? process.env.VITE_GA_MEASUREMENT_ID ?? '').trim(),
+    indexNowKey: (process.env.INDEXNOW_KEY ?? 'b7f4c9d2e8a14605b3c2d1e9f0a7b6c4').trim(),
   },
   mongodb: {
     uri: (process.env.MONGODB_URI ?? '').trim(),

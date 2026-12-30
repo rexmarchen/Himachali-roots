@@ -2,6 +2,7 @@ import type { Db } from '../db.js';
 import { listBlogPosts } from './blogStore.js';
 import { listCategories, listProducts, listPublicMakers } from './catalog.js';
 import { env } from '../env.js';
+import { INTENT_HUBS, matchProductsForHub } from '../../shared/intentHubs.js';
 
 export const AI_SEARCH_BOT_USER_AGENTS = [
   'OAI-SearchBot',
@@ -162,14 +163,21 @@ export function buildLlmsTxt(db: Db, origin: string): string {
       ? [`- Customer Support: ${env.smtp.supportEmail}`]
       : []),
     '',
-    '## Gift, Budget & Collection Hubs',
-    `- [All Gift Ideas](${cleanOrigin}/gifts): Browse by budget, occasion, recipient & handmade collection`,
-    `- [Gifts Under ₹199](${cleanOrigin}/gifts/under-199) · [Under ₹299](${cleanOrigin}/gifts/under-299) · [Under ₹499](${cleanOrigin}/gifts/under-499) · [Under ₹999](${cleanOrigin}/gifts/under-999)`,
-    `- [Valentine's Day Gifts](${cleanOrigin}/gifts/valentines) · [Birthday Gifts](${cleanOrigin}/gifts/birthday) · [Anniversary Gifts](${cleanOrigin}/gifts/anniversary) · [Wedding Return Gifts](${cleanOrigin}/gifts/wedding-return-gifts) · [Housewarming](${cleanOrigin}/gifts/housewarming) · [Himalayan Winter Gifts](${cleanOrigin}/gifts/winter-gifts)`,
-    `- [Gifts for Her](${cleanOrigin}/gifts/for/her) · [For Him](${cleanOrigin}/gifts/for/him) · [For Girlfriend](${cleanOrigin}/gifts/for/girlfriend) · [For Mom](${cleanOrigin}/gifts/for/mom) · [For Friends](${cleanOrigin}/gifts/for/friends)`,
-    `- [Crochet Bouquets](${cleanOrigin}/collections/crochet-bouquets) · [Crochet & Beaded Bags](${cleanOrigin}/collections/crochet-and-beaded-bags) · [Crochet Keychains](${cleanOrigin}/collections/crochet-keychains) · [Crochet Plushies & Teddies](${cleanOrigin}/collections/crochet-plushies) · [Crochet Flower Pots & Home Decor](${cleanOrigin}/collections/crochet-home-decor) · [Gift Hampers & Boxes](${cleanOrigin}/collections/gift-hampers-and-boxes) · [Winter Shawl, Cap & Muffler Gifts](${cleanOrigin}/collections/winter-combo-gifts)`,
+    '## Gift, Budget, Festival & Collection Hubs',
+    `- [All Gift Ideas](${cleanOrigin}/gifts): Browse by budget, occasion, recipient, festival & handmade collection`,
+    ...(() => {
+      const liveHubs = INTENT_HUBS.filter((h) => matchProductsForHub(h, inStockProducts).length >= 3);
+      const groups = new Map<string, typeof liveHubs>();
+      for (const h of liveHubs) {
+        const list = groups.get(h.groupLabel) ?? [];
+        list.push(h);
+        groups.set(h.groupLabel, list);
+      }
+      return Array.from(groups.entries()).map(
+        ([label, hubs]) => `- **${label}:** ${hubs.map((h) => `[${h.label}](${cleanOrigin}${h.path})`).join(' · ')}`,
+      );
+    })(),
     `- [Offers & Coupon Codes](${cleanOrigin}/offers) · [Bulk, Wedding & Corporate Orders](${cleanOrigin}/bulk-orders)`,
-    `- [City Delivery Guides](${cleanOrigin}/himachali-gifts/delhi-ncr): [Delhi NCR](${cleanOrigin}/himachali-gifts/delhi-ncr) · [Chandigarh](${cleanOrigin}/himachali-gifts/chandigarh) · [Mumbai](${cleanOrigin}/himachali-gifts/mumbai) · [Bengaluru](${cleanOrigin}/himachali-gifts/bengaluru) · [Pune](${cleanOrigin}/himachali-gifts/pune)`,
     '',
     '## Product Categories',
     ...categories.map((cat) => {

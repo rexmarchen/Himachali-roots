@@ -1,3 +1,5 @@
+import { EXTRA_INTENT_HUBS } from './intentHubs2.js';
+
 export type IntentHubKind = 'gifts' | 'gifts-for' | 'collections' | 'cities';
 
 export interface HubFaq {
@@ -1389,6 +1391,7 @@ export const INTENT_HUBS: IntentHub[] = [
     priority: '0.75',
     cityMeta: { cityName: 'Pune', stateLabel: 'Pune & Pimpri-Chinchwad', transitDays: '4–7 working days', giftingNote: 'Student-friendly bouquets, macrame totes & winter gifts' },
   },
+  ...EXTRA_INTENT_HUBS,
 ];
 
 export const GIFTS_INDEX_META = {

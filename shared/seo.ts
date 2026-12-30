@@ -222,7 +222,12 @@ export function cleanSeoText(text: string | null | undefined, maxLength = 160): 
     .replace(/\s+/g, ' ')
     .trim();
   if (clean.length <= maxLength) return clean;
-  return clean.slice(0, maxLength - 1).trim() + '…';
+  const sliced = clean.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > Math.floor(maxLength * 0.65) ? sliced.slice(0, lastSpace) : sliced)
+    .replace(/[,:;.\-–—]+$/, '')
+    .trim();
+  return `${trimmed}…`;
 }
 
 export function productTitleSuffix(
