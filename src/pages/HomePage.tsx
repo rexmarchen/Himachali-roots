@@ -342,7 +342,7 @@ function HimalayanHeroSection() {
 
   return (
     <section
-      className="relative isolate flex w-full flex-col justify-between overflow-hidden bg-[#151816] text-[#FFF9F0] min-h-[calc(100svh-124px)] md:min-h-[calc(100svh-146px)] lg:min-h-[calc(100svh-150px)]"
+      className="relative isolate flex w-full flex-col justify-between overflow-hidden bg-[#151816] text-[#FFF9F0] min-h-[calc(100svh-140px)] md:min-h-[calc(100svh-98px)] lg:min-h-[calc(100svh-99px)]"
       aria-roledescription="carousel"
       aria-label="Photographs from Himachal Pradesh and gifting showcase"
       onKeyDown={onKeyDown}
@@ -442,7 +442,7 @@ function HimalayanHeroSection() {
 
       {/* Landscape Location & Slide Controls (feather-blended without an opaque strip slicing the landscape) */}
       <div className="relative z-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent pt-3">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-8 md:pr-44 lg:px-10 lg:pr-48">
           <div className="min-w-0 flex items-center gap-2">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-3.5 h-3.5 text-[#A24726] shrink-0 stroke-2" aria-hidden>
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" strokeLinejoin="round" />
