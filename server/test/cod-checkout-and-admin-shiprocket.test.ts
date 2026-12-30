@@ -302,7 +302,7 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
 
   it('places >₹500 COD order with ₹19 fee, holds Shiprocket until Admin 1-click confirms, then pushes COD payload', async () => {
     setupVerifiedPickupForPrimarySeller();
-    // ₹550 product -> + ₹29 shipping (< ₹699 threshold) + ₹19 COD fee = ₹598 total
+    // ₹550 product -> ₹0 shipping (>= ₹399 free threshold) + ₹19 COD fee = ₹569 total
     execute(db, 'UPDATE products SET price_paise = 55000 WHERE id = ?', IDS.product);
     const { calls } = installMockShiprocket();
 
@@ -314,9 +314,9 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
     expect(res.body.order.status).toBe('pending_cod_confirmation');
     expect(res.body.order.paymentMethod).toBe('cod');
     expect(res.body.order.subtotalPaise).toBe(55000);
-    expect(res.body.order.shippingPaise).toBe(2900);
+    expect(res.body.order.shippingPaise).toBe(0);
     expect(res.body.order.codFeePaise).toBe(1900);
-    expect(res.body.order.totalPaise).toBe(55000 + 2900 + 1900);
+    expect(res.body.order.totalPaise).toBe(55000 + 1900);
     expect(res.body.payment.provider).toBe('cod');
 
     // Stock MUST be reserved, zero Shiprocket API calls must occur yet, and zero order_fulfilments exist
@@ -349,15 +349,15 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
     expect(confirmRes.body.fulfilments[0].shiprocketOrderId).toBe(950001);
     expect(confirmRes.body.fulfilments[0].shiprocketSyncStatus).toBe('synced');
 
-    // Verify exact Shiprocket COD adhoc payload: payment_method = 'COD', sub_total = 550, shipping_charges = 29, transaction_charges = 19 (collectible = ₹598)
+    // Verify exact Shiprocket COD adhoc payload: payment_method = 'COD', sub_total = 550, shipping_charges = 0, transaction_charges = 19 (collectible = ₹569)
     const adhocCalls = calls.filter((c) => c.url.includes('/orders/create/adhoc'));
     expect(adhocCalls).toHaveLength(1);
     expect(adhocCalls[0].body?.payment_method).toBe('COD');
     expect(adhocCalls[0].body?.sub_total).toBe(550);
-    expect(adhocCalls[0].body?.shipping_charges).toBe(29);
+    expect(adhocCalls[0].body?.shipping_charges).toBe(0);
     expect(adhocCalls[0].body?.transaction_charges).toBe(19);
     // Seller ledger basis excludes shipping and ₹19 COD fee (commission computed strictly on ₹550 product value)
-    expect(res.body.order.sellerOrders[0].totalPaise).toBe(55000 + 2900);
+    expect(res.body.order.sellerOrders[0].totalPaise).toBe(55000);
 
     // Now Seller sees the COD order & can mark Ready to Ship -> deliver -> COD payment flips to paid
     const sellerOrdersAfter = await seller.get('/api/seller/orders');

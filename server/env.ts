@@ -103,7 +103,7 @@ export const env = {
   allowedOrigins: list(process.env.ALLOWED_ORIGINS),
   googleClientId: (process.env.GOOGLE_CLIENT_ID ?? '').trim(),
   defaultCommissionBp: int(process.env.DEFAULT_COMMISSION_BP, 1200),
-  freeShippingThresholdPaise: int(process.env.FREE_SHIPPING_THRESHOLD_PAISE, 69900),
+  freeShippingThresholdPaise: int(process.env.FREE_SHIPPING_THRESHOLD_PAISE, 39900),
   flatShippingPaise: int(process.env.FLAT_SHIPPING_PAISE, 2900),
   cod: {
     enabled: bool(process.env.COD_ENABLED, true),

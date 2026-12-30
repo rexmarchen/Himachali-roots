@@ -189,7 +189,7 @@ describe('real PIN code lookup & product delivery serviceability', () => {
        ) VALUES ('pkl_kullu', ?, 'Bhuntar Hub', 'Bhuntar_Hub', 'Ramesh', 'r@example.com', '9816000001', 'NH 3 Bhuntar', 'Bhuntar', 'Himachal Pradesh', '175125', 1, 1, 1, 1)`,
       IDS.seller,
     );
-    execute(db, "UPDATE products SET weight_g = 400, handling_days = 2, price_paise = 50000, pickup_location_id = 'pkl_kullu' WHERE id = ?", IDS.product);
+    execute(db, "UPDATE products SET weight_g = 400, handling_days = 2, price_paise = 25000, pickup_location_id = 'pkl_kullu' WHERE id = ?", IDS.product);
 
     const mockShiprocket = vi.fn().mockResolvedValue({
       serviceable: true,
@@ -235,7 +235,7 @@ describe('real PIN code lookup & product delivery serviceability', () => {
     expect(srSingle.estimatedDaysMax).toBe(4);
     expect(srSingle.shippingFeePaise).toBeGreaterThan(0);
 
-    // Ordering 2 units crosses free shipping threshold (50000 * 2 >= 69900)
+    // Ordering 2 units crosses free shipping threshold (25000 * 2 = 50000 >= 39900)
     const srTwo = await checkProductPincodeDelivery(
       db,
       { productSlugOrId: 'test-shawl', pincode: '176095', quantity: 2 },

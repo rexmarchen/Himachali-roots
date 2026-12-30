@@ -138,7 +138,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     highlights: [
       'Hooded deep green wool-blend jacket styled with soft faux-fur hood trim, zip-and-button front closure, and deep side pockets.',
       'Available in M, L, and XL variants for layering cleanly over winter thermals, sweaters, and kurtis.',
-      'Backed by 7-day return support and transparent ₹29 shipping (free at ₹699+ for standard courier orders).',
+      'Backed by 7-day return support and transparent ₹29 shipping (free at ₹399+ for standard courier orders).',
     ],
     relatedCategories: [
       { slug: 'winter-accessories', label: 'Winter Mufflers' },
@@ -154,7 +154,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       {
         question: 'Is this jacket eligible for free shipping and Cash on Delivery?',
         answer:
-          'Yes. Priced at ₹814 (above the ₹699 free standard shipping threshold and ₹400 COD threshold), it qualifies for free standard delivery and Cash on Delivery (+COD fee if chosen).',
+          'Yes. Priced at ₹814 (above the ₹399 free standard shipping threshold and ₹400 COD threshold), it qualifies for free standard delivery and Cash on Delivery (+COD fee if chosen).',
       },
     ],
   },

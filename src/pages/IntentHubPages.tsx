@@ -83,7 +83,7 @@ function TrustCouponStrip() {
       <span>✓ COD over ₹249 (+₹9 fee)</span>
       <span>✓ WELCOME10: 10% off ₹299+</span>
       <span>✓ VALENTINE15: 15% off ₹599+</span>
-      <span>✓ Free shipping ₹699+</span>
+      <span>✓ Free shipping ₹399+</span>
       <span>✓ Guest checkout</span>
       <Link to="/offers" className="ml-auto font-semibold text-[#0F766E] underline underline-offset-2">
         All offers →

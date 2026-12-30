@@ -249,7 +249,7 @@ function resolveShippingSummaryText(
     }
   }
   const shippingPaise = shippingFor(pricePaise);
-  return shippingPaise === 0 ? 'Free Standard Shipping' : `₹${Math.round(shippingPaise / 100)} Standard Shipping (Free ₹699+)`;
+  return shippingPaise === 0 ? 'Free Standard Shipping' : `₹${Math.round(shippingPaise / 100)} Standard Shipping (Free ₹${Math.round(env.freeShippingThresholdPaise / 100)}+)`;
 }
 
 function formatStructuredTextToHtml(raw: string, maxChars = 3500): string {

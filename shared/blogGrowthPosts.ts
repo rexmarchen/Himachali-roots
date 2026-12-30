@@ -348,7 +348,7 @@ Before you checkout, every Dear Hills product page states real materials, dimens
 
 ## 6. Build Your Own Combo & Save
 
-Orders ₹299+ take **10% off with WELCOME10**. Orders ₹599+ take **15% off with VALENTINE15** (through 15 Feb 2027), and ₹699+ unlock free standard courier shipping. Cash on Delivery (**+₹9 fee**) unlocks automatically on every order strictly over **₹249** after discounts—and **guest checkout** at [dearhills.in/checkout](/checkout) skips password creation entirely.
+Orders ₹299+ take **10% off with WELCOME10**. Orders ₹599+ take **15% off with VALENTINE15** (through 15 Feb 2027), and ₹399+ unlock free standard courier shipping. Cash on Delivery (**+₹9 fee**) unlocks automatically on every order strictly over **₹249** after discounts—and **guest checkout** at [dearhills.in/checkout](/checkout) skips password creation entirely.
 
 ## 7. Quick Ordering Timeline for February 2027
 
@@ -617,7 +617,7 @@ Message **+91 9317932859** on WhatsApp or write to **anshuar9065@gmail.com** bef
 
 ## Smart Savings Tip
 
-Bundle 2–3 days together in one parcel to unlock **VALENTINE15 (15% off orders ₹599+, valid until 15 Feb 2027)** and **free standard shipping at ₹699+**. Cash on Delivery (+₹9 fee) works on all eligible orders strictly over **₹249**.
+Bundle 2–3 days together in one parcel to unlock **VALENTINE15 (15% off orders ₹599+, valid until 15 Feb 2027)** and **free standard shipping at ₹399+**. Cash on Delivery (+₹9 fee) works on all eligible orders strictly over **₹249**.
 
 ## Three Quick Ways to Plan Without Overspending
 
@@ -787,7 +787,7 @@ Explore all options inside [Crochet Bouquets](/collections/crochet-bouquets), co
 
 1. **Orders ₹299+:** Apply **WELCOME10** for **10% off**.
 2. **Orders ₹599+:** Apply **VALENTINE15** for **15% off** (valid through 15 Feb 2027).
-3. **Orders ₹699+:** Unlock **free standard pan-India courier shipping** (otherwise flat ₹29).
+3. **Orders ₹399+:** Unlock **free standard pan-India courier shipping** (otherwise flat ₹29).
 4. **COD check:** Keep discounted subtotal **over ₹249** to retain Cash on Delivery (+₹9 fee).
 
 ## What Drives the Price Gap Across Indian Websites?
@@ -795,7 +795,7 @@ Explore all options inside [Crochet Bouquets](/collections/crochet-bouquets), co
 Ever seen nearly identical bouquets listed at ₹300 on one site and ₹999 on another? Three quiet factors create that gap:
 
 - **Stem count & fullness:** A single-stem wrap uses a fraction of the yarn and labour of a 6-rose knitted bunch wrapped in layered kraft tissue and ribbon.
-- **Hidden wrapping & shipping markups:** Many gifting portals advertise a low headline price then tack on ₹149 shipping plus ₹99 “gift wrap” fees at payment. On Dear Hills, GST is included in listed prices, standard shipping is a transparent **₹29 (free ₹699+)**, and wrapping shown on the product photo is included.
+- **Hidden wrapping & shipping markups:** Many gifting portals advertise a low headline price then tack on ₹149 shipping plus ₹99 “gift wrap” fees at payment. On Dear Hills, GST is included in listed prices, standard shipping is a transparent **₹29 (free ₹399+)**, and wrapping shown on the product photo is included.
 - **Real handmade stitch density:** Tightly wound cotton/acrylic petals hold rounded edges and clean symmetry without glue strings peeking out—which takes hours of manual work per bouquet.
 
 ## Smart Multi-Item Cart Examples (See Exact Savings)
@@ -817,7 +817,7 @@ Browse all sizes side-by-side in [Crochet Bouquets](/collections/crochet-bouquet
       {
         question: 'Do Dear Hills prices already include GST?',
         answer:
-          'Yes—listed prices are GST-inclusive. Only applicable shipping (₹29 below ₹699) and optional COD fee (₹9) are added at checkout.',
+          'Yes—listed prices are GST-inclusive. Only applicable shipping (₹29 below ₹399) and optional COD fee (₹9) are added at checkout.',
       },
       {
         question: 'Can I get a lower per-piece price for 15+ mini bouquets?',
@@ -890,7 +890,7 @@ To keep handmade bags looking brand-new across seasons:
 
 ## Why Dear Hills Beats Inflated Mall Boutiques
 
-Boutique Instagram pages routinely list identical beaded pearl party purses at ₹1,500–₹2,400 with no COD and no returns. On Dear Hills, prices are transparent and GST-inclusive—ranging from **₹232 macrame totes** up to **₹757 statement handbags**—with **Cash on Delivery (> ₹249, +₹9 fee)**, **WELCOME10 (10% off ₹299+)**, **VALENTINE15 (15% off ₹599+)**, and **free standard shipping at ₹699+**.
+Boutique Instagram pages routinely list identical beaded pearl party purses at ₹1,500–₹2,400 with no COD and no returns. On Dear Hills, prices are transparent and GST-inclusive—ranging from **₹232 macrame totes** up to **₹757 statement handbags**—with **Cash on Delivery (> ₹249, +₹9 fee)**, **WELCOME10 (10% off ₹299+)**, **VALENTINE15 (15% off ₹599+)**, and **free standard shipping at ₹399+**.
 
 All bags include honest material disclosures (affiliated Indian handmade studios) and **7-day returns** for eligible unused items. Checkout in 60 seconds using **guest checkout** at [dearhills.in/checkout](/checkout) with Razorpay UPI, cards, netbanking, or COD. Compare all silhouettes inside [Crochet & Beaded Bags](/collections/crochet-and-beaded-bags), explore budget options in [Gifts Under ₹499](/gifts/under-499) and [Gifts Under ₹999](/gifts/under-999), or message **+91 9317932859** on WhatsApp anytime for exact width, height, and phone-fit confirmation before ordering.`,
     faqs: [
@@ -907,7 +907,7 @@ All bags include honest material disclosures (affiliated Indian handmade studios
       {
         question: 'Do beaded handbags qualify for free shipping and COD?',
         answer:
-          'Yes! Bags ₹699+ get free standard shipping, and all bags over ₹249 qualify for Cash on Delivery (+₹9 fee).',
+          'Yes! Bags ₹399+ get free standard shipping, and all bags over ₹249 qualify for Cash on Delivery (+₹9 fee).',
       },
     ],
   },

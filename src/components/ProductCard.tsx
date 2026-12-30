@@ -28,7 +28,7 @@ export function ProductCard({
   const [imageError, setImageError] = useState(false);
 
   const qtyInCart = cartQuery.data?.cart.lines.find((line) => line.productId === product.id)?.quantity ?? 0;
-  const freeShippingThreshold = config?.shipping.freeThresholdPaise ?? 69900;
+  const freeShippingThreshold = config?.shipping.freeThresholdPaise ?? 39900;
   const freeDeliveryEligible = freeShippingThreshold > 0 && product.pricePaise >= freeShippingThreshold;
 
   const isSaved = wishlist.isSaved(product.id);

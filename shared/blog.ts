@@ -102,7 +102,7 @@ At Dear Hills, product listings clearly state whether an item is wool or acrylic
 
 ## 5. Transparent Ordering, Shipping & COD on Dear Hills
 
-Dear Hills shows transparent shipping rates before payment: Direct Local Delivery listings ship at a flat ₹12 fee, while courier-dispatched listings follow flat ₹29 shipping under ₹699 and ship free at ₹699 or above. Orders above ₹400 support Cash on Delivery (plus ₹19 COD fee) subject to confirmation, alongside online checkout via Razorpay.`,
+Dear Hills shows transparent shipping rates before payment: Direct Local Delivery listings ship at a flat ₹12 fee, while courier-dispatched listings follow flat ₹29 shipping under ₹399 and ship free at ₹399 or above. Orders above ₹400 support Cash on Delivery (plus ₹19 COD fee) subject to confirmation, alongside online checkout via Razorpay.`,
     faqs: [
       {
         question: 'What is the ideal shawl size for full winter coverage in India?',
@@ -191,7 +191,7 @@ Among Indian dry fruits, **Kagzi** literally refers to shells thin and delicate 
 
 ## 5. Ordering Orchard Produce Online Across India
 
-Every fresh produce listing on Dear Hills ships in protective trays with upfront 2 kg or 1 kg net weight transparency. Orders reaching ₹699 enjoy complimentary shipping on courier-fulfilled items (below ₹699 flat ₹29), while eligible baskets above ₹400 qualify for Cash on Delivery (+₹19 COD fee).`,
+Every fresh produce listing on Dear Hills ships in protective trays with upfront 2 kg or 1 kg net weight transparency. Orders reaching ₹399 enjoy complimentary shipping on courier-fulfilled items (below ₹399 flat ₹29), while eligible baskets above ₹400 qualify for Cash on Delivery (+₹19 COD fee).`,
     faqs: [
       {
         question: 'Why are thin-shell Kagzi akhroat sold with their shells on?',
@@ -277,7 +277,7 @@ Whether you want your first traditional mountain cap for a winter trip or a cere
 
 ## 5. Transparent Shipping, Dispatch & Ordering across India
 
-Every headwear piece in our [Caps & Headwear catalogue](/categories/caps-and-headwear) ships in neutral protected packaging across India. Courier-dispatched cap orders carry a flat ₹29 shipping charge below ₹699—so adding a second topi or pairing with a shawl easily crosses the ₹699 threshold for complimentary delivery—and eligible orders above ₹400 support Cash on Delivery (+₹19 COD fee).`,
+Every headwear piece in our [Caps & Headwear catalogue](/categories/caps-and-headwear) ships in neutral protected packaging across India. Courier-dispatched cap orders carry a flat ₹29 shipping charge below ₹399—so adding a second topi or pairing with a shawl easily crosses the ₹399 threshold for complimentary delivery—and eligible orders above ₹400 support Cash on Delivery (+₹19 COD fee).`,
     faqs: [
       {
         question: 'What is the difference between a Bushahri green topi and a patterned Kullu topi?',
@@ -434,9 +434,9 @@ For ceremonial warmth or mountain heritage pride, pair a [Dear Hills Select Emer
 
 ## 4. Budget-Friendly Pairing Combos That Unlock Free Shipping
 
-Since standard courier-fulfilled items on Dear Hills ship **free at ₹699 or above** (flat ₹29 under ₹699; while Direct Local Delivery wraps carry a flat ₹12 fee), pairing two items makes gifting even smarter:
+Since standard courier-fulfilled items on Dear Hills ship **free at ₹399 or above** (flat ₹29 under ₹399; while Direct Local Delivery wraps carry a flat ₹12 fee), pairing two items makes gifting even smarter:
 
-- **Combo Example A:** Chamba Kagzi Walnuts 1 kg (₹649) + Himalayan Border Topi (₹274) -> crosses ₹699 smoothly and qualifies for Cash on Delivery (>₹400 + ₹19 COD fee) or instant online checkout!
+- **Combo Example A:** Chamba Kagzi Walnuts 1 kg (₹649) + Himalayan Border Topi (₹274) -> crosses ₹399 smoothly and qualifies for Cash on Delivery (>₹400 + ₹19 COD fee) or instant online checkout!
 - **Combo Example B:** Woven Kullu-Style Winter Shawl (₹625) + 2 kg Kinnaur Royal Gala Apples (₹499) -> balanced textile + orchard surprise delivered across India.
 - **Combo Example C:** Classic Black Wool Winter Shawl (₹352) + Cream Wool Winter Shawl (₹308) -> practical his-and-hers winter wrap bundle shipped cleanly under ₹690 before delivery.
 
@@ -458,7 +458,7 @@ Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
       {
         question: 'How much is shipping when ordering multiple gifts together?',
         answer:
-          'Standard courier-dispatched listings ship free on cart totals of ₹699 or more (otherwise ₹29 flat). Items tagged Direct Local Delivery carry a flat ₹12 delivery fee.',
+          'Standard courier-dispatched listings ship free on cart totals of ₹399 or more (otherwise ₹29 flat). Items tagged Direct Local Delivery carry a flat ₹12 delivery fee.',
       },
       {
         question: 'What are the best giftable products under ₹500 on Dear Hills?',
@@ -692,7 +692,7 @@ Browse our winter layers across [Women's Winter Clothing](/categories/womens-win
 
 ## 1. Anchor Outerwear: Deep Green Hooded Women's Jacket (₹814)
 
-A structured outer layer blocks cold morning breezes while framing your torso cleanly. Our [Dear Hills Select Hooded Women's Winter Jacket](/shop/dear-hills-select-heritage-trim-women-s-winter-jacket) (₹814) combines a substantial 700 g deep forest green wool-blend build with a soft faux-fur trimmed hood, zip-and-button front placket, and deep side pockets across sizes M, L, and XL. Priced above ₹699, it also qualifies for **free standard courier shipping** and Cash on Delivery (>₹400 + ₹9 COD fee) on Dear Hills.
+A structured outer layer blocks cold morning breezes while framing your torso cleanly. Our [Dear Hills Select Hooded Women's Winter Jacket](/shop/dear-hills-select-heritage-trim-women-s-winter-jacket) (₹814) combines a substantial 700 g deep forest green wool-blend build with a soft faux-fur trimmed hood, zip-and-button front placket, and deep side pockets across sizes M, L, and XL. Priced above ₹399, it also qualifies for **free standard courier shipping** and Cash on Delivery (>₹400 + ₹9 COD fee) on Dear Hills.
 
 - **Over Campus & Daily Denim:** Wear zipped over a cotton thermal and crewneck knit for breezy morning commutes, early classes, or evening walks in Delhi, Chandigarh, or Dehradun.
 - **Over Kurtas & Palazzo Sets:** Leave the front zipper partially open over cream, beige, mustard, or black kurtas so the vertical forest-green silhouette pairs neatly with festive and office ethnic wear.
@@ -721,7 +721,7 @@ Select M, L, or XL based on whether you layer only over a thermal base or over c
       {
         question: 'Does the olive green winter jacket qualify for free delivery and COD?',
         answer:
-          'Yes! At ₹814, the jacket exceeds the ₹699 free standard courier shipping threshold and qualifies for Cash on Delivery (>₹400 + COD fee).',
+          'Yes! At ₹814, the jacket exceeds the ₹399 free standard courier shipping threshold and qualifies for Cash on Delivery (>₹400 + COD fee).',
       },
       {
         question: 'Should I wear a scarf/muffler or a full shawl under a winter jacket?',
@@ -778,7 +778,7 @@ When shoppers search for handmade birthday gifts or secret Santa ideas online, t
 
 - **Zero watering or wilting:** Yarn blooms preserve bright yellow petals, pastel tulip hues, and crisp leaf ribbing all year in air-conditioned bedrooms or office cubicles.
 - **Ready for flat parcel shipping:** Unlike glass frames or baked hampers, yarn pots and macrame cords survive multi-city courier transit without fragile breakage risk.
-- **Easy multi-piece bundling for free shipping:** Standard courier shipping on Dear Hills becomes free once cart totals reach ₹699—making three ₹224–₹290 craft pieces an effortless bundled gift cart.
+- **Easy multi-piece bundling for free shipping:** Standard courier shipping on Dear Hills becomes free once cart totals reach ₹399—making three ₹224–₹290 craft pieces an effortless bundled gift cart.
 
 ## Top Handmade Gift Picks Under ₹300 (Verified Live Pricing)
 
@@ -802,12 +802,12 @@ Wearable gifts stretch gift budgets twice as far when recipients carry them week
 
 Blue-and-white striped yarn paired with traditional concentric eye motifs makes the [Calibre Crochet Evil Eye Flower Pot](/shop/crochet-evil-eye-flower-pot-blue-white-handmade) (₹290) a thoughtful pick for office desks, bookshelf corners, and housewarming gift baskets.
 
-## Scaling Up to ₹500 or ₹699+ Multi-Gift Carts
+## Scaling Up to ₹500 or ₹399+ Multi-Gift Carts
 
 When putting together milestone birthday hampers, bridesmaid hampers, or corporate appreciation sets:
 
 - **Cozy Winter Desk Duo (~₹440):** Pair a [Pastel Crochet Bouquet](/shop/pastel-crochet-flower-bouquet-gift-box-handmade) (₹202) with our [Cream Acrylic Woven Ethnic Border Winter Shawl](/shop/cream-acrylic-woven-ethnic-border-winter-shawl) (₹216) for students heading into their first winter away from home.
-- **Trio Desk Garden Pack (₹752 — Qualifies for Free Shipping):** Combine Sunflower Pot (₹224) + Tulip Plant Pot (₹238) + Evil Eye Pot (₹290) in one bag to automatically cross the ₹699 free courier delivery threshold across India, with Cash on Delivery supported on orders above ₹400 (₹9 COD fee applies).
+- **Trio Desk Garden Pack (₹752 — Qualifies for Free Shipping):** Combine Sunflower Pot (₹224) + Tulip Plant Pot (₹238) + Evil Eye Pot (₹290) in one bag to automatically cross the ₹399 free courier delivery threshold across India, with Cash on Delivery supported on orders above ₹400 (₹9 COD fee applies).
 - **Artisan Note & Transparency:** Every listing on Dear Hills clearly indicates material, seller workshop, or curated external partner details (as detailed on our [Authenticity & Sourcing Policy](/policies/authenticity)) so buyers know exactly what arrives in the box.`,
     faqs: [
       {
@@ -818,7 +818,7 @@ When putting together milestone birthday hampers, bridesmaid hampers, or corpora
       {
         question: 'How can I unlock free shipping when buying small handmade gifts?',
         answer:
-          'Standard shipping becomes free once your bag reaches ₹699+. Bundling two or three crochet pots, a macrame bag, or a winter muffler easily qualifies your order for free courier delivery.',
+          'Standard shipping becomes free once your bag reaches ₹399+. Bundling two or three crochet pots, a macrame bag, or a winter muffler easily qualifies your order for free courier delivery.',
       },
       {
         question: 'Are crochet flower pots durable enough to survive courier shipping across India?',
@@ -899,7 +899,7 @@ Store uncracked inshell walnuts in a cool, dry cotton bag or ventilated glass ja
 
 ## Smart Pantry Cart Combo for Free Delivery Across India
 
-Adding [Chamba Kagzi Akhroat 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) plus [Kangra Santra Oranges](/shop/kangra-fresh-santra-mandarin-oranges-2kg) (₹429) or a single handmade crochet gift item (>₹50 difference to ₹699) unlocks free courier shipping across India—and orders strictly above ₹400 also qualify for Cash on Delivery (₹9 COD fee).`,
+Adding [Chamba Kagzi Akhroat 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) plus [Kangra Santra Oranges](/shop/kangra-fresh-santra-mandarin-oranges-2kg) (₹429) or a single handmade crochet gift item (>₹50 difference to ₹399) unlocks free courier shipping across India—and orders strictly above ₹400 also qualify for Cash on Delivery (₹9 COD fee).`,
     faqs: [
       {
         question: 'Why buy whole inshell Chamba Kagzi Akhroat instead of shelled walnut kernels?',
@@ -919,7 +919,7 @@ Adding [Chamba Kagzi Akhroat 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts
       {
         question: 'Does Dear Hills charge shipping on dry fruit or orchard orders?',
         answer:
-          'Orders reaching ₹699+ unlock free standard shipping across India. Adding another dry fruit, produce pack, or winter accessory to ₹649 Kagzi Akhroat easily crosses ₹699.',
+          'Orders reaching ₹399+ unlock free standard shipping across India. Adding another dry fruit, produce pack, or winter accessory to ₹649 Kagzi Akhroat easily crosses ₹399.',
       },
     ],
   },
@@ -985,7 +985,7 @@ For milestone gifts or deep January chills in North India, explore our [Dear Hil
 - **Choose acrylic or lighter weaves (₹216)** if you live in milder cities like Pune, Bengaluru, or Mumbai and want soft shawl warmth indoors without itching or heavy wool weight.
 - **Choose 165 cm–200 cm mufflers (₹225–₹244)** when commuting by metro, two-wheeler, or car—tucking snugly under collarbones while pairing effortlessly with coats or hoodies.
 - **Choose full woollen shawls (₹308–₹625)** when gifting parents, draping gracefully over sarees and silk kurtas, or relaxing on sunny winter terraces.
-- **Pair a Topi + Muffler Combo (from ₹499)** for thoughtful elders' gifts or cultural celebrations, adding an extra cap or shawl to unlock ₹699+ free pan-India shipping.
+- **Pair a Topi + Muffler Combo (from ₹499)** for thoughtful elders' gifts or cultural celebrations, adding an extra cap or shawl to unlock ₹399+ free pan-India shipping.
 
 ## Care Habits That Double Winter Fabric Lifespan
 
@@ -1009,7 +1009,7 @@ Wash dark black stoles separately in cool water with mild neutral soap—never b
       {
         question: 'Can I order a shawl + topi combo with Cash on Delivery?',
         answer:
-          'Yes! Any order strictly above ₹400 qualifies for Cash on Delivery (₹9 COD fee), and combining items to ₹699+ qualifies for free standard courier shipping.',
+          'Yes! Any order strictly above ₹400 qualifies for Cash on Delivery (₹9 COD fee), and combining items to ₹399+ qualifies for free standard courier shipping.',
       },
     ],
   },

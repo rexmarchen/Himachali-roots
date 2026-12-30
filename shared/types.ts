@@ -723,7 +723,7 @@ export interface ApiErrorShape {
   error: { code: string; message: string; fields?: Record<string, string> };
 }
 
-export const FREE_SHIPPING_THRESHOLD_PAISE = 69900;
+export const FREE_SHIPPING_THRESHOLD_PAISE = 39900;
 export const FLAT_SHIPPING_PAISE = 2900;
 export const COD_MIN_ORDER_PAISE = 40000;
 export const COD_STRICT_OVER_MIN = true;

@@ -175,12 +175,15 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
       IDS.product,
     );
 
+    // Out of stock second product (lower below ₹399 => 29.00 INR shipping)
+    execute(db, 'UPDATE products SET price_paise = 35000 WHERE id = ?', IDS.product2);
+
     const res = await request(app).get('/feeds/google-merchant.xml');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('xml');
     expect(res.text).toContain('xmlns:g="http://base.google.com/ns/1.0"');
 
-    // Primary product with promo price & free shipping (> 699 INR)
+    // Primary product with promo price & free shipping (>= 399 INR)
     expect(res.text).toContain('<g:id>TEST-SHAWL</g:id>');
     expect(res.text).toContain('<g:price>1000.00 INR</g:price>');
     expect(res.text).toContain('<g:sale_price>750.00 INR</g:sale_price>');
@@ -189,7 +192,7 @@ describe('SEO, structured data, sitemap, merchant feed, and demo noindex guard',
     expect(res.text).toContain('/images/weaving.jpg</g:additional_image_link>');
     expect(res.text).toContain('<g:identifier_exists>false</g:identifier_exists>');
 
-    // Out of stock second product (< 699 INR => 29.00 INR shipping)
+    // Out of stock second product (< 399 INR => 29.00 INR shipping)
     expect(res.text).toContain('<g:id>TEST-SHAWL-2</g:id>');
     expect(res.text).toContain('<g:availability>out_of_stock</g:availability>');
     expect(res.text).toContain('<g:price>29.00 INR</g:price>');

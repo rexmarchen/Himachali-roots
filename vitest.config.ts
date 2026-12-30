@@ -19,7 +19,7 @@ export default defineConfig({
       ALLOW_DEV_AUTH_HELPERS: 'true',
       RAZORPAY_WEBHOOK_SECRET: 'test_webhook_secret',
       FLAT_SHIPPING_PAISE: '2900',
-      FREE_SHIPPING_THRESHOLD_PAISE: '69900',
+      FREE_SHIPPING_THRESHOLD_PAISE: '39900',
       DEFAULT_COMMISSION_BP: '1200',
     },
     testTimeout: 20_000,

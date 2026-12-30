@@ -145,7 +145,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       status: 'draft',
       lastUpdated: '25 December 2026',
       summary:
-        'Dispatched from Jaisinghpur, Kangra 176095 (Himachal Pradesh) across India. Flat ₹29 below ₹699, free at ₹699+, and COD over ₹249 (₹9 fee).',
+        'Dispatched from Jaisinghpur, Kangra 176095 (Himachal Pradesh) across India. Flat ₹29 below ₹399, free at ₹399+, and COD over ₹249 (₹9 fee).',
       sections: [
         {
           heading: 'Primary seller & dispatch location',
@@ -157,7 +157,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         {
           heading: 'Charges',
-          body: 'Standard courier-dispatched listings carry a flat ₹29 shipping fee below ₹699 after discounts, and ship free at ₹699 or more. Items fulfilling via Direct Local Delivery carry the flat ₹12 local delivery fee shown on their product page. Cash on Delivery (COD) orders over ₹249 include a ₹9 COD handling fee. The exact total is shown before confirmation.',
+          body: 'Standard courier-dispatched listings carry a flat ₹29 shipping fee below ₹399 after discounts, and ship free at ₹399 or more. Items fulfilling via Direct Local Delivery carry the flat ₹12 local delivery fee shown on their product page. Cash on Delivery (COD) orders over ₹249 include a ₹9 COD handling fee. The exact total is shown before confirmation.',
         },
         {
           heading: 'Delivery estimates',

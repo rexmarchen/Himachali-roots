@@ -310,7 +310,7 @@ export function ProductPage() {
     metaProduct?.reviewSummary.average !== null;
   const isDemoListing = metaProduct ? isDemoProductInput(metaProduct) : false;
 
-  const freeThreshold = config?.shipping.freeThresholdPaise ?? 69900;
+  const freeThreshold = config?.shipping.freeThresholdPaise ?? 39900;
   const flatShipping = config?.shipping.flatRatePaise ?? 2900;
   const fallbackProductImage = 'https://www.dearhills.in/images/home/kalpa-dawn-1100.jpg';
   const metaImages = metaProduct?.images.length

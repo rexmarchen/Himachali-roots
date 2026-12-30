@@ -75,7 +75,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'How to Unlock Extra Discounts & Cash on Delivery',
-        body: 'Combine any two pieces under ₹199 to cross ₹249 and unlock Cash on Delivery (+₹9 COD fee), or cross ₹299 to apply WELCOME10 for 10% off. Orders ₹699+ qualify for free standard courier delivery across India.',
+        body: 'Combine any two pieces under ₹199 to cross ₹249 and unlock Cash on Delivery (+₹9 COD fee), or cross ₹299 to apply WELCOME10 for 10% off. Orders ₹399+ qualify for free standard courier delivery across India.',
       },
     ],
     faqs: [
@@ -212,7 +212,7 @@ export const INTENT_HUBS: IntentHub[] = [
     buyingGuide: [
       {
         heading: 'Unlock 15% Off + Free Standard Shipping',
-        body: 'Orders at ₹599+ qualify for VALENTINE15 (15% off, max discount ₹300) and orders at ₹699+ unlock free standard courier shipping across India—making a ₹649 walnut box, ₹718 pearl party bag, or ₹814 winter jacket far sharper value than mall pricing.',
+        body: 'Orders at ₹599+ qualify for VALENTINE15 (15% off, max discount ₹300) and orders at ₹399+ unlock free standard courier shipping across India—making a ₹649 walnut box, ₹718 pearl party bag, or ₹814 winter jacket far sharper value than mall pricing.',
       },
       {
         heading: 'Mix Himalayan Heritage With Handmade Keepsakes',
@@ -228,7 +228,7 @@ export const INTENT_HUBS: IntentHub[] = [
       {
         question: 'Is shipping free under ₹999?',
         answer:
-          'Standard courier shipping is free on orders ₹699 and above after discounts (flat ₹29 below ₹699).',
+          'Standard courier shipping is free on orders ₹399 and above after discounts (flat ₹29 below ₹399).',
       },
       {
         question: 'What discount applies at ₹599–₹999?',
@@ -354,7 +354,7 @@ export const INTENT_HUBS: IntentHub[] = [
     h1: 'Handmade Anniversary Gifts in India — Roses, Bags & Shawls',
     seoTitle: 'Handmade Anniversary Gifts Online India | Dear Hills',
     metaDescription:
-      'Celebrate with forever crochet rose bouquets, pearl beaded party purses, wool shawls & Chamba walnut boxes on Dear Hills. Free ship ₹699+ & COD > ₹249.',
+      'Celebrate with forever crochet rose bouquets, pearl beaded party purses, wool shawls & Chamba walnut boxes on Dear Hills. Free ship ₹399+ & COD > ₹249.',
     heroImage: '/images/handmade/crochet-red-pink-white-rose-bouquet-6-1.jpg',
     heroAlt: 'Handmade red pink and white knitted crochet rose bunch for anniversaries',
     intro:
@@ -366,7 +366,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'Honest Sourcing & Premium Value',
-        body: 'Every listing clearly names whether it comes from our Himalayan orchard partners or affiliated Indian handmade studios. Orders ₹599+ save 15% with VALENTINE15, and ₹699+ unlock free standard shipping.',
+        body: 'Every listing clearly names whether it comes from our Himalayan orchard partners or affiliated Indian handmade studios. Orders ₹599+ save 15% with VALENTINE15, and ₹399+ unlock free standard shipping.',
       },
     ],
     faqs: [
@@ -768,7 +768,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'Split a Combo Box Across Your Group',
-        body: 'Buying for 2–3 friends together unlocks WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), and free standard shipping at ₹699+.',
+        body: 'Buying for 2–3 friends together unlocks WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), and free standard shipping at ₹399+.',
       },
     ],
     faqs: [
@@ -883,7 +883,7 @@ export const INTENT_HUBS: IntentHub[] = [
       {
         question: 'Are beaded handbags eligible for free shipping and 15% off?',
         answer:
-          'Yes! Bags priced at ₹599+ qualify for VALENTINE15 (15% off), and orders ₹699+ unlock free standard pan-India courier shipping.',
+          'Yes! Bags priced at ₹599+ qualify for VALENTINE15 (15% off), and orders ₹399+ unlock free standard pan-India courier shipping.',
       },
       {
         question: 'Can I return a handbag if the size is not right?',
@@ -1020,7 +1020,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'Great for Housewarmings & Bulk Decor Orders',
-        body: 'Decor pieces mix cleanly into ₹599+ carts for VALENTINE15 (15% off) and ₹699+ for free standard shipping. Need multiples for a studio, cafe, or wedding venue? Check /bulk-orders.',
+        body: 'Decor pieces mix cleanly into ₹599+ carts for VALENTINE15 (15% off) and ₹399+ for free standard shipping. Need multiples for a studio, cafe, or wedding venue? Check /bulk-orders.',
       },
     ],
     faqs: [
@@ -1171,7 +1171,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'Coupons & Easy Checkout',
-        body: 'Flat ₹29 courier shipping below ₹699 and free at ₹699+. Apply WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), or HIMALAYA250 (₹250 off ₹1,199+).',
+        body: 'Flat ₹29 courier shipping below ₹399 and free at ₹399+. Apply WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), or HIMALAYA250 (₹250 off ₹1,199+).',
       },
     ],
     faqs: [
@@ -1236,7 +1236,7 @@ export const INTENT_HUBS: IntentHub[] = [
       {
         question: 'What is the shipping charge to Chandigarh?',
         answer:
-          'Flat ₹29 below ₹699 and free standard shipping at ₹699+. COD (+₹9 fee) is enabled over ₹249.',
+          'Flat ₹29 below ₹399 and free standard shipping at ₹399+. COD (+₹9 fee) is enabled over ₹249.',
       },
     ],
     match: { minPricePaise: 14500 },
@@ -1267,7 +1267,7 @@ export const INTENT_HUBS: IntentHub[] = [
       },
       {
         heading: 'Free Shipping & Guest Checkout',
-        body: 'Skip slow sign-ups—checkout as a guest with Razorpay UPI/cards or Cash on Delivery over ₹249. Cross ₹699 for free standard courier delivery across Mumbai PIN codes.',
+        body: 'Skip slow sign-ups—checkout as a guest with Razorpay UPI/cards or Cash on Delivery over ₹249. Cross ₹399 for free standard courier delivery across Mumbai PIN codes.',
       },
     ],
     faqs: [
@@ -1420,7 +1420,7 @@ export const GIFTS_INDEX_META = {
 export const OFFERS_HUB_META = {
   title: 'Coupons, Offers & COD Deals (Up to 15% Off) | Dear Hills',
   description:
-    'Active Dear Hills coupon codes: WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), HIMALAYA250 (₹250 off ₹1,199+). COD > ₹249 & free ship ₹699+.',
+    'Active Dear Hills coupon codes: WELCOME10 (10% off ₹299+), VALENTINE15 (15% off ₹599+), HIMALAYA250 (₹250 off ₹1,199+). COD > ₹249 & free ship ₹399+.',
   h1: 'Dear Hills Offers, Active Coupon Codes & COD Savings',
   intro:
     'Every verified live discount on Dear Hills in one transparent place—no expired fake coupon sites. Copy a working code below, check free shipping & Cash on Delivery thresholds, and shop straight into qualifying handmade & Himalayan collections.',
@@ -1438,7 +1438,7 @@ export const OFFERS_HUB_META = {
     {
       question: 'When is shipping free on Dear Hills?',
       answer:
-        'Standard courier shipping is ₹29 below ₹699 and free at ₹699 or more after discounts (check product page for any Own Delivery fee exceptions).',
+        'Standard courier shipping is ₹29 below ₹399 and free at ₹399 or more after discounts (check product page for any Own Delivery fee exceptions).',
     },
   ] satisfies HubFaq[],
 };
