@@ -55,6 +55,16 @@ const CRAFT_STORIES = [
   },
 ];
 
+function formatMakerLabel(value: string | null | undefined): string {
+  if (!value) return '';
+  return value
+    .replaceAll('_', ' ')
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export function MakersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [, startTransition] = useTransition();
@@ -602,7 +612,10 @@ export function MakersPage() {
         {!query.isLoading && !query.isError && makers.length > 0 && (
           <div className="grid gap-x-6 gap-y-6 sm:gap-y-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {makers.map((maker: PublicMaker) => {
-              const displayImage = maker.coverUrl || maker.imageUrl || maker.logoUrl || '/images/weaving.jpg';
+              const displayImage = maker.coverUrl || '/images/makers/kangra-dhauladhar-cover-960.webp';
+              const villageText = formatMakerLabel(maker.village);
+              const regionText = formatMakerLabel(maker.region) || 'Himachal';
+              const locationText = villageText ? `${villageText}, ${regionText}` : regionText;
               return (
                 <div key={maker.id}>
                   {/* MOBILE SPECIFIC COMPACT MAKER CARD (sm:hidden) */}
@@ -611,7 +624,7 @@ export function MakersPage() {
                       {/* Properly Cropped Thumbnail with Verified Ring */}
                       <div className="relative h-22 w-22 shrink-0 overflow-hidden rounded-lg bg-sand/30 border border-line/60">
                         <img
-                          src={displayImage}
+                          src={maker.logoUrl || '/images/makers/himalayan-peak-avatar.webp'}
                           alt={`${maker.name} storefront`}
                           loading="lazy"
                           className="h-full w-full object-cover"
@@ -625,7 +638,7 @@ export function MakersPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[9px] font-bold uppercase tracking-wider text-[#D98263] truncate max-w-[140px]">
-                            📍 {maker.village ? `${maker.village}, ${maker.region}` : (maker.region ?? 'Himachal')}
+                            📍 {locationText}
                           </span>
                           {maker.yearsOperating && (
                             <span className="text-[8.5px] text-muted shrink-0">· {maker.yearsOperating}+ yrs</span>
@@ -676,7 +689,7 @@ export function MakersPage() {
                               <svg className="h-3 w-3 text-terra" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                               </svg>
-                              {maker.village ? `${maker.village}, ${maker.region}` : maker.region}
+                              {locationText}
                             </span>
                           ) : <span />}
 
@@ -726,7 +739,7 @@ export function MakersPage() {
                                 key={spec}
                                 className="rounded-sm border border-sand bg-paper/60 px-2 py-0.5 text-[10px] font-medium text-muted"
                               >
-                                {spec}
+                                {formatMakerLabel(spec)}
                               </span>
                             ))}
                           </div>

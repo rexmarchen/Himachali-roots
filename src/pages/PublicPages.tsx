@@ -38,6 +38,20 @@ interface PublicSeller {
   coverUrl: string | null;
 }
 
+const DEFAULT_MAKER_COVER = '/images/makers/kangra-dhauladhar-cover.webp';
+const DEFAULT_MAKER_COVER_960 = '/images/makers/kangra-dhauladhar-cover-960.webp';
+const DEFAULT_MAKER_AVATAR = '/images/makers/himalayan-peak-avatar.webp';
+
+function formatDisplayLabel(value: string | null | undefined): string {
+  if (!value) return '';
+  return value
+    .replaceAll('_', ' ')
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export { MakersPage } from './MakersPage';
 
 export function MakerDetailPage() {
@@ -74,12 +88,10 @@ export function MakerDetailPage() {
   const metaSeller = detail.data?.seller;
   const isMakerNotFound = detail.error instanceof ApiError && detail.error.status === 404;
   const isDemoMaker = isDemoSellerInput({ slug, name: metaSeller?.name });
-  const makerImageRaw = metaSeller?.coverUrl ?? metaSeller?.imageUrl ?? metaSeller?.logoUrl ?? null;
-  const makerImageAbs = makerImageRaw
-    ? makerImageRaw.startsWith('http')
-      ? makerImageRaw
-      : `https://www.dearhills.in${makerImageRaw.startsWith('/') ? '' : '/'}${makerImageRaw}`
-    : 'https://www.dearhills.in/images/home/kalpa-dawn-1100.jpg';
+  const makerImageRaw = metaSeller?.coverUrl ?? metaSeller?.logoUrl ?? DEFAULT_MAKER_COVER;
+  const makerImageAbs = makerImageRaw.startsWith('http')
+    ? makerImageRaw
+    : `https://www.dearhills.in${makerImageRaw.startsWith('/') ? '' : '/'}${makerImageRaw}`;
 
   usePageMeta({
     enabled: !detail.isLoading && (!detail.isError || isMakerNotFound),
@@ -183,48 +195,85 @@ export function MakerDetailPage() {
     return matchesCat && matchesQuery;
   });
 
-  const coverImage = seller.coverUrl;
-  const sellerCategoryLabel = seller.sellerCategory ? seller.sellerCategory.replaceAll('_', ' ') : null;
+  const hasCustomCover = Boolean(seller.coverUrl);
+  const coverImage = seller.coverUrl || DEFAULT_MAKER_COVER;
+  const avatarImage = seller.logoUrl || DEFAULT_MAKER_AVATAR;
+  const villageLabel = formatDisplayLabel(seller.village);
+  const regionLabel = formatDisplayLabel(seller.region) || 'Himachal Pradesh';
+  const locationLabel = villageLabel ? `${villageLabel}, ${regionLabel}` : regionLabel;
+  const sellerCategoryLabel = formatDisplayLabel(seller.sellerCategory) || null;
 
   return (
-    <div className="bg-[#FAF7F2]">
-      {/* Hero Cover Banner */}
-      <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden bg-[#172321]">
-        {coverImage ? (
-          <img
-            src={coverImage}
-            alt={`${seller.name} storefront cover`}
-            className="h-full w-full object-cover opacity-50 filter saturate-[0.85]"
-          />
-        ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#172321] via-[#172321]/40 to-transparent" />
-        <div className="absolute top-4 left-4 sm:top-6 sm:left-8">
-          <Breadcrumbs
-            items={[
-              { label: 'Home', to: '/' },
-              { label: 'Makers', to: '/makers' },
-              { label: seller.name },
-            ]}
-          />
+    <div className="bg-[#FBF5EC]">
+      {/* Hero Cover Banner — Full Himalayan Vista with Crisp Readable Breadcrumbs */}
+      <div className="relative h-64 sm:h-80 md:h-[380px] w-full overflow-hidden bg-[#132E26]">
+        <img
+          src={coverImage}
+          srcSet={
+            hasCustomCover
+              ? undefined
+              : `${DEFAULT_MAKER_COVER_960} 960w, ${DEFAULT_MAKER_COVER} 1600w`
+          }
+          sizes={hasCustomCover ? undefined : '100vw'}
+          alt={`${seller.name} storefront Himalayan view`}
+          className="h-full w-full object-cover object-[center_44%]"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,31,25,0.62)_0%,rgba(11,31,25,0.12)_48%,rgba(11,31,25,0.68)_100%)]" />
+
+        {/* Readable Top Bar inside Max-Width Container */}
+        <div className="absolute inset-x-0 top-4 sm:top-6 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#0B1F19]/48 px-3.5 py-1.5 text-xs text-white/85 backdrop-blur-sm"
+          >
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <span className="text-white/45" aria-hidden="true">/</span>
+            <Link to="/makers" className="hover:text-white transition-colors">Makers</Link>
+            <span className="text-white/45" aria-hidden="true">/</span>
+            <span className="font-medium text-white truncate max-w-[160px] sm:max-w-none">{seller.name}</span>
+          </nav>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#EBD6B8]/35 bg-[#0B1F19]/48 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-[#F7E8CC] backdrop-blur-sm">
+            <svg className="h-3.5 w-3.5 text-[#E5A676]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+            </svg>
+            <span>{locationLabel}</span>
+          </span>
         </div>
+
+        {/* Soft parchment wave blending into storefront profile */}
+        <svg
+          viewBox="0 0 1440 60"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 block h-8 w-full sm:h-11"
+        >
+          <path
+            d="M0 34 C240 4, 480 56, 760 28 C1040 2, 1260 44, 1440 22 L1440 60 L0 60 Z"
+            fill="#FBF5EC"
+            fillOpacity="0.35"
+          />
+          <path
+            d="M0 44 C260 14, 520 62, 820 34 C1120 8, 1300 48, 1440 30 L1440 60 L0 60 Z"
+            fill="#FBF5EC"
+          />
+        </svg>
       </div>
 
       {/* Artisan Studio Profile Card */}
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-32">
-        <div className="rounded-xl border border-[#E4DACE] bg-[#F7F1E7] p-6 sm:p-8 lg:p-10 shadow-lg backdrop-blur-sm">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-28">
+        <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9]/98 p-6 sm:p-8 lg:p-10 shadow-[0_20px_50px_rgba(19,46,38,0.1)] backdrop-blur-md">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex flex-col sm:flex-row items-start gap-5">
-              {/* Workshop Crest / Portrait */}
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl border-2 border-white bg-[#172321] shadow-md">
-                {seller.logoUrl ? (
-                  <img src={seller.logoUrl} alt={`${seller.name} logo`} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-serif text-2xl text-[#F7F1E7]">
-                    {seller.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div className="absolute bottom-1 right-1 rounded-full bg-[#66745A] p-1 text-white shadow" title="Approved seller">
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+              {/* Workshop Mountain Profile Avatar */}
+              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-2xl border-[3px] border-white bg-[#132E26] shadow-lg ring-1 ring-[#132E26]/10">
+                <img
+                  src={avatarImage}
+                  alt={seller.logoUrl ? `${seller.name} logo` : `${seller.name} Himalayan profile`}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute bottom-1.5 right-1.5 rounded-full border-2 border-white bg-[#132E26] p-1 text-[#F4D8B9] shadow" title="Approved seller">
+                  <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 </div>
@@ -232,26 +281,26 @@ export function MakerDetailPage() {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#66745A]/30 bg-[#66745A]/10 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[#66745A]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#66745A]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#132E26]/15 bg-[#EBF2EC] px-3 py-0.5 text-[11px] font-semibold tracking-wide text-[#1D4B3A]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#2B6E52]" />
                     Reviewed seller
                   </span>
                   {seller.approvedAt ? (
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[11px] font-medium text-[#55615B]">
                       Since {new Date(seller.approvedAt).getFullYear()}
                     </span>
                   ) : null}
                 </div>
 
-                <h1 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl text-[#172321]">{seller.name}</h1>
+                <h1 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl text-[#132E26]">{seller.name}</h1>
 
-                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[#66745A] font-medium">
-                  {seller.village ? `${seller.village}, ` : ''}{seller.region ?? 'Himachal Pradesh'}
+                <p className="mt-1.5 text-xs uppercase tracking-[0.14em] text-[#55615B] font-semibold">
+                  {locationLabel}
                   {sellerCategoryLabel ? ` · ${sellerCategoryLabel}` : ''}
                 </p>
 
                 {seller.tagline ? (
-                  <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-[#172321]/80 italic">
+                  <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-[#132E26]/80 italic">
                     "{seller.tagline}"
                   </p>
                 ) : null}
@@ -264,9 +313,9 @@ export function MakerDetailPage() {
                 size="sm"
                 variant="secondary"
                 onClick={handleShare}
-                className="flex-1 sm:flex-initial min-h-[44px] justify-center flex items-center gap-2 border-[#E4DACE]"
+                className="flex-1 sm:flex-initial min-h-[44px] rounded-full justify-center flex items-center gap-2 border-[#E5DDD0] bg-[#FFFDF9] px-5 hover:border-[#132E26]/40"
               >
-                <svg className="h-4 w-4 text-[#D98263]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="h-4 w-4 text-[#C96B45]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
                 {copied ? 'Link Copied!' : 'Share Store'}
@@ -275,9 +324,11 @@ export function MakerDetailPage() {
                 size="sm"
                 variant={savedMaker ? 'primary' : 'secondary'}
                 onClick={toggleSave}
-                className="flex-1 sm:flex-initial min-h-[44px] justify-center flex items-center gap-2"
+                className={`flex-1 sm:flex-initial min-h-[44px] rounded-full justify-center flex items-center gap-2 px-5 ${
+                  savedMaker ? '!bg-[#132E26] !border-[#132E26]' : 'border-[#E5DDD0] bg-[#FFFDF9] hover:border-[#132E26]/40'
+                }`}
               >
-                <svg className={`h-4 w-4 ${savedMaker ? 'fill-current text-white' : 'text-[#D98263]'}`} viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <svg className={`h-4 w-4 ${savedMaker ? 'fill-current text-white' : 'text-[#C96B45]'}`} viewBox="0 0 24 24" stroke="currentColor" fill="none">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
                 {savedMaker ? 'Saved' : 'Save Maker'}
@@ -286,21 +337,21 @@ export function MakerDetailPage() {
           </div>
 
           {/* Real storefront facts */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#E4DACE]/70 pt-5 text-[11.5px]">
-            <span className="font-medium text-[#172321]">Storefront facts:</span>
-            <span className="rounded-md border border-[#E4DACE]/60 bg-white/70 px-2.5 py-1 text-[#172321]">
-              {seller.village ? `${seller.village}, ` : ''}{seller.region ?? 'Himachal Pradesh'}
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#E5DDD0] pt-5 text-[11.5px]">
+            <span className="font-semibold text-[#132E26]">Storefront facts:</span>
+            <span className="rounded-full border border-[#E5DDD0] bg-[#FBF5EC] px-3 py-1 font-medium text-[#132E26]">
+              {locationLabel}
             </span>
-            {seller.sellerCategory ? (
-              <span className="rounded-md border border-[#E4DACE]/60 bg-white/70 px-2.5 py-1 text-[#172321]">
-                {seller.sellerCategory}
+            {sellerCategoryLabel ? (
+              <span className="rounded-full border border-[#E5DDD0] bg-[#FBF5EC] px-3 py-1 font-medium text-[#132E26]">
+                {sellerCategoryLabel}
               </span>
             ) : null}
-            <span className="rounded-md border border-[#66745A]/30 bg-[#66745A]/10 px-2.5 py-1 font-medium text-[#66745A]">
+            <span className="rounded-full border border-[#1D4B3A]/20 bg-[#EBF2EC] px-3 py-1 font-semibold text-[#1D4B3A]">
               {seller.productCount} approved listing{seller.productCount === 1 ? '' : 's'}
             </span>
             {seller.approvedAt ? (
-              <span className="rounded-md border border-[#E4DACE]/60 bg-white/70 px-2.5 py-1 text-[#172321]">
+              <span className="rounded-full border border-[#E5DDD0] bg-[#FBF5EC] px-3 py-1 font-medium text-[#132E26]">
                 Seller since {new Date(seller.approvedAt).getFullYear()}
               </span>
             ) : null}
@@ -311,10 +362,10 @@ export function MakerDetailPage() {
       {/* Editorial Maker Story & Production Process */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-          <div className="rounded-xl border border-[#E4DACE] bg-white p-6 sm:p-8">
-            <p className="eyebrow">The Maker's Story</p>
-            <h2 className="mt-2 text-2xl sm:text-3xl text-[#172321]">In the maker's own words</h2>
-            <div className="mt-4 space-y-4 text-[14.5px] leading-relaxed text-[#172321]/80">
+          <div className="rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_8px_30px_rgba(19,46,38,0.04)]">
+            <p className="eyebrow text-[#C96B45]">The Maker's Story</p>
+            <h2 className="mt-2 font-serif text-2xl sm:text-3xl text-[#132E26]">In the maker's own words</h2>
+            <div className="mt-4 space-y-4 text-[14.5px] leading-relaxed text-[#132E26]/82">
               {seller.story ? (
                 <p className="whitespace-pre-line">{seller.story}</p>
               ) : (
@@ -322,41 +373,41 @@ export function MakerDetailPage() {
               )}
             </div>
 
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-[#E4DACE]/70 pt-5 text-center text-xs">
-              <div className="rounded-lg bg-[#F7F1E7] p-3">
-                <p className="font-serif text-lg font-bold text-[#172321]">{seller.productCount}</p>
-                <p className="text-[10px] uppercase tracking-wider text-muted">Approved listings</p>
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-[#E5DDD0] pt-5 text-center text-xs">
+              <div className="rounded-xl border border-[#E5DDD0]/70 bg-[#FBF5EC] p-3.5">
+                <p className="font-serif text-xl font-bold text-[#132E26]">{seller.productCount}</p>
+                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#55615B]">Approved listings</p>
               </div>
-              <div className="rounded-lg bg-[#F7F1E7] p-3">
-                <p className="font-serif text-lg font-bold text-[#66745A]">{seller.region ?? 'Himalayas'}</p>
-                <p className="text-[10px] uppercase tracking-wider text-muted">Seller region</p>
+              <div className="rounded-xl border border-[#E5DDD0]/70 bg-[#FBF5EC] p-3.5">
+                <p className="font-serif text-xl font-bold text-[#1D4B3A]">{regionLabel}</p>
+                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#55615B]">Seller region</p>
               </div>
               {seller.craftSpecialty ? (
-                <div className="rounded-lg bg-[#F7F1E7] p-3">
-                  <p className="font-serif text-base font-bold text-[#172321]">{seller.craftSpecialty}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-muted">Craft specialty</p>
+                <div className="rounded-xl border border-[#E5DDD0]/70 bg-[#FBF5EC] p-3.5">
+                  <p className="font-serif text-base font-bold text-[#132E26]">{formatDisplayLabel(seller.craftSpecialty)}</p>
+                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#55615B]">Craft specialty</p>
                 </div>
               ) : null}
               {seller.yearsOfPractice != null ? (
-                <div className="rounded-lg bg-[#F7F1E7] p-3">
-                  <p className="font-serif text-lg font-bold text-[#D98263]">{seller.yearsOfPractice} yrs</p>
-                  <p className="text-[10px] uppercase tracking-wider text-muted">Years of practice</p>
+                <div className="rounded-xl border border-[#E5DDD0]/70 bg-[#FBF5EC] p-3.5">
+                  <p className="font-serif text-xl font-bold text-[#C96B45]">{seller.yearsOfPractice} yrs</p>
+                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#55615B]">Years of practice</p>
                 </div>
               ) : (
-                <div className="rounded-lg bg-[#F7F1E7] p-3 col-span-2 sm:col-span-1">
-                  <p className="font-serif text-lg font-bold text-[#D98263]">Reviewed</p>
-                  <p className="text-[10px] uppercase tracking-wider text-muted">Seller status</p>
+                <div className="rounded-xl border border-[#E5DDD0]/70 bg-[#FBF5EC] p-3.5 col-span-2 sm:col-span-1">
+                  <p className="font-serif text-xl font-bold text-[#C96B45]">Reviewed</p>
+                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-[#55615B]">Seller status</p>
                 </div>
               )}
             </div>
             {seller.workshopPhotos && seller.workshopPhotos.length > 0 ? (
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-[#E4DACE]/70 pt-5">
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-[#E5DDD0] pt-5">
                 {seller.workshopPhotos.map((photoUrl, idx) => (
                   <img
                     key={`${photoUrl}-${idx}`}
                     src={photoUrl}
                     alt={`${seller.name} workshop scene ${idx + 1}`}
-                    className="aspect-[4/3] w-full rounded-lg border border-[#E4DACE] object-cover"
+                    className="aspect-[4/3] w-full rounded-xl border border-[#E5DDD0] object-cover"
                     loading="lazy"
                   />
                 ))}
@@ -365,45 +416,54 @@ export function MakerDetailPage() {
           </div>
 
           {/* What the marketplace actually checks */}
-          <div className="rounded-xl border border-[#66745A]/30 bg-[#172321] p-6 sm:p-8 text-white">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D98263]">
-              How this storefront is reviewed
-            </span>
-            <h3 className="mt-2 font-serif text-2xl text-white">Seller and listing checks</h3>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
-              A storefront becomes public only after the seller application is approved. Each product then passes its own
-              moderation step before it can be listed, searched or added to a cart.
-            </p>
-            <ul className="mt-5 space-y-2.5 text-xs text-white/90">
-              <li className="flex items-center gap-2">
-                <svg className="h-4 w-4 text-[#D98263]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Seller identity and business details reviewed by an administrator
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="h-4 w-4 text-[#D98263]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Product details and claims moderated before publication
-              </li>
-              <li className="flex items-center gap-2">
-                <svg className="h-4 w-4 text-[#D98263]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                Private documents and contact details are never shown publicly
-              </li>
-            </ul>
-            <div className="mt-6 pt-5 border-t border-white/15 flex items-center justify-between text-xs">
-              <span className="text-white/60">Workshop location:</span>
-              <span className="font-medium text-[#F7F1E7]">{seller.village ? `${seller.village}, ` : ''}{seller.region ?? 'Himachal Pradesh'}</span>
+          <div className="relative overflow-hidden rounded-2xl border border-[#132E26] bg-[#132E26] p-6 sm:p-8 text-white shadow-[0_14px_38px_rgba(19,46,38,0.14)]">
+            <svg
+              viewBox="0 0 320 96"
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 right-0 h-24 w-72 opacity-15"
+            >
+              <path d="M0 96 L58 38 L104 68 L176 14 L244 58 L286 30 L320 66 L320 96 Z" fill="#FBF5EC" />
+            </svg>
+            <div className="relative">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E5A676]">
+                How this storefront is reviewed
+              </span>
+              <h3 className="mt-2 font-serif text-2xl sm:text-[26px] text-[#FFFDF9]">Seller and listing checks</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#FFFDF9]/80">
+                A storefront becomes public only after the seller application is approved. Each product then passes its own
+                moderation step before it can be listed, searched or added to a cart.
+              </p>
+              <ul className="mt-5 space-y-3 text-xs text-[#FFFDF9]/92">
+                <li className="flex items-start gap-2.5">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A676]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Seller identity and business details reviewed by an administrator</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A676]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Product details and claims moderated before publication</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A676]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Private documents and contact details are never shown publicly</span>
+                </li>
+              </ul>
+              <div className="mt-6 pt-5 border-t border-white/15 flex items-center justify-between text-xs">
+                <span className="text-white/65">Workshop location:</span>
+                <span className="font-semibold text-[#F7E8CC]">{locationLabel}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Workshop Catalogue Section */}
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 border-t border-[#E4DACE]">
+      <div className="mx-auto max-w-7xl px-4 py-8 pb-16 sm:px-6 lg:px-8 border-t border-[#E5DDD0]">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="eyebrow">From this workshop</p>
