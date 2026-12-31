@@ -650,7 +650,7 @@ const CURATED_MOODS = [
 
 /* New Editorial Scroll Entry: Circular Shop by Region Medallions + 4-Card Mood Strip */
 function ShopByRegionSection() {
-  const { ref: sectionRef, isInView } = useInView<HTMLElement>({ threshold: 0.05, rootMargin: '60px 0px' });
+  const { ref: sectionRef, isInView } = useInView<HTMLElement>({ threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
   return (
     <section
@@ -665,53 +665,98 @@ function ShopByRegionSection() {
             isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          <span className="h-px w-12 bg-[#D6CBB8] sm:w-28" aria-hidden="true" />
+          <span
+            className={`h-px w-12 origin-right bg-[#D6CBB8] transition-transform duration-700 ease-out sm:w-28 ${
+              isInView ? 'scale-x-100' : 'scale-x-0'
+            }`}
+            aria-hidden="true"
+          />
           <h2
             id="shop-by-region-heading"
             className="text-center font-serif text-[2rem] font-medium leading-none tracking-[-0.015em] text-[#132E26] sm:text-[2.65rem]"
           >
             Shop by Region
           </h2>
-          <span className="h-px w-12 bg-[#D6CBB8] sm:w-28" aria-hidden="true" />
+          <span
+            className={`h-px w-12 origin-left bg-[#D6CBB8] transition-transform duration-700 ease-out sm:w-28 ${
+              isInView ? 'scale-x-100' : 'scale-x-0'
+            }`}
+            aria-hidden="true"
+          />
         </div>
-        <p className="mx-auto mt-2.5 max-w-xl text-center text-[13px] text-[#55615B] sm:text-[14px]">
+        <p
+          className={`mx-auto mt-2.5 max-w-xl text-center text-[13px] text-[#55615B] transition-all delay-150 duration-700 ease-out sm:text-[14px] ${
+            isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+          }`}
+        >
           Discover crafts, winter weaves, and seasonal orchard harvests across the valleys of the Himalayas.
         </p>
 
-        {/* Circular Mountain Medallion Row */}
-        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mt-10 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-7 lg:gap-5">
-          {REGION_MEDALLIONS.map((region) => (
+        {/* Circular Mountain Medallion Row — staggered spring pop-up on scroll */}
+        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-3 pt-2 sm:mt-10 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-7 lg:gap-5">
+          {REGION_MEDALLIONS.map((region, idx) => (
             <Link
               key={region.name}
               to={region.to}
-              className="group flex w-[112px] shrink-0 snap-start flex-col items-center text-center md:w-auto"
+              style={{ animationDelay: `${idx * 75}ms` }}
+              className={`group flex w-[112px] shrink-0 snap-start flex-col items-center text-center md:w-auto ${
+                isInView ? 'dh-region-item-in' : 'opacity-0 translate-y-8 scale-75'
+              }`}
             >
-              <span className="relative block aspect-square w-full max-w-[144px] overflow-hidden rounded-full border-[4px] border-[#FFFDF9] bg-[#E8E0D3] ring-1 ring-[#DFD5C5] shadow-[0_14px_28px_-14px_rgba(19,46,38,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:ring-[#C96B45] group-hover:shadow-[0_20px_34px_-14px_rgba(19,46,38,0.34)]">
-                <img
-                  src={region.image}
-                  alt={`${region.name} — ${region.sub}`}
-                  width={220}
-                  height={220}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-                />
+              <span className="relative block aspect-square w-full max-w-[144px] rounded-full">
+                {/* Warm ring pulse that blooms once as each circle pops in */}
+                {isInView ? (
+                  <span
+                    aria-hidden="true"
+                    style={{ animationDelay: `${idx * 75 + 160}ms` }}
+                    className="dh-region-halo pointer-events-none absolute -inset-1 rounded-full border border-[#C96B45]/45"
+                  />
+                ) : null}
+                <span className="relative block h-full w-full overflow-hidden rounded-full border-[4px] border-[#FFFDF9] bg-[#E8E0D3] ring-1 ring-[#DFD5C5] shadow-[0_14px_28px_-14px_rgba(19,46,38,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.04] group-hover:ring-[#C96B45] group-hover:shadow-[0_22px_38px_-14px_rgba(19,46,38,0.36)]">
+                  <img
+                    src={region.image}
+                    alt={`${region.name} — ${region.sub}`}
+                    width={220}
+                    height={220}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ animationDelay: `${idx * 75}ms` }}
+                    className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 ${
+                      isInView ? 'dh-region-img-settle' : 'scale-115'
+                    }`}
+                  />
+                </span>
               </span>
-              <span className="mt-3 font-serif text-[17.5px] font-medium leading-tight text-[#132E26] transition-colors group-hover:text-[#C96B45]">
+              <span
+                style={{ animationDelay: `${idx * 75 + 120}ms` }}
+                className={`mt-3 font-serif text-[17.5px] font-medium leading-tight text-[#132E26] transition-colors group-hover:text-[#C96B45] ${
+                  isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
+                }`}
+              >
                 {region.name}
               </span>
-              <span className="mt-0.5 text-[11px] font-medium text-[#5C6660]">{region.sub}</span>
+              <span
+                style={{ animationDelay: `${idx * 75 + 165}ms` }}
+                className={`mt-0.5 text-[11px] font-medium text-[#5C6660] ${
+                  isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
+                }`}
+              >
+                {region.sub}
+              </span>
             </Link>
           ))}
         </div>
 
-        {/* 4 Editorial Curated Mood Cards */}
+        {/* 4 Editorial Curated Mood Cards — staggered rise after medallions */}
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
-          {CURATED_MOODS.map((card) => (
+          {CURATED_MOODS.map((card, idx) => (
             <Link
               key={card.title}
               to={card.to}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] shadow-[0_10px_28px_-18px_rgba(19,46,38,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C96B45]/70 hover:shadow-[0_18px_36px_-18px_rgba(19,46,38,0.28)]"
+              style={{ animationDelay: `${260 + idx * 95}ms` }}
+              className={`group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] shadow-[0_10px_28px_-18px_rgba(19,46,38,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C96B45]/70 hover:shadow-[0_18px_36px_-18px_rgba(19,46,38,0.28)] ${
+                isInView ? 'dh-region-card-in' : 'opacity-0 translate-y-6 scale-[0.97]'
+              }`}
             >
               <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EFE8DC]">
                 <img

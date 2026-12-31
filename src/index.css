@@ -1013,6 +1013,110 @@
     opacity: 0;
     animation: dh-ny-pill-seq 2.15s 1.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* Shop by Region — staggered scroll spring pop-up */
+  .dh-region-item-in {
+    opacity: 0;
+    animation: dh-region-pop 0.68s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dh-region-halo {
+    opacity: 0;
+    animation: dh-region-ring-pulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .dh-region-img-settle {
+    animation: dh-region-img-zoom 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh-region-label-in {
+    opacity: 0;
+    animation: dh-region-fade-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dh-region-card-in {
+    opacity: 0;
+    animation: dh-region-card-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+}
+
+@keyframes dh-region-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.58) rotate(-3deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -7px, 0) scale(1.06) rotate(0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes dh-region-ring-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  35% {
+    opacity: 0.75;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes dh-region-img-zoom {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes dh-region-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dh-region-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-region-item-in,
+  .dh-region-label-in,
+  .dh-region-card-in,
+  .dh-region-img-settle {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .dh-region-halo {
+    display: none !important;
+  }
 }
 
 @keyframes dh-ny-twinkle {
