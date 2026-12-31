@@ -1888,6 +1888,7 @@ export function getSeoMetadata(
               .join(' · ')}</p>`
           : ''
       }
+      <section><h2>Shop Related Dear Hills Collections &amp; Offers</h2><p>Explore live in-stock <a href="/shop">Shawls, Caps, Orchard Boxes &amp; Handmade Crafts</a> · <a href="/gifts">Gift Hubs (Under ₹199–₹999)</a> · <a href="/collections/shawls-and-stoles">Shawls &amp; Stoles</a> · <a href="/collections/himachali-caps-and-topis">Himachali Caps</a> · <a href="/collections/crochet-bouquets">Crochet Bouquets</a> · <a href="/offers">Active Coupons (WELCOME10, VALENTINE15, HIMALAYA250)</a> · <a href="/bulk-orders">Bulk Return Gifts</a>. Free standard shipping at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+ &amp; COD strictly over ₹${Math.round(env.cod.minOrderPaise / 100)}.</p></section>
       ${post.faqs && post.faqs.length > 0 ? `<section><h2>Frequently Asked Questions</h2><dl>${post.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl></section>` : ''}
     </article>`;
 

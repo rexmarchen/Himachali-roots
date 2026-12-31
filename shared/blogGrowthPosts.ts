@@ -1,5 +1,6 @@
 import type { BlogPost } from './blog.js';
 import { BLOG_GROWTH_POSTS_2 } from './blogGrowthPosts2.js';
+import { BLOG_GROWTH_POSTS_3 } from './blogGrowthPosts3.js';
 
 export const BLOG_GROWTH_POSTS: BlogPost[] = [
   {
@@ -1089,4 +1090,5 @@ Looking for sample pieces first? Place a quick **guest order** directly from [We
     ],
   },
   ...BLOG_GROWTH_POSTS_2,
+  ...BLOG_GROWTH_POSTS_3,
 ];
