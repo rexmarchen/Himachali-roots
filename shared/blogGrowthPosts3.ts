@@ -684,7 +684,7 @@ Adding a **Kangra Fresh Santra Mandarin box (₹429)** or **Kinnaur Royal Gala A
     author: { name: 'Dear Hills Editorial Desk', role: 'Eastern Himalayan Educator', avatar: '/images/editorial-terrace.jpg' },
     publishedAt: '2026-12-31',
     readTime: '5 min read',
-    coverImage: '/images/editorial-orchard.jpg',
+    coverImage: '/images/region-kangra.jpg',
     coverAlt: 'Eastern Himalayan mountain harvest and Kalimpong cheese pairing guide on Dear Hills',
     summary:
       'Discover how crumbly tangy Kalimpong cow-milk cheese differs from chewy yak/cow chhurpi—plus classic toast, walnut, and Dalle chilli serving ideas.',

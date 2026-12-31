@@ -1545,7 +1545,13 @@ export function sitemapRouter(db: Db): Router {
             // fallback to standard threshold rate if config JSON is unparseable
           }
         }
-        const shippingServiceLabel = customOwnShippingPaise !== null ? 'Own Delivery' : 'Standard Shipping';
+        const formatServiceLabel = (shippingPaise: number): string => {
+          const rateLabel = (shippingPaise / 100).toFixed(shippingPaise % 100 === 0 ? 0 : 2);
+          if (customOwnShippingPaise !== null) {
+            return shippingPaise === 0 ? 'Own Delivery' : `Own Delivery (${rateLabel} INR)`;
+          }
+          return shippingPaise === 0 ? 'Free Standard Shipping' : 'Standard Shipping';
+        };
         const description =
           cleanSeoText(row.description, 5000) ||
           cleanSeoText(row.short_description, 5000) ||
@@ -1621,7 +1627,7 @@ export function sitemapRouter(db: Db): Router {
             ...(opts.color ? [`<g:color>${escapeXml(opts.color.slice(0, 100))}</g:color>`] : []),
             ...(opts.size ? [`<g:size>${escapeXml(opts.size.slice(0, 100))}</g:size>`] : []),
             ...(opts.material ? [`<g:material>${escapeXml(opts.material.slice(0, 200))}</g:material>`] : []),
-            `<g:shipping><g:country>IN</g:country><g:service>${escapeXml(shippingServiceLabel)}</g:service><g:price>${(shippingPaise / 100).toFixed(2)} INR</g:price></g:shipping>`,
+            `<g:shipping><g:country>IN</g:country><g:service>${escapeXml(formatServiceLabel(shippingPaise))}</g:service><g:price>${(shippingPaise / 100).toFixed(2)} INR</g:price></g:shipping>`,
             ...(row.weight_g && row.weight_g >= 20 ? [`<g:shipping_weight>${row.weight_g} g</g:shipping_weight>`] : []),
             ...(row.region ? [`<g:custom_label_0>${escapeXml(row.region)}</g:custom_label_0>`] : []),
             `<g:custom_label_1>${escapeXml(row.craft_type || row.category_name)}</g:custom_label_1>`,
