@@ -572,49 +572,21 @@ const CATEGORY_VISUALS: Record<string, { image: string; tag: string }> = {
   gifting: { image: '/images/home/himalayan-gifting-banner-640.webp', tag: 'Curated Gifts' },
 };
 
-const REGION_MEDALLIONS = [
-  {
-    name: 'Kinnaur',
-    sub: 'Orchards & Peaks',
-    image: '/images/home/snow-peaks-720.webp',
-    to: '/regions/himachal-pradesh',
-  },
-  {
-    name: 'Kullu Valley',
-    sub: 'Winter Shawls',
-    image: '/images/home/himalayan-cottage-sunrise-closing-640.webp',
-    to: '/categories/shawls-and-weaves',
-  },
-  {
-    name: 'Kangra',
-    sub: 'Tea & Santra',
-    image: '/images/home/himalayan-ridges-morning-720.webp',
-    to: '/categories/fruits-and-fresh-produce',
-  },
-  {
-    name: 'Kotgarh',
-    sub: 'Fresh Apples',
-    image: '/images/home/apple-orchard-720.webp',
-    to: '/shop/kinnaur-royal-gala-apples-2kg-orchard-box',
-  },
-  {
-    name: 'Chamba',
-    sub: 'Kagzi Walnuts',
-    image: '/images/home/kalpa-dawn-720.webp',
-    to: '/categories/dry-fruit-and-nuts',
-  },
-  {
-    name: 'Spiti & Kalpa',
-    sub: 'Mountain Goods',
-    image: '/images/home/kinnaur-ridge-720.webp',
-    to: '/regions/himachal-pradesh',
-  },
-  {
-    name: 'Craft Hubs',
-    sub: 'Handmade Gifts',
-    image: '/images/home/himalayan-kathkuni-village-720.webp',
-    to: '/categories/crafts-and-handicrafts',
-  },
+const FALLBACK_CATEGORY_SHOWCASE: Array<{
+  slug: string;
+  name: string;
+  tag: string;
+  image: string;
+  productCount?: number;
+}> = [
+  { slug: 'fruits-and-fresh-produce', name: 'Fruits & Fresh Produce', tag: 'Orchard Harvest', image: '/images/home/apple-orchard-720.webp' },
+  { slug: 'shawls-and-weaves', name: 'Shawls & Handlooms', tag: 'Winter Wraps', image: '/images/own/dh-own-ows-01-1.jpg' },
+  { slug: 'crafts-and-handicrafts', name: 'Handmade Crafts & Handicrafts', tag: 'Handmade', image: '/images/handmade/pastel-crochet-bouquet.jpg' },
+  { slug: 'dry-fruit-and-nuts', name: 'Dry Fruit & Nuts', tag: 'Chamba Walnuts', image: '/images/produce/akhroat.jpg' },
+  { slug: 'winter-accessories', name: 'Winter Accessories', tag: 'Mufflers', image: '/images/own/dh-own-cmm-04-1.jpg' },
+  { slug: 'womens-winter-clothing', name: "Women's Winter Clothing", tag: 'Winter Wear', image: '/images/select/dh-sel-wjk-08-1.jpg' },
+  { slug: 'caps-and-headwear', name: 'Himachali Caps', tag: 'Himachali Topis', image: '/images/select/dh-sel-gmk-05-1.jpg' },
+  { slug: 'gifting', name: 'Curated Gifting', tag: 'Curated Gifts', image: '/images/home/himalayan-gifting-banner-640.webp' },
 ];
 
 const CURATED_MOODS = [
@@ -648,107 +620,143 @@ const CURATED_MOODS = [
   },
 ];
 
-/* New Editorial Scroll Entry: Circular Shop by Region Medallions + 4-Card Mood Strip */
-function ShopByRegionSection() {
+/* Editorial Scroll Entry: Deep Forest-Green Horizontal Category Band + 4-Card Mood Strip */
+function ShopByRegionSection({ categories }: { categories?: Category[] }) {
   const { ref: sectionRef, isInView } = useInView<HTMLElement>({ threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+  const showcaseItems = useMemo(() => {
+    const live = (categories ?? []).filter((c) => (c.productCount ?? 0) > 0);
+    if (!live.length) return FALLBACK_CATEGORY_SHOWCASE;
+    return live.slice(0, 8).map((c) => {
+      const visual = CATEGORY_VISUALS[c.slug] ?? {
+        image: c.imageUrl || '/images/editorial-terrace.jpg',
+        tag: 'Collection',
+      };
+      return {
+        slug: c.slug,
+        name: c.name,
+        tag: visual.tag,
+        image: visual.image,
+        productCount: c.productCount,
+      };
+    });
+  }, [categories]);
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="shop-by-region-heading"
-      className="relative border-b border-[#E5DDD0] bg-[#FBF5EC] pt-2 pb-12 sm:pt-4 sm:pb-16"
+      className="relative border-b border-[#E5DDD0] bg-[#FBF5EC] pt-3 pb-12 sm:pt-5 sm:pb-16"
     >
-      <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
-        {/* Decorative serif centered heading matching mockup */}
+      {/* Full-bleed deep Himalayan forest-green horizontal showcase band */}
+      <div className="relative overflow-hidden border-y border-[#E6C374]/35 bg-[linear-gradient(135deg,#09211A_0%,#11372B_50%,#0A241C_100%)] py-10 shadow-[0_24px_60px_-28px_rgba(9,33,26,0.55)] sm:py-12 lg:py-14">
+        {/* Subtle warm golden ambient glow across the green ribbon */}
         <div
-          className={`flex items-center justify-center gap-4 sm:gap-6 transition-all duration-700 ease-out ${
-            isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-        >
-          <span
-            className={`h-px w-12 origin-right bg-[#D6CBB8] transition-transform duration-700 ease-out sm:w-28 ${
-              isInView ? 'scale-x-100' : 'scale-x-0'
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(230,195,116,0.16),transparent_70%),radial-gradient(ellipse_55%_45%_at_15%_100%,rgba(201,107,69,0.12),transparent_65%),radial-gradient(ellipse_55%_45%_at_85%_100%,rgba(230,195,116,0.1),transparent_65%)]"
+        />
+
+        <div className="relative mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
+          {/* Luxury ivory serif heading flanked by champagne-gold hairlines */}
+          <div
+            className={`flex items-center justify-center gap-4 sm:gap-6 transition-all duration-700 ease-out ${
+              isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
-            aria-hidden="true"
-          />
-          <h2
-            id="shop-by-region-heading"
-            className="text-center font-serif text-[2rem] font-medium leading-none tracking-[-0.015em] text-[#132E26] sm:text-[2.65rem]"
           >
-            Shop by Region
-          </h2>
-          <span
-            className={`h-px w-12 origin-left bg-[#D6CBB8] transition-transform duration-700 ease-out sm:w-28 ${
-              isInView ? 'scale-x-100' : 'scale-x-0'
-            }`}
-            aria-hidden="true"
-          />
-        </div>
-        <p
-          className={`mx-auto mt-2.5 max-w-xl text-center text-[13px] text-[#55615B] transition-all delay-150 duration-700 ease-out sm:text-[14px] ${
-            isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-          }`}
-        >
-          Discover crafts, winter weaves, and seasonal orchard harvests across the valleys of the Himalayas.
-        </p>
-
-        {/* Circular Mountain Medallion Row — staggered spring pop-up on scroll */}
-        <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-3 pt-2 sm:mt-10 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-7 lg:gap-5">
-          {REGION_MEDALLIONS.map((region, idx) => (
-            <Link
-              key={region.name}
-              to={region.to}
-              style={{ animationDelay: `${idx * 75}ms` }}
-              className={`group flex w-[112px] shrink-0 snap-start flex-col items-center text-center md:w-auto ${
-                isInView ? 'dh-region-item-in' : 'opacity-0 translate-y-8 scale-75'
+            <span
+              className={`h-px w-12 origin-right bg-gradient-to-l from-[#E6C374]/80 to-transparent transition-transform duration-700 ease-out sm:w-28 ${
+                isInView ? 'scale-x-100' : 'scale-x-0'
               }`}
+              aria-hidden="true"
+            />
+            <h2
+              id="shop-by-region-heading"
+              className="text-center font-serif text-[2rem] font-medium leading-none tracking-[-0.015em] !text-[#FFF9F0] sm:text-[2.65rem]"
             >
-              <span className="relative block aspect-square w-full max-w-[144px] rounded-full">
-                {/* Warm ring pulse that blooms once as each circle pops in */}
-                {isInView ? (
-                  <span
-                    aria-hidden="true"
-                    style={{ animationDelay: `${idx * 75 + 160}ms` }}
-                    className="dh-region-halo pointer-events-none absolute -inset-1 rounded-full border border-[#C96B45]/45"
-                  />
-                ) : null}
-                <span className="relative block h-full w-full overflow-hidden rounded-full border-[4px] border-[#FFFDF9] bg-[#E8E0D3] ring-1 ring-[#DFD5C5] shadow-[0_14px_28px_-14px_rgba(19,46,38,0.28)] transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.04] group-hover:ring-[#C96B45] group-hover:shadow-[0_22px_38px_-14px_rgba(19,46,38,0.36)]">
-                  <img
-                    src={region.image}
-                    alt={`${region.name} — ${region.sub}`}
-                    width={220}
-                    height={220}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ animationDelay: `${idx * 75}ms` }}
-                    className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 ${
-                      isInView ? 'dh-region-img-settle' : 'scale-115'
-                    }`}
-                  />
-                </span>
-              </span>
-              <span
-                style={{ animationDelay: `${idx * 75 + 120}ms` }}
-                className={`mt-3 font-serif text-[17.5px] font-medium leading-tight text-[#132E26] transition-colors group-hover:text-[#C96B45] ${
-                  isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
-                }`}
-              >
-                {region.name}
-              </span>
-              <span
-                style={{ animationDelay: `${idx * 75 + 165}ms` }}
-                className={`mt-0.5 text-[11px] font-medium text-[#5C6660] ${
-                  isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
-                }`}
-              >
-                {region.sub}
-              </span>
-            </Link>
-          ))}
-        </div>
+              Curated Across Craft &amp; Harvest
+            </h2>
+            <span
+              className={`h-px w-12 origin-left bg-gradient-to-r from-[#E6C374]/80 to-transparent transition-transform duration-700 ease-out sm:w-28 ${
+                isInView ? 'scale-x-100' : 'scale-x-0'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+          <p
+            className={`mx-auto mt-2.5 max-w-2xl text-center text-[13px] text-[#E6DFD2]/85 transition-all delay-150 duration-700 ease-out sm:text-[14px] ${
+              isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+            }`}
+          >
+            Explore mountain orchards, winter handlooms, Himachali caps, and handcrafted gifts — delivered across India.
+          </p>
 
-        {/* 4 Editorial Curated Mood Cards — staggered rise after medallions */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
+          {/* Horizontal 8-Category Luxury Medallion Row — staggered spring pop-up */}
+          <div className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 pt-2 sm:mt-10 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-8 lg:gap-4">
+            {showcaseItems.map((cat, idx) => (
+              <Link
+                key={cat.slug}
+                to={`/categories/${encodeURIComponent(cat.slug)}`}
+                style={{ animationDelay: `${idx * 65}ms` }}
+                className={`group flex w-[132px] shrink-0 snap-start flex-col items-center text-center md:w-auto ${
+                  isInView ? 'dh-region-item-in' : 'opacity-0 translate-y-8 scale-75'
+                }`}
+              >
+                <span className="relative block aspect-square w-full max-w-[138px] rounded-full">
+                  {/* Champagne-gold ring pulse on pop-in */}
+                  {isInView ? (
+                    <span
+                      aria-hidden="true"
+                      style={{ animationDelay: `${idx * 65 + 150}ms` }}
+                      className="dh-region-halo pointer-events-none absolute -inset-1.5 rounded-full border border-[#E6C374]/60"
+                    />
+                  ) : null}
+                  <span className="relative block h-full w-full overflow-hidden rounded-full border-[3px] border-[#FFFDF9]/90 bg-[#173F33] ring-1 ring-[#E6C374]/55 shadow-[0_16px_32px_-12px_rgba(0,0,0,0.55)] transition-all duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.05] group-hover:border-[#E6C374] group-hover:ring-[#E6C374] group-hover:shadow-[0_24px_40px_-14px_rgba(0,0,0,0.68),0_0_24px_rgba(230,195,116,0.28)]">
+                    <img
+                      src={withProductImageRevision(cat.image) ?? cat.image}
+                      alt={`${cat.name} on Dear Hills`}
+                      width={240}
+                      height={240}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ animationDelay: `${idx * 65}ms` }}
+                      className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 ${
+                        isInView ? 'dh-region-img-settle' : 'scale-115'
+                      }`}
+                    />
+                  </span>
+                  {typeof cat.productCount === 'number' ? (
+                    <span
+                      className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E6C374]/55 bg-[#09211A]/95 px-2.5 py-0.5 text-[9.5px] font-semibold tracking-[0.06em] text-[#F7E4B2] shadow-md transition-colors group-hover:border-[#E6C374] group-hover:bg-[#163F33]"
+                    >
+                      {cat.productCount} {cat.productCount === 1 ? 'item' : 'items'}
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  style={{ animationDelay: `${idx * 65 + 110}ms` }}
+                  className={`mt-3.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#E6C374] ${
+                    isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
+                  }`}
+                >
+                  {cat.tag}
+                </span>
+                <span
+                  style={{ animationDelay: `${idx * 65 + 150}ms` }}
+                  className={`mt-0.5 font-serif text-[16px] font-medium leading-tight text-[#FFF9F0] transition-colors group-hover:text-[#F7E4B2] line-clamp-2 ${
+                    isInView ? 'dh-region-label-in' : 'opacity-0 translate-y-2'
+                  }`}
+                >
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 4 Editorial Curated Mood Cards on warm parchment below the green band */}
+      <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-5">
           {CURATED_MOODS.map((card, idx) => (
             <Link
               key={card.title}
@@ -797,16 +805,13 @@ function ShopByRegionSection() {
 function HighlightsSection({
   featured,
   fallbackProducts,
-  categories,
   totalProducts,
 }: {
   featured: ProductSummary[];
   fallbackProducts: ProductSummary[];
-  categories: Category[];
   totalProducts: number;
 }) {
   const { ref: sectionRef, isInView } = useInView<HTMLElement>({ threshold: 0.02, rootMargin: '80px 0px' });
-  const liveCategories = categories.filter((c) => (c.productCount ?? 0) > 0);
   const highlightedProducts = useMemo(() => {
     const map = new Map<string, ProductSummary>();
     for (const p of featured) map.set(p.id, p);
@@ -835,7 +840,7 @@ function HighlightsSection({
               Our Highlights
             </p>
             <h2 id="highlights-heading" className="mt-2 font-serif text-[1.85rem] sm:text-[2.4rem] lg:text-[2.75rem] leading-[1.1] text-[#103C2F]">
-              Curated Across Craft &amp; Harvest
+              Featured &amp; Handmade Selections
             </h2>
             <p className="mt-1.5 max-w-2xl text-xs sm:text-sm text-[#52635C]">
               Explore verified mountain orchards, winter handlooms, Himachali caps, and curated handmade creations.
@@ -857,45 +862,6 @@ function HighlightsSection({
             </Link>
           </div>
         </div>
-
-        {/* Category Shelves Strip */}
-        {liveCategories.length ? (
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-3.5 md:overflow-visible md:px-0 lg:grid-cols-8 mb-8 sm:mb-10">
-            {liveCategories.map((category) => {
-              const visual = CATEGORY_VISUALS[category.slug] ?? {
-                image: category.imageUrl || '/images/editorial-terrace.jpg',
-                tag: 'Collection',
-              };
-              return (
-                <Link
-                  key={category.id}
-                  to={`/categories/${encodeURIComponent(category.slug)}`}
-                  className="group relative flex w-[148px] shrink-0 snap-start md:w-auto flex-col justify-end overflow-hidden rounded-xl border border-[#EBD6B8] bg-[#103C2F] aspect-[4/4.3] transition-all duration-300 hover:-translate-y-1 hover:border-[#C76B46] hover:shadow-md"
-                >
-                  <img
-                    src={withProductImageRevision(visual.image) ?? visual.image}
-                    alt={`${category.name} on Dear Hills`}
-                    width={320}
-                    height={340}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#092A20]/90 via-[#092A20]/30 to-transparent" />
-                  <div className="relative z-10 p-3 text-[#FFF9F0]">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#EBD6B8]">{visual.tag}</p>
-                    <h3 className="mt-0.5 font-serif text-[15px] sm:text-base font-medium leading-tight !text-[#FFF9F0] line-clamp-2">
-                      {category.name}
-                    </h3>
-                    <p className="mt-1 text-[10px] text-[#EBD6B8]/90">
-                      {category.productCount} {category.productCount === 1 ? 'item' : 'items'} →
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
 
         {highlightedProducts.length ? (
           <ProductGrid products={highlightedProducts} showAddToCart />
@@ -1736,7 +1702,7 @@ export function HomePage() {
     <div className="w-full overflow-x-hidden bg-[#FBF5EC]">
       <NewYearOpeningExperience />
       <HimalayanHeroSection />
-      <ShopByRegionSection />
+      <ShopByRegionSection categories={data?.categories} />
 
       {home.isLoading ? (
         <div
@@ -1776,7 +1742,6 @@ export function HomePage() {
           <HighlightsSection
             featured={data.featured}
             fallbackProducts={allHomeProducts}
-            categories={data.categories}
             totalProducts={data.counts.products}
           />
 
