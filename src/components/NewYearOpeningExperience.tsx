@@ -195,7 +195,7 @@ function CurtainStarburst({ cx, cy, r, rays, delay, main, tip }: BurstSpec) {
 /**
  * Option 1: Midnight Dhauladhar & Golden Lanterns NY2027 Opening Animation.
  * - Real photorealistic Milky Way + moonlit Dhauladhar peaks WebP split cleanly down the center.
- * - Fast luxury pacing (~1.08s hold → 880ms split reveal → homepage live at ~1.96s → unmounts at ~3.65s).
+ * - Fast luxury pacing (~1.40s hold → 1080ms split reveal → homepage live at ~2.50s → unmounts at ~4.20s).
  * - Rich layered animation: rising glowing sky lanterns, twinkling stars, 2 shooting stars, drifting valley mist,
  *   metallic gold shimmer across 2027, rotating medallion halo, golden embers & celebratory starbursts.
  * - Once per session on `/` only (auto-expires 8 Jan 2027). Replayable anytime via `?preview=ny2027`.
@@ -221,9 +221,9 @@ export function NewYearOpeningExperience() {
     }
 
     setPhase('curtain');
-    const tOpen = window.setTimeout(() => setPhase('revealing'), 1080);
-    const tSky = window.setTimeout(() => setPhase('sky'), 1980);
-    const tDone = window.setTimeout(() => setPhase('hidden'), 3680);
+    const tOpen = window.setTimeout(() => setPhase('revealing'), 1400);
+    const tSky = window.setTimeout(() => setPhase('sky'), 2500);
+    const tDone = window.setTimeout(() => setPhase('hidden'), 4200);
 
     return () => {
       window.clearTimeout(tOpen);
@@ -277,7 +277,7 @@ export function NewYearOpeningExperience() {
       {/* Layer 3: Warm golden mist flash as curtains part open */}
       {showCurtain ? (
         <div
-          className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,222,145,0.44)_0%,rgba(244,198,112,0.12)_42%,transparent_72%)] transition-opacity duration-[850ms] ${
+          className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,222,145,0.44)_0%,rgba(244,198,112,0.12)_42%,transparent_72%)] transition-opacity duration-[1050ms] ${
             isOpening ? 'opacity-0' : 'opacity-100'
           }`}
         />
@@ -288,7 +288,7 @@ export function NewYearOpeningExperience() {
         <>
           {/* Left Curtain Panel */}
           <div
-            className="absolute inset-y-0 left-0 w-[50.15%] overflow-hidden bg-[#071712] border-r border-[#E6C374]/85 shadow-[14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[880ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
+            className="absolute inset-y-0 left-0 w-[50.15%] overflow-hidden bg-[#071712] border-r border-[#E6C374]/85 shadow-[14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[1080ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
             style={{ transform: isOpening ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           >
             <img
@@ -329,7 +329,7 @@ export function NewYearOpeningExperience() {
 
           {/* Right Curtain Panel */}
           <div
-            className="absolute inset-y-0 right-0 w-[50.15%] overflow-hidden bg-[#071712] border-l border-[#E6C374]/85 shadow-[-14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[880ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
+            className="absolute inset-y-0 right-0 w-[50.15%] overflow-hidden bg-[#071712] border-l border-[#E6C374]/85 shadow-[-14px_0_44px_rgba(0,0,0,0.55)] transition-transform duration-[1080ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform"
             style={{ transform: isOpening ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           >
             <img
