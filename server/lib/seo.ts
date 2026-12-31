@@ -1253,11 +1253,17 @@ export function getSeoMetadata(
         Number(queryStr(queryParams, 'page')) > 1,
     );
     const canonicalUrl = `${origin}/crafts/${craft.slug}`;
-    const title = buildCraftHubTitle(craft.name, BRAND_NAME);
-    const description = fitSeoDescription(
-      `Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${BRAND_NAME}.`,
-      155,
-    );
+    const title =
+      craft.slug === 'kullu-kinnauri-shawls'
+        ? 'Kullu & Kinnauri Shawls: Price & Guide | Dear Hills'
+        : buildCraftHubTitle(craft.name, BRAND_NAME);
+    const description =
+      craft.slug === 'kullu-kinnauri-shawls'
+        ? 'Compare genuine handloom Kullu & Kinnauri shawls vs everyday woven wraps (₹216–₹625). Reverse-side patti checks, motif meanings & honest buying guide.'
+        : fitSeoDescription(
+            `Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${BRAND_NAME}.`,
+            155,
+          );
     const craftProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
       `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise

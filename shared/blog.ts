@@ -384,9 +384,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
     id: 'post_5',
     slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
     title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
-    metaTitle: 'Famous Items to Buy from Himachal Pradesh | Dear Hills',
+    metaTitle: 'Himachal Gift Ideas: Shawls, Caps & Nuts | Dear Hills',
     metaDescription:
-      'Shop famous Himachal Pradesh items & gifts: woven shawls (₹216+), caps (₹274+), Chamba walnuts (₹649) & crochet keepsakes. Free ship ₹399+ & COD.',
+      'Buy authentic Himachali gifts under ₹700: wool shawls (₹216+), Bushahri caps (₹274+), Chamba akhroat (₹649) & bouquets. Free ship ₹399+ & COD.',
     category: 'Curated Gifting',
     author: {
       name: 'Dear Hills Gifting Desk',
