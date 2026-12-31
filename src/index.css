@@ -1104,11 +1104,79 @@
   }
 }
 
+.dh-snowman-idle {
+  animation: dh-snowman-bob 3.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.dh-snowman-scarf {
+  animation: dh-snowman-scarf-sway 2.8s ease-in-out infinite alternate;
+}
+
+.dh-snowman-lantern {
+  animation: dh-snowman-lantern-swing 3.4s ease-in-out infinite alternate;
+}
+
+.dh-snowman-lantern-glow {
+  animation: dh-ny-candle-flicker 1.15s ease-in-out infinite alternate;
+}
+
+.dh-snowman-spark {
+  animation: dh-snowman-sparkle 2.4s ease-in-out infinite;
+}
+
+@keyframes dh-snowman-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes dh-snowman-scarf-sway {
+  from {
+    transform: rotate(-3deg) skewX(-2deg);
+  }
+  to {
+    transform: rotate(5deg) skewX(3deg);
+  }
+}
+
+@keyframes dh-snowman-lantern-swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes dh-snowman-sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.5);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translate3d(2px, -8px, 0) scale(1.15);
+  }
+  85% {
+    opacity: 0.2;
+    transform: translate3d(-2px, -18px, 0) scale(0.75);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dh-region-item-in,
   .dh-region-label-in,
   .dh-region-card-in,
-  .dh-region-img-settle {
+  .dh-region-img-settle,
+  .dh-snowman-idle,
+  .dh-snowman-scarf,
+  .dh-snowman-lantern,
+  .dh-snowman-lantern-glow,
+  .dh-snowman-spark {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

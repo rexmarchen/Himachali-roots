@@ -18,6 +18,7 @@ import { ProductCard, ProductGrid } from '@/components/ProductCard';
 import { CampaignBanner } from '@/components/CampaignBanner';
 import { OrganicGiftingBanner } from '@/components/OrganicGiftingBanner';
 import { NewYearOpeningExperience } from '@/components/NewYearOpeningExperience';
+import { GiftSectionSnowExperience } from '@/components/GiftSectionSnowExperience';
 import { HimalayanHorizonBackdrop } from '@/components/HimalayanAtmosphere';
 import {
   Badge,
@@ -937,6 +938,8 @@ const COMBO_FILTERS = [
 
 function ComboGiftsSection({ comboGifts }: { comboGifts: ProductSummary[] }) {
   const [filter, setFilter] = useState<(typeof COMBO_FILTERS)[number]['id']>('all');
+  const [snowActive, setSnowActive] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const filteredCombos = useMemo(() => {
     if (filter === 'all') return comboGifts;
@@ -953,12 +956,27 @@ function ComboGiftsSection({ comboGifts }: { comboGifts: ProductSummary[] }) {
 
   return (
     <section
+      ref={sectionRef}
       id="combo-gifts"
       aria-labelledby="combo-gifts-heading"
-      className="border-b border-[#EBD6B8] bg-[#FFF9F0] py-10 sm:py-12"
+      className="relative border-b border-[#EBD6B8] bg-[#FFF9F0] py-10 sm:py-12"
     >
+      <GiftSectionSnowExperience sectionRef={sectionRef} onActiveChange={setSnowActive} />
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="rounded-xl border border-[#EBD6B8] bg-[#F8F0E5]/70 p-4 sm:p-6 shadow-xs">
+        <div
+          className={`relative overflow-hidden rounded-xl border p-4 sm:p-6 transition-all duration-700 ease-out ${
+            snowActive
+              ? 'border-[#B9D0DE]/85 bg-[#F4F8FB]/92 shadow-[0_24px_60px_-24px_rgba(16,48,62,0.28),0_0_0_1px_rgba(255,255,255,0.8)_inset]'
+              : 'border-[#EBD6B8] bg-[#F8F0E5]/70 shadow-xs'
+          }`}
+        >
+          {/* Delicate frosted shimmer line across top edge while snowfall is active */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-white to-transparent transition-opacity duration-700 ${
+              snowActive ? 'opacity-95' : 'opacity-0'
+            }`}
+          />
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#A24726]">
