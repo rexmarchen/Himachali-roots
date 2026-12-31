@@ -300,9 +300,9 @@ Every headwear piece in our [Caps & Headwear catalogue](/categories/caps-and-hea
     id: 'post_4',
     slug: 'winter-mufflers-stoles-care-and-styling-guide',
     title: 'How to Style Winter Mufflers & Neck Wraps Without Bulk + Wool & Acrylic Wash Care',
-    metaTitle: 'Winter Mufflers & Wool Care Guide India | Dear Hills',
+    metaTitle: 'Winter Stoles & Mufflers: Style & Care (₹225+) | Dear Hills',
     metaDescription:
-      'Discover how to layer winter mufflers and wool shawls without bulk, plus safe hand-wash, drying, and storage tips for winter textiles.',
+      'How to style black & cream winter stoles and wool mufflers (₹225–₹471), wash wool safely & store shawls. Free shipping ₹399+ & COD over ₹249.',
     category: 'Fabric Care & Styling',
     author: {
       name: 'Dear Hills Winter Care Desk',
@@ -384,9 +384,9 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
     id: 'post_5',
     slug: 'meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
     title: 'Thoughtful Winter Gift Ideas in India: Shawls, Himachali Topis & Chamba Walnuts Under ₹700',
-    metaTitle: 'Famous Himachali Items & Gifts (₹145+) | Dear Hills',
+    metaTitle: 'Famous Items to Buy from Himachal Pradesh | Dear Hills',
     metaDescription:
-      'Shop famous items & souvenirs from Himachal Pradesh: woven shawls (₹216+), Himachali caps (₹274+), Chamba walnuts & crochet gifts from ₹145. COD eligible.',
+      'Shop famous Himachal Pradesh items & gifts: woven shawls (₹216+), caps (₹274+), Chamba walnuts (₹649) & crochet keepsakes. Free ship ₹399+ & COD.',
     category: 'Curated Gifting',
     author: {
       name: 'Dear Hills Gifting Desk',
