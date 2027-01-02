@@ -2562,7 +2562,7 @@ export function getSeoMetadata(
       canonicalUrl,
       imageUrl: toAbsoluteUrl(origin, intentHub.heroImage),
       ogType: 'website',
-      noindex: matched.length < 3,
+      noindex: matched.length < 3 || Boolean(intentHub.cityMeta),
       ssrHtml: hubSsrHtml,
       jsonLd: {
         '@context': 'https://schema.org',

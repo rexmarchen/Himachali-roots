@@ -41,7 +41,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   about: {
     title: 'A marketplace with mud on its boots',
     intro:
-      'DEAR HILLS is a curated marketplace for products made and grown in Himachal Pradesh. We are building it so that small mountain businesses can reach customers across India without sanding off what makes them local.',
+      'DEAR HILLS is a curated marketplace bringing together verified Himachal Pradesh orchard produce, Himalayan-inspired winterwear, and handmade gifts from reviewed sellers and curated partner craft studios across India. Every listing discloses its origin and seller honestly so small independent businesses can reach customers across India without overclaiming.',
     sections: [
       {
         heading: 'Why a marketplace, not a souvenir shop',

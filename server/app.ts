@@ -374,11 +374,11 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         return;
       }
       const legacyBlogRedirects: Record<string, string> = {
-        '/blog/best-himachali-products-to-buy-online': '/blog/how-to-choose-winter-shawl-or-stole-india-guide',
+        '/blog/best-himachali-products-to-buy-online': '/blog/himachal-pradesh-famous-items-souvenirs-complete-list',
         '/blog/kullu-vs-kinnauri-shawl-difference': '/guides/kullu-vs-kinnauri-shawls-weaving-motifs-guide',
         '/blog/famous-authentic-gifts-from-himachal-pradesh': '/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts',
-        '/blog/how-to-identify-authentic-pahadi-honey': '/blog/kinnaur-apples-kangra-oranges-chamba-walnuts-harvest-guide',
-        '/blog/kangra-orthodox-tea-first-flush-guide': '/blog/winter-mufflers-stoles-care-and-styling-guide',
+        '/blog/how-to-identify-authentic-pahadi-honey': '/guides/how-to-check-genuine-raw-himalayan-honey',
+        '/blog/kangra-orthodox-tea-first-flush-guide': '/guides/kangra-tea-gi-tag-orthodox-brewing-guide',
         '/handmade-gifts': '/gifts/handmade-gifts',
         '/gifts/handmade': '/gifts/handmade-gifts',
         '/regions/india': '/himalayan-handmade-products',

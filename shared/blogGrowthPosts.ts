@@ -430,10 +430,12 @@ Standard pan-India courier delivery averages **3–7 working days** after dispat
 
 Pair the **Himalayan Border Topi (₹274)** + **Classic Black Wool Shawl (₹352)** = **₹626** → apply **VALENTINE15** at checkout for **15% off**, plus Cash on Delivery over ₹249!
 
-Or build a complete **North India Winter Trio (₹743)**:
+Or build a complete **North India Winter Trio (₹738)**:
 - **[Men’s Cream Wool Winter Muffler](/shop/mens-cream-wool-winter-muffler-geometric-tassel-border) (₹225)**
 - **[Himalayan Border Topi](/shop/dear-hills-select-himalayan-border-topi) (₹274)**
-- **[Himalayan Pattern Winter Muffler](/shop/dear-hills-select-himalayan-pattern-winter-muffler) (₹244)** → switch one muffler for the **[Evil Eye Car Mirror Charm](/shop/handmade-crochet-evil-eye-charm-bags-car-mirror) (₹239)** to mix utility and sentiment, then apply **VALENTINE15** and enjoy **free standard courier delivery**!
+- **[Evil Eye Car Mirror Charm](/shop/handmade-crochet-evil-eye-charm-bags-car-mirror) (₹239)**
+
+Prefer two scarves instead? Swap the charm for the **[Himalayan Pattern Winter Muffler](/shop/dear-hills-select-himalayan-pattern-winter-muffler) (₹244)** (total **₹743**), then apply **VALENTINE15** and enjoy **free standard courier delivery**!
 
 ## How to Pick Between a Wool Shawl, Stole & Muffler for Men
 

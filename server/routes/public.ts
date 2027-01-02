@@ -1289,7 +1289,7 @@ export function sitemapRouter(db: Db): Router {
       (p) => !p.isDemo && p.stock > 0,
     );
     const intentHubEntries = INTENT_HUBS.filter(
-      (hub) => matchProductsForHub(hub, realCatalogForHubs).length >= 3,
+      (hub) => !hub.cityMeta && matchProductsForHub(hub, realCatalogForHubs).length >= 3,
     ).map((hub) => {
       const imgTag = hub.heroImage
         ? `<image:image><image:loc>${escapeXml(toAbsolute(base, hub.heroImage))}</image:loc></image:image>`
