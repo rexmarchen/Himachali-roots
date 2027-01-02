@@ -375,8 +375,8 @@ When reading online specifications calmly from home before opening delivery boxe
     id: 'guide_5',
     slug: 'chamba-rumal-hand-embroidery-heritage-guide',
     title: 'Chamba Rumal: The Pahadi Miniature Painting in Silk Thread',
-    metaTitle: 'Chamba Rumal Embroidery Heritage Guide | Dear Hills',
-    metaDescription: 'Explore GI-tagged Chamba Rumal needlecraft from Himachal Pradesh: two-sided dorukha silk stitch, unbleached handspun cotton, museum motifs & collector care.',
+    metaTitle: 'Chamba Embroidery & Rumal: Stitch Guide | Dear Hills',
+    metaDescription: 'Learn genuine Chamba embroidery (GI-tagged Chamba Rumal): double-sided dorukha silk stitch, unbleached cotton, spotting fakes & framing care.',
     publishedAt: '2026-11-12',
     readTime: '7 min read',
     author: { name: 'Kavita Pathania', role: 'Himalayan Textile Archivist', avatar: '/images/weaving.jpg' },
@@ -394,6 +394,7 @@ When reading online specifications calmly from home before opening delivery boxe
     faqs: [
       { question: 'What does *dorukha* double-sided stitch mean on a Chamba Rumal?', answer: '*Dorukha* translates to two-faced: expert embroiders weave untwisted silk cleanly forward and back without loose backside knots so front and reverse sides display identical sharp figures.' },
       { question: 'Why was unbleached cotton muslin preferred over shiny satin or polyester?', answer: 'Fine handspun cotton (*khaddar* or airy *malmal*) allows slender sewing needles to glide softly between evenly balanced warp and weft without snagging glossy *pat* silk filaments.' },
+      { question: 'What makes Chamba embroidery different from regular satin stitch?', answer: 'Regular satin stitch hides knots on the back face, whereas genuine Chamba Rumal embroidery works knotless *dorukha* double-satin stitches using untwisted *pat* silk outlined in fine *tanka* stem stitch so front and back stay mirror-sharp.' },
     ],
     content: `
 ## Miniature Paintings Translated Into Untwisted Silk
@@ -553,8 +554,8 @@ Whole twisted tea buds soak surrounding kitchen odors rapidly if abandoned insid
     id: 'guide_7',
     slug: 'darjeeling-first-flush-vs-second-flush-muscatel',
     title: 'Darjeeling First Flush vs Second Flush: Muscatel, Terroir & Buying Tips',
-    metaTitle: 'Darjeeling First vs Second Flush Tea Guide | Dear Hills',
-    metaDescription: 'Compare misty spring First Flush and golden summer Second Flush Darjeeling muscatel teas, estate altitudes, genuine GI labelling, and steeping guides.',
+    metaTitle: 'Darjeeling First vs Second Flush (Muscatel) | Dear Hills',
+    metaDescription: 'First Flush vs Second Flush Darjeeling tea: taste, cup colour, FTGFOP1 grades, brewing temps (85°C vs 92°C) & muscatel buying checks.',
     publishedAt: '2026-11-12',
     readTime: '7 min read',
     author: { name: 'Ananya Sen', role: 'Eastern Himalayan Tea Educator', avatar: '/images/editorial-terrace.jpg' },
@@ -572,9 +573,12 @@ Whole twisted tea buds soak surrounding kitchen odors rapidly if abandoned insid
     faqs: [
       { question: 'What actually causes famous muscatel sweetness in Second Flush Darjeeling?', answer: 'Natural outdoor stress combining warm late-spring sunlight with tiny sap-sipping green leafhoppers triggers tea leaves to generate defensive aromatic terpenes strikingly reminiscent of ripe muscat grapes.' },
       { question: 'Why do spring Darjeeling black teas look pale greenish rather than pitch-black?', answer: 'Master tea makers apply gentler shorter oxidation during March-April First Flushes so tender silver tips and vivid chlorophyll aromas remain preserved rather than darkening deeply.' },
+      { question: 'What water temperature should I use for First Flush vs Second Flush Darjeeling?', answer: 'Brew spring First Flush at 84°C–87°C for 2.5 minutes to keep floral notes delicate, and summer Second Flush muscatel at 90°C–93°C for 3–3.5 minutes without milk.' },
     ],
     content: `
 ## Mist, Altitude, and Tea Craft Below Kangchenjunga
+
+**Quick answer:** **Darjeeling First Flush** (March–April) is pale gold, crisp, and floral (brew at **84–87°C**), while **Second Flush** (May–June) is amber-copper with sweet **muscatel grape** depth (brew at **90–93°C**).
 
 Climb sharp misty switchbacks wrapping Kurseong, Mirik, Kalimpong, and [Darjeeling](/regions/darjeeling-kalimpong) between 900 and 2,100 metres, and dramatic cool fog drifts noiselessly across terraced ridges carrying old-growth China-hybrid tea bushes tucked among stone retaining walls. Cold alpine winds blowing downward from snowy Kangchenjunga moderate eastern sun exposure gently, forcing tea bushes into unhurried botanical growth cycles that concentrate extraordinary perfume inside young two-leaves-and-a-bud pluckings.
 

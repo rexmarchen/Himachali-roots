@@ -862,23 +862,46 @@ export function getSeoMetadata(
     const canonicalUrl = `${origin}/himalayan-handmade-products`;
     const activeRegions = listRegions(db);
     const activeCrafts = listCrafts(db);
-    const title = fitSeoTitle(`Himalayan Handmade Products & Crafts | ${BRAND_NAME}`, 60, BRAND_NAME);
+    const title = fitSeoTitle(`Himalayan Handicrafts, Gifts & Produce | ${BRAND_NAME}`, 60, BRAND_NAME);
     const description = fitSeoDescription(
-      `Shop handmade crochet gifts (₹145+), woven winter shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts across India on Dear Hills. COD over ₹${Math.round(env.cod.minOrderPaise / 100)}.`,
+      `Shop Himalayan handicrafts, crochet gifts (₹145+), woven shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. Free ship ₹${Math.round(env.freeShippingThresholdPaise / 100)}+ & COD > ₹${Math.round(env.cod.minOrderPaise / 100)}.`,
       158,
     );
+    const pillarFaqs = [
+      {
+        question: 'What Himalayan handicrafts and mountain goods can I buy online on Dear Hills?',
+        answer:
+          'You can shop Himachal orchard produce (Kinnaur apples, Kangra Santra oranges, Chamba thin-shell walnuts from ₹429–₹649), winter shawls, stoles, mufflers and Himachali-style caps (₹216–₹814), plus handmade crochet bouquets, plushies, and bags from partner studios (₹145–₹757).',
+      },
+      {
+        question: 'How does Dear Hills disclose Himachal-origin vs partner-studio products?',
+        answer:
+          'Every product page states its sourcing honestly: regional produce originates from Himachal Pradesh valleys, while curated apparel and crochet gifts from partner Indian craft studios are labelled separately without false GI or handloom claims.',
+      },
+      {
+        question: 'What are shipping charges and Cash on Delivery rules across India?',
+        answer:
+          `Standard courier items ship free on orders of ₹${Math.round(env.freeShippingThresholdPaise / 100)}+ (flat ₹${Math.round(env.flatShippingPaise / 100)} below ₹${Math.round(env.freeShippingThresholdPaise / 100)}). Cash on Delivery is available on eligible orders above ₹${Math.round(env.cod.minOrderPaise / 100)} with a ₹9 handling fee, alongside Razorpay UPI, cards, and net-banking.`,
+      },
+      {
+        question: 'Are regional craft traditions like Chamba Rumal and Arunachal handlooms covered?',
+        answer:
+          'Yes. Alongside live products, Dear Hills publishes 30 heritage buying guides covering Kullu–Kinnauri shawls, Chamba Rumal embroidery, Arunachal Apatani & Adi weaves, Kalimpong cheese, Darjeeling tea, and Ladakh sea buckthorn.',
+      },
+    ];
     const pillarSsrHtml = `<section>
       <p><a href="/">Home</a> / Himalayan Handmade Products &amp; Crafts</p>
-      <h1>Authentic Indian Himalayan Handmade Products &amp; Mountain Harvests</h1>
-      <p>${escapeHtml(description)}</p>
-      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Affiliated studio-crafted crochet bouquets, plushies, and select winter accessories are clearly labelled with exact material specifications and honest sourcing disclosures.</p>
+      <h1>Himalayan Handicrafts, Handmade Gifts &amp; Mountain Harvests</h1>
+      <p><strong>${escapeHtml(BRAND_NAME)}</strong> brings together regional Himachal Pradesh produce, Himalayan-inspired winter shawls, stoles and caps, and handmade gifts from reviewed sellers and partner studios across India — with transparent pricing (₹145–₹814) and honest origin disclosures.</p>
+      <p>Direct Himalayan orders are primarily dispatched from Jaisinghpur, District Kangra, Himachal Pradesh 176095, India. Affiliated studio-crafted crochet bouquets, plushies, and select winter accessories are clearly labelled with exact material specifications and sourcing details.</p>
       <h2>Top Collections</h2>
       <ul>
         <li><a href="/categories/crafts-and-handicrafts">Handmade Crochet Plushies, Bouquets &amp; Bags (₹145+)</a></li>
         <li><a href="/categories/gifting">Curated Gift Hampers &amp; Everlasting Bouquets (₹145+)</a></li>
-        <li><a href="/categories/shawls-and-weaves">Winter Wool Shawls &amp; Stoles (₹216+)</a></li>
-        <li><a href="/categories/caps-and-headwear">Himachali Topis &amp; Velvet Caps (₹274+)</a></li>
-        <li><a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Santra Oranges (₹429+)</a></li>
+        <li><a href="/categories/shawls-and-weaves">Winter Wool Shawls &amp; Black Woven Stoles (₹216–₹625)</a></li>
+        <li><a href="/categories/womens-winter-clothing">Women’s Hooded Winter Jackets &amp; Layers (₹814)</a></li>
+        <li><a href="/categories/caps-and-headwear">Himachali Topis &amp; Green Makhmal Caps (₹274–₹619)</a></li>
+        <li><a href="/categories/fruits-and-fresh-produce">Kinnaur Apples &amp; Kangra Santra Oranges (₹429–₹600)</a></li>
         <li><a href="/categories/dry-fruit-and-nuts">Chamba Thin-Shell Kagzi Walnuts 1 kg (₹649)</a></li>
       </ul>
       <h2>Explore Regional Heritage Hubs</h2>
@@ -894,9 +917,20 @@ export function getSeoMetadata(
           <tr><td>Handmade Crochet Flowers, Plushies &amp; Bags</td><td>Affiliated Indian Craft Studios</td><td>₹145–₹757</td><td>Own Delivery / Pan-India Courier</td></tr>
         </tbody>
       </table>
+      <h2>Featured Reading &amp; Buying Guides</h2>
+      <ul>
+        <li><a href="/guides/chamba-rumal-hand-embroidery-heritage-guide">Chamba Rumal &amp; Embroidery Stitch Guide</a></li>
+        <li><a href="/guides/arunachal-pradesh-apatani-mishmi-adi-handlooms">Arunachal Pradesh Apatani, Mishmi &amp; Adi Handlooms</a></li>
+        <li><a href="/guides/darjeeling-first-flush-vs-second-flush-muscatel">Darjeeling First Flush vs Second Flush Tea Guide</a></li>
+        <li><a href="/guides/kinnaur-spiti-chuli-wild-apricot-kernel-oil">Chuli Wild Apricot Kernel Oil Guide</a></li>
+        <li><a href="/blog/himachal-pradesh-famous-items-souvenirs-complete-list">12 Famous Items to Buy from Himachal Pradesh</a></li>
+        <li><a href="/shop/dear-hills-select-classic-black-woven-winter-stole">Classic Black Woven Winter Stole (₹471)</a></li>
+      </ul>
+      <h2>Frequently Asked Questions</h2>
+      <dl>${pillarFaqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>
       <h2>Popular Gift Hubs</h2>
       <p><a href="/gifts">All Gift Ideas</a> · <a href="/gifts/under-199">Under ₹199</a> · <a href="/gifts/under-299">Under ₹299</a> · <a href="/gifts/under-499">Under ₹499</a> · <a href="/gifts/valentines">Valentine’s Day</a> · <a href="/gifts/birthday">Birthdays</a> · <a href="/gifts/winter-gifts">Winter Gifts</a> · <a href="/offers">Active Coupons</a> · <a href="/bulk-orders">Bulk Return Gifts</a></p>
-      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a> · <a href="/sourcing">How We Source</a> · <a href="/guides">Read All 30 Himalayan Guides</a> · <a href="/contact#legal">Dispatch &amp; Legal Info</a></p>
+      <p><a href="/shop">Browse Full Catalogue →</a> · <a href="/gi-tagged">Verified GI Hub</a> · <a href="/makers">Meet Our Makers</a> · <a href="/sourcing">How We Source</a> · <a href="/guides">Read All 30 Himalayan Guides</a> · <a href="/contact#legal">Dispatch &amp; Legal Info</a></p>
     </section>`;
     return {
       title,
@@ -910,7 +944,7 @@ export function getSeoMetadata(
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: 'Authentic Indian Himalayan Handmade Products',
+            name: 'Himalayan Handicrafts, Gifts & Mountain Harvests',
             url: canonicalUrl,
             description,
           },
@@ -931,6 +965,14 @@ export function getSeoMetadata(
                 url: `${origin}/crafts/${c.slug}`,
               })),
             ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: pillarFaqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
           },
           breadcrumbList(origin, [
             { name: 'Home', path: '' },
@@ -1149,14 +1191,18 @@ export function getSeoMetadata(
     const title =
       region.slug === 'darjeeling-kalimpong'
         ? `Darjeeling & Kalimpong: Tea, Cheese & Crafts | ${BRAND_NAME}`
-        : buildRegionHubTitle(region.name, BRAND_NAME);
+        : region.slug === 'arunachal-pradesh'
+          ? `Arunachal Pradesh Textiles & Crafts Guide | ${BRAND_NAME}`
+          : buildRegionHubTitle(region.name, BRAND_NAME);
     const description =
       region.slug === 'darjeeling-kalimpong'
         ? `Explore Darjeeling tea, Kalimpong cheese, Dalle Khursani & Lepcha handloom crafts. Honest buying notes, origin guides & Himalayan gifts on ${BRAND_NAME}.`
-        : fitSeoDescription(
-            `Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${BRAND_NAME}.`,
-            155,
-          );
+        : region.slug === 'arunachal-pradesh'
+          ? `Explore Arunachal Pradesh handloom textiles (Apatani, Adi & Mishmi backstrap weaves), Monpa handmade paper & bamboo basketry on ${BRAND_NAME}.`
+          : fitSeoDescription(
+              `Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${BRAND_NAME}.`,
+              155,
+            );
     const regionProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
       `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
@@ -1223,7 +1269,7 @@ export function getSeoMetadata(
       ${region.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${region.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
       <h2>Pan-India Shipping, Origin Clarity &amp; Related Guides</h2>
       <p>Every product ordered on ${escapeHtml(BRAND_NAME)} is backed by honest origin disclosures, GST-inclusive pricing, flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), Cash on Delivery over ₹${Math.round(env.cod.minOrderPaise / 100)}, and a 7-day return window on eligible unused items. Direct Himalayan stock ships from Jaisinghpur, District Kangra, Himachal Pradesh 176095.</p>
-      <p>Explore more: <a href="/himalayan-handmade-products">All Himalayan Regions</a> · <a href="/gi-tagged">GI-Tagged Verification</a> · <a href="/guides">30 Craft &amp; Origin Guides</a> · <a href="/gifts">Handmade Gift Hubs</a> · <a href="/offers">Active Coupons</a>${region.slug === 'darjeeling-kalimpong' ? ' · <a href="/blog/himalayan-local-cheeses-kalimpong-chhurpi-pairing-guide">Kalimpong Cheese &amp; Chhurpi Guide</a> · <a href="/guides/darjeeling-first-flush-tea-heritage">Darjeeling Tea Guide</a> · <a href="/makers">Meet Himalayan Makers</a>' : ''}</p>
+      <p>Explore more: <a href="/himalayan-handmade-products">All Himalayan Regions</a> · <a href="/gi-tagged">GI-Tagged Verification</a> · <a href="/guides">30 Craft &amp; Origin Guides</a> · <a href="/gifts">Handmade Gift Hubs</a> · <a href="/offers">Active Coupons</a>${region.slug === 'darjeeling-kalimpong' ? ' · <a href="/guides/kalimpong-artisanal-craft-and-cheese-traditions">Kalimpong Cheese &amp; Craft Guide</a> · <a href="/blog/himalayan-local-cheeses-kalimpong-chhurpi-pairing-guide">Kalimpong Cheese &amp; Chhurpi Pairing</a> · <a href="/guides/darjeeling-first-flush-vs-second-flush-muscatel">Darjeeling First vs Second Flush Tea</a> · <a href="/makers">Meet Himalayan Makers</a>' : ''}${region.slug === 'arunachal-pradesh' ? ' · <a href="/guides/arunachal-pradesh-apatani-mishmi-adi-handlooms">Apatani, Mishmi &amp; Adi Handlooms Guide</a> · <a href="/guides/arunachal-cane-bamboo-basketry-buying-guide">Arunachal Cane &amp; Bamboo Basketry Guide</a> · <a href="/crafts/lepcha-weaving">Backstrap Weaving Showcase</a> · <a href="/makers">Meet Himalayan Makers</a>' : ''}</p>
     </section>`;
     return {
       title,
@@ -1262,14 +1308,18 @@ export function getSeoMetadata(
     const title =
       craft.slug === 'kullu-kinnauri-shawls'
         ? 'Kullu & Kinnauri Shawls: Price & Guide | Dear Hills'
-        : buildCraftHubTitle(craft.name, BRAND_NAME);
+        : craft.slug === 'chamba-rumal'
+          ? 'Chamba Rumal Embroidery: History & Guide | Dear Hills'
+          : buildCraftHubTitle(craft.name, BRAND_NAME);
     const description =
       craft.slug === 'kullu-kinnauri-shawls'
         ? 'Compare genuine handloom Kullu & Kinnauri shawls vs everyday woven wraps (₹216–₹625). Reverse-side patti checks, motif meanings & honest buying guide.'
-        : fitSeoDescription(
-            `Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${BRAND_NAME}.`,
-            155,
-          );
+        : craft.slug === 'chamba-rumal'
+          ? 'What is genuine Chamba Rumal embroidery? Check double-sided dorukha silk stitch, unbleached malmal cotton, GI craft history & framing care on Dear Hills.'
+          : fitSeoDescription(
+              `Buy authentic Himalayan ${craft.name} direct from verified artisans. Learn genuineness checks & workshop heritage on ${BRAND_NAME}.`,
+              155,
+            );
     const craftProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
       `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
@@ -1338,7 +1388,7 @@ export function getSeoMetadata(
       ${craft.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${craft.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
       <h2>Buying, Verification &amp; Pan-India Delivery</h2>
       <p>Before buying ${escapeHtml(craft.name)} online in India, check exact fibre or raw-material specifications, honest origin vs partner-sourcing labels, dimensions, and care instructions. Dear Hills ships across India with flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), COD over ₹${Math.round(env.cod.minOrderPaise / 100)}, and 7-day returns on eligible unused items. Direct Himalayan stock ships from Jaisinghpur, District Kangra, Himachal Pradesh 176095, with GST-inclusive pricing and WhatsApp support at +91 9317932859 for bulk inquiries or authenticity checks prior to purchase.</p>
-      <p>Continue exploring: <a href="/himalayan-handmade-products">All Himalayan Crafts</a> · <a href="/gi-tagged">GI Verification Standards</a> · <a href="/guides">Read All 30 Heritage Guides</a> · <a href="/gifts">Shop Gift Collections</a> · <a href="/sourcing">How We Source</a>${craft.slug === 'kullu-kinnauri-shawls' ? ' · <a href="/shop/dear-hills-select-classic-black-woven-winter-stole">Classic Black Woven Winter Stole (₹471)</a> · <a href="/categories/caps-and-headwear">Handmade Himachali Caps</a> · <a href="/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts">Winter Gift Ideas Under ₹700</a> · <a href="/makers">Meet Verified Makers</a>' : ''}</p>
+      <p>Continue exploring: <a href="/himalayan-handmade-products">All Himalayan Crafts</a> · <a href="/gi-tagged">GI Verification Standards</a> · <a href="/guides">Read All 30 Heritage Guides</a> · <a href="/gifts">Shop Gift Collections</a> · <a href="/sourcing">How We Source</a>${craft.slug === 'kullu-kinnauri-shawls' ? ' · <a href="/shop/dear-hills-select-classic-black-woven-winter-stole">Classic Black Woven Winter Stole (₹471)</a> · <a href="/categories/caps-and-headwear">Handmade Himachali Caps</a> · <a href="/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts">Winter Gift Ideas Under ₹700</a> · <a href="/makers">Meet Verified Makers</a>' : ''}${craft.slug === 'chamba-rumal' ? ' · <a href="/guides/chamba-rumal-hand-embroidery-heritage-guide">Chamba Rumal &amp; Dorukha Stitch Guide</a> · <a href="/regions/himachal-pradesh">Himachal Pradesh Craft Hub</a> · <a href="/gi-tagged">GI-Tagged Himalayan Crafts</a>' : ''}</p>
     </section>`;
     return {
       title,

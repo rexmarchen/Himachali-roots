@@ -19,7 +19,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       'Handmade crochet rose, tulip & daisy bouquets (from ₹185) wrapped in gift boxes or satin ribbon—lasting shelf decor with zero watering or petal drop.',
       'Everyday crochet keychains & evil eye bag charms (₹155–₹240), including pearl-strap sunflower rings and car rearview mirror hangings.',
       'Cotton macrame totes (₹232–₹314), woven tribal slings, pearl-beaded floral party bags (₹647–₹732), plus crochet teddy bears, Positive Penguins, bunnies, door torans (₹351) and desk pots (from ₹145).',
-      'Indian craft studio sourcing clearly disclosed separately from Himachal-origin produce, with ₹19 India-wide delivery and COD above ₹400 (+₹9 COD fee).',
+      'Indian craft studio sourcing clearly disclosed separately from Himachal-origin produce, with ₹19 India-wide delivery and COD above ₹249 (+₹9 COD fee).',
     ],
     relatedCategories: [
       { slug: 'gifting', label: 'Curated Gifting' },
@@ -40,7 +40,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       {
         question: 'What are the shipping and Cash on Delivery rules for handmade crafts?',
         answer:
-          'Affiliated handmade craft items ship across India at ₹19 flat Own Delivery per item. Orders reaching ₹400+ unlock Cash on Delivery (+₹9 COD fee) alongside UPI and cards.',
+          'Affiliated handmade craft items ship across India at ₹19 flat Own Delivery per item. Orders reaching ₹249+ unlock Cash on Delivery (+₹9 COD fee) alongside UPI and cards.',
       },
     ],
   },
@@ -50,7 +50,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     highlights: [
       'Lasting crochet desk flower pots (from ₹145), Positive Penguins & teddy keychains (₹201–₹321), handmade bunnies & bow-tie teddy bears (₹361–₹592), and gift-boxed bouquets (from ₹185) suited for birthdays & housewarmings.',
       'Ready-to-gift bouquets including the Pink Tulip Happy Birthday Topper Bouquet (₹550) and 6-stem crochet rose bunches (₹413–₹448) that stay bright on shelves year-round.',
-      'Pair any mini bouquet or keychain with a beaded pearl handbag (₹396–₹732), winter wool shawl, or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹400.',
+      'Pair any mini bouquet or keychain with a beaded pearl handbag (₹396–₹732), winter wool shawl, or 1 kg Chamba Kagzi walnuts to unlock Cash on Delivery above ₹249.',
     ],
     relatedCategories: [
       { slug: 'crafts-and-handicrafts', label: 'Handmade Crafts & Crochet' },
@@ -80,7 +80,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
     sectionHeading: 'How to Compare Winter Shawls, Stoles & Border Weaves',
     highlights: [
       'Full-length 200 × 100 cm wool shawls give dual-shoulder coverage for sarees, kurtas, and evening gatherings.',
-      'Structured stoles sit neatly along coat lapels and office knitwear without bulky folding.',
+      'Structured winter stoles — including our Classic Black Woven Winter Stole (₹471, 300 g jacquard with tassels) — sit neatly along coats, kurtas, and festive sarees without bulky folding.',
       'Every listing clearly discloses material (wool or easy-care acrylic), gram weight (250 g–400 g), and border style before you buy.',
     ],
     relatedCategories: [
@@ -98,6 +98,11 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
         question: 'Which shawl works best for formal evenings vs everyday office layering?',
         answer:
           'Pick classic black jacquard stoles or black wool paisley shawls for formal coats and festive sarees, and cream geometric-border shawls for everyday sweaters and solid kurtas.',
+      },
+      {
+        question: 'Which black winter stole works best for office coats, kurtas, or evening sarees?',
+        answer:
+          'The Dear Hills Select Classic Black Woven Winter Stole (₹471) offers a 300 g tone-on-tone jacquard wool weave with tassel trim in adult free size, pairing cleanly with coats, kurtas, and festive sarees. For full shoulder coverage, pick the Classic Black Wool Winter Shawl (₹352).',
       },
       {
         question: 'What is the return policy on winter shawls?',
@@ -154,7 +159,7 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       {
         question: 'Is this jacket eligible for free shipping and Cash on Delivery?',
         answer:
-          'Yes. Priced at ₹814 (above the ₹399 free standard shipping threshold and ₹400 COD threshold), it qualifies for free standard delivery and Cash on Delivery (+COD fee if chosen).',
+          'Yes. Priced at ₹814 (above the ₹399 free standard shipping threshold and ₹249 COD threshold), it qualifies for free standard delivery and Cash on Delivery (+₹9 COD fee if chosen).',
       },
     ],
   },
@@ -198,6 +203,11 @@ export const CATEGORY_GUIDES: Record<string, CategoryGuide> = {
       { slug: 'gifting', label: 'Curated Gifting' },
     ],
     faqs: [
+      {
+        question: 'Where can I buy fresh Himachal mountain apples and Kangra oranges online in India?',
+        answer:
+          'Order directly from Dear Hills: Kinnaur Royal Gala Apples 2 kg (₹499), Himachal Fresh Red Apples Orchard Box (₹600), and Kangra Fresh Santra Mandarin Oranges 2 kg (₹429) ship pan-India in cushioned ventilated cartons with free standard delivery at ₹399+ and COD over ₹249.',
+      },
       {
         question: 'Are Kinnaur Royal Gala apples wax-coated before packing?',
         answer:

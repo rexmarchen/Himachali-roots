@@ -390,6 +390,15 @@ export function createApp(db: Db, deps: AppDeps = {}): express.Express {
         '/regions/lahaul': '/regions/himachal-pradesh',
         '/regions/manali': '/regions/himachal-pradesh',
         '/regions/dharamshala': '/regions/himachal-pradesh',
+        '/shop/bushahri-kinnauri-wool-cap': '/categories/caps-and-headwear',
+        '/shop/himachali-wool-cap': '/categories/caps-and-headwear',
+        '/shop/kullu-handwoven-wool-shawl': '/crafts/kullu-kinnauri-shawls',
+        '/shop/himalayan-sheep-wool-muffler': '/categories/winter-accessories',
+        '/shop/kinnaur-walnut-kernels': '/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg',
+        '/shop/kangra-first-flush-black-tea': '/guides/kangra-tea-gi-tag-orthodox-brewing-guide',
+        '/shop/kangra-valley-green-tea': '/guides/kangra-tea-gi-tag-orthodox-brewing-guide',
+        '/shop/dried-apricots-lahaul': '/guides/kinnaur-spiti-chuli-wild-apricot-kernel-oil',
+        '/shop/spiti-wild-almonds-chuli': '/guides/kinnaur-spiti-chuli-wild-apricot-kernel-oil',
       };
       if (legacyBlogRedirects[legacyPath]) {
         res.redirect(301, legacyBlogRedirects[legacyPath]);
