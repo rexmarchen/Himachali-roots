@@ -664,4 +664,69 @@ describe('Cash on Delivery (>₹500, ₹19 fee, 1-click Admin confirm -> Shiproc
     expect(bySlug.get('kangra-fresh-santra-mandarin-oranges-2kg')?.imageUrl).toBe('/images/produce/oranges.jpg');
     expect(bySlug.get('chamba-thin-shell-kagzi-akhroat-walnuts-1kg')?.imageUrl).toBe('/images/produce/akhroat.jpg');
   });
+
+  it('allows admin to cancel unpaid pending_payment orders & release stock, while keeping confirm blocked', async () => {
+    execute(db, 'UPDATE products SET price_paise = 52000 WHERE id = ?', IDS.product);
+    const invBefore = queryOne<{ reserved_quantity: number }>(
+      db,
+      'SELECT reserved_quantity FROM inventory WHERE product_id = ?',
+      IDS.product,
+    );
+
+    const cust = await login(app, 'customer@test.local');
+    await addToCart(app, cust, IDS.product, 1);
+    const placed = await checkout(app, cust, { idempotencyKey: 'admin-cancel-unpaid-order-01' });
+    expect(placed.status).toBe(201);
+    const orderNumber = placed.body.order.orderNumber as string;
+    const sellerOrderId = placed.body.order.sellerOrders[0].id as string;
+
+    const invReserved = queryOne<{ reserved_quantity: number }>(
+      db,
+      'SELECT reserved_quantity FROM inventory WHERE product_id = ?',
+      IDS.product,
+    );
+    expect(invReserved?.reserved_quantity).toBe((invBefore?.reserved_quantity ?? 0) + 1);
+
+    const admin = await login(app, 'admin@test.local');
+    // Confirm MUST stay blocked while unpaid
+    const confirmBlocked = await mutate(
+      admin.post(`/api/admin/orders/${orderNumber}/seller-orders/${sellerOrderId}/action`),
+    ).send({ action: 'confirm' });
+    expect(confirmBlocked.status).toBe(409);
+
+    // Whole-order cancel MUST succeed cleanly and release stock
+    const cancelled = await mutate(admin.post(`/api/admin/orders/${orderNumber}/status`)).send({
+      action: 'cancel',
+      note: 'Admin closed unpaid test order',
+    });
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.ok).toBe(true);
+    expect(cancelled.body.status).toBe('cancelled');
+
+    const invAfter = queryOne<{ reserved_quantity: number }>(
+      db,
+      'SELECT reserved_quantity FROM inventory WHERE product_id = ?',
+      IDS.product,
+    );
+    expect(invAfter?.reserved_quantity).toBe(invBefore?.reserved_quantity ?? 0);
+
+    // Re-cancelling already cancelled order returns 409
+    const doubleCancel = await mutate(admin.post(`/api/admin/orders/${orderNumber}/status`)).send({
+      action: 'cancel',
+    });
+    expect(doubleCancel.status).toBe(409);
+
+    // Also test cancelling a second unpaid order directly from seller-order cancel action
+    await addToCart(app, cust, IDS.product, 1);
+    const placed2 = await checkout(app, cust, { idempotencyKey: 'admin-cancel-unpaid-order-02' });
+    expect(placed2.status).toBe(201);
+    const orderNumber2 = placed2.body.order.orderNumber as string;
+    const sellerOrderId2 = placed2.body.order.sellerOrders[0].id as string;
+
+    const cancelledViaSo = await mutate(
+      admin.post(`/api/admin/orders/${orderNumber2}/seller-orders/${sellerOrderId2}/action`),
+    ).send({ action: 'cancel', note: 'Closed from seller order card' });
+    expect(cancelledViaSo.status).toBe(200);
+    expect(cancelledViaSo.body.status).toBe('cancelled');
+  });
 });

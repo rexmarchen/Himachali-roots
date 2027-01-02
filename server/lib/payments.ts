@@ -104,6 +104,17 @@ export async function createRazorpayRefund(
   });
 }
 
+export interface RazorpayOrderDetails {
+  id: string;
+  amount: number;
+  amount_paid?: number;
+  amount_due?: number;
+  currency: string;
+  receipt?: string;
+  status: string;
+  attempts?: number;
+}
+
 export interface RazorpayPayment {
   id: string;
   order_id: string;
@@ -112,6 +123,25 @@ export interface RazorpayPayment {
   status: string;
   method?: string;
   captured?: boolean;
+  error_code?: string | null;
+  error_description?: string | null;
+  error_source?: string | null;
+  error_step?: string | null;
+  error_reason?: string | null;
+  created_at?: number;
+}
+
+/** Fetches the authoritative Razorpay order record (read-only). */
+export async function fetchRazorpayOrder(orderId: string): Promise<RazorpayOrderDetails> {
+  return razorpayRequest<RazorpayOrderDetails>(`/orders/${encodeURIComponent(orderId)}`);
+}
+
+/** Fetches all payment attempts recorded against a Razorpay order (read-only). */
+export async function fetchRazorpayOrderPayments(orderId: string): Promise<RazorpayPayment[]> {
+  const res = await razorpayRequest<{ items?: RazorpayPayment[] }>(
+    `/orders/${encodeURIComponent(orderId)}/payments`,
+  );
+  return Array.isArray(res.items) ? res.items : [];
 }
 
 /**

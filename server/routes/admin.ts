@@ -10,6 +10,7 @@ import { badRequest, conflict, notFound, parse, safeSiteHrefSchema } from '../li
 import { newId, uniqueSlug } from '../lib/ids.js';
 import { escapeHtml, notify, notificationQueueSummary } from '../lib/email.js';
 import {
+  cancelPendingOrderAsAdmin,
   confirmAdminOrderDispatch,
   confirmCodOrderAndRoute,
   createRefundForReturn,
@@ -18,9 +19,11 @@ import {
   getOrderView,
   markManualRefundCompleted,
   markOrderDeliveredByAdmin,
+  markOrderPaid,
   markSettlementPaid,
   notifyAdminDispatchConfirmedAndSync,
   notifyCodOrderConfirmedAndSync,
+  notifyOrderPaid,
   refreshOrderStatus,
   rejectCodOrder,
   sellerOrderAction,
@@ -62,7 +65,7 @@ import {
 } from '../lib/campaigns.js';
 import { POLICY_KEYS } from '../../shared/content.js';
 import { assertProductionConfig } from '../env.js';
-import { paymentProviderStatus } from '../lib/payments.js';
+import { fetchRazorpayOrder, fetchRazorpayOrderPayments, paymentProviderStatus } from '../lib/payments.js';
 import {
   calculateExternalPricing,
   enforceExternalPriceFloor,
@@ -2074,13 +2077,39 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       }),
       req.body,
     );
-    const sellerOrder = queryOne<{ id: string; order_id: string }>(
+    const sellerOrder = queryOne<{
+      id: string;
+      order_id: string;
+      order_status: string;
+      paid_at: string | null;
+      confirmed_at: string | null;
+    }>(
       db,
-      'SELECT so.id, so.order_id FROM seller_orders so JOIN orders o ON o.id = so.order_id WHERE so.id = ? AND o.order_number = ?',
+      `SELECT so.id, so.order_id, o.status AS order_status, o.paid_at, o.confirmed_at
+         FROM seller_orders so
+         JOIN orders o ON o.id = so.order_id
+        WHERE so.id = ? AND o.order_number = ?`,
       req.params.sellerOrderId,
       req.params.orderNumber,
     );
     if (!sellerOrder) throw notFound('Seller order not found.');
+
+    if (
+      input.action === 'cancel' &&
+      !sellerOrder.paid_at &&
+      !sellerOrder.confirmed_at &&
+      ['pending_payment', 'pending_cod_confirmation'].includes(sellerOrder.order_status)
+    ) {
+      cancelPendingOrderAsAdmin(db, {
+        orderNumber: req.params.orderNumber,
+        actor: req.user!,
+        reason: input.note,
+      });
+      await cancelShiprocketOrdersForOrder(db, sellerOrder.order_id, req.user!);
+      res.json({ ok: true, status: 'cancelled' });
+      return;
+    }
+
     sellerOrderAction(db, {
       sellerOrderId: sellerOrder.id,
       actor: req.user!,
@@ -2106,12 +2135,37 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       req.body,
     );
 
-    const order = queryOne<{ id: string; status: string; is_demo: number }>(
+    const order = queryOne<{
+      id: string;
+      status: string;
+      is_demo: number;
+      paid_at: string | null;
+      confirmed_at: string | null;
+    }>(
       db,
-      'SELECT id, status, is_demo FROM orders WHERE order_number = ?',
+      'SELECT id, status, is_demo, paid_at, confirmed_at FROM orders WHERE order_number = ?',
       req.params.orderNumber,
     );
     if (!order) throw notFound('Order not found.');
+
+    if (input.action === 'cancel') {
+      if (order.status === 'cancelled') {
+        throw conflict('This order is already cancelled.');
+      }
+      if (order.status === 'expired') {
+        throw conflict('This order has already expired and its reserved stock was released.');
+      }
+      if (!order.paid_at && !order.confirmed_at && ['pending_payment', 'pending_cod_confirmation'].includes(order.status)) {
+        const result = cancelPendingOrderAsAdmin(db, {
+          orderNumber: req.params.orderNumber,
+          actor: req.user!,
+          reason: input.note,
+        });
+        await cancelShiprocketOrdersForOrder(db, order.id, req.user!);
+        res.json({ ok: true, status: result.status, releasedUnits: result.releasedUnits });
+        return;
+      }
+    }
 
     const sellerOrders = queryAll<{ id: string; status: string }>(
       db,
@@ -2150,6 +2204,92 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       await cancelShiprocketOrdersForOrder(db, order.id, req.user!);
     }
     res.json({ ok: true, status: newStatus });
+  });
+
+  router.post('/orders/:orderNumber/verify-payment', async (req, res) => {
+    const order = queryOne<{
+      id: string;
+      order_number: string;
+      status: string;
+      payment_method: string;
+      total_paise: number;
+      paid_at: string | null;
+    }>(
+      db,
+      'SELECT id, order_number, status, payment_method, total_paise, paid_at FROM orders WHERE order_number = ?',
+      req.params.orderNumber,
+    );
+    if (!order) throw notFound('Order not found.');
+    if (order.payment_method !== 'razorpay') {
+      throw badRequest('Razorpay verification is only available for online Razorpay orders.');
+    }
+    const payment = queryOne<{ provider_order_id: string | null; status: string }>(
+      db,
+      "SELECT provider_order_id, status FROM payments WHERE order_id = ? AND provider = 'razorpay' ORDER BY created_at DESC LIMIT 1",
+      order.id,
+    );
+    if (!payment?.provider_order_id) {
+      throw badRequest('No Razorpay order ID is recorded for this order.');
+    }
+
+    const [rzpOrder, rzpPayments] = await Promise.all([
+      fetchRazorpayOrder(payment.provider_order_id),
+      fetchRazorpayOrderPayments(payment.provider_order_id),
+    ]);
+
+    const captured = rzpPayments.find(
+      (p) => p.status === 'captured' && p.captured !== false && p.amount === order.total_paise && p.currency === 'INR',
+    );
+    let reconciledPaid = false;
+    if (captured && !order.paid_at) {
+      const paidResult = markOrderPaid(db, {
+        orderId: order.id,
+        provider: 'razorpay',
+        providerEventId: `admin-sync:${captured.id}`,
+        providerPaymentId: captured.id,
+        providerOrderId: payment.provider_order_id,
+        amountPaise: captured.amount,
+        method: captured.method,
+        summary: { source: 'admin_verify_payment', checkedBy: req.user!.email },
+      });
+      if (!paidResult.alreadyProcessed) {
+        reconciledPaid = true;
+        void notifyOrderPaid(db, order.id).catch((err) => {
+          console.error('admin_verify_payment_notify_failed', err);
+        });
+      }
+    }
+
+    const attempts = rzpPayments.map((p) => ({
+      id: p.id,
+      status: p.status,
+      method: p.method ?? null,
+      amountPaise: p.amount,
+      errorCode: p.error_code ?? null,
+      errorDescription: p.error_description ?? null,
+      errorSource: p.error_source ?? null,
+      createdAt: p.created_at ? new Date(p.created_at * 1000).toISOString() : null,
+    }));
+    const latestFailure = attempts.find((a) => a.status === 'failed') ?? null;
+
+    audit(db, req.user!, 'order.razorpay_checked', 'order', order.id, null, {
+      razorpayOrderId: payment.provider_order_id,
+      razorpayOrderStatus: rzpOrder.status,
+      attemptCount: attempts.length,
+      reconciledPaid,
+      latestErrorCode: latestFailure?.errorCode ?? null,
+    });
+
+    res.json({
+      ok: true,
+      reconciledPaid,
+      razorpayOrderId: payment.provider_order_id,
+      razorpayOrderStatus: rzpOrder.status,
+      amountPaidPaise: rzpOrder.amount_paid ?? 0,
+      amountDuePaise: rzpOrder.amount_due ?? order.total_paise,
+      attempts,
+      latestFailure,
+    });
   });
 
   router.post('/orders/:orderNumber/cod/confirm', async (req, res) => {

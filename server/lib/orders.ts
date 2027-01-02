@@ -2915,6 +2915,122 @@ export function markManualRefundCompleted(
 /* Account requests                                                    */
 /* ------------------------------------------------------------------ */
 
+export function cancelPendingOrderAsAdmin(
+  db: Db,
+  params: { orderNumber: string; actor: SessionUser; reason?: string },
+): { orderId: string; orderNumber: string; status: 'cancelled'; releasedUnits: number } {
+  const cleanReason = params.reason?.trim() || 'Cancelled by administrator before payment or dispatch';
+  return tx(db, () => {
+    const order = queryOne<{
+      id: string;
+      order_number: string;
+      status: string;
+      paid_at: string | null;
+      payment_method: string;
+    }>(
+      db,
+      'SELECT id, order_number, status, paid_at, payment_method FROM orders WHERE order_number = ?',
+      params.orderNumber,
+    );
+    if (!order) throw notFound('Order not found.');
+    if (order.status === 'cancelled') {
+      throw conflict('This order is already cancelled.');
+    }
+    if (order.status === 'expired') {
+      throw conflict('This order has already expired and its reserved stock was released.');
+    }
+    if (!['pending_payment', 'pending_cod_confirmation'].includes(order.status) || order.paid_at) {
+      throw conflict('Only unpaid or unconfirmed pending orders can use pending cancellation.');
+    }
+
+    const nowIso = new Date().toISOString();
+    const claimed = execute(
+      db,
+      "UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND status IN ('pending_payment','pending_cod_confirmation') AND paid_at IS NULL",
+      nowIso,
+      order.id,
+    );
+    if (Number(claimed.changes) !== 1) {
+      throw conflict('Order state changed before cancellation completed.');
+    }
+
+    const items = queryAll<{ product_id: string; quantity: number }>(
+      db,
+      'SELECT product_id, quantity FROM order_items WHERE order_id = ?',
+      order.id,
+    );
+    let releasedUnits = 0;
+    for (const item of items) {
+      releasedUnits += item.quantity;
+      execute(
+        db,
+        `UPDATE inventory SET reserved_quantity = MAX(0, reserved_quantity - ?), updated_at = ?
+          WHERE product_id = ?`,
+        item.quantity,
+        nowIso,
+        item.product_id,
+      );
+      execute(
+        db,
+        `INSERT INTO inventory_movements (id, product_id, change, reason, reference, note)
+         VALUES (?, ?, ?, 'release', ?, ?)`,
+        newId('mov_'),
+        item.product_id,
+        -item.quantity,
+        order.order_number,
+        cleanReason.slice(0, 200),
+      );
+    }
+
+    execute(
+      db,
+      "UPDATE seller_orders SET status = 'cancelled', updated_at = ? WHERE order_id = ? AND status IN ('pending','confirmed','packed')",
+      nowIso,
+      order.id,
+    );
+    execute(
+      db,
+      "UPDATE order_items SET status = 'cancelled' WHERE order_id = ? AND status != 'cancelled'",
+      order.id,
+    );
+    execute(
+      db,
+      "UPDATE payments SET status = 'cancelled' WHERE order_id = ? AND status IN ('created','pending','failed')",
+      order.id,
+    );
+    execute(
+      db,
+      `UPDATE order_fulfilments
+          SET status = 'cancelled', updated_at = ?
+        WHERE order_id = ? AND status NOT IN ('delivered','cancelled','rto_delivered')`,
+      nowIso,
+      order.id,
+    );
+    const redemption = queryOne<{ coupon_id: string }>(
+      db,
+      'SELECT coupon_id FROM coupon_redemptions WHERE order_id = ?',
+      order.id,
+    );
+    if (redemption) {
+      execute(db, 'DELETE FROM coupon_redemptions WHERE order_id = ?', order.id);
+      execute(db, 'UPDATE coupons SET used_count = MAX(0, used_count - 1) WHERE id = ?', redemption.coupon_id);
+    }
+    recordOrderEvent(db, {
+      orderId: order.id,
+      type: 'order.cancelled',
+      description: `Administrator cancelled unpaid/unconfirmed order and released reserved stock. Reason: ${cleanReason.slice(0, 200)}`,
+      actor: params.actor,
+      metadata: { releasedUnits, previousStatus: order.status },
+    });
+    audit(db, params.actor, 'order.pending_cancelled_by_admin', 'order', order.id, { status: order.status }, {
+      status: 'cancelled',
+      releasedUnits,
+      reason: cleanReason.slice(0, 200),
+    });
+    return { orderId: order.id, orderNumber: order.order_number, status: 'cancelled', releasedUnits };
+  });
+}
+
 export function cancelPendingOrder(
   db: Db,
   params: { orderId: string; userId: string; actor: SessionUser; reason: string },

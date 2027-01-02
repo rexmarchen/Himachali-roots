@@ -6108,6 +6108,58 @@ export function AdminOrderDetailPage() {
   const [selectedPickupId, setSelectedPickupId] = useState('');
   const [dispatchNote, setDispatchNote] = useState('');
   const [fulfilmentBusyId, setFulfilmentBusyId] = useState<string | null>(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [rzpCheck, setRzpCheck] = useState<{
+    reconciledPaid: boolean;
+    razorpayOrderId: string;
+    razorpayOrderStatus: string;
+    amountPaidPaise: number;
+    amountDuePaise: number;
+    attempts: {
+      id: string;
+      status: string;
+      method: string | null;
+      amountPaise: number;
+      errorCode: string | null;
+      errorDescription: string | null;
+      errorSource: string | null;
+      createdAt: string | null;
+    }[];
+    latestFailure: {
+      id: string;
+      status: string;
+      method: string | null;
+      errorCode: string | null;
+      errorDescription: string | null;
+      errorSource: string | null;
+    } | null;
+  } | null>(null);
+
+  const checkRazorpayStatus = async () => {
+    setVerifyBusy(true);
+    try {
+      const res = await api<NonNullable<typeof rzpCheck>>(
+        `/admin/orders/${encodeURIComponent(orderNumber)}/verify-payment`,
+        { method: 'POST' },
+      );
+      setRzpCheck(res);
+      if (res.reconciledPaid) {
+        toast.push('Payment confirmed in Razorpay! Order marked Paid.');
+        await refresh();
+      } else if (res.latestFailure) {
+        toast.push(
+          `Razorpay attempt failed: ${res.latestFailure.errorCode ?? 'FAILED'} — ${res.latestFailure.errorDescription ?? 'Bank/gateway declined.'}`,
+          'error',
+        );
+      } else {
+        toast.push(`Razorpay status: ${res.razorpayOrderStatus} (${res.attempts.length} attempt${res.attempts.length === 1 ? '' : 's'}).`);
+      }
+    } catch (error) {
+      toast.push(errorMessage(error), 'error');
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
 
   const detail = useQuery({
     queryKey: ['admin-order', orderNumber],
@@ -6283,6 +6335,11 @@ export function AdminOrderDetailPage() {
     (order.fulfilments ?? []).some(
       (f) => f.fulfilmentMethod === 'OWN_DELIVERY' && ['accepted', 'preparing', 'out_for_delivery', 'delivered'].includes(f.status),
     );
+  const isUnpaidOrClosed = !order.paidAt && !order.confirmedAt;
+  const canShowWholeCancel = !['cancelled', 'expired', 'refunded', 'fulfilled'].includes(order.status);
+  const canVerifyRazorpay =
+    order.paymentMethod === 'razorpay' &&
+    ['pending_payment', 'expired'].includes(order.status);
 
   return (
     <div className="space-y-7">
@@ -6296,6 +6353,17 @@ export function AdminOrderDetailPage() {
             {order.isDemo ? <Badge tone="sand">DEMO ORDER</Badge> : null}
             <StatusBadge status={order.status} label={orderStatusLabel(order.status)} />
             {hasOwnDeliveryConfirmed ? <Badge tone="forest">Shipping Confirmed (Own Delivery)</Badge> : null}
+            {canVerifyRazorpay ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={verifyBusy}
+                disabled={verifyBusy}
+                onClick={() => void checkRazorpayStatus()}
+              >
+                Check Razorpay Status
+              </Button>
+            ) : null}
             {!['pending_payment', 'cancelled', 'refunded', 'expired', 'fulfilled'].includes(order.status) ? (
               <Button
                 size="sm"
@@ -6306,12 +6374,55 @@ export function AdminOrderDetailPage() {
                 Mark Order Delivered
               </Button>
             ) : null}
-            {order.status !== 'cancelled' && order.status !== 'fulfilled' ? (
+            {canShowWholeCancel ? (
               <Button size="sm" variant="danger" onClick={() => setCancelWholeOrderOpen(true)}>Cancel Order & Restore Stock</Button>
             ) : null}
           </div>
         }
       />
+
+      {canVerifyRazorpay ? (
+        <Alert
+          tone={order.status === 'expired' ? 'warning' : 'info'}
+          title={
+            order.status === 'expired'
+              ? 'Payment Window Expired — Stock Already Released'
+              : 'Awaiting Customer Online Payment (Razorpay)'
+          }
+        >
+          <p>
+            {order.status === 'expired'
+              ? 'The 30-minute payment window closed and reserved stock was released automatically. You can still check Razorpay to confirm no late UPI capture occurred.'
+              : 'Confirm & Pack are locked until Razorpay confirms payment. Click Check Razorpay Status to verify live, or Cancel Order & Restore Stock to close this order immediately.'}
+          </p>
+            {rzpCheck ? (
+              <div className="mt-3 rounded-lg border border-line bg-white/90 p-3 text-xs text-ink">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span><strong>Razorpay Order:</strong> {rzpCheck.razorpayOrderId}</span>
+                  <span><strong>Status:</strong> {rzpCheck.razorpayOrderStatus}</span>
+                  <span><strong>Paid:</strong> {formatINR(rzpCheck.amountPaidPaise)}</span>
+                  <span><strong>Attempts:</strong> {rzpCheck.attempts.length}</span>
+                </div>
+                {rzpCheck.reconciledPaid ? (
+                  <p className="mt-2 font-semibold text-forest">
+                    ✓ Captured payment found and synced — this order is now marked Paid.
+                  </p>
+                ) : rzpCheck.latestFailure ? (
+                  <p className="mt-2 font-medium text-terra">
+                    Last failure ({rzpCheck.latestFailure.method ?? 'online'}):{' '}
+                    <strong>{rzpCheck.latestFailure.errorCode ?? 'FAILED'}</strong> —{' '}
+                    {rzpCheck.latestFailure.errorDescription ?? 'Bank or gateway declined the attempt.'}
+                    {rzpCheck.latestFailure.errorSource ? ` (source: ${rzpCheck.latestFailure.errorSource})` : ''}
+                  </p>
+                ) : rzpCheck.attempts.length === 0 ? (
+                  <p className="mt-2 text-muted">
+                    Customer opened checkout but did not submit any payment attempt yet.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+        </Alert>
+      ) : null}
 
       {needsAdminDispatch ? (
         <Alert
@@ -6506,13 +6617,32 @@ export function AdminOrderDetailPage() {
                 </div>
               ) : null}
               {!needsAdminDispatch ? (
-                <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
-                  {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
-                  {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
-                  {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
-                  {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
-                  {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
-                </div>
+                isUnpaidOrClosed || ['pending_payment', 'expired', 'cancelled', 'refunded'].includes(order.status) ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper/45 px-5 py-3 text-[11.5px] text-muted">
+                    <span>
+                      {order.status === 'pending_payment'
+                        ? 'Payment pending — Confirm & Pack unlock once Razorpay payment is captured.'
+                        : order.status === 'expired'
+                          ? 'Order expired — payment window closed and reserved stock was released.'
+                          : order.status === 'refunded'
+                            ? 'Order refunded.'
+                            : 'Order cancelled — no fulfilment actions remaining.'}
+                    </span>
+                    {order.status === 'pending_payment' ? (
+                      <Button size="sm" variant="danger" onClick={() => setCancelWholeOrderOpen(true)}>
+                        Cancel Order
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
+                    {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
+                    {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
+                    {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
+                    {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
+                    {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
+                  </div>
+                )
               ) : null}
             </section>
           ))}
