@@ -77,6 +77,27 @@ describe('secure uploads', () => {
     expect(badMime.status).toBe(400);
   });
 
+  it('accepts AVIF uploads and converts them cleanly to WebP', async () => {
+    const seller = await login(app, 'seller@test.local');
+    const avifBuf = await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 196, g: 120, b: 64 } },
+    }).avif().toBuffer();
+
+    const response = await mutate(seller.post(`/api/seller/products/${IDS.product}/images`))
+      .field('alt', 'Sample AVIF product upload converted to WebP')
+      .attach('image', avifBuf, { filename: 'sample.avif', contentType: 'image/avif' });
+    expect(response.status).toBe(201);
+    expect(String(response.body.url)).toMatch(/\.webp$/);
+
+    const storedPath = path.join(env.uploadDir, path.basename(response.body.url as string));
+    try {
+      const metadata = await sharp(fs.readFileSync(storedPath)).metadata();
+      expect(metadata.format).toBe('webp');
+    } finally {
+      if (fs.existsSync(storedPath)) fs.unlinkSync(storedPath);
+    }
+  });
+
   it('re-encodes stored images, strips metadata and bounds dimensions', async () => {
     const seller = await login(app, 'seller@test.local');
     const withMetadata = await makeJpeg({ orientation: 6, width: 2400, height: 1600 });

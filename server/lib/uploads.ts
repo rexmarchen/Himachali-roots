@@ -15,6 +15,7 @@ export const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
+  'image/avif': '.avif',
 };
 
 export const DOC_TYPES: Record<string, string> = {
@@ -54,7 +55,8 @@ function storageFor(directory: string, allowed: Record<string, string>, prefix =
  */
 async function optimiseUploadedImage(file: Express.Multer.File): Promise<void> {
   const extension = path.extname(file.filename).toLowerCase();
-  const format = extension === '.png' ? 'png' : extension === '.webp' ? 'webp' : 'jpeg';
+  const isAvif = extension === '.avif';
+  const format = extension === '.png' ? 'png' : extension === '.webp' || isAvif ? 'webp' : 'jpeg';
   // Read into memory before invoking sharp so libvips does not hold an OS file handle
   // on file.path while overwriting it (prevents Windows EPERM on .webp uploads).
   const inputBuffer = fs.readFileSync(file.path);
@@ -73,7 +75,21 @@ async function optimiseUploadedImage(file: Express.Multer.File): Promise<void> {
         ? base.webp({ quality: 82, effort: 4 })
         : base.jpeg({ quality: 85, mozjpeg: true });
   const outputBuffer = await pipeline.toBuffer();
-  fs.writeFileSync(file.path, outputBuffer);
+  if (isAvif) {
+    const newFilename = file.filename.replace(/\.avif$/i, '.webp');
+    const newPath = path.join(path.dirname(file.path), newFilename);
+    fs.writeFileSync(newPath, outputBuffer);
+    try {
+      fs.unlinkSync(file.path);
+    } catch {
+      // Ignore temp removal errors.
+    }
+    file.filename = newFilename;
+    file.path = newPath;
+    file.mimetype = 'image/webp';
+  } else {
+    fs.writeFileSync(file.path, outputBuffer);
+  }
   file.size = outputBuffer.length;
 }
 
@@ -82,8 +98,10 @@ export function imageUpload() {
     storage: storageFor(env.uploadDir, IMAGE_TYPES),
     limits: { fileSize: 5 * 1024 * 1024, files: 1 },
     fileFilter: (_req, file, cb) => {
-      if (!IMAGE_TYPES[file.mimetype]) {
-        cb(badRequest('Only JPEG, PNG, or WebP images are accepted.'));
+      const ext = path.extname(file.originalname).toLowerCase();
+      const isAvifFallback = ext === '.avif' && file.mimetype === 'application/octet-stream';
+      if (!IMAGE_TYPES[file.mimetype] && !isAvifFallback) {
+        cb(badRequest('Only JPEG, PNG, WebP, or AVIF images are accepted.'));
         return;
       }
       cb(null, true);
@@ -112,7 +130,7 @@ export function imageUpload() {
               } catch {
                 // The temp file may already be gone.
               }
-              next(badRequest('That image could not be processed. Upload a valid JPEG, PNG, or WebP file.'));
+              next(badRequest('That image could not be processed. Upload a valid JPEG, PNG, WebP, or AVIF file.'));
             });
         });
       };
@@ -306,10 +324,14 @@ export function hasValidFileSignature(filePath: string, kind: 'image' | 'documen
   const webp =
     header.subarray(0, 4).toString('ascii') === 'RIFF' &&
     header.subarray(8, 12).toString('ascii') === 'WEBP';
+  const avifBrand = header.subarray(8, 12).toString('ascii');
+  const avif =
+    header.subarray(4, 8).toString('ascii') === 'ftyp' &&
+    (avifBrand === 'avif' || avifBrand === 'avis' || avifBrand === 'mif1' || avifBrand === 'msf1');
   const pdf = header.subarray(0, 5).toString('ascii') === '%PDF-';
 
   if (kind === 'image') {
-    return jpeg || png || webp;
+    return jpeg || png || webp || avif;
   }
   // Document accepts PDF, JPEG, PNG, or WebP
   return pdf || jpeg || png || webp;

@@ -4149,8 +4149,9 @@ export function AdminProductDetailPage() {
 
   const uploadImage = async () => {
     if (!selectedImageFile) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedImageFile.type)) {
-      toast.push('Choose a JPEG, PNG or WebP image.', 'error');
+    const isAvif = selectedImageFile.name.toLowerCase().endsWith('.avif');
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(selectedImageFile.type) && !isAvif) {
+      toast.push('Choose a JPEG, PNG, WebP or AVIF image.', 'error');
       return;
     }
     if (selectedImageFile.size > 5 * 1024 * 1024) {
@@ -4541,12 +4542,12 @@ export function AdminProductDetailPage() {
               <label htmlFor="admin-product-image" className="block text-[11.5px] font-medium text-ink">
                 Upload photograph
               </label>
-              <p className="mt-0.5 text-[10.5px] text-muted">JPEG, PNG or WebP · maximum 5 MB · up to 8 images.</p>
+              <p className="mt-0.5 text-[10.5px] text-muted">JPEG, PNG, WebP or AVIF · maximum 5 MB · up to 8 images.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input
                   id="admin-product-image"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/avif,.avif"
                   onChange={(event) => setSelectedImageFile(event.target.files?.[0] ?? null)}
                   className="text-xs file:mr-2 file:border file:border-line file:bg-surface file:px-2.5 file:py-1 file:text-xs hover:file:bg-paper"
                 />
