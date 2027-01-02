@@ -1146,11 +1146,17 @@ export function getSeoMetadata(
         Number(queryStr(queryParams, 'page')) > 1,
     );
     const canonicalUrl = `${origin}/regions/${region.slug}`;
-    const title = buildRegionHubTitle(region.name, BRAND_NAME);
-    const description = fitSeoDescription(
-      `Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${BRAND_NAME}.`,
-      155,
-    );
+    const title =
+      region.slug === 'darjeeling-kalimpong'
+        ? `Darjeeling & Kalimpong: Tea, Cheese & Crafts | ${BRAND_NAME}`
+        : buildRegionHubTitle(region.name, BRAND_NAME);
+    const description =
+      region.slug === 'darjeeling-kalimpong'
+        ? `Explore Darjeeling tea, Kalimpong cheese, Dalle Khursani & Lepcha handloom crafts. Honest buying notes, origin guides & Himalayan gifts on ${BRAND_NAME}.`
+        : fitSeoDescription(
+            `Shop authentic handmade crafts, handloom wool & mountain foods from ${region.name}. Verified origin & direct artisan dispatch on ${BRAND_NAME}.`,
+            155,
+          );
     const regionProducts = queryAll<{ name: string; slug: string; price_paise: number; promo_price_paise: number | null }>(
       db,
       `SELECT p.name, p.slug, p.price_paise, acp.promo_price_paise
@@ -1217,7 +1223,7 @@ export function getSeoMetadata(
       ${region.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${region.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
       <h2>Pan-India Shipping, Origin Clarity &amp; Related Guides</h2>
       <p>Every product ordered on ${escapeHtml(BRAND_NAME)} is backed by honest origin disclosures, GST-inclusive pricing, flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), Cash on Delivery over ₹${Math.round(env.cod.minOrderPaise / 100)}, and a 7-day return window on eligible unused items. Direct Himalayan stock ships from Jaisinghpur, District Kangra, Himachal Pradesh 176095.</p>
-      <p>Explore more: <a href="/himalayan-handmade-products">All Himalayan Regions</a> · <a href="/gi-tagged">GI-Tagged Verification</a> · <a href="/guides">30 Craft &amp; Origin Guides</a> · <a href="/gifts">Handmade Gift Hubs</a> · <a href="/offers">Active Coupons</a></p>
+      <p>Explore more: <a href="/himalayan-handmade-products">All Himalayan Regions</a> · <a href="/gi-tagged">GI-Tagged Verification</a> · <a href="/guides">30 Craft &amp; Origin Guides</a> · <a href="/gifts">Handmade Gift Hubs</a> · <a href="/offers">Active Coupons</a>${region.slug === 'darjeeling-kalimpong' ? ' · <a href="/blog/himalayan-local-cheeses-kalimpong-chhurpi-pairing-guide">Kalimpong Cheese &amp; Chhurpi Guide</a> · <a href="/guides/darjeeling-first-flush-tea-heritage">Darjeeling Tea Guide</a> · <a href="/makers">Meet Himalayan Makers</a>' : ''}</p>
     </section>`;
     return {
       title,
@@ -1332,7 +1338,7 @@ export function getSeoMetadata(
       ${craft.faqs.length > 0 ? `<h2>Frequently Asked Questions</h2><dl>${craft.faqs.map((f) => `<dt>${escapeHtml(f.question)}</dt><dd>${escapeHtml(f.answer)}</dd>`).join('')}</dl>` : ''}
       <h2>Buying, Verification &amp; Pan-India Delivery</h2>
       <p>Before buying ${escapeHtml(craft.name)} online in India, check exact fibre or raw-material specifications, honest origin vs partner-sourcing labels, dimensions, and care instructions. Dear Hills ships across India with flat ₹${Math.round(env.flatShippingPaise / 100)} shipping below ₹${Math.round(env.freeShippingThresholdPaise / 100)} (free at ₹${Math.round(env.freeShippingThresholdPaise / 100)}+), COD over ₹${Math.round(env.cod.minOrderPaise / 100)}, and 7-day returns on eligible unused items. Direct Himalayan stock ships from Jaisinghpur, District Kangra, Himachal Pradesh 176095, with GST-inclusive pricing and WhatsApp support at +91 9317932859 for bulk inquiries or authenticity checks prior to purchase.</p>
-      <p>Continue exploring: <a href="/himalayan-handmade-products">All Himalayan Crafts</a> · <a href="/gi-tagged">GI Verification Standards</a> · <a href="/guides">Read All 30 Heritage Guides</a> · <a href="/gifts">Shop Gift Collections</a> · <a href="/sourcing">How We Source</a></p>
+      <p>Continue exploring: <a href="/himalayan-handmade-products">All Himalayan Crafts</a> · <a href="/gi-tagged">GI Verification Standards</a> · <a href="/guides">Read All 30 Heritage Guides</a> · <a href="/gifts">Shop Gift Collections</a> · <a href="/sourcing">How We Source</a>${craft.slug === 'kullu-kinnauri-shawls' ? ' · <a href="/shop/dear-hills-select-classic-black-woven-winter-stole">Classic Black Woven Winter Stole (₹471)</a> · <a href="/categories/caps-and-headwear">Handmade Himachali Caps</a> · <a href="/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts">Winter Gift Ideas Under ₹700</a> · <a href="/makers">Meet Verified Makers</a>' : ''}</p>
     </section>`;
     return {
       title,

@@ -414,29 +414,32 @@ Shop verified-spec winter mufflers starting at ₹225 with transparent ₹12 loc
       'Himachali cap gift',
       'Dear Hills shopping',
     ],
-    content: `Finding a meaningful winter gift under ₹700—one that feels genuinely personal, practical for Indian households, and free from inflated gifting markups—can feel surprisingly difficult. Combining warm textiles, traditional mountain headwear, and natural winter tree nuts lets you give items people actually wear and enjoy across the entire season.
+    content: `**The best Himachali winter gifts under ₹700** are whole thin-shell **Chamba Kagzi walnuts (₹649/kg)**, classic **winter wool shawls & stoles (₹216–₹625)**, and traditional **Himachali caps / topis (₹274–₹619)** — all genuinely useful through Indian winters, transparently priced, and shipped pan-India with **free standard delivery at ₹399+**.
 
-Every pick below sits live in the Dear Hills catalogue with exact transparent pricing.
+Every pick below sits live in the Dear Hills catalogue from [verified Himalayan makers](/makers) with exact transparent pricing. (Looking for a broader tourist souvenir checklist? Read our [12 famous items to buy from Himachal Pradesh](/blog/himachal-pradesh-famous-items-souvenirs-complete-list).)
 
 ## 1. For Parents & Elders: Chamba Thin-Shell Kagzi Walnuts (₹649)
 
-Walnuts belong naturally on Indian winter dining tables, and whole in-shell [Chamba Thin-Shell Kagzi Akhroat — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) pack nutrition, mild sweet crunch, and thin shells anyone can crack easily by hand. Unlike mixed salted snack tins, 1 kg of natural sun-dried walnuts stays fresh in a pantry jar for festive cooking, winter snacking, or morning breakfasts.
+Walnuts belong naturally on Indian winter dining tables, and whole in-shell [Chamba Thin-Shell Kagzi Akhroat — 1 kg](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg) (₹649) pack nutrition, mild sweet crunch, and thin shells anyone can crack easily by hand. Unlike mixed salted snack tins, 1 kg of natural sun-dried walnuts stays fresh in a pantry jar for festive cooking, winter snacking, or morning breakfasts. Pair a wellness-focused note with our guide to [Chuli wild apricot kernel oil from Kinnaur](/guides/kinnaur-spiti-chuli-wild-apricot-kernel-oil).
 
-## 2. For Mothers, Sisters & Classic Wardrobes: Winter Shawls (₹216–₹625)
+## 2. For Mothers, Sisters & Classic Wardrobes: Winter Shawls & Stoles (₹216–₹625)
+
+Explore all styles in our [Kullu & Kinnauri shawls hub](/crafts/kullu-kinnauri-shawls), or jump straight to these live favourites:
 
 - **Understated Festive Luxury (₹352):** The [Classic Black Wool Winter Shawl with Beige Paisley Border](/shop/classic-black-wool-winter-shawl-beige-paisley-border) delivers timeless contrast that elevates any black, maroon, or cream winter outfit.
+- **Minimal Everyday Layering (₹471):** For coats, kurtas, and sarees, the [classic black woven winter stole](/shop/dear-hills-select-classic-black-woven-winter-stole) delivers 300 g tonal-jacquard warmth in adult free size.
 - **Crisp Heritage Geometry (₹308):** Our [Cream Wool Winter Shawl with Woven Geometric Border](/shop/cream-wool-winter-shawl-woven-geometric-border-tassels) offers easy daytime versatility across kurtas and sweaters.
 - **Kullu-Style Border Warmth (₹625):** Curated for effortless festive drape, the [Dear Hills Select Woven Kullu-Style Winter Shawl](/shop/dear-hills-select-woven-kullu-style-winter-shawl) pairs black body weave with rich crimson borders.
 
 ## 3. For Fathers, Mentors & Cultural Celebrations: Himachali Topis (₹274–₹619)
 
-For ceremonial warmth or mountain heritage pride, pair a [Dear Hills Select Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (₹619) or a patterned [Himachali-Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) (₹286). Structured wool crowns travel safely and suit all ages.
+Browse our full shelf of [handmade Himachali caps](/categories/caps-and-headwear), including the [Dear Hills Select Emerald Makhmal Band Winter Cap](/shop/dear-hills-select-emerald-makhmal-band-winter-cap) (₹619) and the patterned [Himachali-Style Ethnic Pattern Cap](/shop/dear-hills-select-himachali-style-ethnic-pattern-cap) (₹286). Structured wool crowns travel safely and suit all ages.
 
 ## 4. Budget-Friendly Pairing Combos That Unlock Free Shipping
 
 Since standard courier-fulfilled items on Dear Hills ship **free at ₹399 or above** (flat ₹29 under ₹399; while Direct Local Delivery wraps carry a flat ₹12 fee), pairing two items makes gifting even smarter:
 
-- **Combo Example A:** Chamba Kagzi Walnuts 1 kg (₹649) + Himalayan Border Topi (₹274) -> crosses ₹399 smoothly and qualifies for Cash on Delivery (>₹400 + ₹19 COD fee) or instant online checkout!
+- **Combo Example A:** Chamba Kagzi Walnuts 1 kg (₹649) + Himalayan Border Topi (₹274) -> crosses ₹399 smoothly and qualifies for Cash on Delivery (>₹249 + ₹9 COD fee) or instant online checkout!
 - **Combo Example B:** Woven Kullu-Style Winter Shawl (₹625) + 2 kg Kinnaur Royal Gala Apples (₹499) -> balanced textile + orchard surprise delivered across India.
 - **Combo Example C:** Classic Black Wool Winter Shawl (₹352) + Cream Wool Winter Shawl (₹308) -> practical his-and-hers winter wrap bundle shipped cleanly under ₹690 before delivery.
 
@@ -445,7 +448,7 @@ Since standard courier-fulfilled items on Dear Hills ship **free at ₹399 or ab
 Before confirming a direct delivery to a parent's, friend's, or colleague's home elsewhere in India, take thirty seconds to verify these three practical details:
 
 1. **Check Recipient PIN Code & Reachable Number:** Enter the destination PIN code directly on the Dear Hills product page before adding to cart, and ensure the delivery phone belongs to someone available at that address so couriers hand off parcels without return delays.
-2. **Prepaid vs. Cash on Delivery Etiquette:** If sending a genuine surprise parcel directly to a relative's doorstep, completing online UPI or card payment via Razorpay ensures they only receive a warm gift box with zero payment collection at the door. Use Cash on Delivery (>₹400 + ₹19 COD fee) when ordering for your own home or personal hand-delivery.
+2. **Prepaid vs. Cash on Delivery Etiquette:** If sending a genuine surprise parcel directly to a relative's doorstep, completing online UPI or card payment via Razorpay ensures they only receive a warm gift box with zero payment collection at the door. Use Cash on Delivery (>₹249 + ₹9 COD fee) when ordering for your own home or personal hand-delivery.
 3. **Timing Ahead of Family Occasions:** Standard courier parcels across India typically reach destination PINs in 3–7 working days after dispatch, so ordering five to six days ahead of anniversaries, housewarmings, or Lohri/winter celebrations keeps gifting stress-free.
 
 Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
@@ -453,7 +456,7 @@ Explore all giftable shelves in the [Dear Hills Online Shop](/shop).`,
       {
         question: 'Can I buy a winter gift on Cash on Delivery (COD) on Dear Hills?',
         answer:
-          'Yes! Eligible orders above ₹400 support Cash on Delivery (+₹19 COD handling fee) subject to order confirmation, in addition to online cards, UPI, and net-banking via Razorpay.',
+          'Yes! Eligible orders above ₹249 support Cash on Delivery (+₹9 COD handling fee) subject to order confirmation, in addition to online cards, UPI, and net-banking via Razorpay.',
       },
       {
         question: 'How much is shipping when ordering multiple gifts together?',

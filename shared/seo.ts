@@ -54,9 +54,9 @@ export const SHOP_SEO_TITLE = `Shop Crochet Gifts, Shawls & Produce (₹145+) | 
 export const SHOP_SEO_COLLECTION_NAME = 'Dear Hills Catalogue — Winter Shawls, Caps, Crochet Gifts & Produce';
 export const SHOP_SEO_DESCRIPTION =
   'Shop 90+ approved items: handmade crochet bouquets & plushies (₹145+), wool shawls (₹216+), Himachali caps, Kinnaur apples & Chamba walnuts. COD over ₹249.';
-export const MAKERS_SEO_TITLE = `Himalayan Makers & Workshops | ${BRAND_NAME}`;
+export const MAKERS_SEO_TITLE = `Meet Our Himalayan Artisans & Makers | ${BRAND_NAME}`;
 export const MAKERS_SEO_DESCRIPTION =
-  'Explore reviewed sellers, orchardists, wool weavers, and growers partnered with Dear Hills across Himachal Pradesh and the Indian Himalayas.';
+  'Meet verified Himachali & Himalayan artisans, weavers, orchardists & craft workshops. Transparent origin records, reviewed sellers & honest pricing.';
 export const BECOME_MAKER_SEO_TITLE = `Sell Himachali & Handmade Goods India | ${BRAND_NAME}`;
 export const BECOME_MAKER_SEO_DESCRIPTION =
   `Apply to sell Himalayan textiles, orchard fruits, dry fruits & handmade crafts across India with verified storefront setup on ${BRAND_NAME}.`;

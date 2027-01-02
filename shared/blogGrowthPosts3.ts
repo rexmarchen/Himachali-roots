@@ -611,7 +611,7 @@ Love exploring mountain needlework and craft histories? Continue through our [30
       'Whether packing souvenirs from Manali/Shimla or ordering straight home online, here are 12 iconic items Himachal Pradesh is celebrated for—with honest prices.',
     content: `## Iconic Things Worth Buying from Himachal Pradesh
 
-Walk any hill-station mall road and it's easy to overpay for generic keyrings made three states away. Below is a grounded **12-item checklist** of genuinely famous Himachali specialties—plus what you can order right now online on Dear Hills with **free standard shipping at ₹399+**.
+**The most famous items of Himachal Pradesh** are **Kullu & Kinnauri wool shawls**, **Himachali topis (Kullu & Bushahri caps)**, **Kinnaur apples**, **Chamba Kagzi walnuts**, **Kangra orthodox tea**, **Chamba Rumal embroidery**, and **Chuli wild apricot kernel oil**. Below is a grounded **12-item checklist** of genuinely famous Himachali specialties—with honest online prices on Dear Hills and **free standard shipping at ₹399+**.
 
 ## Food, Tea & Orchard Harvests (1–5)
 
@@ -619,12 +619,12 @@ Walk any hill-station mall road and it's easy to overpay for generic keyrings ma
 2. **Kangra Santra Mandarin Oranges** — Sweet aromatic winter foothill citrus ([2 kg box — ₹429](/shop/kangra-fresh-santra-mandarin-oranges-2kg)).
 3. **Chamba Thin-Shell Kagzi Akhroat** — Easy-crack unbleached mountain walnuts ([1 kg — ₹649](/shop/chamba-thin-shell-kagzi-akhroat-walnuts-1kg)).
 4. **Kangra Orthodox Tea (GI-Tagged)** — Delicate floral first-flush mountain tea (read our [Kangra Tea Brewing Guide](/guides/kangra-tea-gi-tag-orthodox-brewing-guide)).
-5. **Raw Himalayan Wildflower Honey** — Unheated high-valley honey that naturally crystallizes in winter.
+5. **Cold-Pressed Chuli Oil & Raw Honey** — Traditional wild apricot kernel oil from high valleys (read our [Chuli wild apricot kernel oil guide](/guides/kinnaur-spiti-chuli-wild-apricot-kernel-oil)) and unheated wildflower honey.
 
 ## Textiles & Iconic Headwear (6–9)
 
-6. **Himachali Topis (Kullu & Bushahri Styles)** — Patterned flat-top caps ([₹274–₹619 live](/collections/himachali-caps-and-topis)).
-7. **Kullu & Kinnauri Shawls** — Geometric border weaves; compare honest woven everyday wraps ([₹216–₹625](/collections/shawls-and-stoles)) against heirloom GI handloom.
+6. **Himachali Topis (Kullu & Bushahri Styles)** — Patterned flat-top caps ([shop handmade Himachali caps, ₹274–₹619](/categories/caps-and-headwear)).
+7. **Kullu & Kinnauri Shawls** — Geometric border weaves; browse our [Kullu & Kinnauri shawls hub](/crafts/kullu-kinnauri-shawls) to compare everyday woven wraps (₹216–₹625) and our [classic black woven winter stole (₹471)](/shop/dear-hills-select-classic-black-woven-winter-stole) against heirloom GI handloom.
 8. **Wool Winter Mufflers & Neck Wraps** — Tasselled unisex layering ([₹225–₹244](/collections/mufflers-and-winter-wear)).
 9. **Heritage-Trim Women's Winter Jackets** — Warm fleece/wool winter silhouettes ([₹814](/shop/dear-hills-select-heritage-trim-women-s-winter-jacket)).
 
@@ -632,11 +632,11 @@ Walk any hill-station mall road and it's easy to overpay for generic keyrings ma
 
 10. **Chamba Rumal Embroidery** — Mirror-identical double-sided silk needle paintings.
 11. **Chamba Thal Brasscraft** — Hand-punched repoussé brass wall plates.
-12. **Pahadi Gifting & Handmade Crochet Add-Ons** — Paired alongside walnuts or shawls to build unforgettable boxes from ₹145 (curated from affiliated Indian craft studios).
+12. **Pahadi Gifting & Handmade Crochet Add-Ons** — Paired alongside walnuts or shawls to build thoughtful boxes from ₹145 (curated from affiliated Indian craft studios). Comparing wider mountain traditions? Explore [Darjeeling & Kalimpong tea, cheese & crafts](/regions/darjeeling-kalimpong) and [Apatani, Adi & Mishmi handlooms of Arunachal Pradesh](/guides/arunachal-pradesh-apatani-mishmi-adi-handlooms).
 
 ## Ordering Online Without Tourist-Trap Markups
 
-Shop directly across [Our Full Storefront](/shop) or explore [Famous Himachali Gift Bundles](/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts). Every listing discloses exact origin vs partner sourcing upfront, includes GST, unlocks **free standard shipping at ₹399+**, supports **COD above ₹249**, and lets you apply **WELCOME10 (10% off ₹299+)** or **HIMALAYA250 (₹250 off ₹1,199+)**.
+Meet our [verified Himalayan artisans and makers](/makers), shop directly across [Our Full Storefront](/shop), or explore curated [Himachali winter gift ideas under ₹700](/blog/meaningful-himachali-winter-gift-ideas-shawls-caps-walnuts). Every listing discloses exact origin vs partner sourcing upfront, includes GST, unlocks **free standard shipping at ₹399+**, supports **COD above ₹249 (+₹9 fee)**, and lets you apply **WELCOME10 (10% off ₹299+)** or **HIMALAYA250 (₹250 off ₹1,199+)**.
 
 ## 3 Quick Questions Tourists & Online Shoppers Ask
 
