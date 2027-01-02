@@ -767,8 +767,11 @@ export function OrderFulfilmentsTrackCard({ fulfilments }: { fulfilments: OrderF
                   <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
                     {PUBLIC_FULFILMENT_METHOD_LABELS[f.fulfilmentMethod as FulfilmentMethod] ?? 'Partner Dispatch'}
                   </span>
-                  {f.estimatedDeliveryText ? (
-                    <span className="text-[11px] text-forest">· {f.estimatedDeliveryText}</span>
+                  {f.estimatedDeliveryText && f.status !== 'delivered' && f.status !== 'cancelled' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900">
+                      <span aria-hidden="true">📅</span>
+                      <span>{f.estimatedDeliveryText}</span>
+                    </span>
                   ) : null}
                 </div>
                 <p className="mt-1 font-medium text-sm text-ink">

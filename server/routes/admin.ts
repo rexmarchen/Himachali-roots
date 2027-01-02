@@ -24,6 +24,7 @@ import {
   notifyAdminDispatchConfirmedAndSync,
   notifyCodOrderConfirmedAndSync,
   notifyOrderPaid,
+  recordOrderEvent,
   refreshOrderStatus,
   rejectCodOrder,
   sellerOrderAction,
@@ -4548,6 +4549,107 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       failedReason: input.failedReason,
     });
     res.json({ ok: true, ...result });
+  });
+
+  router.post('/shipping/fulfilments/:fulfilmentId/eta', async (req, res) => {
+    const input = parse(
+      z.object({
+        estimatedDeliveryDate: z
+          .string()
+          .trim()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid YYYY-MM-DD delivery date.')
+          .optional()
+          .or(z.literal('')),
+        estimatedDeliveryText: z.string().trim().max(120).optional(),
+        notifyCustomer: z.boolean().optional().default(true),
+      }),
+      req.body ?? {},
+    );
+
+    const fulfilment = queryOne<{
+      id: string;
+      order_id: string;
+      seller_order_id: string;
+      estimated_delivery_text: string | null;
+      order_number: string;
+      user_id: string;
+      email: string;
+    }>(
+      db,
+      `SELECT f.id, f.order_id, f.seller_order_id, f.estimated_delivery_text,
+              o.order_number, o.user_id, o.email
+         FROM order_fulfilments f
+         JOIN orders o ON o.id = f.order_id
+        WHERE f.id = ?`,
+      String(req.params.fulfilmentId),
+    );
+    if (!fulfilment) throw notFound('Fulfilment record not found.');
+
+    let nextText = input.estimatedDeliveryText?.trim() || '';
+    if (!nextText && input.estimatedDeliveryDate) {
+      const parsedDate = new Date(`${input.estimatedDeliveryDate}T00:00:00+05:30`);
+      if (Number.isNaN(parsedDate.getTime())) {
+        throw badRequest('Enter a valid delivery date.');
+      }
+      const formatted = parsedDate.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Kolkata',
+      });
+      nextText = `Expected by ${formatted}`;
+    }
+    if (!nextText) {
+      throw badRequest('Enter an estimated delivery date or delivery window (e.g. 7–9 Jan 2027).');
+    }
+
+    const nowIso = new Date().toISOString();
+    execute(
+      db,
+      'UPDATE order_fulfilments SET estimated_delivery_text = ?, updated_at = ? WHERE id = ?',
+      nextText,
+      nowIso,
+      fulfilment.id,
+    );
+    recordOrderEvent(db, {
+      orderId: fulfilment.order_id,
+      sellerOrderId: fulfilment.seller_order_id,
+      type: 'fulfilment.eta_updated',
+      description: `Estimated delivery updated: ${nextText}`,
+      actor: req.user!,
+      metadata: { fulfilmentId: fulfilment.id, estimatedDeliveryText: nextText },
+    });
+    audit(
+      db,
+      req.user!,
+      'fulfilment.eta_updated',
+      'order_fulfilment',
+      fulfilment.id,
+      { estimatedDeliveryText: fulfilment.estimated_delivery_text },
+      { estimatedDeliveryText: nextText },
+    );
+
+    let emailed = false;
+    if (input.notifyCustomer) {
+      try {
+        await notify(db, {
+          userId: fulfilment.user_id,
+          email: fulfilment.email,
+          type: 'order_delivery_eta_updated',
+          subject: `Delivery update for order ${fulfilment.order_number} — Dear Hills`,
+          body: `<p>Warm greetings from <strong>Dear Hills</strong>!</p>
+          <p>We have a delivery update for your order <strong>${escapeHtml(fulfilment.order_number)}</strong>:</p>
+          <p style="font-size:15px;"><strong>${escapeHtml(nextText)}</strong></p>
+          <p>You can check your live order status anytime in your Dear Hills account under <em>Orders</em>.</p>`,
+          dedupeKey: `eta:${fulfilment.id}:${nextText}:${nowIso.slice(0, 16)}`,
+        });
+        emailed = true;
+      } catch (err) {
+        console.error('eta_update_email_failed', err);
+      }
+    }
+
+    res.json({ ok: true, estimatedDeliveryText: nextText, emailed });
   });
 
   router.post('/shipping/fulfilments/:fulfilmentId/cancel', async (req, res) => {

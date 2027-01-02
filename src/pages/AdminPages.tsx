@@ -6108,6 +6108,44 @@ export function AdminOrderDetailPage() {
   const [selectedPickupId, setSelectedPickupId] = useState('');
   const [dispatchNote, setDispatchNote] = useState('');
   const [fulfilmentBusyId, setFulfilmentBusyId] = useState<string | null>(null);
+  const [etaDateById, setEtaDateById] = useState<Record<string, string>>({});
+  const [etaTextById, setEtaTextById] = useState<Record<string, string>>({});
+  const [etaNotifyById, setEtaNotifyById] = useState<Record<string, boolean>>({});
+  const [etaBusyId, setEtaBusyId] = useState<string | null>(null);
+
+  const saveFulfilmentEta = async (fulfilmentId: string) => {
+    const estimatedDeliveryDate = (etaDateById[fulfilmentId] ?? '').trim();
+    const estimatedDeliveryText = (etaTextById[fulfilmentId] ?? '').trim();
+    if (!estimatedDeliveryDate && !estimatedDeliveryText) {
+      toast.push('Choose a delivery date or enter a window (e.g. 7–9 Jan 2027).', 'error');
+      return;
+    }
+    setEtaBusyId(fulfilmentId);
+    try {
+      const res = await api<{ ok: boolean; estimatedDeliveryText: string; emailed: boolean }>(
+        `/admin/shipping/fulfilments/${encodeURIComponent(fulfilmentId)}/eta`,
+        {
+          method: 'POST',
+          body: {
+            estimatedDeliveryDate: estimatedDeliveryDate || undefined,
+            estimatedDeliveryText: estimatedDeliveryText || undefined,
+            notifyCustomer: etaNotifyById[fulfilmentId] ?? true,
+          },
+        },
+      );
+      toast.push(
+        res.emailed
+          ? `Saved "${res.estimatedDeliveryText}" & emailed customer.`
+          : `Saved "${res.estimatedDeliveryText}" (customer can see it on order page).`,
+      );
+      setEtaTextById((prev) => ({ ...prev, [fulfilmentId]: '' }));
+      await refresh();
+    } catch (error) {
+      toast.push(errorMessage(error), 'error');
+    } finally {
+      setEtaBusyId(null);
+    }
+  };
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [rzpCheck, setRzpCheck] = useState<{
     reconciledPaid: boolean;
@@ -6562,54 +6600,108 @@ export function AdminOrderDetailPage() {
                 <span>Seller earning {formatINR(sellerOrder.sellerEarningPaise ?? 0)}</span>
               </div>
               {sellerOrder.fulfilments?.length ? (
-                <div className="space-y-2 border-t border-line bg-paper/40 px-5 py-3">
+                <div className="space-y-3 border-t border-line bg-paper/40 px-5 py-3">
                   {sellerOrder.fulfilments.map((f) => (
-                    <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone="neutral">
-                          {FULFILMENT_METHOD_LABELS[f.fulfilmentMethod as keyof typeof FULFILMENT_METHOD_LABELS] ?? f.fulfilmentMethod}
-                        </Badge>
-                        <StatusBadge
-                          status={f.status}
-                          label={FULFILMENT_STATUS_LABELS[f.status] ?? humanise(f.status)}
-                        />
-                        {f.shiprocketOrderId ? (
-                          <span className="font-mono text-[11px] text-muted">
-                            SR #{f.shiprocketOrderId}{f.awbCode ? ` · AWB ${f.awbCode}` : ''}
-                          </span>
+                    <div key={f.id} className="space-y-2.5 text-[11.5px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone="neutral">
+                            {FULFILMENT_METHOD_LABELS[f.fulfilmentMethod as keyof typeof FULFILMENT_METHOD_LABELS] ?? f.fulfilmentMethod}
+                          </Badge>
+                          <StatusBadge
+                            status={f.status}
+                            label={FULFILMENT_STATUS_LABELS[f.status] ?? humanise(f.status)}
+                          />
+                          {f.estimatedDeliveryText ? (
+                            <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900">
+                              {f.estimatedDeliveryText}
+                            </span>
+                          ) : null}
+                          {f.shiprocketOrderId ? (
+                            <span className="font-mono text-[11px] text-muted">
+                              SR #{f.shiprocketOrderId}{f.awbCode ? ` · AWB ${f.awbCode}` : ''}
+                            </span>
+                          ) : null}
+                        </div>
+                        {f.fulfilmentMethod === 'OWN_DELIVERY' &&
+                        ['order_confirmed', 'accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {['order_confirmed', 'accepted'].includes(f.status) ? (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                loading={fulfilmentBusyId === f.id}
+                                onClick={() => void advanceOwnDelivery(f.id, 'preparing', 'Marked Preparing (Own Delivery).')}
+                              >
+                                Mark Preparing
+                              </Button>
+                            ) : null}
+                            {['order_confirmed', 'accepted', 'preparing'].includes(f.status) ? (
+                              <Button
+                                size="sm"
+                                loading={fulfilmentBusyId === f.id}
+                                onClick={() => void advanceOwnDelivery(f.id, 'out_for_delivery', 'Marked Out for Delivery.')}
+                              >
+                                Out for Delivery
+                              </Button>
+                            ) : null}
+                            {['accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
+                              <Button
+                                size="sm"
+                                loading={fulfilmentBusyId === f.id}
+                                onClick={() => void advanceOwnDelivery(f.id, 'delivered', 'Marked Delivered.')}
+                              >
+                                Mark Delivered
+                              </Button>
+                            ) : null}
+                          </div>
                         ) : null}
                       </div>
+
                       {f.fulfilmentMethod === 'OWN_DELIVERY' &&
-                      ['order_confirmed', 'accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {['order_confirmed', 'accepted'].includes(f.status) ? (
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              loading={fulfilmentBusyId === f.id}
-                              onClick={() => void advanceOwnDelivery(f.id, 'preparing', 'Marked Preparing (Own Delivery).')}
-                            >
-                              Mark Preparing
-                            </Button>
-                          ) : null}
-                          {['order_confirmed', 'accepted', 'preparing'].includes(f.status) ? (
-                            <Button
-                              size="sm"
-                              loading={fulfilmentBusyId === f.id}
-                              onClick={() => void advanceOwnDelivery(f.id, 'out_for_delivery', 'Marked Out for Delivery.')}
-                            >
-                              Out for Delivery
-                            </Button>
-                          ) : null}
-                          {['accepted', 'preparing', 'out_for_delivery'].includes(f.status) ? (
-                            <Button
-                              size="sm"
-                              loading={fulfilmentBusyId === f.id}
-                              onClick={() => void advanceOwnDelivery(f.id, 'delivered', 'Marked Delivered.')}
-                            >
-                              Mark Delivered
-                            </Button>
-                          ) : null}
+                      !['delivered', 'cancelled', 'rto_delivered'].includes(f.status) ? (
+                        <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white/85 p-3">
+                          <div className="min-w-[155px]">
+                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
+                              Expected delivery date
+                            </label>
+                            <Input
+                              type="date"
+                              value={etaDateById[f.id] ?? ''}
+                              onChange={(e) => setEtaDateById((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                              className="h-9 text-xs"
+                            />
+                          </div>
+                          <div className="min-w-[180px] flex-1">
+                            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted">
+                              Or custom window (optional)
+                            </label>
+                            <Input
+                              type="text"
+                              value={etaTextById[f.id] ?? ''}
+                              onChange={(e) => setEtaTextById((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                              placeholder="e.g. Expected 7–9 Jan 2027"
+                              className="h-9 text-xs"
+                              maxLength={120}
+                            />
+                          </div>
+                          <label className="flex h-9 cursor-pointer items-center gap-1.5 px-1 text-[11px] text-ink">
+                            <input
+                              type="checkbox"
+                              checked={etaNotifyById[f.id] ?? true}
+                              onChange={(e) => setEtaNotifyById((prev) => ({ ...prev, [f.id]: e.target.checked }))}
+                              className="h-3.5 w-3.5 accent-forest"
+                            />
+                            Email customer
+                          </label>
+                          <Button
+                            size="sm"
+                            loading={etaBusyId === f.id}
+                            disabled={etaBusyId !== null}
+                            onClick={() => void saveFulfilmentEta(f.id)}
+                          >
+                            Save Delivery Date
+                          </Button>
                         </div>
                       ) : null}
                     </div>
@@ -6635,12 +6727,20 @@ export function AdminOrderDetailPage() {
                     ) : null}
                   </div>
                 ) : (
-                  <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
-                    {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
-                    {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
-                    {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
-                    {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
-                    {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
+                    {!(sellerOrder.fulfilments ?? []).some((f) => f.fulfilmentMethod === 'OWN_DELIVERY') ? (
+                      <>
+                        {sellerOrder.status === 'pending' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'confirm' })}>Confirm</Button> : null}
+                        {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="secondary" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'pack' })}>Pack</Button> : null}
+                        {['confirmed', 'packed'].includes(sellerOrder.status) ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'ship' })}>Ship</Button> : null}
+                        {sellerOrder.status === 'shipped' ? <Button size="sm" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'deliver' })}>Deliver</Button> : null}
+                      </>
+                    ) : (
+                      <span className="text-[11px] text-muted">
+                        Own Delivery active — use the controls above to set expected delivery date &amp; update status (no tracking ID needed).
+                      </span>
+                    )}
+                    {['pending', 'confirmed'].includes(sellerOrder.status) ? <Button size="sm" variant="danger" className="ml-auto" onClick={() => setAction({ sellerOrderId: sellerOrder.id, action: 'cancel' })}>Cancel</Button> : null}
                   </div>
                 )
               ) : null}
@@ -6747,7 +6847,7 @@ export function AdminOrderDetailPage() {
         <div className="space-y-4">
           {action?.action === 'ship' ? (
             <>
-              <Alert tone="info">Shipping is manual in this build. Record the real carrier and tracking number.</Alert>
+              <Alert tone="info">For courier shipments, enter the carrier name and tracking ID. For Own Delivery without a tracking ID, cancel this dialog and use the Estimated Delivery Date &amp; status buttons directly on the order.</Alert>
               <Field label="Carrier" required><Input value={carrier} onChange={(event) => setCarrier(event.target.value)} /></Field>
               <Field label="Tracking number" required><Input value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} /></Field>
             </>
