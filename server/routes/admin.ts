@@ -137,6 +137,7 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
       demo_orders: number;
       total_orders: number;
       pending_cod_confirmations: number;
+      pending_dispatch_reviews: number;
       published_products: number;
       draft_products: number;
       rejected_products: number;
@@ -157,17 +158,23 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
         (SELECT COUNT(*) FROM refunds WHERE status IN ('requested','approved','processing')) AS open_refunds,
         (SELECT COUNT(*) FROM return_requests WHERE status = 'requested') AS open_returns,
         (SELECT COUNT(*) FROM support_tickets WHERE status = 'open') AS open_support,
-        (SELECT COUNT(*) FROM seller_orders WHERE status IN ('pending','confirmed','packed')) AS unfulfilled,
+        (SELECT COUNT(*) FROM seller_orders so
+           JOIN orders o ON o.id = so.order_id
+          WHERE so.status IN ('pending','confirmed','packed')
+            AND o.is_demo = 0
+            AND o.status NOT IN ('cancelled','refunded','expired','pending_payment')) AS unfulfilled,
         (SELECT COUNT(*) FROM products WHERE status = 'approved') AS active_products,
         (SELECT COUNT(*) FROM seller_profiles WHERE status = 'approved') AS active_sellers,
         (SELECT COUNT(*) FROM user_roles WHERE role = 'customer') AS customers,
         (SELECT COUNT(*) FROM orders WHERE is_demo = 0) AS real_orders,
         (SELECT COUNT(*) FROM orders WHERE is_demo = 1) AS demo_orders,
         (SELECT COUNT(*) FROM orders) AS total_orders,
-        (SELECT COUNT(*) FROM orders WHERE status = 'pending_cod_confirmation') AS pending_cod_confirmations,
+        (SELECT COUNT(*) FROM orders WHERE status = 'pending_cod_confirmation' AND is_demo = 0) AS pending_cod_confirmations,
         (SELECT COUNT(*) FROM orders
-          WHERE status NOT IN ('cancelled','refunded','expired','pending_payment')
-            AND (admin_dispatch_status = 'pending_admin_review'
+          WHERE is_demo = 0
+            AND status NOT IN ('cancelled','refunded','expired','pending_payment','delivered','fulfilled')
+            AND (status = 'pending_cod_confirmation'
+                 OR admin_dispatch_status = 'pending_admin_review'
                  OR EXISTS (SELECT 1 FROM order_fulfilments f WHERE f.order_id = orders.id AND f.status = 'awaiting_admin_dispatch'))) AS pending_dispatch_reviews,
         (SELECT COUNT(*) FROM products WHERE status = 'approved') AS published_products,
         (SELECT COUNT(*) FROM products WHERE status = 'draft') AS draft_products,
@@ -1944,12 +1951,12 @@ export function adminRouter(db: Db, deps: AdminRouterDeps = {}): Router {
     }
     if (fulfilment) {
       conditions.push(
-        "EXISTS (SELECT 1 FROM seller_orders so WHERE so.order_id = o.id AND so.status IN ('pending','confirmed','packed'))",
+        "o.is_demo = 0 AND o.status NOT IN ('cancelled','refunded','expired','pending_payment') AND EXISTS (SELECT 1 FROM seller_orders so WHERE so.order_id = o.id AND so.status IN ('pending','confirmed','packed'))",
       );
     }
     if (dispatch === 'pending_review') {
       conditions.push(
-        "o.status NOT IN ('cancelled','refunded','expired','pending_payment') AND (o.status = 'pending_cod_confirmation' OR o.admin_dispatch_status = 'pending_admin_review' OR EXISTS (SELECT 1 FROM order_fulfilments f WHERE f.order_id = o.id AND f.status = 'awaiting_admin_dispatch'))",
+        "o.is_demo = 0 AND o.status NOT IN ('cancelled','refunded','expired','pending_payment','delivered','fulfilled') AND (o.status = 'pending_cod_confirmation' OR o.admin_dispatch_status = 'pending_admin_review' OR EXISTS (SELECT 1 FROM order_fulfilments f WHERE f.order_id = o.id AND f.status = 'awaiting_admin_dispatch'))",
       );
     }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';

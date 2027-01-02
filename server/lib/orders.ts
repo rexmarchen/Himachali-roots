@@ -1930,7 +1930,7 @@ export function releaseExpiredOrders(db: Db, now = new Date()): number {
       // sees changes = 0 and therefore cannot release the same stock twice.
       const claimed = execute(
         db,
-        "UPDATE orders SET status = 'expired', cancelled_at = ? WHERE id = ? AND status = 'pending_payment'",
+        "UPDATE orders SET status = 'expired', cancelled_at = ?, admin_dispatch_status = NULL WHERE id = ? AND status = 'pending_payment'",
         now.toISOString(),
         order.id,
       );
@@ -1967,6 +1967,12 @@ export function releaseExpiredOrders(db: Db, now = new Date()): number {
         );
       }
       execute(db, "UPDATE payments SET status = 'cancelled' WHERE order_id = ? AND status IN ('created','pending')", order.id);
+      execute(
+        db,
+        "UPDATE seller_orders SET status = 'cancelled', updated_at = ? WHERE order_id = ? AND status = 'pending'",
+        now.toISOString(),
+        order.id,
+      );
       const redemption = queryOne<{ coupon_id: string }>(
         db,
         'SELECT coupon_id FROM coupon_redemptions WHERE order_id = ?',

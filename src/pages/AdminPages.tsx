@@ -417,7 +417,7 @@ function NavIcon({ type, className = 'h-4 w-4' }: { type: string; className?: st
   }
 }
 
-type BadgeKey = 'sellers' | 'products' | 'refunds' | 'returns' | 'support' | 'unfulfilled';
+type BadgeKey = 'sellers' | 'products' | 'refunds' | 'returns' | 'support' | 'unfulfilled' | 'orders_review';
 
 const ADMIN_NAV: {
   label: string;
@@ -430,7 +430,7 @@ const ADMIN_NAV: {
   {
     label: 'Trade',
     items: [
-      { label: 'Orders', to: '/admin/orders', icon: 'orders', badge: 'unfulfilled' },
+      { label: 'Orders', to: '/admin/orders', icon: 'orders', badge: 'orders_review' },
       { label: 'Shipping Management', to: '/admin/shipping', icon: 'shipping' },
       { label: 'Products', to: '/admin/products', icon: 'products', badge: 'products' },
       { label: 'Categories', to: '/admin/categories', icon: 'categories' },
@@ -545,6 +545,8 @@ function queueCount(key: BadgeKey | undefined, metrics: OverviewResponse['metric
       return metrics?.open_support ?? 0;
     case 'unfulfilled':
       return metrics?.unfulfilled ?? 0;
+    case 'orders_review':
+      return metrics?.pending_dispatch_reviews ?? metrics?.pending_cod_confirmations ?? 0;
   }
 }
 
@@ -818,11 +820,11 @@ function AdminLayoutInner() {
         icon: <NavIcon type="support" />,
       },
       {
-        key: 'unfulfilled' as const,
-        label: 'Fulfilment backlog',
-        count: metrics?.unfulfilled ?? 0,
-        note: 'Seller shipments to confirm, pack or dispatch',
-        to: '/admin/orders?fulfilment=open',
+        key: 'orders_review' as const,
+        label: 'Orders to confirm',
+        count: metrics?.pending_dispatch_reviews ?? metrics?.pending_cod_confirmations ?? 0,
+        note: 'New COD & paid orders awaiting your confirm or reject decision',
+        to: '/admin/orders?dispatch=pending_review',
         icon: <NavIcon type="orders" />,
       },
     ],
